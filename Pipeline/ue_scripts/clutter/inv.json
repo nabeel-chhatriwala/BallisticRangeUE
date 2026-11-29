@@ -1,0 +1,2667 @@
+{
+ "/Game/Range/Clutter/PH/bark_debris_01/bark_debris_01/StaticMeshes/bark_debris_01_a": {
+  "id": "bark_debris_01",
+  "size_cm": [
+   18.7,
+   39.9,
+   6.6
+  ],
+  "zmin": -1.91,
+  "tris": 11144,
+  "mats": [
+   "MI_CLT_bark_debris_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/bark_debris_01/bark_debris_01/StaticMeshes/bark_debris_01_b": {
+  "id": "bark_debris_01",
+  "size_cm": [
+   20.4,
+   46.5,
+   8.8
+  ],
+  "zmin": -3.91,
+  "tris": 9448,
+  "mats": [
+   "MI_CLT_bark_debris_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/bark_debris_01/bark_debris_01/StaticMeshes/bark_debris_01_c": {
+  "id": "bark_debris_01",
+  "size_cm": [
+   14.7,
+   57.2,
+   9.8
+  ],
+  "zmin": -4.3,
+  "tris": 12732,
+  "mats": [
+   "MI_CLT_bark_debris_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/bark_debris_01/bark_debris_01/StaticMeshes/bark_debris_01_d": {
+  "id": "bark_debris_01",
+  "size_cm": [
+   13.8,
+   60.6,
+   10.9
+  ],
+  "zmin": -5.76,
+  "tris": 12068,
+  "mats": [
+   "MI_CLT_bark_debris_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/cleaner_tin_01/cleaner_tin_01/StaticMeshes/cleaner_tin_01": {
+  "id": "cleaner_tin_01",
+  "size_cm": [
+   8.8,
+   8.8,
+   13.0
+  ],
+  "zmin": 0.0,
+  "tris": 1448,
+  "mats": [
+   "MI_CLT_cleaner_tin_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/compost_bag_02/compost_bag_02/StaticMeshes/compost_bag_02": {
+  "id": "compost_bag_02",
+  "size_cm": [
+   53.9,
+   47.1,
+   43.4
+  ],
+  "zmin": -0.93,
+  "tris": 1455,
+  "mats": [
+   "MI_CLT_compost_bag_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/concrete_road_barrier/concrete_road_barrier/StaticMeshes/concrete_road_barrier": {
+  "id": "concrete_road_barrier",
+  "size_cm": [
+   154.5,
+   63.9,
+   83.1
+  ],
+  "zmin": -0.84,
+  "tris": 1406,
+  "mats": [
+   "MI_CLT_concrete_road_barrier"
+  ]
+ },
+ "/Game/Range/Clutter/PH/crowbar_01/crowbar_01/StaticMeshes/crowbar_01": {
+  "id": "crowbar_01",
+  "size_cm": [
+   4.0,
+   12.8,
+   55.5
+  ],
+  "zmin": -29.59,
+  "tris": 490,
+  "mats": [
+   "MI_CLT_crowbar_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/dead_quiver_branch_01/dead_quiver_branch_01/StaticMeshes/dead_quiver_branch_01": {
+  "id": "dead_quiver_branch_01",
+  "size_cm": [
+   25.5,
+   22.7,
+   43.9
+  ],
+  "zmin": 0.07,
+  "tris": 2622,
+  "mats": [
+   "MI_CLT_dead_quiver_branch_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/dry_branches_medium_01/dry_branches_medium_01/StaticMeshes/dry_branches_medium_01_a": {
+  "id": "dry_branches_medium_01",
+  "size_cm": [
+   32.3,
+   129.9,
+   34.1
+  ],
+  "zmin": -1.65,
+  "tris": 1540,
+  "mats": [
+   "MI_CLT_dry_branches_medium_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/dry_branches_medium_01/dry_branches_medium_01/StaticMeshes/dry_branches_medium_01_b": {
+  "id": "dry_branches_medium_01",
+  "size_cm": [
+   15.1,
+   103.9,
+   14.2
+  ],
+  "zmin": -0.18,
+  "tris": 2030,
+  "mats": [
+   "MI_CLT_dry_branches_medium_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/dry_branches_medium_01/dry_branches_medium_01/StaticMeshes/dry_branches_medium_01_c": {
+  "id": "dry_branches_medium_01",
+  "size_cm": [
+   13.1,
+   77.7,
+   14.3
+  ],
+  "zmin": -0.46,
+  "tris": 2690,
+  "mats": [
+   "MI_CLT_dry_branches_medium_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/garden_gloves_01/garden_gloves_01/StaticMeshes/garden_gloves_01": {
+  "id": "garden_gloves_01",
+  "size_cm": [
+   22.7,
+   29.9,
+   7.6
+  ],
+  "zmin": -0.01,
+  "tris": 1848,
+  "mats": [
+   "MI_CLT_garden_gloves_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/medical_tape/medical_tape/StaticMeshes/medical_tape": {
+  "id": "medical_tape",
+  "size_cm": [
+   4.5,
+   4.5,
+   2.5
+  ],
+  "zmin": -1.26,
+  "tris": 710,
+  "mats": [
+   "MI_CLT_medical_tape"
+  ]
+ },
+ "/Game/Range/Clutter/PH/metal_jerrycan/metal_jerrycan/StaticMeshes/metal_jerrycan": {
+  "id": "metal_jerrycan",
+  "size_cm": [
+   35.0,
+   17.2,
+   45.5
+  ],
+  "zmin": 0.0,
+  "tris": 2164,
+  "mats": [
+   "MI_CLT_metal_jerrycan"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_10cm": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   1.0,
+   1.1,
+   10.0
+  ],
+  "zmin": 15.0,
+  "tris": 24,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_2cm": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   1.0,
+   1.1,
+   2.0
+  ],
+  "zmin": -0.0,
+  "tris": 12,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_3way_junction": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   18.7,
+   2.9,
+   20.9
+  ],
+  "zmin": 54.86,
+  "tris": 784,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_5cm": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   1.0,
+   1.1,
+   5.0
+  ],
+  "zmin": 5.0,
+  "tris": 12,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_3way": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   13.2,
+   3.7,
+   20.0
+  ],
+  "zmin": 20.0,
+  "tris": 726,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_4way": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   20.0,
+   3.7,
+   20.0
+  ],
+  "zmin": 45.0,
+  "tris": 732,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_double": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   6.5,
+   3.7,
+   20.0
+  ],
+  "zmin": -0.0,
+  "tris": 986,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_double_to_single": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   6.5,
+   3.7,
+   20.0
+  ],
+  "zmin": -0.0,
+  "tris": 808,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_double_to_single_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   12.2,
+   3.7,
+   13.2
+  ],
+  "zmin": 40.0,
+  "tris": 792,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_box_turn": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   13.2,
+   3.7,
+   13.2
+  ],
+  "zmin": -0.0,
+  "tris": 636,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_bridge_1": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   4.6,
+   20.7
+  ],
+  "zmin": 30.0,
+  "tris": 382,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_bridge_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.9,
+   20.7
+  ],
+  "zmin": 30.0,
+  "tris": 354,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_bridge_3": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.7,
+   10.7
+  ],
+  "zmin": 60.0,
+  "tris": 394,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_corner_away": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   12.2,
+   12.6
+  ],
+  "zmin": 30.0,
+  "tris": 338,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_corner_towards": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   10.3,
+   10.0
+  ],
+  "zmin": 20.0,
+  "tris": 328,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   5.6,
+   2.6,
+   20.7
+  ],
+  "zmin": -0.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_10cm": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   3.0,
+   1.1,
+   10.0
+  ],
+  "zmin": 40.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_alt_long": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   10.0,
+   2.2,
+   61.4
+  ],
+  "zmin": -0.0,
+  "tris": 1066,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_alt_short": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   9.7,
+   2.2,
+   21.4
+  ],
+  "zmin": -0.0,
+  "tris": 458,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_alt_turn": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   11.9,
+   2.2,
+   14.9
+  ],
+  "zmin": 30.0,
+  "tris": 652,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_end": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   3.7,
+   2.5,
+   10.4
+  ],
+  "zmin": 65.0,
+  "tris": 418,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_junction": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   14.8,
+   2.6,
+   20.7
+  ],
+  "zmin": 40.0,
+  "tris": 522,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_mount": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   5.6,
+   2.6,
+   1.5
+  ],
+  "zmin": 59.27,
+  "tris": 318,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_scurve": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   14.3,
+   2.6,
+   20.7
+  ],
+  "zmin": -0.0,
+  "tris": 412,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_turn_long": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   21.2,
+   2.6,
+   21.8
+  ],
+  "zmin": -0.0,
+  "tris": 592,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_turn_short": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   11.2,
+   2.6,
+   11.8
+  ],
+  "zmin": 25.0,
+  "tris": 454,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_double_uturn": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   3.5,
+   1.1,
+   4.6
+  ],
+  "zmin": 60.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_end": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   1.7,
+   2.5,
+   10.4
+  ],
+  "zmin": 40.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_lightswitch": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   6.8,
+   5.5,
+   13.6
+  ],
+  "zmin": 30.0,
+  "tris": 478,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_lightswitch_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   5.7,
+   5.3,
+   13.1
+  ],
+  "zmin": 7.62,
+  "tris": 506,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_lightswitch_double": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   9.5,
+   5.5,
+   20.7
+  ],
+  "zmin": 25.0,
+  "tris": 674,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_mount": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.6,
+   1.5
+  ],
+  "zmin": 29.27,
+  "tris": 308,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_plug_4x": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   9.4,
+   4.2,
+   15.4
+  ],
+  "zmin": 5.31,
+  "tris": 1382,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_plug_covered": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   6.4,
+   5.5,
+   14.2
+  ],
+  "zmin": 6.49,
+  "tris": 760,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_plug_covered_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   5.7,
+   7.1,
+   18.3
+  ],
+  "zmin": 47.47,
+  "tris": 754,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_scurve_1": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   12.6,
+   2.6,
+   10.7
+  ],
+  "zmin": -0.0,
+  "tris": 398,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_scurve_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   12.6,
+   2.6,
+   20.7
+  ],
+  "zmin": -0.0,
+  "tris": 350,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_scurve_3": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   7.6,
+   2.6,
+   20.7
+  ],
+  "zmin": -0.0,
+  "tris": 340,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_scurve_4": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   7.6,
+   2.6,
+   10.7
+  ],
+  "zmin": 30.0,
+  "tris": 364,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_straight_long": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.6,
+   60.7
+  ],
+  "zmin": -0.0,
+  "tris": 522,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_straight_medium": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.6,
+   20.7
+  ],
+  "zmin": -0.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_straight_short": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   4.2,
+   2.6,
+   10.7
+  ],
+  "zmin": 10.0,
+  "tris": 276,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_switch": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   14.7,
+   5.2,
+   37.9
+  ],
+  "zmin": 22.84,
+  "tris": 1362,
+  "mats": [
+   "MI_CLT_modular_electric_cables_boxes"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_to_double_1": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   8.3,
+   2.6,
+   10.7
+  ],
+  "zmin": 25.0,
+  "tris": 380,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_to_double_2": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   6.3,
+   2.6,
+   10.7
+  ],
+  "zmin": 40.0,
+  "tris": 430,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_to_double_3": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   13.3,
+   2.6,
+   20.7
+  ],
+  "zmin": 25.0,
+  "tris": 320,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_to_double_4": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   11.8,
+   2.6,
+   20.7
+  ],
+  "zmin": 30.0,
+  "tris": 390,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_turn_long": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   22.1,
+   2.6,
+   21.3
+  ],
+  "zmin": 49.38,
+  "tris": 306,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_electric_cables/modular_electric_cables/StaticMeshes/cable_turn_short": {
+  "id": "modular_electric_cables",
+  "size_cm": [
+   11.2,
+   2.6,
+   12.1
+  ],
+  "zmin": 10.0,
+  "tris": 306,
+  "mats": [
+   "MI_CLT_modular_electric_cables"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_100cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   100.0
+  ],
+  "zmin": 70.0,
+  "tris": 144,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_100cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   100.0
+  ],
+  "zmin": 70.0,
+  "tris": 144,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_10cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   10.0
+  ],
+  "zmin": 20.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_10cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   10.0
+  ],
+  "zmin": 20.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_140cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   140.0
+  ],
+  "zmin": -0.0,
+  "tris": 192,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_140cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   140.0
+  ],
+  "zmin": -0.0,
+  "tris": 192,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_200cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   200.0
+  ],
+  "zmin": -0.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_200cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   200.0
+  ],
+  "zmin": -0.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_20cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 40.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_20cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 40.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_40cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   40.0
+  ],
+  "zmin": 70.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_40cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   40.0
+  ],
+  "zmin": 70.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_5cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   5.0
+  ],
+  "zmin": -0.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_5cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   5.0
+  ],
+  "zmin": -0.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_60cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   60.0
+  ],
+  "zmin": -0.0,
+  "tris": 96,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_60cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   60.0
+  ],
+  "zmin": -0.0,
+  "tris": 96,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_chamber_large_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   20.0,
+   60.0
+  ],
+  "zmin": 130.0,
+  "tris": 436,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_chamber_large_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   20.0,
+   60.0
+  ],
+  "zmin": 130.0,
+  "tris": 432,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_chamber_small_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   14.0,
+   14.0,
+   20.0
+  ],
+  "zmin": 90.0,
+  "tris": 686,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_chamber_small_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   14.0,
+   14.0,
+   20.0
+  ],
+  "zmin": 90.0,
+  "tris": 686,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 70.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 70.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_3_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.5,
+   15.3
+  ],
+  "zmin": 50.0,
+  "tris": 454,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_3_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.5,
+   15.3
+  ],
+  "zmin": 50.0,
+  "tris": 454,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   15.0
+  ],
+  "zmin": 60.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_t_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   15.0
+  ],
+  "zmin": 60.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_x_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 70.0,
+  "tris": 265,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_x_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 70.0,
+  "tris": 265,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_x_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 60.0,
+  "tris": 272,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_junction_x_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   10.0,
+   20.0
+  ],
+  "zmin": 60.0,
+  "tris": 272,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_1_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.2,
+   10.6,
+   20.0
+  ],
+  "zmin": -0.0,
+  "tris": 422,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_1_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.2,
+   10.6,
+   20.0
+  ],
+  "zmin": -0.0,
+  "tris": 422,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.2,
+   10.6,
+   30.0
+  ],
+  "zmin": -0.0,
+  "tris": 375,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.2,
+   10.6,
+   30.0
+  ],
+  "zmin": -0.0,
+  "tris": 375,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_3_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.4,
+   10.4,
+   40.0
+  ],
+  "zmin": -0.0,
+  "tris": 428,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_3_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.4,
+   10.4,
+   40.0
+  ],
+  "zmin": -0.0,
+  "tris": 428,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_4_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   40.4,
+   10.4,
+   50.0
+  ],
+  "zmin": -0.0,
+  "tris": 378,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_s_curve_4_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   40.4,
+   10.4,
+   50.0
+  ],
+  "zmin": -0.0,
+  "tris": 376,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_crossover_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   35.6,
+   11.1
+  ],
+  "zmin": 154.44,
+  "tris": 568,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_crossover_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   35.6,
+   11.1
+  ],
+  "zmin": 154.44,
+  "tris": 568,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_double_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   35.6,
+   3.2
+  ],
+  "zmin": 138.38,
+  "tris": 624,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_double_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   35.6,
+   3.2
+  ],
+  "zmin": 138.38,
+  "tris": 624,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_extension_long_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   2.2,
+   30.0,
+   2.2
+  ],
+  "zmin": 198.89,
+  "tris": 22,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_extension_long_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   2.2,
+   30.0,
+   2.2
+  ],
+  "zmin": 198.89,
+  "tris": 22,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_extension_short_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   2.2,
+   10.0,
+   2.2
+  ],
+  "zmin": 198.89,
+  "tris": 22,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_extension_short_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   2.2,
+   10.0,
+   2.2
+  ],
+  "zmin": 198.89,
+  "tris": 22,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_long_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   25.6,
+   3.2
+  ],
+  "zmin": 178.38,
+  "tris": 264,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_long_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   25.6,
+   3.2
+  ],
+  "zmin": 178.38,
+  "tris": 264,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   15.6,
+   3.2
+  ],
+  "zmin": 118.38,
+  "tris": 276,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_support_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   11.1,
+   15.6,
+   3.2
+  ],
+  "zmin": 118.38,
+  "tris": 276,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_100cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   100.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 227.0,
+  "tris": 144,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_100cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   100.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 227.0,
+  "tris": 144,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_10cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_10cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_140cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   140.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 217.0,
+  "tris": 192,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_140cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   140.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 217.0,
+  "tris": 192,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_200cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   200.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 207.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_200cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   200.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 207.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_20cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_20cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_40cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   40.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_40cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   40.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_5cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   5.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_5cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   5.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 237.0,
+  "tris": 48,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_60cm_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   60.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 227.0,
+  "tris": 96,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_60cm_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   60.0,
+   6.0,
+   6.0
+  ],
+  "zmin": 227.0,
+  "tris": 96,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_end_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   7.6,
+   13.7,
+   26.6
+  ],
+  "zmin": 163.42,
+  "tris": 761,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_end_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   7.6,
+   13.7,
+   26.6
+  ],
+  "zmin": 163.42,
+  "tris": 752,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_junction_t_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   13.0
+  ],
+  "zmin": 100.0,
+  "tris": 252,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_junction_t_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   13.0
+  ],
+  "zmin": 100.0,
+  "tris": 252,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_junction_x_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   20.0
+  ],
+  "zmin": 100.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_junction_x_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   20.0,
+   6.0,
+   20.0
+  ],
+  "zmin": 100.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_s_curve_1_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   16.4,
+   6.4,
+   20.0
+  ],
+  "zmin": 150.0,
+  "tris": 307,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_s_curve_1_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   16.4,
+   6.4,
+   20.0
+  ],
+  "zmin": 150.0,
+  "tris": 307,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_s_curve_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   26.4,
+   6.4,
+   30.0
+  ],
+  "zmin": 150.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_s_curve_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   26.4,
+   6.4,
+   30.0
+  ],
+  "zmin": 150.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_crossover_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   7.0,
+   33.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 496,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_crossover_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   7.0,
+   33.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 496,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_double_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   33.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 504,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_double_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   33.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 504,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_long_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   23.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_long_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   23.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   13.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 276,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_support_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   3.2,
+   13.5,
+   7.0
+  ],
+  "zmin": 236.51,
+  "tris": 276,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_turn_long_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   23.2,
+   6.4,
+   23.2
+  ],
+  "zmin": 120.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_turn_long_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   23.2,
+   6.4,
+   23.2
+  ],
+  "zmin": 120.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_turn_short_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   13.2,
+   6.4,
+   13.2
+  ],
+  "zmin": 130.0,
+  "tris": 312,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_turn_short_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   13.2,
+   6.4,
+   13.2
+  ],
+  "zmin": 130.0,
+  "tris": 312,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_valve_1_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   8.2,
+   24.2,
+   20.0
+  ],
+  "zmin": 140.0,
+  "tris": 1326,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_valve_1_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   8.2,
+   24.2,
+   20.0
+  ],
+  "zmin": 140.0,
+  "tris": 1306,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_valve_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   13.6,
+   23.2
+  ],
+  "zmin": 170.0,
+  "tris": 744,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_thin_valve_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   13.6,
+   23.2
+  ],
+  "zmin": 170.0,
+  "tris": 750,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_to_thin_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   5.0
+  ],
+  "zmin": 60.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_to_thin_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   10.0,
+   10.0,
+   5.0
+  ],
+  "zmin": 60.0,
+  "tris": 256,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_turn_long_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   25.3,
+   10.5,
+   25.3
+  ],
+  "zmin": 20.0,
+  "tris": 316,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_turn_long_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   25.3,
+   10.5,
+   25.3
+  ],
+  "zmin": 20.0,
+  "tris": 316,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_turn_short_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.3,
+   10.5,
+   15.3
+  ],
+  "zmin": -0.0,
+  "tris": 383,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_turn_short_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.3,
+   10.5,
+   15.3
+  ],
+  "zmin": -0.0,
+  "tris": 383,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_uturn_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.5,
+   10.5,
+   15.2
+  ],
+  "zmin": 40.0,
+  "tris": 406,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_uturn_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   30.5,
+   10.5,
+   15.2
+  ],
+  "zmin": 40.0,
+  "tris": 406,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_large_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   24.0,
+   45.8,
+   50.0
+  ],
+  "zmin": 140.0,
+  "tris": 2342,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_large_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   24.0,
+   45.8,
+   50.0
+  ],
+  "zmin": 140.0,
+  "tris": 2338,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_small_1_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.1,
+   25.3,
+   40.0
+  ],
+  "zmin": 90.0,
+  "tris": 1691,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_small_1_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.1,
+   25.3,
+   40.0
+  ],
+  "zmin": 90.0,
+  "tris": 1699,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_small_2_metal": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.1,
+   25.3,
+   40.0
+  ],
+  "zmin": 90.0,
+  "tris": 1691,
+  "mats": [
+   "MI_CLT_modular_pipes_metal"
+  ]
+ },
+ "/Game/Range/Clutter/PH/modular_pipes/modular_pipes/StaticMeshes/pipe_valve_small_2_pvc": {
+  "id": "modular_pipes",
+  "size_cm": [
+   15.1,
+   25.3,
+   40.0
+  ],
+  "zmin": 90.0,
+  "tris": 1699,
+  "mats": [
+   "MI_CLT_modular_pipes_pvc"
+  ]
+ },
+ "/Game/Range/Clutter/PH/multi_cleaner_5_litre/multi_cleaner_5_litre/StaticMeshes/multi_cleaner_5_litre": {
+  "id": "multi_cleaner_5_litre",
+  "size_cm": [
+   21.9,
+   10.6,
+   30.0
+  ],
+  "zmin": -0.0,
+  "tris": 828,
+  "mats": [
+   "MI_CLT_multi_cleaner_5_litre"
+  ]
+ },
+ "/Game/Range/Clutter/PH/multi_cleaner_5_litre/multi_cleaner_5_litre/StaticMeshes/multi_cleaner_5_litre_cap": {
+  "id": "multi_cleaner_5_litre",
+  "size_cm": [
+   5.1,
+   5.1,
+   1.8
+  ],
+  "zmin": 26.78,
+  "tris": 790,
+  "mats": [
+   "MI_CLT_multi_cleaner_5_litre"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_rocks_01/namaqualand_rocks_01/StaticMeshes/namaqualand_rocks_02_a": {
+  "id": "namaqualand_rocks_01",
+  "size_cm": [
+   22.7,
+   21.7,
+   15.2
+  ],
+  "zmin": -0.12,
+  "tris": 5038,
+  "mats": [
+   "MI_CLT_namaqualand_rocks_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_rocks_01/namaqualand_rocks_01/StaticMeshes/namaqualand_rocks_02_b": {
+  "id": "namaqualand_rocks_01",
+  "size_cm": [
+   22.0,
+   16.3,
+   8.3
+  ],
+  "zmin": 0.0,
+  "tris": 5766,
+  "mats": [
+   "MI_CLT_namaqualand_rocks_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_rocks_01/namaqualand_rocks_01/StaticMeshes/namaqualand_rocks_02_c": {
+  "id": "namaqualand_rocks_01",
+  "size_cm": [
+   21.5,
+   16.8,
+   8.5
+  ],
+  "zmin": 0.13,
+  "tris": 5018,
+  "mats": [
+   "MI_CLT_namaqualand_rocks_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_rocks_01/namaqualand_rocks_01/StaticMeshes/namaqualand_rocks_02_d": {
+  "id": "namaqualand_rocks_01",
+  "size_cm": [
+   20.0,
+   15.7,
+   12.4
+  ],
+  "zmin": 0.08,
+  "tris": 5788,
+  "mats": [
+   "MI_CLT_namaqualand_rocks_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_stones_01/namaqualand_stones_01/StaticMeshes/namaqualand_stones_01_a": {
+  "id": "namaqualand_stones_01",
+  "size_cm": [
+   7.6,
+   6.3,
+   3.8
+  ],
+  "zmin": -0.1,
+  "tris": 5858,
+  "mats": [
+   "MI_CLT_namaqualand_stones_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_stones_01/namaqualand_stones_01/StaticMeshes/namaqualand_stones_01_b": {
+  "id": "namaqualand_stones_01",
+  "size_cm": [
+   15.1,
+   8.1,
+   8.4
+  ],
+  "zmin": -0.23,
+  "tris": 3580,
+  "mats": [
+   "MI_CLT_namaqualand_stones_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_stones_01/namaqualand_stones_01/StaticMeshes/namaqualand_stones_01_c": {
+  "id": "namaqualand_stones_01",
+  "size_cm": [
+   10.4,
+   9.8,
+   5.7
+  ],
+  "zmin": -0.18,
+  "tris": 4982,
+  "mats": [
+   "MI_CLT_namaqualand_stones_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_stones_01/namaqualand_stones_01/StaticMeshes/namaqualand_stones_01_d": {
+  "id": "namaqualand_stones_01",
+  "size_cm": [
+   11.5,
+   8.2,
+   3.7
+  ],
+  "zmin": -0.0,
+  "tris": 1854,
+  "mats": [
+   "MI_CLT_namaqualand_stones_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/namaqualand_stones_01/namaqualand_stones_01/StaticMeshes/namaqualand_stones_01_e": {
+  "id": "namaqualand_stones_01",
+  "size_cm": [
+   11.1,
+   11.2,
+   7.7
+  ],
+  "zmin": -0.03,
+  "tris": 3090,
+  "mats": [
+   "MI_CLT_namaqualand_stones_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/old_gas_mask/old_gas_mask/StaticMeshes/old_gas_mask": {
+  "id": "old_gas_mask",
+  "size_cm": [
+   21.1,
+   30.9,
+   112.6
+  ],
+  "zmin": -100.47,
+  "tris": 4205,
+  "mats": [
+   "MI_CLT_old_gas_mask"
+  ]
+ },
+ "/Game/Range/Clutter/PH/pipe_wrench/pipe_wrench/StaticMeshes/pipe_wrench": {
+  "id": "pipe_wrench",
+  "size_cm": [
+   8.4,
+   3.4,
+   40.5
+  ],
+  "zmin": -20.11,
+  "tris": 1727,
+  "mats": [
+   "MI_CLT_pipe_wrench"
+  ]
+ },
+ "/Game/Range/Clutter/PH/plastic_crate_03/plastic_crate_03/StaticMeshes/plastic_crate_03": {
+  "id": "plastic_crate_03",
+  "size_cm": [
+   48.1,
+   26.5,
+   26.6
+  ],
+  "zmin": -0.0,
+  "tris": 10318,
+  "mats": [
+   "MI_CLT_plastic_crate_03"
+  ]
+ },
+ "/Game/Range/Clutter/PH/plastic_jerrycan/plastic_jerrycan/StaticMeshes/plastic_jerrycan": {
+  "id": "plastic_jerrycan",
+  "size_cm": [
+   26.8,
+   34.1,
+   31.8
+  ],
+  "zmin": -0.01,
+  "tris": 1038,
+  "mats": [
+   "MI_CLT_plastic_jerrycan"
+  ]
+ },
+ "/Game/Range/Clutter/PH/rock_09/rock_09/StaticMeshes/rock_09": {
+  "id": "rock_09",
+  "size_cm": [
+   7.4,
+   14.5,
+   3.3
+  ],
+  "zmin": -0.06,
+  "tris": 3602,
+  "mats": [
+   "MI_CLT_rock_09"
+  ]
+ },
+ "/Game/Range/Clutter/PH/rubber_boots/rubber_boots/StaticMeshes/rubber_boots_dirt_r": {
+  "id": "rubber_boots",
+  "size_cm": [
+   9.1,
+   26.6,
+   37.3
+  ],
+  "zmin": 0.0,
+  "tris": 1540,
+  "mats": [
+   "MI_CLT_rubber_boots_dirty"
+  ]
+ },
+ "/Game/Range/Clutter/PH/rubber_boots/rubber_boots/StaticMeshes/rubber_boots_dirty_l": {
+  "id": "rubber_boots",
+  "size_cm": [
+   9.1,
+   26.6,
+   37.3
+  ],
+  "zmin": 0.0,
+  "tris": 1604,
+  "mats": [
+   "MI_CLT_rubber_boots_dirty"
+  ]
+ },
+ "/Game/Range/Clutter/PH/rubber_boots/rubber_boots/StaticMeshes/rubber_boots_l": {
+  "id": "rubber_boots",
+  "size_cm": [
+   9.1,
+   26.6,
+   37.3
+  ],
+  "zmin": 0.0,
+  "tris": 1616,
+  "mats": [
+   "MI_CLT_rubber_boots"
+  ]
+ },
+ "/Game/Range/Clutter/PH/rubber_boots/rubber_boots/StaticMeshes/rubber_boots_r": {
+  "id": "rubber_boots",
+  "size_cm": [
+   9.1,
+   26.6,
+   37.3
+  ],
+  "zmin": 0.0,
+  "tris": 1540,
+  "mats": [
+   "MI_CLT_rubber_boots"
+  ]
+ },
+ "/Game/Range/Clutter/PH/sand_rocks_small_01/sand_rocks_small_01/StaticMeshes/sand_rocks_small_01": {
+  "id": "sand_rocks_small_01",
+  "size_cm": [
+   462.7,
+   388.3,
+   53.5
+  ],
+  "zmin": -10.44,
+  "tris": 9011,
+  "mats": [
+   "MI_CLT_sand_rocks_small_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/small_oil_can_01/small_oil_can_01/StaticMeshes/small_oil_can_01": {
+  "id": "small_oil_can_01",
+  "size_cm": [
+   26.6,
+   10.4,
+   23.7
+  ],
+  "zmin": 0.0,
+  "tris": 1110,
+  "mats": [
+   "MI_CLT_small_oil_can_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/spray_paint_bottles_02/spray_paint_bottles_02/StaticMeshes/spray_paint_bottles_02": {
+  "id": "spray_paint_bottles_02",
+  "size_cm": [
+   7.6,
+   7.6,
+   21.7
+  ],
+  "zmin": -0.0,
+  "tris": 1004,
+  "mats": [
+   "MI_CLT_spray_paint_bottles_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/spray_paint_bottles_02/spray_paint_bottles_02/StaticMeshes/spray_paint_bottles_02_dented": {
+  "id": "spray_paint_bottles_02",
+  "size_cm": [
+   9.5,
+   7.7,
+   19.0
+  ],
+  "zmin": -0.19,
+  "tris": 1096,
+  "mats": [
+   "MI_CLT_spray_paint_bottles_02"
+  ]
+ },
+ "/Game/Range/Clutter/PH/tree_stump_01/tree_stump_01/StaticMeshes/tree_stump_01": {
+  "id": "tree_stump_01",
+  "size_cm": [
+   142.6,
+   159.0,
+   57.3
+  ],
+  "zmin": -19.3,
+  "tris": 5497,
+  "mats": [
+   "MI_CLT_tree_stump_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/watering_can_metal_01/watering_can_metal_01/StaticMeshes/watering_can_metal_01": {
+  "id": "watering_can_metal_01",
+  "size_cm": [
+   19.1,
+   45.2,
+   19.7
+  ],
+  "zmin": -0.1,
+  "tris": 1212,
+  "mats": [
+   "MI_CLT_watering_can_metal_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_crate_01/wooden_crate_01/StaticMeshes/wooden_crate_01": {
+  "id": "wooden_crate_01",
+  "size_cm": [
+   82.5,
+   40.8,
+   32.2
+  ],
+  "zmin": -0.79,
+  "tris": 1803,
+  "mats": [
+   "MI_CLT_wooden_crate_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_crate_01/wooden_crate_01/StaticMeshes/wooden_crate_01_latch": {
+  "id": "wooden_crate_01",
+  "size_cm": [
+   2.6,
+   7.6,
+   9.7
+  ],
+  "zmin": 23.91,
+  "tris": 368,
+  "mats": [
+   "MI_CLT_wooden_crate_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_crate_01/wooden_crate_01/StaticMeshes/wooden_crate_01_lid": {
+  "id": "wooden_crate_01",
+  "size_cm": [
+   70.8,
+   39.2,
+   4.2
+  ],
+  "zmin": 29.95,
+  "tris": 374,
+  "mats": [
+   "MI_CLT_wooden_crate_01"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_military_crate/wooden_military_crate/StaticMeshes/wooden_military_crate": {
+  "id": "wooden_military_crate",
+  "size_cm": [
+   124.2,
+   52.0,
+   41.8
+  ],
+  "zmin": 0.0,
+  "tris": 944,
+  "mats": [
+   "MI_CLT_wooden_military_crate"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_military_crate/wooden_military_crate/StaticMeshes/wooden_military_crate_latch": {
+  "id": "wooden_military_crate",
+  "size_cm": [
+   78.8,
+   0.7,
+   4.5
+  ],
+  "zmin": 39.34,
+  "tris": 490,
+  "mats": [
+   "MI_CLT_wooden_military_crate"
+  ]
+ },
+ "/Game/Range/Clutter/PH/wooden_military_crate/wooden_military_crate/StaticMeshes/wooden_military_crate_lid": {
+  "id": "wooden_military_crate",
+  "size_cm": [
+   120.3,
+   47.3,
+   5.2
+  ],
+  "zmin": 41.32,
+  "tris": 425,
+  "mats": [
+   "MI_CLT_wooden_military_crate"
+  ]
+ },
+ "/Game/Range/Clutter/Made/clt_tarp_stack/clt_tarp_stack/StaticMeshes/clt_tarp_stack": {
+  "id": "clt_tarp_stack",
+  "size_cm": [
+   155.3,
+   139.2,
+   77.0
+  ],
+  "zmin": 0.0,
+  "tris": 5696,
+  "mats": [
+   "MI_CLT_M_clt_tarp_stack"
+  ]
+ },
+ "/Game/Range/Clutter/Made/clt_tarp_crates/clt_tarp_crates/StaticMeshes/clt_tarp_crates": {
+  "id": "clt_tarp_crates",
+  "size_cm": [
+   201.5,
+   139.3,
+   86.8
+  ],
+  "zmin": 0.0,
+  "tris": 5552,
+  "mats": [
+   "MI_CLT_M_clt_tarp_crates"
+  ]
+ },
+ "/Game/Range/Clutter/Made/clt_tarp_ground/clt_tarp_ground/StaticMeshes/clt_tarp_ground": {
+  "id": "clt_tarp_ground",
+  "size_cm": [
+   206.4,
+   207.9,
+   22.2
+  ],
+  "zmin": 0.0,
+  "tris": 4882,
+  "mats": [
+   "MI_CLT_M_clt_tarp_ground"
+  ]
+ }
+}

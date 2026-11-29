@@ -1,0 +1,127 @@
+{
+  "_doc": "W4 BLOOD (owner). Blood spatter / stains / bleeding / pools / ageing / character masks. Sources: /home/confido_employee/reports/Realistic gunshot wound simulation.md (sections 'Blood leaves as two clouds...', 'Pools spread...', 'TLOU2 render-target architecture', 'Bind-pose position maps', budgets table) + research_notes/.../blood_spatter_physics.md. '(design)' = no published value; bounded as the report says. Hot-reloaded (~1 s).",
+
+  "fluid": {
+    "rhoBlood": 1060, "_rhoBlood": "kg/m3 (report; Wesolowski & Mlynarczak 2019 preprint 1063.6, 30 donors)",
+    "muBlood": 0.00335, "_muBlood": "Pa s at 37 C (Wesolowski 2019: 3.352 +- 0.36 mPa s; normal 3-4)",
+    "sigma": 0.052, "_sigma": "N/m (Wesolowski 2019: 52.4 +- 2.6 mN/m)",
+    "rhoAir": 1.2, "muAir": 1.81e-5,
+    "largeDrop": {"d0Mm": 2.0, "refMm": 4.6, "refTerminalMs": 7.6, "_doc": "drag correlation Cd = 0.28 + 6/sqrt(Re) + 21/Re (Comiskey 2016) over-predicts terminal speed of big drops (rigid 11.7 m/s vs 7.6 measured for a 4.6 mm passive drop, MacDonnell): drag scaled up above 2 mm to hit the measured value"},
+    "breakupWeAir": 12, "_breakupWeAir": "aerodynamic bag-breakup Weber number 12-20 (general atomisation literature, not blood): fast big drops split within cm"
+  },
+
+  "cloud": {"dragK": 0.5, "timeS": 0.2, "radiusM": 0.3,
+    "_doc": "collective cloud effect (Comiskey 2016: the drop cloud entrains air, drag on each drop significantly reduced). Report inference: drag x 0.3-0.6 for the first 0.1-0.3 s; here while the drop is also within radiusM of the wound. Explains Karger's micro stains at 69 cm vs 0.23 m for a lone 0.1 mm drop."},
+
+  "spatter": {
+    "_doc": "Two populations per wound (report table 'Emitter | Trigger | Drop size | Launch speed | Direction'). Drop size log-normal by count (dMedMm, dSigma, clamped). Speed = the shot's peak (N(vPeak, vPeakSd)) x U^vPow, capped at peak x (vRefDMm / d)^vSizeExp: most drops leave far slower than the PIV peak and the fast ones are the small ones (RT instability; Comiskey 2016 saw drops at only 1-1.5 m/s once recognisable). vPow / vRefDMm / vSizeExp are CALIBRATED (design) so that with the drag + cloud model 80-90 % of back-spatter macro stains (> 0.5 mm) land within 0.5 m and the maximum is ~1.1 m (Karger 1996: max 72-119 cm, most 0-50 cm) and micro stains stay <= 0.7 m (Karger 1997: max 69 cm). Offline twin + numbers: ~/.cache/ue_destruction/wave4/blood/calib (twin2.out, C++-exact sampling + stain classification: back+tail+mist from 1.0 / 1.5 m: 86-87 % of macro stains < 0.5 m, max 0.83 m, micro max 0.69 m; forward median ~1 m, p95 3.4-3.7 m). Counts are per reference hit and scale with deposited energy, body region and clothing (scale.*).",
+    "back": {"count": 300, "stainDrops": 60, "dMedMm": 0.3, "dSigma": 0.55, "dMinMm": 0.1, "dMaxMm": 1.5,
+             "vPeakMs": 24, "vPeakSdMs": 8, "vPeakMaxK": 1.33, "_vPeak": "PIV peak back-spatter 24 +- 8 m/s (Comiskey 2017); per-drop peak within [0.5, 1.33] x 24 = 12-32 m/s (mean + 1 sd)",
+             "vPow": 8, "vRefDMm": 0.15, "vSizeExp": 2.0, "vMinMs": 0.5,
+             "coneMinDeg": 30, "coneMaxDeg": 50, "_cone": "hollow cone ~ +-49 deg about the reversed shot axis (Comiskey 2016: 9 deg + 40 deg deviation); report 30-50 deg half-angle"},
+    "tail": {"count": 60, "stainDrops": 6, "dMedMm": 0.5, "dSigma": 0.4, "dMinMm": 0.3, "dMaxMm": 1.2, "_d": "the tail-splash jet carries LARGER drops (Schyma 2020 / report table): >= 0.3 mm, no micro population of its own",
+             "vPeakMs": 25, "vPeakSdMs": 10, "_vPeak": "tail-splash jet 6-45 m/s at the first temporary-cavity collapse (Schyma 2020)",
+             "vPow": 9, "vRefDMm": 0.15, "vSizeExp": 2.0, "vMinMs": 0.5, "coneMinDeg": 0, "coneMaxDeg": 12,
+             "delayMinMs": 0.7, "delayMaxMs": 4.0, "_delay": "large drops exit 0.7-4 ms after impact (Karger 1996 snippet; Schyma 2020)"},
+    "mist": {"count": 500, "stainDrops": 0, "dMedMm": 0.06, "dSigma": 0.35, "dMinMm": 0.02, "dMaxMm": 0.12,
+             "vPeakMs": 24, "vPeakSdMs": 8, "vPow": 0.6, "vRefDMm": 10, "vSizeExp": 0, "vMinMs": 8, "coneMinDeg": 30, "coneMaxDeg": 50, "mist": true,
+             "_doc": "back-spatter mist 20-100 um, 10-40 m/s (report inference; 27-84 um unverified secondary): micro stains <= 0.7 m"},
+    "forward": {"count": 900, "stainDrops": 480, "dMedMm": 0.45, "dSigma": 0.6, "dMinMm": 0.1, "dMaxMm": 3.0,
+                "vPeakMs": 47, "vPeakSdMs": 5, "_vPeak": "PIV peak forward spatter 47 +- 5 m/s, more drops than backward (Comiskey 2017)",
+                "vPow": 3, "vRefDMm": 0.35, "vSizeExp": 1.0, "vMinMs": 1.0, "coneMinDeg": 0, "coneMaxDeg": 22,
+                "_doc": "exit: more and larger drops + tissue, narrower cone along the bullet axis; no distance data in the literature, several metres plausible (report inference) -> median ~1 m, p95 ~3.5 m"},
+    "muzzle": {"count": 200, "stainDrops": 0, "dMedMm": 0.05, "dSigma": 0.35, "dMinMm": 0.02, "dMaxMm": 0.1, "vPeakMs": 120, "vPeakSdMs": 60, "vPeakMaxK": 2.75, "vPow": 0.6,
+               "vRefDMm": 10, "vSizeExp": 0, "vMinMs": 8, "coneMinDeg": 0, "coneMaxDeg": 25, "mist": true, "maxMuzzleCm": 40,
+               "_doc": "contact / near-contact only: muzzle-gas mist up to 330 m/s toward the weapon (Schyma 2020), zero beyond ~40 cm (Karger 1997)"},
+    "scale": {"refEnergyJ": 400, "energyExp": 0.5, "min": 0.35, "max": 2.5,
+              "region": {"head": 1.0, "neck": 0.85, "torso": 0.55, "pelvis": 0.5, "limb": 0.45},
+              "clothed": 0.55, "exitSpeedRefMs": 300,
+              "_doc": "(design) counts x clamp((E / refEnergyJ)^energyExp) x region x clothed. Head = documented worst case for back-spatter (Karger, Schyma); torso through clothing likely much less (notes 'Gaps'). Forward count also scales with the exit speed."},
+    "mistPuff": {"count": 9, "lifeS": 0.9, "speedMs": 3.5, "sizeM": 0.26, "alpha": 0.5, "_doc": "W5 BLOODFX: the visible pink mist of the finest drops (lit flipbook puffs through the FX subsystem); counts scale with sqrt(spatter count scale), forward spray x1.4 size"},
+    "tissue": {"count": 14, "_doc": "W5: tissue flecks per rifle exit (scaled by exit speed and deposited energy; 9 mm: none)"}, "minPixels": 1.8, "alphaFloor": 0.22, "maxStreakCm": 40,
+    "_streak": "W5 BLOODFX: in-flight drop streaks: at least minPixels wide, alpha never below alphaFloor, length (speed x streakShutterS) capped at maxStreakCm: sub-pixel 20 cm streaks at alpha 0.03 were invisible even for a .50 exit (2000 drops)",
+    "visualMax": 2000, "_visualMax": "GPU-style visual drops per hit cap (report budget 200-2000); CPU worker sim here, scaled by the perf governor",
+    "liveVisualMax": 6000, "liveStainMax": 2000, "stainPerHitMax": 500, "mistSettleS": 3.0, "_mistSettleS": "fine mist (< 50 um, mm/s settling) is deposited straight below after this (simulation cost)",
+    "substepMinMs": 0.25, "visualSizeK": 2.5, "_visualSizeK": "render size x this (drops are sub-pixel at range; alpha compensates)"
+  },
+
+  "stains": {
+    "_doc": "BPA landing rules: impact angle alpha = asin(width / length) (Licopoli; unreliable < 10 deg); spread factor chi(We, Re) (Pasandideh-Fard 1996); spines / satellites above a substrate splash Weber number (glass: 120-860, arXiv 2201.06673; lower on rough surfaces); spine count ~ spineK sqrt(We) / (4 sqrt 3) (finger estimate, Mehdizadeh 2004). Absorbent surfaces: soft blob, final size independent of speed (PubMed 33307473), wicking gated by humidity (FSI 2023: none at 30 % RH, strong at 70 %).",
+    "spineK": 2.5, "spineMin": 4, "spineMax": 24, "tailBelowDeg": 30,
+    "decalPool": 800, "_decalPool": "global stain decal pool 200-500 with fade (report budget; Let Them Come pattern)", "fadeS": 2.5,
+    "minDecalMm": 2.0, "_minDecalMm": "smaller stains go into the world blood render target (dots)",
+    "mergeCm": 1.5, "_mergeCm": "a drop landing on a fresh stain within this distance adds its volume (spurt trains / gushes pool up)",
+    "surfaces": {
+      "concrete": {"absorbent": false, "contactAngleDeg": 55, "splashWe": 250, "roughness": 0.8, "poolHeightK": 1.3, "absorbMlPerM2S": 0.02},
+      "wood":     {"absorbent": false, "contactAngleDeg": 50, "splashWe": 300, "roughness": 0.6, "poolHeightK": 1.15, "absorbMlPerM2S": 0.01},
+      "metal":    {"absorbent": false, "contactAngleDeg": 60, "splashWe": 600, "roughness": 0.1, "poolHeightK": 1.0},
+      "gravel":   {"absorbent": false, "contactAngleDeg": 60, "splashWe": 200, "roughness": 1.0, "poolHeightK": 2.0, "absorbMlPerM2S": 0.5},
+      "soil":     {"absorbent": true, "contactAngleDeg": 40, "splashWe": 99999, "roughness": 0.9, "wickGain": 1.5, "wickTauS": 20, "absorbMlPerM2S": 1.5, "poolHeightK": 1.5,
+                   "_absorb": "(design) soil / grass infiltration: no published rate (notes 'Gaps'); a pool on soil soaks in and leaves a dark matte patch"},
+      "grass":    {"absorbent": true, "contactAngleDeg": 45, "splashWe": 99999, "roughness": 1.0, "wickGain": 1.0, "wickTauS": 20, "absorbMlPerM2S": 2.0, "poolHeightK": 2.0},
+      "fabric":   {"absorbent": true, "contactAngleDeg": 30, "splashWe": 99999, "roughness": 0.5, "wickGain": 2.5, "wickTauS": 40, "absorbMlPerM2S": 0.0},
+      "paper":    {"absorbent": true, "contactAngleDeg": 30, "splashWe": 99999, "roughness": 0.3, "wickGain": 1.5, "wickTauS": 15}
+    },
+    "materialSurface": {"concrete": "concrete", "cinder_block": "concrete", "brick": "concrete", "stone": "concrete", "pine": "wood", "hardwood": "wood", "plywood": "wood",
+                        "tree_wood": "wood", "steel_ar500": "metal", "mild_steel": "metal", "sheet_steel": "metal", "aluminium": "metal", "glass": "metal", "tempered_glass": "metal",
+                        "laminated_glass": "metal", "ceramic": "metal", "hdpe": "metal", "rubber": "concrete", "sandbag": "fabric", "fabric": "fabric", "cardboard": "paper",
+                        "paper": "paper", "soil": "soil",
+                        "_doc": "BRData material of the hit actor (BRMat tag / classify.json) -> stain surface; else the FX subsystem's name heuristics (landscape = dirt -> soil)"},
+    "fxSurface": {"Dirt": "soil", "Grass": "grass", "Gravel": "gravel", "Wood": "wood", "Concrete": "concrete", "Steel": "metal", "Paper": "paper"},
+    "worldRT": {"zoneSizeM": 4.0, "resolution": 1024, "maxZones": 8, "heightM": 3.0,
+                "_doc": "Let Them Come pattern: small drops accumulate into a world-space render target per blood zone (RGBA16F: R coverage, G deposit time s, B thickness um / 100, A wet) projected by one decal; zones allocated where blood lands"}
+  },
+
+  "bleeding": {
+    "_doc": "External flow = target Vitals.ExternalBleedMlMin EXACTLY (WOUND's physiology), split over the open external bleeds by weight (hole area x kind factor). Ledger (br.blood.Stats): emitted = on body (skin film + clothing) + in flight + stains + pools.",
+    "kindWeight": {"Arterial": 1.0, "Venous": 0.6, "Organ": 0.4, "Capillary": 0.15},
+    "arterial": {"pulsePressureMmHg": 40, "map0MmHg": 93, "velocityCoeff": 0.5, "jetDropK": 1.89, "dropMinMm": 0.8, "dropMaxMm": 4.0,
+                 "parcelsPerBeat": 6, "visualPerBeat": 40, "clothedSpeedK": 0.35, "clothedSoakShare": 0.6,
+                 "_doc": "jet speed = Cv sqrt(2 P / rho): Bernoulli gives 5.5 m/s at 120 mmHg; tract / clothing losses bring the reach to 0.3-1.5 m (report derived); pulsing at HR, peaks shrink with MAP (Routledge BPA chapter). Jet breaks into drops 1.89 x its diameter (Rayleigh-Plateau)."},
+    "venous": {"filmMlPerCm2": 0.008, "skinFilmMaxMl": 12, "stepCm": 1.0, "maxPathCm": 60, "_film": "(design) blood film left on skin by a rivulet ~80 um thick"},
+    "drip": {"dropMl": 0.05, "_dropMl": "passive drop ~0.05 mL, 4.5-4.6 mm (MacDonnell)", "streamMlS": 3.0, "_stream": "(design) above this the drip point pours a stream"},
+    "clothing": {"capacityMlPerCm2": 0.035, "absorbMlS": 0.4, "_absorbMlS": "(derived) wicking uptake per opening: soak-front perimeter ~60 cm x front speed ~0.2 cm/s x 0.035 mL/cm2 ~ 0.4 mL/s; faster flows run through the fabric and drip (f01 end-to-end: with 1.5 mL/s the jeans swallowed a 190 mL/min bleed)", "_capacity": "(design) cotton jersey ~150-200 g/m2 holds ~2-3x its weight", "wickTauS": 60, "minSoakCm": 1.0},
+    "minFlowMlMin": 0.05,
+    "partDrain": {"enabled": true, "mlPerKg": 20, "tauS": 45, "stopMl": 0.2, "fallbackKg": 1.0,
+                  "_doc": "A severed part (GORE) has no circulation: it only drains the blood its vessels hold, by gravity, from its cut (drips from the lowest point of the cut rim, following the part). Not part of Vitals.ExternalBleedMlMin (the body's loss); ledger 'part drain'. The stump keeps WOUND's per-opening flows (openings re-homed to the joint). mlPerKg (derived / design): whole-body blood ~70 mL/kg with ~64 % in the veins (Guyton & Hall, Textbook of Medical Physiology, ch. 'Vascular distensibility'); about a third of a limb's share runs out of open vessels before it clots -> ~20 mL/kg (hand 0.45 kg -> ~9 mL, shin + foot ~4 kg -> ~80 mL). tauS (design): exponential drain, 90 % out in ~100 s."}
+  },
+
+  "pools": {
+    "_doc": "Laan et al. 2016: area 'increases as the blood spreads slowly over the surface during the initial 15-30 min', 'directly related to its volume and the wettability'; equilibrium height h = 2 l_c sin(theta/2) (capillary puddle, de Gennes 2004); serum fringe only > 7-10 mL; drying = constant evaporation flux 403 mg/h for 4.4 g (~0.17 mm/h); 21 % solids; rim desiccation at 8.24 h; dry ~22 h.",
+    "spreadTauMin": 9, "_spreadTauMin": "-> 90 % of the equilibrium area at ~17 min, 97 % at 30 min",
+    "maxThicknessK": 3, "evapMmPerH": 0.17, "solidsFraction": 0.21, "clotOnsetMin": 10, "serumMinMl": 10,
+    "minPoolMl": 0.5, "mergeCm": 28, "maxPools": 48
+  },
+
+  "ageing": {
+    "tempC": 22, "humidity": 0.5,
+    "kf37PerDay": 37.5, "kfM20PerDay": 6.3, "ks37PerDay": 0.36, "ksM20PerDay": 0.02, "p37": 0.39, "pM20": 0.22,
+    "_doc": "Bremmer et al. 2011 biphasic HbO2 = P e^-kf t + (1-P) e^-ks t, rates log-linear in T: at 22 C ~10 % converts in a 20-min session, 30 % in 2 h, 45 % in a day -> blood stays red through a play session. HbO2 -> albedo by eye (no RGB chart in the literature).",
+    "freshColor": [0.30, 0.012, 0.010], "oxidisedColor": [0.11, 0.035, 0.022], "dryColor": [0.06, 0.012, 0.008]
+  },
+
+  "masks": {
+    "_doc": "Per character: WoundMask + BloodMask render targets (RGBA8) allocated on the first hit; splat capsules through a bind-pose (reference pose) position map baked from the mesh (seam-free: the position map is continuous across UV shells and dilated into the gutters); sub-rectangle draws batched per frame. CHANNELS - WoundMask: R wound depth (0 skin .. 1 deep channel), G bruise / abrasion ring, B fresh blood at the wound, A burn / stippling stored as TRANSMITTANCE (render targets cleared to A = 1; stipple = 1 - A, because canvas AlphaComposite blending is the only mode that adds RGB and writes A). BloodMask: R wet blood film / soak, G spatter dots, B clotted (old) blood, A reserved. Clothing: WoundMask R = hole (masked), G = torn / scorched fringe; BloodMask R = soak (wicks over time).",
+    "atlasByMaterial": {"M_BRH_Skin": "skin", "M_BRH_Cloth": "cloth", "M_BRH_Cap": "none", "M_BRH_Hair": "none", "M_BRH_Brow": "none", "M_BRH_Eye": "none",
+                        "M_BRH_Mouth": "none", "M_BRB_TestSkin": "skin",
+                        "_doc": "base material name keyword -> UV0 atlas the slot paints into (HUMANASSET: one skin atlas + one clothing atlas per character shared by all sections; none = no masks)"},
+    "bodyRes": 1024, "clothRes": 512, "posMapRes": 1024, "dilateTexels": 6,
+    "entry": {"holeMmMin": 5, "holeMmMax": 8, "abrasionK": 1.6, "bruiseK": 3.5, "bloodK": 4.0, "_doc": "entries 5-8 mm (deer-limb data, report)"},
+    "exit": {"holeMmPistol": 12, "holeMmRifle": 26, "_holeMmRifle": "16-23 mm rifle exits (report); W5: 26 = large ragged exits of high-energy rifle hits", "raggedK": 0.65, "bruiseK": 2.5, "bloodK": 5.0},
+    "stump": {"enabled": true, "searchCm": 15, "clothMaxGapCm": 3, "edgeK": 1.02, "raggedK": 0.25, "bruiseK": 2.0, "depth": 0.8, "filmK": 1.45, "filmLenK": 1.2, "film": 0.6, "soak": 0.8,
+              "_doc": "GORE sever (OnSever): splats around the cut at the severed joint, sized by the local limb radius r (nearest surface vertex of the part that stays on the body; a garment more than 1.5 r + clothMaxGapCm out does not reach the cut). Edge (WoundMask, exit-type splat: stellate tears around the limb axis): radius edgeK r with raggedK, contusion collar to bruiseK r, depth = exposed tissue; on clothing a ragged hole. Film (BloodMask): capsule from the cut filmLenK r back along the limb, radius filmK r, film on skin / soak on cloth. (design) after the forensic description of traumatic (blast / high-energy) amputation margins: irregular lacerated skin edges with marginal abrasion / contusion, skin tags, heavy fresh bleeding (DiMaio & DiMaio, Forensic Pathology 2nd ed., 2001, ch. 'Blunt trauma' / 'Explosive injuries'); sizes are design values checked on screenshots.",
+              "_searchCm": "also the start radius of a stump opening's rivulet walk (the opening sits at the joint centre, inside the limb)"},
+    "clothHoleK": 1.2, "stippleMaxCm": 60, "_stipple": "powder stippling only for close shots (< ~60 cm pistol, design)",
+    "rivuletWidthCm": 0.5, "maxSplatsPerFrame": 24,
+    "testSkinFallback": true, "forceTestMaterials": false, "_forceTestMaterials": "tests only: draw every atlas slot with M_BRB_TestSkin / M_BRB_TestCloth", "_testSkinFallback": "material slots without a WoundMask parameter (template mannequin) get /Game/BRHuman/Blood/M_BRB_TestSkinV2"
+  },
+
+  "plugs": {"enabled": true, "entryMesh": "/Game/BRHuman/Blood/SM_BRB_PlugEntry", "exitMesh": "/Game/BRHuman/Blood/SM_BRB_PlugExit",
+            "material": "/Game/BRHuman/Blood/M_BRB_WoundPlugV2", "depthCm": 2.5, "max": 24,
+            "_doc": "pre-authored entry tubes / everted exit craters attached to the hit bone (report 'Wound plugs'); the skin mask is cut slightly wider than the rim"},
+
+  "render": {"dropMaterial": "/Game/BRHuman/Blood/M_BRB_DropV3", "stainMaterial": "/Game/BRHuman/Blood/M_BRB_StainV3", "poolMaterial": "/Game/BRHuman/Blood/M_BRB_PoolV3",
+             "zoneMaterial": "/Game/BRHuman/Blood/M_BRB_ZoneV2", "dotMaterial": "/Game/BRHuman/Blood/M_BRB_Dot", "splatMaterial": "/Game/BRHuman/Blood/M_BRB_SplatV3",
+             "testSkin": "/Game/BRHuman/Blood/M_BRB_TestSkinV2", "testCloth": "/Game/BRHuman/Blood/M_BRB_TestClothV2",
+             "plugMaterial": "/Game/BRHuman/Blood/M_BRB_WoundPlugV2", "dropMesh": "/Game/BRHuman/Blood/SM_BRB_Drop.SM_BRB_Drop", "mpc": "/Game/BRHuman/Blood/MPC_BRB"}
+}

@@ -1,0 +1,322 @@
+{
+ "SM_BRV_chip_0": {
+  "family": "chip",
+  "tris": 32,
+  "extent": [
+   10.0,
+   7.799,
+   3.031
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_1": {
+  "family": "chip",
+  "tris": 36,
+  "extent": [
+   10.0,
+   7.721,
+   4.022
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_2": {
+  "family": "chip",
+  "tris": 36,
+  "extent": [
+   10.0,
+   8.709,
+   5.025
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_3": {
+  "family": "chip",
+  "tris": 36,
+  "extent": [
+   10.0,
+   6.766,
+   5.647
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_4": {
+  "family": "chip",
+  "tris": 28,
+  "extent": [
+   10.0,
+   8.626,
+   4.279
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_5": {
+  "family": "chip",
+  "tris": 36,
+  "extent": [
+   10.0,
+   6.973,
+   5.552
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_6": {
+  "family": "chip",
+  "tris": 48,
+  "extent": [
+   10.0,
+   7.481,
+   5.305
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_chip_7": {
+  "family": "chip",
+  "tris": 48,
+  "extent": [
+   10.0,
+   8.89,
+   4.362
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_splinter_0": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   1.06,
+   1.025
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_splinter_1": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   0.953,
+   1.024
+  ],
+  "flatAxis": 1
+ },
+ "SM_BRV_splinter_2": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   1.46,
+   1.349
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_splinter_3": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   1.316,
+   0.77
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_splinter_4": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   0.847,
+   1.002
+  ],
+  "flatAxis": 1
+ },
+ "SM_BRV_splinter_5": {
+  "family": "splinter",
+  "tris": 60,
+  "extent": [
+   10.0,
+   1.067,
+   0.607
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_0": {
+  "family": "shard",
+  "tris": 16,
+  "extent": [
+   4.586,
+   10.0,
+   0.429
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_1": {
+  "family": "shard",
+  "tris": 12,
+  "extent": [
+   6.46,
+   10.0,
+   0.508
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_2": {
+  "family": "shard",
+  "tris": 12,
+  "extent": [
+   9.566,
+   10.0,
+   0.708
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_3": {
+  "family": "shard",
+  "tris": 12,
+  "extent": [
+   5.292,
+   10.0,
+   0.513
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_4": {
+  "family": "shard",
+  "tris": 12,
+  "extent": [
+   8.826,
+   10.0,
+   0.802
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_shard_5": {
+  "family": "shard",
+  "tris": 16,
+  "extent": [
+   10.0,
+   6.882,
+   0.418
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_flake_0": {
+  "family": "flake",
+  "tris": 56,
+  "extent": [
+   10.0,
+   6.654,
+   2.072
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_flake_1": {
+  "family": "flake",
+  "tris": 48,
+  "extent": [
+   10.0,
+   7.473,
+   1.661
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_flake_2": {
+  "family": "flake",
+  "tris": 64,
+  "extent": [
+   10.0,
+   5.381,
+   1.452
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_flake_3": {
+  "family": "flake",
+  "tris": 56,
+  "extent": [
+   10.0,
+   6.128,
+   1.673
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_flake_4": {
+  "family": "flake",
+  "tris": 64,
+  "extent": [
+   10.0,
+   6.605,
+   2.298
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_clod_0": {
+  "family": "clod",
+  "tris": 80,
+  "extent": [
+   10.0,
+   7.098,
+   7.249
+  ],
+  "flatAxis": 1
+ },
+ "SM_BRV_clod_1": {
+  "family": "clod",
+  "tris": 80,
+  "extent": [
+   10.0,
+   7.568,
+   7.573
+  ],
+  "flatAxis": 1
+ },
+ "SM_BRV_clod_2": {
+  "family": "clod",
+  "tris": 80,
+  "extent": [
+   10.0,
+   7.412,
+   6.971
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_clod_3": {
+  "family": "clod",
+  "tris": 80,
+  "extent": [
+   10.0,
+   8.109,
+   5.917
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_sliver_0": {
+  "family": "sliver",
+  "tris": 64,
+  "extent": [
+   10.0,
+   2.227,
+   4.731
+  ],
+  "flatAxis": 1
+ },
+ "SM_BRV_sliver_1": {
+  "family": "sliver",
+  "tris": 64,
+  "extent": [
+   10.0,
+   3.41,
+   3.106
+  ],
+  "flatAxis": 2
+ },
+ "SM_BRV_sliver_2": {
+  "family": "sliver",
+  "tris": 64,
+  "extent": [
+   10.0,
+   2.302,
+   3.626
+  ],
+  "flatAxis": 1
+ }
+}

@@ -1,0 +1,140 @@
+time,agent,tag,n_shots,score_mean,edge_density,local_contrast,hf_ratio,lap_var,gap_edge_density,gap_local_contrast,gap_hf_ratio,gap_lap_var,decision,change
+2026-11-23 18:06,CLUTTER,_i00,10,0.2588,0.3466,0.0822,0.0582,20.1732,+0.016,-0.008,-0.078,+0.007,base,baseline (no clutter level)
+2026-11-23 18:08,hc_grade,base0,baseline (round-2 look as saved) [base0],0.3883,0.4875,0.4027,0.1511,0.2274,0.1958,0.4929,0.6083,0.5410
+2026-11-23 18:16,hc_grade,it01_base,it01 lift darks: toe/LE/skylight/gamma [it01_base],0.3509,0.4870,0.4017,0.1506,0.2270,0.1953,0.2075,0.5991,0.5393
+2026-11-23 18:16,hc_grade,it01_toe30,it01 lift darks: toe/LE/skylight/gamma [it01_toe30],0.1916,0.2178,0.2020,0.1699,0.1011,0.0586,0.1654,0.2615,0.3567
+2026-11-23 18:16,hc_grade,it01_le30,it01 lift darks: toe/LE/skylight/gamma [it01_le30],0.3118,0.4052,0.3652,0.1526,0.2125,0.1190,0.1896,0.5660,0.4847
+2026-11-23 18:17,hc_grade,it01_sky14,it01 lift darks: toe/LE/skylight/gamma [it01_sky14],0.3443,0.4690,0.4062,0.1800,0.2113,0.1807,0.2107,0.5658,0.5310
+2026-11-23 18:17,hc_grade,it01_gamma,it01 lift darks: toe/LE/skylight/gamma [it01_gamma],0.2592,0.2958,0.2443,0.2322,0.2002,0.0969,0.2193,0.3965,0.3880
+2026-11-23 18:27,hc_grade,it02_toe20,it02 toe20 / gamma shadows / LUT identity tests [it02_toe20],0.1497,0.1053,0.1200,0.2058,0.1054,0.0874,0.1867,0.1529,0.2344
+2026-11-23 18:27,hc_grade,it02_toe30g,it02 toe20 / gamma shadows / LUT identity tests [it02_toe30g],0.1598,0.0946,0.1205,0.2374,0.1378,0.0892,0.2249,0.1743,0.1993
+2026-11-23 18:27,hc_grade,it02_lutid,it02 toe20 / gamma shadows / LUT identity tests [it02_lutid],0.1589,0.0926,0.1175,0.2375,0.1425,0.0920,0.2257,0.1628,0.2006
+2026-11-23 18:28,hc_grade,it02_lutidS,it02 toe20 / gamma shadows / LUT identity tests [it02_lutidS],0.1604,0.0998,0.0978,0.2387,0.1493,0.0920,0.2193,0.1808,0.2051
+2026-11-23 18:28,VIEWMODEL,vm00_base,4,0.5320,0.1619,0.0796,0.0297,3.0025,-0.070,+0.000,-0.218,-0.215,base,"baseline: legacy hip framing, in-game vm suite (dawn/golden) | vm-crop dist 0.711"
+2026-11-23 18:28,VIEWMODEL,vm01_f1,1,0.4224,0.2646,0.0778,0.0309,8.9122,+0.000,+0.000,-0.211,+0.000,explore,"framing sweep 1 (ar15 7 variants, offscreen): closer + yawed; best a | vm-crop dist 0.611"
+2026-11-23 18:28,VIEWMODEL,vm02_f2,1,0.3850,0.2798,0.0783,0.0362,8.9651,+0.000,+0.000,-0.178,+0.000,keep,"framing sweep 2: g = eye anchor (0.11,-0.095,-0.08) rot (4,10,-4) | vm-crop dist 0.710"
+2026-11-23 18:28,VIEWMODEL,vm03_f3,1,0.4319,0.2532,0.0775,0.0300,8.5114,+0.000,+0.000,-0.216,+0.000,keep,"support hand rolled -40 deg about the bore (CoD wrap, back of glove toward the eye) | vm-crop dist 0.525"
+2026-11-23 18:28,hc_grade,it02_luttest1,it02 toe20 / gamma shadows / LUT identity tests [it02_luttest1],0.1295,0.0702,0.0671,0.2713,0.0886,0.1327,0.2230,0.0291,0.1539
+2026-11-23 18:28,VIEWMODEL,vm04_f4,4,0.4314,0.2569,0.0836,0.0307,8.7863,+0.000,+0.000,-0.212,+0.000,keep,"per-gun CoD framing table (ar15 a2 fov44 suproll -45; m700, m82, p17) baked into BRWeaponTypes | vm-crop dist 0.521"
+2026-11-23 18:37,CLUTTER,_i01,10,0.2598,0.3466,0.0823,0.0582,20.1674,+0.016,-0.007,-0.078,+0.006,fix,"firing_line+hip v1: 1139 inst (brass fans 1044, litter, sandbags). brass stood upright on bench (roll bug), colonly meshes picked [control(off) score 0.2572]"
+2026-11-23 18:40,hc_grade,it03_sat85,it03 sat / sky lum / LE detail / sharpen [it03_sat85],0.1220,0.1108,0.0613,0.2041,0.0339,0.0981,0.1709,0.0786,0.2184
+2026-11-23 18:40,hc_grade,it03_sat75,it03 sat / sky lum / LE detail / sharpen [it03_sat75],0.1184,0.1173,0.0537,0.2080,0.0315,0.1019,0.1690,0.0460,0.2197
+2026-11-23 18:40,hc_grade,it03_skylum,it03 sat / sky lum / LE detail / sharpen [it03_skylum],0.2067,0.0922,0.1076,0.2969,0.2637,0.1091,0.2592,0.2912,0.2337
+2026-11-23 18:41,hc_grade,it03_led16,it03 sat / sky lum / LE detail / sharpen [it03_led16],0.1436,0.1508,0.0957,0.1579,0.0797,0.0518,0.1349,0.1954,0.2827
+2026-11-23 18:41,hc_grade,it03_sharp8,it03 sat / sky lum / LE detail / sharpen [it03_sharp8],0.1501,0.1004,0.1097,0.1926,0.1320,0.0717,0.1680,0.1895,0.2372
+2026-11-23 18:50,CLUTTER,_i02,10,0.2624,0.3475,0.0826,0.0579,20.3529,+0.016,-0.007,-0.079,+0.008,keep,"firing_line+hip v2: brass lies flat (bench + slab fans), colonly fix; bench-top kit; ammo box too dominant at the left bench edge [control(off) score 0.2567]"
+2026-11-23 18:56,hc_grade,it04_ref,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_ref],0.1178,0.1144,0.0502,0.2059,0.0334,0.1056,0.1706,0.0394,0.2225
+2026-11-23 18:56,hc_grade,it04_mie3,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_mie3],0.1215,0.1186,0.0568,0.2173,0.0457,0.1104,0.1727,0.0386,0.2117
+2026-11-23 18:56,hc_grade,it04_mie3w,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_mie3w],0.1228,0.1177,0.0654,0.2195,0.0488,0.1053,0.1775,0.0382,0.2101
+2026-11-23 18:56,hc_grade,it04_fogw,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_fogw],0.1240,0.1217,0.0861,0.2123,0.0346,0.1043,0.1711,0.0479,0.2138
+2026-11-23 18:57,hc_grade,it04_combo,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_combo],0.1288,0.1146,0.1143,0.2215,0.0502,0.1019,0.1717,0.0442,0.2119
+2026-11-23 18:57,hc_grade,it04_gamut0,it04 haze: mie x3 / warm mie / warm fog / gamut [it04_gamut0],0.1232,0.1048,0.1054,0.2073,0.0322,0.1022,0.1625,0.0523,0.2192
+2026-11-23 19:06,VIEWMODEL,vm05_h1,2,0.4135,0.2486,0.0780,0.0300,8.0770,+0.000,+0.000,-0.216,+0.000,keep,"hero arms fp_arms_hero (padded glove, hard knuckle, mid pads, quilted suede back) 4k + ar15 kit (light, PEQ, AFG), offscreen | vm-crop dist 0.491"
+2026-11-23 19:06,VIEWMODEL,vm06_s1,1,0.4055,0.2668,0.0816,0.0322,8.7641,+0.000,+0.000,-0.202,+0.000,explore,support roll sweep -45..-110 / fwd: black cuff dominates; keep -45 | vm-crop dist 0.614
+2026-11-23 19:06,VIEWMODEL,vm07_s3,1,0.4053,0.2686,0.0821,0.0325,8.7419,+0.000,+0.000,-0.201,+0.000,keep,glove cuff recoloured coyote + CoD striped elastic wrist strap (bake) | vm-crop dist 0.615
+2026-11-23 19:06,VIEWMODEL,vm08_r1,4,0.5364,0.1607,0.0821,0.0299,2.9827,-0.075,+0.000,-0.216,-0.216,keep,in-game vm suite: hero arms + framing + kit | vm-crop dist 0.708
+2026-11-23 19:06,VIEWMODEL,vm09_p1,1,0.1814,0.3103,0.1330,0.0859,12.2639,+0.000,+0.000,+0.000,+0.000,keep,"ar15 framing l1: eye anchor 2 cm left / 1.2 cm up (gun more central, like CoD) | vm-crop dist 0.842"
+2026-11-23 19:06,VIEWMODEL,vm10_LA,4,0.5427,0.1716,0.0847,0.0305,3.4690,-0.032,+0.000,-0.213,-0.192,revert,"lighting A: Ambient 0.4 Fill 0.5 Rim 1.6 (brighter rim, worse) | vm-crop dist 0.693"
+2026-11-23 19:06,VIEWMODEL,vm11_LB,4,0.5378,0.1636,0.0831,0.0300,3.1130,-0.064,+0.000,-0.216,-0.210,keep,"lighting B: Ambient 0.6 Fill 0.75 Rim 1.3 -> darker matte gun, defaults changed | vm-crop dist 0.682"
+2026-11-23 19:07,CLUTTER,_i03,10,0.2654,0.3420,0.0828,0.0580,20.1001,+0.012,-0.006,-0.081,+0.009,revert-partial,"+targets(chips/splinters/props, backstop pallets+tyre+tarp) +berms(rubble/wood) +paths(decals) +lawn(patches/stones/moles): 1625 inst, 190 decals. Big props (pallet/frame) add dark shadows + smooth areas -> hf/edge down; path decals too dark/smooth [control(off) score 0.2556]"
+2026-11-23 19:08,hc_grade,it05_con115,it05 contrast / slope / LE detail [it05_con115],0.1484,0.2253,0.1312,0.1454,0.0000,0.0719,0.1160,0.1491,0.3481
+2026-11-23 19:08,hc_grade,it05_con130,it05 contrast / slope / LE detail [it05_con130],0.1860,0.3191,0.2064,0.0963,0.0214,0.0628,0.0754,0.2656,0.4408
+2026-11-23 19:08,hc_grade,it05_slope11,it05 contrast / slope / LE detail [it05_slope11],0.1388,0.1979,0.1024,0.1718,0.0088,0.0759,0.1381,0.1129,0.3021
+2026-11-23 19:08,hc_grade,it05_con115led16,it05 contrast / slope / LE detail [it05_con115led16],0.1616,0.2742,0.1924,0.1064,0.0011,0.0454,0.0763,0.2060,0.3912
+2026-11-23 19:08,hc_grade,it05_led20,it05 contrast / slope / LE detail [it05_led20],0.1290,0.2141,0.1827,0.1032,0.0000,0.0278,0.0704,0.1304,0.3035
+2026-11-23 19:18,hc_grade,it06_led20toe10,it06 LE detail 2 + dark lift; overcast WB [it06_led20toe10],0.0897,0.1056,0.0682,0.1438,0.0038,0.0558,0.1114,0.0424,0.1864
+2026-11-23 19:18,hc_grade,it06_led20les35,it06 LE detail 2 + dark lift; overcast WB [it06_led20les35],0.1095,0.1604,0.1158,0.1115,0.0000,0.0354,0.0820,0.1063,0.2649
+2026-11-23 19:19,hc_grade,it06_led20gam,it06 LE detail 2 + dark lift; overcast WB [it06_led20gam],0.0820,0.0747,0.0436,0.1559,0.0070,0.0593,0.1251,0.0219,0.1684
+2026-11-23 19:19,hc_grade,it06_led17toe15,it06 LE detail 2 + dark lift; overcast WB [it06_led17toe15],0.1138,0.0654,0.0665,0.2332,0.0541,0.1231,0.1871,0.0022,0.1788
+2026-11-23 19:19,VIEWMODEL,vm12_r2,4,0.5071,0.1485,0.0803,0.0354,2.7463,-0.124,+0.000,-0.182,-0.228,keep,in-game: ar15 framing l1 + lighting B defaults + reload push-out 7cm + sprint pose v1 | vm-crop dist 0.637
+2026-11-23 19:19,VIEWMODEL,vm13_LC,4,0.5192,0.1488,0.0802,0.0352,2.6922,-0.123,+0.000,-0.184,-0.230,keep,lighting C: Ambient 0.45 Fill 0.6 Rim 1.2 (crop dist -0.03 vs B) | vm-crop dist 0.613
+2026-11-23 19:19,VIEWMODEL,vm14_b1,1,0.4353,0.2524,0.0888,0.0296,8.5771,+0.000,+0.000,-0.218,+0.000,keep,m82 support hand forward 60 cm / up 5 cm on the fore-end (hands now in view); per-gun push-out | vm-crop dist 0.551
+2026-11-23 19:19,hc_grade,it06_ovwt,it06 LE detail 2 + dark lift; overcast WB [it06_ovwt],0.1429,0.0883,0.1286,0.2748,0.0830,0.1522,0.2306,0.0147,0.1711
+2026-11-23 19:19,VIEWMODEL,vm15_r3,4,0.5299,0.1346,0.0787,0.0326,2.4058,-0.179,+0.000,-0.200,-0.245,keep,"in-game: sprint pose v2 (gun + hands stay in view), m82 hands, lighting C via cmd | vm-crop dist 0.568"
+2026-11-23 19:28,VIEWMODEL,vm16_g2,1,0.1525,0.3062,0.1278,0.0744,11.0108,+0.000,+0.000,+0.000,+0.000,keep,glove MI: NormalScale 1.8 / Macro 0.35 / Cavity 0.55 (suede nap + seams read); roll sweep keep -45 | vm-crop dist 0.824
+2026-11-23 19:28,VIEWMODEL,vm17_g3,1,0.2345,0.3168,0.1385,0.0905,13.0905,+0.000,+0.000,+0.000,+0.000,keep,"ar15 left shoulder (-0.14,-0.06,+0.05): forearm from the left, glove back toward the eye | vm-crop dist 0.850"
+2026-11-23 19:28,VIEWMODEL,vm18_r4,4,0.5398,0.1229,0.0781,0.0302,1.9892,-0.226,+0.000,-0.215,-0.265,keep,in-game: lighting C baked (Ambient .45 Fill .6 Rim 1.2) + shoulder; crop dist best so far | vm-crop dist 0.528
+2026-11-23 19:30,hc_grade,it07_ref,it07 shadow tint: gain_shadows / sky light colour / WB [it07_ref],0.0798,0.0725,0.0350,0.1545,0.0067,0.0646,0.1221,0.0176,0.1651
+2026-11-23 19:30,hc_grade,it07_gsneu,it07 shadow tint: gain_shadows / sky light colour / WB [it07_gsneu],0.0748,0.0543,0.0353,0.1496,0.0074,0.0415,0.1205,0.0230,0.1671
+2026-11-23 19:30,hc_grade,it07_gswarm,it07 shadow tint: gain_shadows / sky light colour / WB [it07_gswarm],0.0760,0.0480,0.0415,0.1530,0.0180,0.0373,0.1238,0.0312,0.1553
+2026-11-23 19:30,hc_grade,it07_skycol,it07 shadow tint: gain_shadows / sky light colour / WB [it07_skycol],0.0806,0.0634,0.0490,0.1593,0.0174,0.0441,0.1244,0.0292,0.1583
+2026-11-23 19:31,hc_grade,it07_gswarm_ov,it07 shadow tint: gain_shadows / sky light colour / WB [it07_gswarm_ov],0.0807,0.0504,0.0686,0.1518,0.0268,0.0368,0.1164,0.0511,0.1437
+2026-11-23 19:31,hc_grade,it07_wt500,it07 shadow tint: gain_shadows / sky light colour / WB [it07_wt500],0.0767,0.0532,0.0517,0.1483,0.0077,0.0375,0.1123,0.0421,0.1609
+2026-11-23 19:40,CLUTTER,_i04,10,0.2641,0.3333,0.0818,0.0575,19.5518,+0.000,-0.005,-0.085,+0.000,revert-partial,"+ground_decals (apron scuffs/cracked, lanes, burns, fans, leaves) + weathered pallets + smaller splinters, more chips: dirt decals over the gravel apron smear out the gravel detail (edge -0.016) [control(off) score 0.2577]"
+2026-11-23 19:41,VIEWMODEL,vm19_k2,2,0.4461,0.2488,0.0817,0.0290,8.5215,+0.000,+0.000,-0.222,+0.000,keep,kit light moved to the left rail (visible in the hip view); reload push-out sweep 12/20/26 cm -> 20 for ar15 | vm-crop dist 0.621
+2026-11-23 19:41,VIEWMODEL,vm20_r5,4,0.5490,0.1228,0.0779,0.0301,2.0485,-0.226,+0.000,-0.215,-0.262,keep,in-game final candidate: all round-4 changes | vm-crop dist 0.511
+2026-11-23 19:45,hc_grade,it08_ref,it08 S-curve w/ lifted floor; sharpen [it08_ref],0.0702,0.0531,0.0352,0.1475,0.0081,0.0462,0.1212,0.0212,0.1290
+2026-11-23 19:45,hc_grade,it08_c110g120,it08 S-curve w/ lifted floor; sharpen [it08_c110g120],0.0705,0.0503,0.0369,0.1511,0.0079,0.0418,0.1163,0.0346,0.1249
+2026-11-23 19:45,hc_grade,it08_c110g125t15,it08 S-curve w/ lifted floor; sharpen [it08_c110g125t15],0.0840,0.0221,0.0170,0.2052,0.0354,0.0828,0.1663,0.0113,0.1321
+2026-11-23 19:45,hc_grade,it08_sharp10,it08 S-curve w/ lifted floor; sharpen [it08_sharp10],0.0719,0.0632,0.0545,0.1434,0.0043,0.0397,0.1084,0.0347,0.1270
+2026-11-23 19:45,hc_grade,it08_c105,it08 S-curve w/ lifted floor; sharpen [it08_c105],0.0845,0.0966,0.1067,0.1320,0.0000,0.0300,0.0990,0.0658,0.1462
+2026-11-23 19:51,CLUTTER,_i05,10,0.2637,0.3398,0.0831,0.0586,19.8970,+0.008,-0.005,-0.081,+0.000,keep,"all 15 layers (2153 inst, 533 decals: +paper scraps, puddles, tyre tracks, yard/shed/fence props, wall rust/dirt/stencils/pits); apron decals removed (gravel back). backstop big props still darken [control(off) score 0.2577]"
+2026-11-23 19:55,hc_grade,it09_ref,it09 key/fill ratio + strong haze [it09_ref],0.0709,0.0584,0.0336,0.1472,0.0056,0.0460,0.1201,0.0188,0.1371
+2026-11-23 19:55,hc_grade,it09_sky75,it09 key/fill ratio + strong haze [it09_sky75],0.0669,0.0543,0.0488,0.1326,0.0000,0.0291,0.0975,0.0309,0.1418
+2026-11-23 19:55,hc_grade,it09_mie8,it09 key/fill ratio + strong haze [it09_mie8],0.0823,0.0683,0.0368,0.1748,0.0350,0.0806,0.1247,0.0198,0.1187
+2026-11-23 19:55,hc_grade,it09_fog3w,it09 key/fill ratio + strong haze [it09_fog3w],0.0791,0.0682,0.0564,0.1552,0.0085,0.0473,0.1201,0.0323,0.1448
+2026-11-23 19:55,hc_grade,it09_all,it09 key/fill ratio + strong haze [it09_all],0.0741,0.0686,0.0610,0.1523,0.0152,0.0511,0.0994,0.0230,0.1219
+2026-11-23 20:01,CLUTTER,_i06,10,0.2670,0.3364,0.0831,0.0581,19.5798,+0.006,-0.005,-0.083,+0.000,revert,"density 2.0 (4529 inst, 857 decals): more debris + more decal patches; lawn decal patches read as blotches, ground darker/muddier [control(off) score 0.2567]"
+2026-11-23 20:05,hc_grade,it10_ref,it10 GI bounce in shade [it10_ref],0.0718,0.0644,0.0528,0.1507,0.0074,0.0434,0.1063,0.0161,0.1332
+2026-11-23 20:22,hc_grade,it10_ind13,it10 GI bounce in shade [it10_ind13],0.0736,0.0657,0.0534,0.1527,0.0115,0.0477,0.1028,0.0191,0.1356
+2026-11-23 20:23,hc_grade,it10_dcb16,it10 GI bounce in shade [it10_dcb16],0.0731,0.0571,0.0430,0.1561,0.0198,0.0509,0.1050,0.0155,0.1376
+2026-11-23 20:23,hc_grade,it10_leak12,it10 GI bounce in shade [it10_leak12],0.0741,0.0533,0.0399,0.1591,0.0215,0.0605,0.1050,0.0131,0.1403
+2026-11-23 20:30,hc_grade,it11_ref,it11 overcast colour / contact shadows / grain / LE detail 2.4 [it11_ref],0.0718,0.0648,0.0515,0.1507,0.0072,0.0434,0.1066,0.0174,0.1331
+2026-11-23 20:30,hc_grade,it11_ovfix,it11 overcast colour / contact shadows / grain / LE detail 2.4 [it11_ovfix],0.0698,0.0642,0.0539,0.1526,0.0113,0.0481,0.1028,0.0193,0.1059
+2026-11-23 20:30,hc_grade,it11_contact,it11 overcast colour / contact shadows / grain / LE detail 2.4 [it11_contact],0.0751,0.0661,0.0524,0.1559,0.0136,0.0500,0.1040,0.0209,0.1378
+2026-11-23 20:30,hc_grade,it11_grain12,it11 overcast colour / contact shadows / grain / LE detail 2.4 [it11_grain12],0.0763,0.0778,0.0488,0.1550,0.0157,0.0516,0.0987,0.0236,0.1392
+2026-11-23 20:30,hc_grade,it11_led24,it11 overcast colour / contact shadows / grain / LE detail 2.4 [it11_led24],0.0682,0.0959,0.0779,0.1091,0.0027,0.0147,0.0579,0.0319,0.1554
+2026-11-23 20:35,CLUTTER,_i07,10,0.2687,0.3389,0.0829,0.0585,19.7657,+0.007,-0.006,-0.082,+0.000,revert-partial,"dust tints on dark props, lighter decal cells (straw/dust/cracked), backstop pallets removed, +posts kit (sandbag stack/crates at post feet), +bench-top stains/brass: hip +0.039 (dark chunky sandbag stack in the foreground, dark wet stains on bench) [control(off) score 0.2575]"
+2026-11-23 20:42,CLUTTER,_i08,10,0.0779,0.3330,0.0851,0.0839,18.4790,+0.000,+0.000,-0.026,+0.000,keep,"light carton kit at the lane posts, subtler bench stains, +wear2 (eave drip lines, jersey barrier stencil/chips/grime). NOTE grade changed (mean 0.26 -> 0.08) [control(off) score 0.0801]"
+2026-11-23 20:45,hc_grade,it12_ref,it12 LE shadows / highlights / bloom [it12_ref],0.0671,0.0594,0.0501,0.1509,0.0084,0.0427,0.1081,0.0163,0.1013
+2026-11-23 20:46,hc_grade,it12_les80,it12 LE shadows / highlights / bloom [it12_les80],0.0669,0.0418,0.0374,0.1560,0.0188,0.0550,0.1092,0.0119,0.1052
+2026-11-23 20:46,hc_grade,it12_les60,it12 LE shadows / highlights / bloom [it12_les60],0.0688,0.0330,0.0303,0.1610,0.0288,0.0643,0.1155,0.0093,0.1082
+2026-11-23 20:46,hc_grade,it12_leh100,it12 LE shadows / highlights / bloom [it12_leh100],0.0669,0.0618,0.0446,0.1453,0.0159,0.0423,0.0896,0.0204,0.1152
+2026-11-23 20:46,hc_grade,it12_bloom6,it12 LE shadows / highlights / bloom [it12_bloom6],0.0694,0.0244,0.0636,0.1594,0.0284,0.0560,0.1092,0.0039,0.1104
+2026-11-23 20:55,hc_grade,it13_ref,it13 sun softness / bloom 0.45 / dust shafts [it13_ref],0.0674,0.0576,0.0515,0.1514,0.0087,0.0429,0.1078,0.0177,0.1013
+2026-11-23 20:55,hc_grade,it13_srcang1,it13 sun softness / bloom 0.45 / dust shafts [it13_srcang1],0.0694,0.0584,0.0488,0.1546,0.0144,0.0493,0.1055,0.0192,0.1049
+2026-11-23 20:55,hc_grade,it13_bloom45,it13 sun softness / bloom 0.45 / dust shafts [it13_bloom45],0.0655,0.0404,0.0319,0.1588,0.0200,0.0535,0.1095,0.0028,0.1068
+2026-11-23 20:55,hc_grade,it13_volfog,it13 sun softness / bloom 0.45 / dust shafts [it13_volfog],0.0729,0.0635,0.0481,0.1565,0.0189,0.0517,0.1051,0.0218,0.1175
+2026-11-23 20:56,CLUTTER,_a08_xberm,6,,,,,,,,,,keep,ablation: hide berm-toe rubble/wood -> +0.0011 worse => KEEP berms
+2026-11-23 20:56,CLUTTER,_a08_xgdec,6,,,,,,,,,,revert-partial,"ablation: hide ground decals (lanes/burn/fans/tgt/apron/dust/drip) -> -0.0003 (berm_foot -0.007, backstop -0.004) => drop lanes+burn decals"
+2026-11-23 20:56,CLUTTER,_a08_xlawnpath,6,,,,,,,,,,keep,ablation: hide lawn patches+paths -> +0.0023 worse => KEEP
+2026-11-23 20:56,CLUTTER,_a08_xnear,6,,,,,,,,,,keep,"ablation: hide near-field (brass, bench kit, fl litter, hip, posts) -> +0.0004 (hip -0.006) => keep, trim hip"
+2026-11-23 20:56,CLUTTER,_a08_xpaperwet,6,,,,,,,,,,keep,ablation: hide paper scraps + puddles/stains -> +0.0017 worse => KEEP
+2026-11-23 20:56,CLUTTER,_a08_xtgt,6,,,,,,,,,,keep,ablation: hide target chips/splinters/props -> +0.0041 worse => KEEP (largest contributor)
+2026-11-23 20:56,CLUTTER,_a08_xyardshed,6,,,,,,,,,,keep,ablation: hide yard+shed+fence props/decals -> +0.0019 worse => KEEP
+2026-11-23 20:56,CLUTTER,_a08_off,6,,,,,,,,,,keep,ablation: hide ALL clutter -> +0.0040 worse => clutter net positive at the current grade
+2026-11-23 21:04,hc_grade,it14_ref,"it14 fine steps: saturation +-7%, gamma shadows +-0.06 [it14_ref]",0.0616,0.0407,0.0274,0.1541,0.0122,0.0462,0.1117,0.0000,0.1007
+2026-11-23 21:04,hc_grade,it14_sat_m,"it14 fine steps: saturation +-7%, gamma shadows +-0.06 [it14_sat_m]",0.0644,0.0435,0.0276,0.1567,0.0165,0.0511,0.1083,0.0006,0.1105
+2026-11-23 21:04,hc_grade,it14_sat_p,"it14 fine steps: saturation +-7%, gamma shadows +-0.06 [it14_sat_p]",0.0657,0.0363,0.0323,0.1586,0.0232,0.0522,0.1089,0.0134,0.1005
+2026-11-23 21:04,hc_grade,it14_gam_m,"it14 fine steps: saturation +-7%, gamma shadows +-0.06 [it14_gam_m]",0.0733,0.1084,0.0631,0.1287,0.0100,0.0359,0.0806,0.0455,0.1143
+2026-11-23 21:05,hc_grade,it14_gam_p,"it14 fine steps: saturation +-7%, gamma shadows +-0.06 [it14_gam_p]",0.0801,0.0253,0.0623,0.1899,0.0422,0.0761,0.1333,0.0038,0.1081
+2026-11-23 21:11,CLUTTER,_i09,10,0.0776,0.3344,0.0853,0.0839,18.5445,+0.002,+0.000,-0.025,+0.000,keep,"+bay (pistol bay brass fans at 3/5/10/15 m, clustered stones, pasters), lane+burn decals dropped (ablation): 2900 inst [control(off) score 0.0808]"
+2026-11-23 21:14,hc_grade,it15_ref,it15 fine steps LE detail 1.8-2.2 / toe 0.15 / CA off [it15_ref],0.0618,0.0393,0.0275,0.1539,0.0120,0.0502,0.1118,0.0000,0.0999
+2026-11-23 21:14,hc_grade,it15_led18,it15 fine steps LE detail 1.8-2.2 / toe 0.15 / CA off [it15_led18],0.0747,0.0358,0.0169,0.1884,0.0333,0.0811,0.1356,0.0005,0.1063
+2026-11-23 21:14,hc_grade,it15_led22,it15 fine steps LE detail 1.8-2.2 / toe 0.15 / CA off [it15_led22],0.0575,0.0466,0.0379,0.1324,0.0110,0.0314,0.0897,0.0045,0.1066
+2026-11-23 21:14,hc_grade,it15_toe15,it15 fine steps LE detail 1.8-2.2 / toe 0.15 / CA off [it15_toe15],0.0756,0.0320,0.0389,0.1812,0.0375,0.0782,0.1239,0.0000,0.1130
+2026-11-23 21:14,hc_grade,it15_ca0,it15 fine steps LE detail 1.8-2.2 / toe 0.15 / CA off [it15_ca0],0.0659,0.0428,0.0632,0.1342,0.0311,0.0425,0.0844,0.0049,0.1239
+2026-11-23 21:23,CLUTTER,_i10,10,0.0776,0.3356,0.0861,0.0837,18.7252,+0.002,+0.000,-0.024,+0.000,keep,"density 1.5 (4112 inst, 58 comps, 798 decals) [control(off) score 0.0812]"
+2026-11-23 21:28,hc_grade,it16_ref,"it16 exposure +-, shoulder, shadow saturation [it16_ref]",0.0529,0.0462,0.0359,0.1269,0.0044,0.0189,0.0897,0.0000,0.1008
+2026-11-23 21:28,hc_grade,it16_evm,"it16 exposure +-, shoulder, shadow saturation [it16_evm]",0.0700,0.0857,0.0587,0.1406,0.0120,0.0458,0.0888,0.0262,0.1023
+2026-11-23 21:28,hc_grade,it16_evp,"it16 exposure +-, shoulder, shadow saturation [it16_evp]",0.0527,0.0248,0.0251,0.1309,0.0199,0.0217,0.0867,0.0000,0.1124
+2026-11-23 21:28,hc_grade,it16_shoulder,"it16 exposure +-, shoulder, shadow saturation [it16_shoulder]",0.0590,0.0551,0.0370,0.1308,0.0090,0.0237,0.0810,0.0080,0.1272
+2026-11-23 21:28,hc_grade,it16_satsh,"it16 exposure +-, shoulder, shadow saturation [it16_satsh]",0.0601,0.0562,0.0642,0.1303,0.0051,0.0246,0.0824,0.0058,0.1121
+2026-11-23 21:35,CLUTTER,_i11,10,0.0766,0.3337,0.0858,0.0837,18.5787,+0.000,+0.000,-0.024,+0.000,keep,"berm rocks 0.7-1.6x (a 50 cm pink rock read wrong), lawn cans 25%->8%, sun-faded tarp tints (4134 inst / 777 decals): plateau [control(off) score 0.0798]"
+2026-11-23 21:36,hc_grade,it17_ref,it17 sky lum half-step / Mie anisotropy / warm highlights [it17_ref],0.0529,0.0446,0.0350,0.1273,0.0051,0.0190,0.0917,0.0000,0.1006
+2026-11-23 21:36,hc_grade,it17_skylum_half,it17 sky lum half-step / Mie anisotropy / warm highlights [it17_skylum_half],0.0496,0.0320,0.0358,0.1202,0.0172,0.0048,0.0804,0.0021,0.1043
+2026-11-23 21:36,hc_grade,it17_mieaniso,it17 sky lum half-step / Mie anisotropy / warm highlights [it17_mieaniso],0.0600,0.0563,0.0360,0.1361,0.0120,0.0261,0.1010,0.0041,0.1080
+2026-11-23 21:36,hc_grade,it17_ghwarm,it17 sky lum half-step / Mie anisotropy / warm highlights [it17_ghwarm],0.0561,0.0549,0.0289,0.1326,0.0087,0.0244,0.0852,0.0060,0.1083
+2026-11-23 21:44,hc_grade,it18_ref,it18 sky lum next step / noon sky / fog x0.67 [it18_ref],0.0531,0.0463,0.0350,0.1268,0.0053,0.0191,0.0918,0.0000,0.1009
+2026-11-23 21:44,hc_grade,it18_skylum_q,it18 sky lum next step / noon sky / fog x0.67 [it18_skylum_q],0.0618,0.0260,0.0341,0.1405,0.0435,0.0150,0.1012,0.0297,0.1044
+2026-11-23 21:44,hc_grade,it18_noonsky,it18 sky lum next step / noon sky / fog x0.67 [it18_noonsky],0.0562,0.0460,0.0333,0.1329,0.0114,0.0240,0.0907,0.0034,0.1080
+2026-11-23 21:45,hc_grade,it18_fog2,it18 sky lum next step / noon sky / fog x0.67 [it18_fog2],0.0572,0.0579,0.0352,0.1321,0.0099,0.0237,0.0841,0.0055,0.1092
+2026-11-23 21:47,CLUTTER,clt_after,"Range_Clutter full ([""firing_line"",""hip"",""targets"",""berms"",""paths"",""lawn"",""ground_decals"",""paper"",""bench"",""wet"",""tracks"",""yard"",""shed"",""fence"",""wall_decals"",""posts"",""wear2"",""bay""] {""density"":1.5}) (control = clt_empty, rendered right after; an earlier identical full run clt_full_run1 scored 0.053 = run-to-run noise ~0.005) [clt_after]",0.0481,0.0302,0.0343,0.1191,0.0184,0.0036,0.0789,0.0000,0.1007
+2026-11-23 21:53,hc_grade,it19_ref,it19 vignette / sharpen 0.6 / grain 0.03 [it19_ref],0.0483,0.0301,0.0352,0.1190,0.0179,0.0042,0.0794,0.0000,0.1008
+2026-11-23 21:54,hc_grade,it19_vig25,it19 vignette / sharpen 0.6 / grain 0.03 [it19_vig25],0.0487,0.0183,0.0202,0.1220,0.0226,0.0052,0.0860,0.0061,0.1095
+2026-11-23 21:54,hc_grade,it19_vig45,it19 vignette / sharpen 0.6 / grain 0.03 [it19_vig45],0.0575,0.0544,0.0546,0.1215,0.0146,0.0132,0.0761,0.0183,0.1072
+2026-11-23 21:54,hc_grade,it19_sharp6,it19 vignette / sharpen 0.6 / grain 0.03 [it19_sharp6],0.0519,0.0361,0.0354,0.1231,0.0189,0.0042,0.0814,0.0093,0.1068
+2026-11-23 21:54,hc_grade,it19_grain03,it19 vignette / sharpen 0.6 / grain 0.03 [it19_grain03],0.0590,0.0370,0.0595,0.1288,0.0248,0.0073,0.0862,0.0166,0.1116
+2026-11-23 21:56,CLUTTER,clt_empty,control: Range_Clutter EMPTY (same grade as clt_after) [clt_empty],0.0491,0.0332,0.0309,0.1192,0.0198,0.0088,0.0791,0.0000,0.1017
+2026-11-23 22:10,hc_grade,final,"FINAL: final look vs original (round-2) look, same content [final]",0.0485,0.0304,0.0364,0.1191,0.0180,0.0041,0.0792,0.0000,0.1007
+2026-11-23 22:11,hc_grade,before,"FINAL: final look vs original (round-2) look, same content [before]",0.3562,0.4809,0.4189,0.1478,0.2298,0.1893,0.2039,0.6287,0.5499

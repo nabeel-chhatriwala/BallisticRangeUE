@@ -1,0 +1,492 @@
+[
+ {
+  "name": "Dawn",
+  "hours": 6.9,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.7,
+   0.5,
+   1.0
+  ],
+  "sun_volumetric_scattering": 1.6,
+  "sun_shaft_bloom_scale": 0.2,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.04,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.3,
+   1.7,
+   2.8,
+   1.0
+  ],
+  "mie_scattering_scale": 0.01,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 2.6,
+  "fog_density": 0.0007,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.03,
+  "mist_height_falloff": 0.6,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 1.5,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.2,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -0.7,
+  "exposure_min_ev100": 9.0,
+  "exposure_max_ev100": 12.5,
+  "white_temp": 6200.0,
+  "saturation": 1.08,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.96,
+   1.0,
+   1.06,
+   1.0
+  ],
+  "gain_highlights": [
+   1.03,
+   1.0,
+   0.96,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.5,
+  "practicals": 1.0
+ },
+ {
+  "name": "Morning",
+  "hours": 8.5,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.86,
+   0.72,
+   1.0
+  ],
+  "sun_volumetric_scattering": 2.0,
+  "sun_shaft_bloom_scale": 0.2,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.61,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.15,
+   1.35,
+   1.9,
+   1.0
+  ],
+  "mie_scattering_scale": 0.008,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.00045,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.012,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.2,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -0.9,
+  "exposure_min_ev100": 10.5,
+  "exposure_max_ev100": 14.0,
+  "white_temp": 6400.0,
+  "saturation": 1.12,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.98,
+   1.0,
+   1.03,
+   1.0
+  ],
+  "gain_highlights": [
+   1.01,
+   1.0,
+   0.99,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.5,
+  "practicals": 0.0
+ },
+ {
+  "name": "Noon",
+  "hours": 12.5,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.95,
+   0.88,
+   1.0
+  ],
+  "sun_volumetric_scattering": 0.6,
+  "sun_shaft_bloom_scale": 0.05,
+  "sun_shaft_bloom_threshold": 6.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.8,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.0,
+   1.0,
+   1.1,
+   1.0
+  ],
+  "mie_scattering_scale": 0.004,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.00025,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.0,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.1,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -0.6,
+  "exposure_min_ev100": 11.5,
+  "exposure_max_ev100": 15.0,
+  "white_temp": 6500.0,
+  "saturation": 1.14,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.99,
+   1.0,
+   1.02,
+   1.0
+  ],
+  "gain_highlights": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.85,
+  "local_exposure_shadows": 0.45,
+  "practicals": 0.0
+ },
+ {
+  "name": "Afternoon",
+  "hours": 16.0,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.9,
+   0.78,
+   1.0
+  ],
+  "sun_volumetric_scattering": 2.0,
+  "sun_shaft_bloom_scale": 0.2,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.61,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.1,
+   1.25,
+   1.6,
+   1.0
+  ],
+  "mie_scattering_scale": 0.004,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.0003,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.0,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.05,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -0.8,
+  "exposure_min_ev100": 11.0,
+  "exposure_max_ev100": 14.5,
+  "white_temp": 6400.0,
+  "saturation": 1.12,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.98,
+   1.0,
+   1.03,
+   1.0
+  ],
+  "gain_highlights": [
+   1.02,
+   1.0,
+   0.98,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.5,
+  "practicals": 0.0
+ },
+ {
+  "name": "Golden hour",
+  "hours": 19.0,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.644,
+   0.402,
+   1.0
+  ],
+  "sun_volumetric_scattering": 2.0,
+  "sun_shaft_bloom_scale": 0.2,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.5,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.4,
+   1.95,
+   3.3,
+   1.0
+  ],
+  "mie_scattering_scale": 0.004,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.0003,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.0,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.2,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -1.1,
+  "exposure_min_ev100": 10.2,
+  "exposure_max_ev100": 13.5,
+  "white_temp": 6500.0,
+  "saturation": 1.08,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.97,
+   1.0,
+   1.04,
+   1.0
+  ],
+  "gain_highlights": [
+   1.03,
+   1.0,
+   0.97,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.5,
+  "practicals": 0.0
+ },
+ {
+  "name": "Sunset",
+  "hours": 19.5,
+  "overcast": 0.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   0.58,
+   0.33,
+   1.0
+  ],
+  "sun_volumetric_scattering": 1.8,
+  "sun_shaft_bloom_scale": 0.2,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 1.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 3.04,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.4,
+   1.95,
+   3.3,
+   1.0
+  ],
+  "mie_scattering_scale": 0.008,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.0004,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.0,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": -0.2,
+  "cloud_density": 0.008,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -1.1,
+  "exposure_min_ev100": 9.0,
+  "exposure_max_ev100": 12.5,
+  "white_temp": 6500.0,
+  "saturation": 1.08,
+  "contrast": 1.05,
+  "gain_shadows": [
+   0.97,
+   1.0,
+   1.04,
+   1.0
+  ],
+  "gain_highlights": [
+   1.03,
+   1.0,
+   0.97,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.5,
+  "practicals": 1.0
+ },
+ {
+  "name": "Overcast",
+  "hours": 12.5,
+  "overcast": 1.0,
+  "sun_lux": 100000.0,
+  "sun_color": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sun_volumetric_scattering": 0.3,
+  "sun_shaft_bloom_scale": 0.0,
+  "sun_shaft_bloom_threshold": 3.0,
+  "sun_disk_scale": 0.0,
+  "sun_source_angle": 0.5357,
+  "sky_light_intensity": 4.56,
+  "sky_light_color": [
+   0.753,
+   0.831,
+   1.0,
+   1.0
+  ],
+  "sky_luminance_factor": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "mie_scattering_scale": 0.012,
+  "mie_anisotropy": 0.8,
+  "aerial_perspective_scale": 1.3,
+  "fog_density": 0.0009,
+  "fog_height_falloff": 0.25,
+  "mist_density": 0.01,
+  "mist_height_falloff": 0.5,
+  "vol_fog_scattering_distribution": 0.75,
+  "vol_fog_extinction_scale": 3.0,
+  "vol_fog_albedo": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "cloud_coverage": 0.6,
+  "cloud_density": 0.016,
+  "cloud_sky_occlusion": 0.5,
+  "exposure_bias": -0.5,
+  "exposure_min_ev100": 9.5,
+  "exposure_max_ev100": 12.5,
+  "white_temp": 6700.0,
+  "saturation": 0.95,
+  "contrast": 1.0,
+  "gain_shadows": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "gain_highlights": [
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "bloom_intensity": 0.35,
+  "local_exposure_highlights": 0.9,
+  "local_exposure_shadows": 0.65,
+  "practicals": 1.0
+ }
+]

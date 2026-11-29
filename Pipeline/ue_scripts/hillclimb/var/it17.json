@@ -1,0 +1,6 @@
+[
+ {"tag": "it17_ref"},
+ {"tag": "it17_skylum_half", "tod_over": {"Golden hour": {"sky_luminance_factor": [1.3, 1.7, 2.6, 1.0]}}},
+ {"tag": "it17_mieaniso", "tod_over": {"*": {"mie_anisotropy": 0.88}}},
+ {"tag": "it17_ghwarm", "tod_over": {"*": {"gain_highlights": [1.05, 1.0, 0.94, 1.0]}}}
+]

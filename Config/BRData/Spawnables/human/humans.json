@@ -1,0 +1,54 @@
+{
+  "_doc": "LEAD (wave 4): one spawnable per generated human variant (fictional adults, Config/BRData/Human/variants.json). In game: br.Spawn human_m01 dist=10  (or ask the Shift+C chat: 'spawn a human target 15 m out'). LEAD 2026-11-28 19:30: m01/f01/f03/m04 use W5 LOOK's improved set (m01h...); m02/m03/f02 stay on the old set (LOOK's new hair looked worse there). Rollback: ~/backups/humans.json.1128-pre-h",
+  "spawnables": [
+    {
+      "id": "human_m01",
+      "extends": "human_test",
+      "shape": {
+        "variant": "m01h"
+      }
+    },
+    {
+      "id": "human_f01",
+      "extends": "human_test",
+      "shape": {
+        "variant": "f01h"
+      }
+    },
+    {
+      "id": "human_m02",
+      "extends": "human_test",
+      "shape": {
+        "variant": "m02"
+      }
+    },
+    {
+      "id": "human_f02",
+      "extends": "human_test",
+      "shape": {
+        "variant": "f02"
+      }
+    },
+    {
+      "id": "human_m03",
+      "extends": "human_test",
+      "shape": {
+        "variant": "m03"
+      }
+    },
+    {
+      "id": "human_f03",
+      "extends": "human_test",
+      "shape": {
+        "variant": "f03h"
+      }
+    },
+    {
+      "id": "human_m04",
+      "extends": "human_test",
+      "shape": {
+        "variant": "m04h"
+      }
+    }
+  ]
+}

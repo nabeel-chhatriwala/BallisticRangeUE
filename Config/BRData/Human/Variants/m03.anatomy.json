@@ -1,0 +1,5769 @@
+{
+ "_doc": "HUMANASSET generated anatomy (design geometry from adult proportions, scaled by stature; CC0). Ellipsoids {center, axes, radii} and capsules {a, b, radius} in UE bone-local reference-pose space (cm) of 'bone' (always a physics-body bone). Tissues: brain cord airway esophagus heart lung liver spleen kidney stomach bowel bladder artery vein bone. Overlaps: the inner / smaller structure wins (e.g. heart inside lung_l, vessels inside organs, brain inside skull).",
+ "variant": "m03",
+ "structures": [
+  {
+   "name": "brain",
+   "tissue": "brain",
+   "bone": "head",
+   "type": "ellipsoid",
+   "center": [
+    7.243,
+    1.159,
+    0.0
+   ],
+   "axes": [
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "radii": [
+    6.567,
+    8.016,
+    5.988
+   ]
+  },
+  {
+   "name": "skull",
+   "tissue": "bone",
+   "bone": "head",
+   "type": "ellipsoid",
+   "center": [
+    7.629,
+    1.159,
+    0.0
+   ],
+   "axes": [
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     -0.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "radii": [
+    7.34,
+    8.981,
+    6.953
+   ]
+  },
+  {
+   "name": "brainstem.0",
+   "tissue": "brain",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    4.346,
+    -0.5,
+    0.0
+   ],
+   "b": [
+    1.0,
+    -2.325,
+    0.0
+   ],
+   "radius": 1.159
+  },
+  {
+   "name": "spinal_cord.0",
+   "tissue": "cord",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    1.0,
+    -2.325,
+    0.0
+   ],
+   "b": [
+    -4.708,
+    -1.19,
+    -0.0
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.1",
+   "tissue": "cord",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -4.708,
+    -1.19,
+    -0.0
+   ],
+   "b": [
+    -9.416,
+    -4.057,
+    -0.0
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.2",
+   "tissue": "cord",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    11.378,
+    -0.542,
+    0.0
+   ],
+   "b": [
+    4.524,
+    -2.483,
+    0.001
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.3",
+   "tissue": "cord",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    4.524,
+    -2.483,
+    0.001
+   ],
+   "b": [
+    -1.541,
+    -2.056,
+    0.001
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.4",
+   "tissue": "cord",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    17.372,
+    -2.354,
+    0.001
+   ],
+   "b": [
+    11.482,
+    -2.108,
+    0.001
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.5",
+   "tissue": "cord",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.482,
+    -2.108,
+    0.001
+   ],
+   "b": [
+    5.634,
+    -1.386,
+    0.001
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.6",
+   "tissue": "cord",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    14.042,
+    0.485,
+    -0.0
+   ],
+   "b": [
+    8.105,
+    -0.006,
+    0.0
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.7",
+   "tissue": "cord",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.105,
+    -0.006,
+    0.0
+   ],
+   "b": [
+    2.226,
+    -0.738,
+    0.0
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "spinal_cord.8",
+   "tissue": "cord",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.226,
+    -0.738,
+    0.0
+   ],
+   "b": [
+    -2.006,
+    0.621,
+    -0.0
+   ],
+   "radius": 0.55
+  },
+  {
+   "name": "cauda_equina.0",
+   "tissue": "cord",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    5.164,
+    1.114,
+    -0.001
+   ],
+   "b": [
+    1.37,
+    1.497,
+    -0.001
+   ],
+   "radius": 0.4
+  },
+  {
+   "name": "cauda_equina.1",
+   "tissue": "cord",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    1.37,
+    1.497,
+    -0.001
+   ],
+   "b": [
+    -2.444,
+    1.088,
+    -0.001
+   ],
+   "radius": 0.4
+  },
+  {
+   "name": "cauda_equina.2",
+   "tissue": "cord",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    3.856,
+    0.293,
+    -0.0
+   ],
+   "b": [
+    -3.922,
+    13.379,
+    -0.006
+   ],
+   "radius": 0.4
+  },
+  {
+   "name": "cauda_equina.3",
+   "tissue": "cord",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -3.922,
+    13.379,
+    -0.006
+   ],
+   "b": [
+    -3.144,
+    -4.379,
+    0.002
+   ],
+   "radius": 0.4
+  },
+  {
+   "name": "vertebral_column.0",
+   "tissue": "bone",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    1.0,
+    -0.029,
+    0.0
+   ],
+   "b": [
+    -4.708,
+    0.676,
+    -0.0
+   ],
+   "radius": 0.773
+  },
+  {
+   "name": "vertebral_column.1",
+   "tissue": "bone",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -4.708,
+    0.676,
+    -0.0
+   ],
+   "b": [
+    -9.416,
+    -2.672,
+    -0.0
+   ],
+   "radius": 1.062
+  },
+  {
+   "name": "vertebral_column.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    11.817,
+    0.773,
+    -0.0
+   ],
+   "b": [
+    5.023,
+    -0.986,
+    0.0
+   ],
+   "radius": 1.352
+  },
+  {
+   "name": "vertebral_column.3",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    5.023,
+    -0.986,
+    0.0
+   ],
+   "b": [
+    -0.893,
+    -0.114,
+    0.0
+   ],
+   "radius": 1.352
+  },
+  {
+   "name": "vertebral_column.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    17.558,
+    -0.315,
+    0.0
+   ],
+   "b": [
+    11.699,
+    0.274,
+    -0.0
+   ],
+   "radius": 1.352
+  },
+  {
+   "name": "vertebral_column.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.699,
+    0.274,
+    -0.0
+   ],
+   "b": [
+    5.864,
+    1.132,
+    -0.001
+   ],
+   "radius": 1.352
+  },
+  {
+   "name": "vertebral_column.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    13.456,
+    2.944,
+    -0.001
+   ],
+   "b": [
+    7.543,
+    2.357,
+    -0.001
+   ],
+   "radius": 1.352
+  },
+  {
+   "name": "vertebral_column.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    7.543,
+    2.357,
+    -0.001
+   ],
+   "b": [
+    1.679,
+    1.559,
+    -0.001
+   ],
+   "radius": 1.642
+  },
+  {
+   "name": "vertebral_column.8",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    8.967,
+    1.077,
+    -0.001
+   ],
+   "b": [
+    5.222,
+    3.425,
+    -0.002
+   ],
+   "radius": 1.932
+  },
+  {
+   "name": "vertebral_column.9",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    5.222,
+    3.425,
+    -0.002
+   ],
+   "b": [
+    1.429,
+    3.832,
+    -0.002
+   ],
+   "radius": 1.932
+  },
+  {
+   "name": "vertebral_column.10",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    1.429,
+    3.832,
+    -0.002
+   ],
+   "b": [
+    -2.384,
+    3.482,
+    -0.002
+   ],
+   "radius": 1.932
+  },
+  {
+   "name": "vertebral_column.11",
+   "tissue": "bone",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    3.185,
+    2.592,
+    -0.001
+   ],
+   "b": [
+    -3.934,
+    13.418,
+    -0.006
+   ],
+   "radius": 1.932
+  },
+  {
+   "name": "vertebral_column.12",
+   "tissue": "bone",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -3.934,
+    13.418,
+    -0.006
+   ],
+   "b": [
+    -3.874,
+    -1.877,
+    0.001
+   ],
+   "radius": 1.932
+  },
+  {
+   "name": "trachea.0",
+   "tissue": "airway",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    0.55,
+    -0.0
+   ],
+   "b": [
+    -9.416,
+    1.863,
+    -0.0
+   ],
+   "radius": 0.869
+  },
+  {
+   "name": "trachea.1",
+   "tissue": "airway",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    13.251,
+    5.075,
+    -0.002
+   ],
+   "b": [
+    3.594,
+    4.821,
+    -0.002
+   ],
+   "radius": 0.869
+  },
+  {
+   "name": "trachea.2",
+   "tissue": "airway",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    3.594,
+    4.821,
+    -0.002
+   ],
+   "b": [
+    -2.292,
+    5.868,
+    -0.003
+   ],
+   "radius": 0.869
+  },
+  {
+   "name": "bronchus_l.0",
+   "tissue": "airway",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -2.292,
+    5.868,
+    -0.003
+   ],
+   "b": [
+    -4.888,
+    5.714,
+    -2.9
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "bronchus_r.0",
+   "tissue": "airway",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -2.292,
+    5.868,
+    -0.003
+   ],
+   "b": [
+    -4.888,
+    5.716,
+    2.895
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "esophagus.0",
+   "tissue": "esophagus",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    -0.609,
+    -0.0
+   ],
+   "b": [
+    -9.416,
+    0.704,
+    -0.0
+   ],
+   "radius": 0.676
+  },
+  {
+   "name": "esophagus.1",
+   "tissue": "esophagus",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    12.884,
+    3.975,
+    -0.002
+   ],
+   "b": [
+    3.228,
+    3.722,
+    -0.002
+   ],
+   "radius": 0.676
+  },
+  {
+   "name": "esophagus.2",
+   "tissue": "esophagus",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    20.693,
+    4.361,
+    -0.002
+   ],
+   "b": [
+    3.745,
+    5.218,
+    -0.502
+   ],
+   "radius": 0.676
+  },
+  {
+   "name": "esophagus.3",
+   "tissue": "esophagus",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    10.144,
+    6.14,
+    -0.503
+   ],
+   "b": [
+    6.256,
+    7.875,
+    -2.901
+   ],
+   "radius": 0.676
+  },
+  {
+   "name": "heart",
+   "tissue": "heart",
+   "bone": "spine_04",
+   "type": "ellipsoid",
+   "center": [
+    7.46,
+    8.729,
+    -3.046
+   ],
+   "axes": [
+    [
+     -0.59846,
+     0.54022,
+     -0.59161
+    ],
+    [
+     0.07037,
+     0.77105,
+     0.63288
+    ],
+    [
+     -0.79806,
+     -0.33712,
+     0.49945
+    ]
+   ],
+   "radii": [
+    5.988,
+    4.346,
+    3.863
+   ]
+  },
+  {
+   "name": "lung_l",
+   "tissue": "lung",
+   "bone": "spine_04",
+   "type": "ellipsoid",
+   "center": [
+    11.327,
+    4.614,
+    -9.813
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     -0.09092,
+     -0.99586,
+     0.00046
+    ],
+    [
+     0.99586,
+     -0.09092,
+     4e-05
+    ]
+   ],
+   "radii": [
+    6.213,
+    9.042,
+    11.468
+   ]
+  },
+  {
+   "name": "lung_r",
+   "tissue": "lung",
+   "bone": "spine_04",
+   "type": "ellipsoid",
+   "center": [
+    11.327,
+    4.623,
+    9.808
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     -0.09092,
+     -0.99586,
+     0.00046
+    ],
+    [
+     0.99586,
+     -0.09092,
+     4e-05
+    ]
+   ],
+   "radii": [
+    6.213,
+    9.042,
+    12.072
+   ]
+  },
+  {
+   "name": "liver",
+   "tissue": "liver",
+   "bone": "spine_03",
+   "type": "ellipsoid",
+   "center": [
+    3.817,
+    7.179,
+    5.083
+   ],
+   "axes": [
+    [
+     -0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     0.23158,
+     -0.97281,
+     0.00046
+    ],
+    [
+     0.97281,
+     0.23158,
+     -0.00011
+    ]
+   ],
+   "radii": [
+    8.031,
+    7.2,
+    6.76
+   ]
+  },
+  {
+   "name": "spleen",
+   "tissue": "spleen",
+   "bone": "spine_03",
+   "type": "ellipsoid",
+   "center": [
+    6.526,
+    3.089,
+    -8.032
+   ],
+   "axes": [
+    [
+     -0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     0.23158,
+     -0.97281,
+     0.00046
+    ],
+    [
+     0.97281,
+     0.23158,
+     -0.00011
+    ]
+   ],
+   "radii": [
+    2.409,
+    4.0,
+    5.312
+   ]
+  },
+  {
+   "name": "stomach",
+   "tissue": "stomach",
+   "bone": "spine_03",
+   "type": "ellipsoid",
+   "center": [
+    3.168,
+    9.898,
+    -4.02
+   ],
+   "axes": [
+    [
+     -0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     0.23158,
+     -0.97281,
+     0.00046
+    ],
+    [
+     0.97281,
+     0.23158,
+     -0.00011
+    ]
+   ],
+   "radii": [
+    4.016,
+    4.4,
+    4.829
+   ]
+  },
+  {
+   "name": "kidney_l",
+   "tissue": "kidney",
+   "bone": "spine_02",
+   "type": "ellipsoid",
+   "center": [
+    5.602,
+    1.727,
+    -4.675
+   ],
+   "axes": [
+    [
+     -0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     -0.02522,
+     -0.99968,
+     0.00046
+    ],
+    [
+     0.99968,
+     -0.02522,
+     1e-05
+    ]
+   ],
+   "radii": [
+    2.897,
+    2.414,
+    5.312
+   ]
+  },
+  {
+   "name": "kidney_r",
+   "tissue": "kidney",
+   "bone": "spine_02",
+   "type": "ellipsoid",
+   "center": [
+    4.103,
+    1.769,
+    4.674
+   ],
+   "axes": [
+    [
+     -0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     -0.02522,
+     -0.99968,
+     0.00046
+    ],
+    [
+     0.99968,
+     -0.02522,
+     1e-05
+    ]
+   ],
+   "radii": [
+    2.897,
+    2.414,
+    5.312
+   ]
+  },
+  {
+   "name": "bowel",
+   "tissue": "bowel",
+   "bone": "spine_01",
+   "type": "ellipsoid",
+   "center": [
+    -1.032,
+    6.488,
+    -0.003
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     0.28,
+     -0.96,
+     0.00044
+    ],
+    [
+     0.96,
+     0.28,
+     -0.00013
+    ]
+   ],
+   "radii": [
+    10.533,
+    6.404,
+    9.658
+   ]
+  },
+  {
+   "name": "bladder",
+   "tissue": "bladder",
+   "bone": "spine_01",
+   "type": "ellipsoid",
+   "center": [
+    -8.644,
+    5.423,
+    -0.002
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     0.28,
+     -0.96,
+     0.00044
+    ],
+    [
+     0.96,
+     0.28,
+     -0.00013
+    ]
+   ],
+   "radii": [
+    3.863,
+    3.38,
+    2.897
+   ]
+  },
+  {
+   "name": "sternum.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    22.384,
+    9.788,
+    -0.005
+   ],
+   "b": [
+    4.68,
+    15.46,
+    -0.007
+   ],
+   "radius": 1.062
+  },
+  {
+   "name": "rib01_l.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    8.229,
+    -3.359,
+    -1.27
+   ],
+   "b": [
+    8.073,
+    -2.803,
+    -4.693
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    8.073,
+    -2.803,
+    -4.693
+   ],
+   "b": [
+    7.992,
+    -1.736,
+    -7.586
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    7.992,
+    -1.736,
+    -7.586
+   ],
+   "b": [
+    7.983,
+    -0.275,
+    -9.622
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.3",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    6.746,
+    -2.205,
+    5.339
+   ],
+   "b": [
+    7.659,
+    -0.517,
+    4.993
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.4",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    7.659,
+    -0.517,
+    4.993
+   ],
+   "b": [
+    7.403,
+    1.149,
+    4.399
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.5",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    7.403,
+    1.149,
+    4.399
+   ],
+   "b": [
+    6.016,
+    2.603,
+    3.567
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.6",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    6.016,
+    2.603,
+    3.567
+   ],
+   "b": [
+    3.666,
+    3.683,
+    2.532
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_l.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    7.755,
+    6.223,
+    -6.497
+   ],
+   "b": [
+    7.399,
+    7.177,
+    -3.345
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    8.229,
+    -3.358,
+    1.273
+   ],
+   "b": [
+    8.073,
+    -2.799,
+    4.696
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    8.073,
+    -2.799,
+    4.696
+   ],
+   "b": [
+    7.992,
+    -1.729,
+    7.587
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    7.992,
+    -1.729,
+    7.587
+   ],
+   "b": [
+    7.983,
+    -0.266,
+    9.622
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.3",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -6.746,
+    2.205,
+    -5.339
+   ],
+   "b": [
+    -7.659,
+    0.517,
+    -4.993
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.4",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -7.659,
+    0.517,
+    -4.993
+   ],
+   "b": [
+    -7.403,
+    -1.149,
+    -4.398
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.5",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -7.403,
+    -1.149,
+    -4.398
+   ],
+   "b": [
+    -6.016,
+    -2.603,
+    -3.567
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.6",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -6.016,
+    -2.603,
+    -3.567
+   ],
+   "b": [
+    -3.666,
+    -3.683,
+    -2.531
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib01_r.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    7.755,
+    6.229,
+    6.491
+   ],
+   "b": [
+    7.399,
+    7.18,
+    3.338
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    5.209,
+    -2.834,
+    -1.759
+   ],
+   "b": [
+    5.035,
+    -2.276,
+    -6.497
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    5.035,
+    -2.276,
+    -6.497
+   ],
+   "b": [
+    4.933,
+    -1.208,
+    -10.501
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.2",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    8.193,
+    -3.969,
+    2.943
+   ],
+   "b": [
+    10.954,
+    -2.404,
+    2.947
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.3",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -5.794,
+    -1.955,
+    -0.568
+   ],
+   "b": [
+    -4.461,
+    -0.338,
+    -0.082
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.4",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -4.461,
+    -0.338,
+    -0.082
+   ],
+   "b": [
+    -4.204,
+    1.271,
+    -0.852
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.5",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    11.888,
+    0.949,
+    1.999
+   ],
+   "b": [
+    9.974,
+    2.359,
+    1.042
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.6",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    9.974,
+    2.359,
+    1.042
+   ],
+   "b": [
+    6.717,
+    3.37,
+    -0.19
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_l.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    4.545,
+    6.756,
+    -8.992
+   ],
+   "b": [
+    4.155,
+    7.717,
+    -4.629
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    5.209,
+    -2.833,
+    1.762
+   ],
+   "b": [
+    5.035,
+    -2.27,
+    6.499
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    5.035,
+    -2.27,
+    6.499
+   ],
+   "b": [
+    4.933,
+    -1.198,
+    10.502
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.2",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -8.193,
+    3.969,
+    -2.943
+   ],
+   "b": [
+    -10.954,
+    2.404,
+    -2.947
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.3",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    5.794,
+    1.955,
+    0.568
+   ],
+   "b": [
+    4.461,
+    0.338,
+    0.082
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.4",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    4.461,
+    0.338,
+    0.082
+   ],
+   "b": [
+    4.204,
+    -1.271,
+    0.852
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.5",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -11.888,
+    -0.949,
+    -1.999
+   ],
+   "b": [
+    -9.974,
+    -2.359,
+    -1.042
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.6",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -9.974,
+    -2.359,
+    -1.042
+   ],
+   "b": [
+    -6.717,
+    -3.37,
+    0.19
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib02_r.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    4.545,
+    6.765,
+    8.986
+   ],
+   "b": [
+    4.155,
+    7.722,
+    4.622
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.946,
+    -3.038,
+    -1.524
+   ],
+   "b": [
+    1.792,
+    -2.367,
+    -5.628
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.792,
+    -2.367,
+    -5.628
+   ],
+   "b": [
+    1.742,
+    -1.072,
+    -9.097
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.742,
+    -1.072,
+    -9.097
+   ],
+   "b": [
+    1.785,
+    0.706,
+    -11.539
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.3",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.785,
+    0.706,
+    -11.539
+   ],
+   "b": [
+    1.875,
+    2.78,
+    -12.677
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.4",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    10.873,
+    -0.977,
+    -0.779
+   ],
+   "b": [
+    10.553,
+    1.07,
+    -1.441
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.5",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    10.553,
+    1.07,
+    -1.441
+   ],
+   "b": [
+    8.877,
+    2.86,
+    -2.383
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.6",
+   "tissue": "bone",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    8.877,
+    2.86,
+    -2.383
+   ],
+   "b": [
+    6.046,
+    4.192,
+    -3.569
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_l.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.773,
+    8.605,
+    -7.792
+   ],
+   "b": [
+    1.41,
+    9.753,
+    -4.012
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.946,
+    -3.036,
+    1.527
+   ],
+   "b": [
+    1.792,
+    -2.361,
+    5.631
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.792,
+    -2.361,
+    5.631
+   ],
+   "b": [
+    1.742,
+    -1.063,
+    9.098
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.742,
+    -1.063,
+    9.098
+   ],
+   "b": [
+    1.785,
+    0.717,
+    11.538
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.3",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.785,
+    0.717,
+    11.538
+   ],
+   "b": [
+    1.875,
+    2.792,
+    12.675
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.4",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -10.873,
+    0.977,
+    0.779
+   ],
+   "b": [
+    -10.553,
+    -1.07,
+    1.441
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.5",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -10.553,
+    -1.07,
+    1.441
+   ],
+   "b": [
+    -8.877,
+    -2.86,
+    2.384
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.6",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -8.877,
+    -2.86,
+    2.384
+   ],
+   "b": [
+    -6.046,
+    -4.192,
+    3.569
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib03_r.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.773,
+    8.612,
+    7.784
+   ],
+   "b": [
+    1.41,
+    9.757,
+    4.003
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.38,
+    -3.429,
+    -1.609
+   ],
+   "b": [
+    -1.516,
+    -2.651,
+    -5.944
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.516,
+    -2.651,
+    -5.944
+   ],
+   "b": [
+    -1.518,
+    -1.142,
+    -9.608
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.518,
+    -1.142,
+    -9.608
+   ],
+   "b": [
+    -1.401,
+    0.935,
+    -12.187
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.3",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -2.003,
+    -3.801,
+    -5.429
+   ],
+   "b": [
+    -0.681,
+    -1.454,
+    -5.119
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.4",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -0.681,
+    -1.454,
+    -5.119
+   ],
+   "b": [
+    -0.338,
+    0.917,
+    -5.966
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.5",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -0.338,
+    0.917,
+    -5.966
+   ],
+   "b": [
+    -0.964,
+    3.038,
+    -7.918
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.6",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -0.993,
+    8.221,
+    -11.292
+   ],
+   "b": [
+    -1.099,
+    10.153,
+    -8.23
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_l.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.099,
+    10.153,
+    -8.23
+   ],
+   "b": [
+    -1.439,
+    11.478,
+    -4.238
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.38,
+    -3.427,
+    1.612
+   ],
+   "b": [
+    -1.516,
+    -2.646,
+    5.947
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.1",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.516,
+    -2.646,
+    5.947
+   ],
+   "b": [
+    -1.518,
+    -1.133,
+    9.609
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.2",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.518,
+    -1.133,
+    9.609
+   ],
+   "b": [
+    -1.401,
+    0.946,
+    12.186
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.3",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    2.003,
+    3.801,
+    5.429
+   ],
+   "b": [
+    0.681,
+    1.454,
+    5.119
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.4",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    0.681,
+    1.454,
+    5.119
+   ],
+   "b": [
+    0.338,
+    -0.917,
+    5.966
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.5",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    0.338,
+    -0.917,
+    5.966
+   ],
+   "b": [
+    0.964,
+    -3.038,
+    7.918
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.6",
+   "tissue": "bone",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -10.008,
+    -3.212,
+    5.411
+   ],
+   "b": [
+    -7.005,
+    -4.807,
+    6.658
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib04_r.7",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -1.099,
+    10.16,
+    8.22
+   ],
+   "b": [
+    -1.439,
+    11.482,
+    4.227
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.783,
+    -3.82,
+    -1.769
+   ],
+   "b": [
+    14.463,
+    -3.015,
+    -6.535
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.463,
+    -3.015,
+    -6.535
+   ],
+   "b": [
+    14.109,
+    -1.382,
+    -10.564
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.109,
+    -1.382,
+    -10.564
+   ],
+   "b": [
+    13.743,
+    0.895,
+    -13.399
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.3",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    1.105,
+    -3.964,
+    -6.595
+   ],
+   "b": [
+    2.536,
+    -1.348,
+    -6.236
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.4",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    2.536,
+    -1.348,
+    -6.236
+   ],
+   "b": [
+    2.888,
+    1.295,
+    -7.146
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    12.939,
+    6.329,
+    -14.38
+   ],
+   "b": [
+    12.46,
+    8.884,
+    -12.415
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    12.46,
+    8.884,
+    -12.415
+   ],
+   "b": [
+    11.902,
+    10.947,
+    -9.048
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_l.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.902,
+    10.947,
+    -9.048
+   ],
+   "b": [
+    11.247,
+    12.292,
+    -4.659
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.783,
+    -3.819,
+    1.773
+   ],
+   "b": [
+    14.463,
+    -3.009,
+    6.538
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.463,
+    -3.009,
+    6.538
+   ],
+   "b": [
+    14.109,
+    -1.372,
+    10.565
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    14.109,
+    -1.372,
+    10.565
+   ],
+   "b": [
+    13.743,
+    0.908,
+    13.398
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.3",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -1.105,
+    3.964,
+    6.595
+   ],
+   "b": [
+    -2.536,
+    1.348,
+    6.236
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.4",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -2.536,
+    1.348,
+    6.236
+   ],
+   "b": [
+    -2.888,
+    -1.295,
+    7.146
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    12.939,
+    6.343,
+    14.374
+   ],
+   "b": [
+    12.46,
+    8.896,
+    12.407
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    12.46,
+    8.896,
+    12.407
+   ],
+   "b": [
+    11.902,
+    10.955,
+    9.038
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib05_r.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.902,
+    10.955,
+    9.038
+   ],
+   "b": [
+    11.247,
+    12.296,
+    4.648
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.74,
+    -3.811,
+    -1.771
+   ],
+   "b": [
+    11.408,
+    -2.945,
+    -6.541
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.408,
+    -2.945,
+    -6.541
+   ],
+   "b": [
+    11.043,
+    -1.19,
+    -10.573
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.043,
+    -1.19,
+    -10.573
+   ],
+   "b": [
+    10.669,
+    1.258,
+    -13.41
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    10.669,
+    1.258,
+    -13.41
+   ],
+   "b": [
+    10.276,
+    4.128,
+    -14.734
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    10.276,
+    4.128,
+    -14.734
+   ],
+   "b": [
+    9.845,
+    7.101,
+    -14.393
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    9.845,
+    7.101,
+    -14.393
+   ],
+   "b": [
+    9.353,
+    9.847,
+    -12.426
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    9.353,
+    9.847,
+    -12.426
+   ],
+   "b": [
+    8.776,
+    12.064,
+    -9.056
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_l.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.776,
+    12.064,
+    -9.056
+   ],
+   "b": [
+    8.096,
+    13.509,
+    -4.664
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.74,
+    -3.809,
+    1.774
+   ],
+   "b": [
+    11.408,
+    -2.939,
+    6.544
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.408,
+    -2.939,
+    6.544
+   ],
+   "b": [
+    11.043,
+    -1.18,
+    10.574
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    11.043,
+    -1.18,
+    10.574
+   ],
+   "b": [
+    10.669,
+    1.271,
+    13.409
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    10.669,
+    1.271,
+    13.409
+   ],
+   "b": [
+    10.276,
+    4.142,
+    14.73
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    10.276,
+    4.142,
+    14.73
+   ],
+   "b": [
+    9.845,
+    7.114,
+    14.386
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    9.845,
+    7.114,
+    14.386
+   ],
+   "b": [
+    9.353,
+    9.859,
+    12.417
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    9.353,
+    9.859,
+    12.417
+   ],
+   "b": [
+    8.776,
+    12.072,
+    9.045
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib06_r.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.776,
+    12.072,
+    9.045
+   ],
+   "b": [
+    8.096,
+    13.513,
+    4.651
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.709,
+    -3.67,
+    -1.729
+   ],
+   "b": [
+    8.364,
+    -2.759,
+    -6.387
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.364,
+    -2.759,
+    -6.387
+   ],
+   "b": [
+    7.986,
+    -0.911,
+    -10.323
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.986,
+    -0.911,
+    -10.323
+   ],
+   "b": [
+    7.598,
+    1.666,
+    -13.094
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.598,
+    1.666,
+    -13.094
+   ],
+   "b": [
+    7.191,
+    4.687,
+    -14.386
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.191,
+    4.687,
+    -14.386
+   ],
+   "b": [
+    6.746,
+    7.816,
+    -14.053
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    6.746,
+    7.816,
+    -14.053
+   ],
+   "b": [
+    6.236,
+    10.706,
+    -12.133
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    6.236,
+    10.706,
+    -12.133
+   ],
+   "b": [
+    5.637,
+    13.039,
+    -8.843
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_l.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.637,
+    13.039,
+    -8.843
+   ],
+   "b": [
+    4.93,
+    14.559,
+    -4.554
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.709,
+    -3.668,
+    1.732
+   ],
+   "b": [
+    8.364,
+    -2.753,
+    6.389
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.364,
+    -2.753,
+    6.389
+   ],
+   "b": [
+    7.986,
+    -0.901,
+    10.324
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.986,
+    -0.901,
+    10.324
+   ],
+   "b": [
+    7.598,
+    1.678,
+    13.092
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.598,
+    1.678,
+    13.092
+   ],
+   "b": [
+    7.191,
+    4.7,
+    14.381
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    7.191,
+    4.7,
+    14.381
+   ],
+   "b": [
+    6.746,
+    7.829,
+    14.046
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    6.746,
+    7.829,
+    14.046
+   ],
+   "b": [
+    6.236,
+    10.717,
+    12.123
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    6.236,
+    10.717,
+    12.123
+   ],
+   "b": [
+    5.637,
+    13.047,
+    8.831
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib07_r.7",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.637,
+    13.047,
+    8.831
+   ],
+   "b": [
+    4.93,
+    14.563,
+    4.541
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.684,
+    -3.47,
+    -1.647
+   ],
+   "b": [
+    5.406,
+    -2.823,
+    -5.173
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.406,
+    -2.823,
+    -5.173
+   ],
+   "b": [
+    5.099,
+    -1.562,
+    -8.337
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.099,
+    -1.562,
+    -8.337
+   ],
+   "b": [
+    4.784,
+    0.226,
+    -10.919
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.784,
+    0.226,
+    -10.919
+   ],
+   "b": [
+    4.462,
+    2.416,
+    -12.737
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.462,
+    2.416,
+    -12.737
+   ],
+   "b": [
+    4.126,
+    4.859,
+    -13.665
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.126,
+    4.859,
+    -13.665
+   ],
+   "b": [
+    3.766,
+    7.386,
+    -13.638
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    3.766,
+    7.386,
+    -13.638
+   ],
+   "b": [
+    3.37,
+    9.825,
+    -12.657
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_l.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.316,
+    10.387,
+    -12.658
+   ],
+   "b": [
+    7.198,
+    12.314,
+    -10.792
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.684,
+    -3.469,
+    1.65
+   ],
+   "b": [
+    5.406,
+    -2.818,
+    5.175
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.1",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.406,
+    -2.818,
+    5.175
+   ],
+   "b": [
+    5.099,
+    -1.554,
+    8.338
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.099,
+    -1.554,
+    8.338
+   ],
+   "b": [
+    4.784,
+    0.236,
+    10.918
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.3",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.784,
+    0.236,
+    10.918
+   ],
+   "b": [
+    4.462,
+    2.428,
+    12.735
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.4",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.462,
+    2.428,
+    12.735
+   ],
+   "b": [
+    4.126,
+    4.871,
+    13.66
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.5",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.126,
+    4.871,
+    13.66
+   ],
+   "b": [
+    3.766,
+    7.399,
+    13.631
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.6",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    3.766,
+    7.399,
+    13.631
+   ],
+   "b": [
+    3.37,
+    9.837,
+    12.648
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib08_r.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.316,
+    10.399,
+    12.648
+   ],
+   "b": [
+    7.198,
+    12.324,
+    10.78
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.581,
+    17.789,
+    -1.378
+   ],
+   "b": [
+    4.227,
+    17.746,
+    -4.308
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    6.602,
+    18.167,
+    -4.308
+   ],
+   "b": [
+    6.212,
+    17.923,
+    -6.938
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    3.779,
+    17.64,
+    -6.937
+   ],
+   "b": [
+    3.267,
+    17.478,
+    -9.082
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.778,
+    17.606,
+    -9.082
+   ],
+   "b": [
+    5.312,
+    17.233,
+    -10.592
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.312,
+    17.233,
+    -10.592
+   ],
+   "b": [
+    4.815,
+    16.822,
+    -11.363
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.815,
+    16.822,
+    -11.363
+   ],
+   "b": [
+    4.289,
+    16.395,
+    -11.339
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.289,
+    16.395,
+    -11.339
+   ],
+   "b": [
+    3.732,
+    15.972,
+    -10.523
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_l.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.732,
+    15.972,
+    -10.523
+   ],
+   "b": [
+    3.142,
+    15.573,
+    -8.971
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.0",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    4.581,
+    17.79,
+    1.362
+   ],
+   "b": [
+    4.227,
+    17.75,
+    4.292
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    6.602,
+    18.171,
+    4.291
+   ],
+   "b": [
+    6.212,
+    17.93,
+    6.921
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.2",
+   "tissue": "bone",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    3.779,
+    17.646,
+    6.921
+   ],
+   "b": [
+    3.267,
+    17.486,
+    9.066
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.778,
+    17.615,
+    9.066
+   ],
+   "b": [
+    5.312,
+    17.243,
+    10.576
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.312,
+    17.243,
+    10.576
+   ],
+   "b": [
+    4.815,
+    16.833,
+    11.347
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.815,
+    16.833,
+    11.347
+   ],
+   "b": [
+    4.289,
+    16.406,
+    11.323
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.289,
+    16.406,
+    11.323
+   ],
+   "b": [
+    3.732,
+    15.982,
+    10.508
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib09_r.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.732,
+    15.982,
+    10.508
+   ],
+   "b": [
+    3.142,
+    15.581,
+    8.957
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.566,
+    -1.662,
+    -1.473
+   ],
+   "b": [
+    8.078,
+    -1.176,
+    -4.626
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.078,
+    -1.176,
+    -4.626
+   ],
+   "b": [
+    7.369,
+    -0.152,
+    -7.455
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    7.369,
+    -0.152,
+    -7.455
+   ],
+   "b": [
+    6.486,
+    1.339,
+    -9.764
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    6.486,
+    1.339,
+    -9.764
+   ],
+   "b": [
+    5.47,
+    3.187,
+    -11.39
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.47,
+    3.187,
+    -11.39
+   ],
+   "b": [
+    4.361,
+    5.256,
+    -12.22
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.361,
+    5.256,
+    -12.22
+   ],
+   "b": [
+    3.201,
+    7.393,
+    -12.195
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.201,
+    7.393,
+    -12.195
+   ],
+   "b": [
+    2.032,
+    9.439,
+    -11.318
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_l.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.032,
+    9.439,
+    -11.318
+   ],
+   "b": [
+    0.893,
+    11.241,
+    -9.65
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.566,
+    -1.66,
+    1.475
+   ],
+   "b": [
+    8.078,
+    -1.172,
+    4.627
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    8.078,
+    -1.172,
+    4.627
+   ],
+   "b": [
+    7.369,
+    -0.145,
+    7.456
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    7.369,
+    -0.145,
+    7.456
+   ],
+   "b": [
+    6.486,
+    1.348,
+    9.763
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    6.486,
+    1.348,
+    9.763
+   ],
+   "b": [
+    5.47,
+    3.198,
+    11.387
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.47,
+    3.198,
+    11.387
+   ],
+   "b": [
+    4.361,
+    5.268,
+    12.215
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.361,
+    5.268,
+    12.215
+   ],
+   "b": [
+    3.201,
+    7.405,
+    12.188
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.201,
+    7.405,
+    12.188
+   ],
+   "b": [
+    2.032,
+    9.45,
+    11.309
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib10_r.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.032,
+    9.45,
+    11.309
+   ],
+   "b": [
+    0.893,
+    11.25,
+    9.64
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.521,
+    -1.959,
+    -1.416
+   ],
+   "b": [
+    5.313,
+    -1.799,
+    -2.902
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.313,
+    -1.799,
+    -2.902
+   ],
+   "b": [
+    5.045,
+    -1.512,
+    -4.34
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.045,
+    -1.512,
+    -4.34
+   ],
+   "b": [
+    4.725,
+    -1.1,
+    -5.708
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.725,
+    -1.1,
+    -5.708
+   ],
+   "b": [
+    4.36,
+    -0.57,
+    -6.983
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.36,
+    -0.57,
+    -6.983
+   ],
+   "b": [
+    3.954,
+    0.068,
+    -8.144
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.954,
+    0.068,
+    -8.144
+   ],
+   "b": [
+    3.512,
+    0.804,
+    -9.172
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.512,
+    0.804,
+    -9.172
+   ],
+   "b": [
+    3.038,
+    1.625,
+    -10.052
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_l.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.038,
+    1.625,
+    -10.052
+   ],
+   "b": [
+    2.535,
+    2.517,
+    -10.767
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.521,
+    -1.958,
+    1.418
+   ],
+   "b": [
+    5.313,
+    -1.797,
+    2.904
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.313,
+    -1.797,
+    2.904
+   ],
+   "b": [
+    5.045,
+    -1.508,
+    4.342
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    5.045,
+    -1.508,
+    4.342
+   ],
+   "b": [
+    4.725,
+    -1.094,
+    5.709
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.725,
+    -1.094,
+    5.709
+   ],
+   "b": [
+    4.36,
+    -0.564,
+    6.983
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    4.36,
+    -0.564,
+    6.983
+   ],
+   "b": [
+    3.954,
+    0.075,
+    8.144
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.954,
+    0.075,
+    8.144
+   ],
+   "b": [
+    3.512,
+    0.812,
+    9.172
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.6",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.512,
+    0.812,
+    9.172
+   ],
+   "b": [
+    3.038,
+    1.634,
+    10.05
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib11_r.7",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    3.038,
+    1.634,
+    10.05
+   ],
+   "b": [
+    2.535,
+    2.527,
+    10.765
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.498,
+    -2.353,
+    -1.38
+   ],
+   "b": [
+    2.286,
+    -2.199,
+    -2.828
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.286,
+    -2.199,
+    -2.828
+   ],
+   "b": [
+    2.013,
+    -1.919,
+    -4.229
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.013,
+    -1.919,
+    -4.229
+   ],
+   "b": [
+    1.689,
+    -1.519,
+    -5.562
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    1.689,
+    -1.519,
+    -5.562
+   ],
+   "b": [
+    1.319,
+    -1.003,
+    -6.804
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    1.319,
+    -1.003,
+    -6.804
+   ],
+   "b": [
+    0.908,
+    -0.38,
+    -7.936
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    0.908,
+    -0.38,
+    -7.936
+   ],
+   "b": [
+    0.46,
+    0.338,
+    -8.938
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.6",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.477,
+    0.208,
+    -8.938
+   ],
+   "b": [
+    7.219,
+    1.106,
+    -9.795
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_l.7",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.219,
+    1.106,
+    -9.795
+   ],
+   "b": [
+    6.952,
+    2.077,
+    -10.492
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.0",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.498,
+    -2.352,
+    1.382
+   ],
+   "b": [
+    2.286,
+    -2.196,
+    2.83
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.1",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.286,
+    -2.196,
+    2.83
+   ],
+   "b": [
+    2.013,
+    -1.915,
+    4.231
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.2",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    2.013,
+    -1.915,
+    4.231
+   ],
+   "b": [
+    1.689,
+    -1.513,
+    5.563
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.3",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    1.689,
+    -1.513,
+    5.563
+   ],
+   "b": [
+    1.319,
+    -0.996,
+    6.805
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.4",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    1.319,
+    -0.996,
+    6.805
+   ],
+   "b": [
+    0.908,
+    -0.373,
+    7.936
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.5",
+   "tissue": "bone",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    0.908,
+    -0.373,
+    7.936
+   ],
+   "b": [
+    0.46,
+    0.346,
+    8.937
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.6",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.477,
+    0.217,
+    8.938
+   ],
+   "b": [
+    7.219,
+    1.115,
+    9.793
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "rib12_r.7",
+   "tissue": "bone",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.219,
+    1.115,
+    9.793
+   ],
+   "b": [
+    6.952,
+    2.087,
+    10.49
+   ],
+   "radius": 0.531
+  },
+  {
+   "name": "clavicle_l.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    6.497,
+    8.185,
+    -1.504
+   ],
+   "b": [
+    5.633,
+    3.012,
+    -9.598
+   ],
+   "radius": 0.773
+  },
+  {
+   "name": "clavicle_l.1",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    -8.07,
+    0.734,
+    -3.664
+   ],
+   "b": [
+    -1.791,
+    0.181,
+    1.609
+   ],
+   "radius": 0.773
+  },
+  {
+   "name": "scapula_l",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "ellipsoid",
+   "center": [
+    0.243,
+    -1.886,
+    -9.206
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     -0.31622,
+     -0.94868,
+     0.00045
+    ],
+    [
+     0.94868,
+     -0.31622,
+     0.00015
+    ]
+   ],
+   "radii": [
+    4.829,
+    1.159,
+    7.243
+   ]
+  },
+  {
+   "name": "ilium_l",
+   "tissue": "bone",
+   "bone": "spine_01",
+   "type": "ellipsoid",
+   "center": [
+    2.329,
+    -2.137,
+    -13.837
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     0.28,
+     -0.96,
+     0.00044
+    ],
+    [
+     0.96,
+     0.28,
+     -0.00013
+    ]
+   ],
+   "radii": [
+    5.795,
+    2.897,
+    6.76
+   ]
+  },
+  {
+   "name": "clavicle_r.0",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    6.497,
+    8.186,
+    1.496
+   ],
+   "b": [
+    5.633,
+    3.021,
+    9.595
+   ],
+   "radius": 0.773
+  },
+  {
+   "name": "clavicle_r.1",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    8.07,
+    -0.734,
+    3.664
+   ],
+   "b": [
+    1.791,
+    -0.181,
+    -1.609
+   ],
+   "radius": 0.773
+  },
+  {
+   "name": "scapula_r",
+   "tissue": "bone",
+   "bone": "spine_05",
+   "type": "ellipsoid",
+   "center": [
+    0.243,
+    -1.877,
+    9.207
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00047,
+     -1.0
+    ],
+    [
+     -0.31622,
+     -0.94868,
+     0.00045
+    ],
+    [
+     0.94868,
+     -0.31622,
+     0.00015
+    ]
+   ],
+   "radii": [
+    4.829,
+    1.159,
+    7.243
+   ]
+  },
+  {
+   "name": "ilium_r",
+   "tissue": "bone",
+   "bone": "spine_01",
+   "type": "ellipsoid",
+   "center": [
+    2.329,
+    -2.124,
+    13.839
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     0.28,
+     -0.96,
+     0.00044
+    ],
+    [
+     0.96,
+     0.28,
+     -0.00013
+    ]
+   ],
+   "radii": [
+    5.795,
+    2.897,
+    6.76
+   ]
+  },
+  {
+   "name": "sacrum",
+   "tissue": "bone",
+   "bone": "spine_01",
+   "type": "ellipsoid",
+   "center": [
+    -0.244,
+    -5.267,
+    0.002
+   ],
+   "axes": [
+    [
+     0.0,
+     -0.00046,
+     -1.0
+    ],
+    [
+     0.28,
+     -0.96,
+     0.00044
+    ],
+    [
+     0.96,
+     0.28,
+     -0.00013
+    ]
+   ],
+   "radii": [
+    4.346,
+    2.414,
+    5.795
+   ]
+  },
+  {
+   "name": "humerus_l.0",
+   "tissue": "bone",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    24.251,
+    0.0,
+    0.0
+   ],
+   "radius": 1.111
+  },
+  {
+   "name": "radius_l.0",
+   "tissue": "bone",
+   "bone": "lowerarm_l",
+   "type": "capsule",
+   "a": [
+    -0.0,
+    -0.977,
+    0.212
+   ],
+   "b": [
+    23.785,
+    -1.173,
+    0.255
+   ],
+   "radius": 0.724
+  },
+  {
+   "name": "ulna_l.0",
+   "tissue": "bone",
+   "bone": "lowerarm_l",
+   "type": "capsule",
+   "a": [
+    -0.0,
+    1.173,
+    -0.255
+   ],
+   "b": [
+    23.785,
+    0.977,
+    -0.212
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "femur_l.0",
+   "tissue": "bone",
+   "bone": "thigh_l",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    -40.304,
+    0.0,
+    -0.0
+   ],
+   "radius": 1.4
+  },
+  {
+   "name": "tibia_l.0",
+   "tissue": "bone",
+   "bone": "calf_l",
+   "type": "capsule",
+   "a": [
+    0.025,
+    0.495,
+    0.068
+   ],
+   "b": [
+    -41.056,
+    0.255,
+    -0.032
+   ],
+   "radius": 1.304
+  },
+  {
+   "name": "fibula_l.0",
+   "tissue": "bone",
+   "bone": "calf_l",
+   "type": "capsule",
+   "a": [
+    -3.196,
+    -0.756,
+    -2.12
+   ],
+   "b": [
+    -42.264,
+    -0.682,
+    -2.31
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "foot_bones_l.0",
+   "tissue": "bone",
+   "bone": "foot_l",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    -5.853,
+    12.724,
+    0.45
+   ],
+   "radius": 1.449
+  },
+  {
+   "name": "humerus_r.0",
+   "tissue": "bone",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    -24.251,
+    -0.0,
+    -0.0
+   ],
+   "radius": 1.111
+  },
+  {
+   "name": "radius_r.0",
+   "tissue": "bone",
+   "bone": "lowerarm_r",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.977,
+    -0.212
+   ],
+   "b": [
+    -23.785,
+    1.173,
+    -0.255
+   ],
+   "radius": 0.724
+  },
+  {
+   "name": "ulna_r.0",
+   "tissue": "bone",
+   "bone": "lowerarm_r",
+   "type": "capsule",
+   "a": [
+    0.0,
+    -1.173,
+    0.255
+   ],
+   "b": [
+    -23.785,
+    -0.977,
+    0.212
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "femur_r.0",
+   "tissue": "bone",
+   "bone": "thigh_r",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    40.304,
+    -0.0,
+    0.0
+   ],
+   "radius": 1.4
+  },
+  {
+   "name": "tibia_r.0",
+   "tissue": "bone",
+   "bone": "calf_r",
+   "type": "capsule",
+   "a": [
+    -0.025,
+    -0.495,
+    -0.068
+   ],
+   "b": [
+    41.056,
+    -0.255,
+    0.032
+   ],
+   "radius": 1.304
+  },
+  {
+   "name": "fibula_r.0",
+   "tissue": "bone",
+   "bone": "calf_r",
+   "type": "capsule",
+   "a": [
+    3.196,
+    0.756,
+    2.12
+   ],
+   "b": [
+    42.264,
+    0.682,
+    2.31
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "foot_bones_r.0",
+   "tissue": "bone",
+   "bone": "foot_r",
+   "type": "capsule",
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    5.853,
+    -12.724,
+    -0.45
+   ],
+   "radius": 1.449
+  },
+  {
+   "name": "aorta.0",
+   "tissue": "artery",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    10.436,
+    9.461,
+    -2.246
+   ],
+   "b": [
+    17.659,
+    8.301,
+    -0.004
+   ],
+   "radius": 1.449
+  },
+  {
+   "name": "aorta.1",
+   "tissue": "artery",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    1.174,
+    8.251,
+    -0.004
+   ],
+   "b": [
+    3.005,
+    4.122,
+    -0.602
+   ],
+   "radius": 1.4
+  },
+  {
+   "name": "aorta.2",
+   "tissue": "artery",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    3.005,
+    4.122,
+    -0.602
+   ],
+   "b": [
+    -1.58,
+    2.659,
+    -1.501
+   ],
+   "radius": 1.304
+  },
+  {
+   "name": "aorta.3",
+   "tissue": "artery",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    16.256,
+    2.227,
+    -1.501
+   ],
+   "b": [
+    8.661,
+    3.301,
+    -1.402
+   ],
+   "radius": 1.207
+  },
+  {
+   "name": "aorta.4",
+   "tissue": "artery",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    8.661,
+    3.301,
+    -1.402
+   ],
+   "b": [
+    3.612,
+    3.761,
+    -1.402
+   ],
+   "radius": 1.111
+  },
+  {
+   "name": "aorta.5",
+   "tissue": "artery",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    10.482,
+    4.717,
+    -1.402
+   ],
+   "b": [
+    -0.524,
+    3.516,
+    -1.402
+   ],
+   "radius": 1.014
+  },
+  {
+   "name": "aorta.6",
+   "tissue": "artery",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.338,
+    3.533,
+    -1.402
+   ],
+   "b": [
+    -3.59,
+    5.927,
+    -1.403
+   ],
+   "radius": 0.917
+  },
+  {
+   "name": "vena_cava_inf.0",
+   "tissue": "vein",
+   "bone": "spine_04",
+   "type": "capsule",
+   "a": [
+    5.491,
+    8.408,
+    -0.149
+   ],
+   "b": [
+    3.612,
+    3.763,
+    1.998
+   ],
+   "radius": 1.159
+  },
+  {
+   "name": "vena_cava_inf.1",
+   "tissue": "vein",
+   "bone": "spine_03",
+   "type": "capsule",
+   "a": [
+    10.482,
+    4.719,
+    1.998
+   ],
+   "b": [
+    -0.524,
+    3.517,
+    1.998
+   ],
+   "radius": 1.159
+  },
+  {
+   "name": "vena_cava_inf.2",
+   "tissue": "vein",
+   "bone": "spine_02",
+   "type": "capsule",
+   "a": [
+    7.338,
+    3.534,
+    1.998
+   ],
+   "b": [
+    -4.123,
+    18.332,
+    1.991
+   ],
+   "radius": 1.159
+  },
+  {
+   "name": "vena_cava_sup.0",
+   "tissue": "vein",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    -5.908,
+    10.084,
+    -0.632
+   ],
+   "b": [
+    4.065,
+    6.234,
+    1.929
+   ],
+   "radius": 0.966
+  },
+  {
+   "name": "iliac_artery_l.0",
+   "tissue": "artery",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    1.292,
+    4.555,
+    -1.402
+   ],
+   "b": [
+    -2.289,
+    5.78,
+    -5.449
+   ],
+   "radius": 0.483
+  },
+  {
+   "name": "iliac_artery_l.1",
+   "tissue": "artery",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -2.289,
+    5.78,
+    -5.449
+   ],
+   "b": [
+    -6.43,
+    8.926,
+    -9.496
+   ],
+   "radius": 0.483
+  },
+  {
+   "name": "femoral_artery_l.0",
+   "tissue": "artery",
+   "bone": "thigh_l",
+   "type": "capsule",
+   "a": [
+    0.784,
+    10.002,
+    2.655
+   ],
+   "b": [
+    -22.124,
+    2.084,
+    2.704
+   ],
+   "radius": 0.41
+  },
+  {
+   "name": "femoral_artery_l.1",
+   "tissue": "artery",
+   "bone": "thigh_twist_02_l",
+   "type": "capsule",
+   "a": [
+    4.779,
+    1.976,
+    2.726
+   ],
+   "b": [
+    -5.202,
+    -0.123,
+    1.884
+   ],
+   "radius": 0.377
+  },
+  {
+   "name": "femoral_artery_l.2",
+   "tissue": "artery",
+   "bone": "thigh_twist_02_l",
+   "type": "capsule",
+   "a": [
+    -5.202,
+    -0.123,
+    1.884
+   ],
+   "b": [
+    -11.359,
+    -2.24,
+    -0.573
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "femoral_artery_l.3",
+   "tissue": "artery",
+   "bone": "calf_l",
+   "type": "capsule",
+   "a": [
+    1.787,
+    -2.755,
+    -0.509
+   ],
+   "b": [
+    -21.078,
+    -2.237,
+    0.664
+   ],
+   "radius": 0.251
+  },
+  {
+   "name": "femoral_artery_l.4",
+   "tissue": "artery",
+   "bone": "calf_l",
+   "type": "capsule",
+   "a": [
+    -21.078,
+    -2.237,
+    0.664
+   ],
+   "b": [
+    -41.024,
+    -1.483,
+    1.871
+   ],
+   "radius": 0.169
+  },
+  {
+   "name": "iliac_vein_l.0",
+   "tissue": "vein",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -2.987,
+    16.21,
+    1.993
+   ],
+   "b": [
+    -4.597,
+    12.184,
+    -2.786
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "iliac_vein_l.1",
+   "tissue": "vein",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -4.597,
+    12.184,
+    -2.786
+   ],
+   "b": [
+    -6.318,
+    8.542,
+    -8.53
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "femoral_vein_l.0",
+   "tissue": "vein",
+   "bone": "thigh_l",
+   "type": "capsule",
+   "a": [
+    0.907,
+    9.486,
+    3.556
+   ],
+   "b": [
+    -22.0,
+    1.568,
+    3.605
+   ],
+   "radius": 0.555
+  },
+  {
+   "name": "femoral_vein_l.1",
+   "tissue": "vein",
+   "bone": "thigh_twist_02_l",
+   "type": "capsule",
+   "a": [
+    4.887,
+    1.457,
+    3.627
+   ],
+   "b": [
+    -5.094,
+    -0.641,
+    2.785
+   ],
+   "radius": 0.507
+  },
+  {
+   "name": "femoral_vein_l.2",
+   "tissue": "vein",
+   "bone": "thigh_twist_02_l",
+   "type": "capsule",
+   "a": [
+    -5.094,
+    -0.641,
+    2.785
+   ],
+   "b": [
+    -11.325,
+    -2.834,
+    -0.653
+   ],
+   "radius": 0.459
+  },
+  {
+   "name": "carotid_l.0",
+   "tissue": "artery",
+   "bone": "neck_01",
+   "type": "capsule",
+   "a": [
+    -8.96,
+    3.09,
+    -1.338
+   ],
+   "b": [
+    3.258,
+    2.861,
+    -2.077
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "carotid_l.1",
+   "tissue": "artery",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    -0.029,
+    -2.125
+   ],
+   "b": [
+    0.966,
+    1.159,
+    -2.897
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "jugular_l.0",
+   "tissue": "vein",
+   "bone": "neck_01",
+   "type": "capsule",
+   "a": [
+    -7.064,
+    2.189,
+    -2.04
+   ],
+   "b": [
+    3.155,
+    2.293,
+    -3.044
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "jugular_l.1",
+   "tissue": "vein",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    -0.609,
+    -3.09
+   ],
+   "b": [
+    0.966,
+    0.659,
+    -3.697
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "subclavian_brachial_l.0",
+   "tissue": "artery",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    3.005,
+    4.122,
+    -1.202
+   ],
+   "b": [
+    4.771,
+    4.585,
+    -5.797
+   ],
+   "radius": 0.42
+  },
+  {
+   "name": "subclavian_brachial_l.1",
+   "tissue": "artery",
+   "bone": "clavicle_l",
+   "type": "capsule",
+   "a": [
+    3.555,
+    1.164,
+    0.139
+   ],
+   "b": [
+    15.202,
+    0.727,
+    -2.55
+   ],
+   "radius": 0.396
+  },
+  {
+   "name": "subclavian_brachial_l.2",
+   "tissue": "artery",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    1.168,
+    0.553,
+    -2.385
+   ],
+   "b": [
+    10.732,
+    0.884,
+    -1.65
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "subclavian_brachial_l.3",
+   "tissue": "artery",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    10.732,
+    0.884,
+    -1.65
+   ],
+   "b": [
+    23.903,
+    1.71,
+    -0.58
+   ],
+   "radius": 0.266
+  },
+  {
+   "name": "radial_artery_l.0",
+   "tissue": "artery",
+   "bone": "lowerarm_l",
+   "type": "capsule",
+   "a": [
+    0.94,
+    1.314,
+    -0.879
+   ],
+   "b": [
+    24.358,
+    -0.792,
+    0.109
+   ],
+   "radius": 0.145
+  },
+  {
+   "name": "ulnar_artery_l.0",
+   "tissue": "artery",
+   "bone": "lowerarm_l",
+   "type": "capsule",
+   "a": [
+    0.94,
+    1.314,
+    -0.879
+   ],
+   "b": [
+    24.358,
+    1.851,
+    -0.466
+   ],
+   "radius": 0.145
+  },
+  {
+   "name": "brachial_vein_l.0",
+   "tissue": "vein",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    0.766,
+    0.531,
+    -2.83
+   ],
+   "b": [
+    10.33,
+    0.862,
+    -2.095
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "brachial_vein_l.1",
+   "tissue": "vein",
+   "bone": "upperarm_l",
+   "type": "capsule",
+   "a": [
+    10.33,
+    0.862,
+    -2.095
+   ],
+   "b": [
+    23.502,
+    1.688,
+    -1.025
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "iliac_artery_r.0",
+   "tissue": "artery",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    1.292,
+    4.555,
+    -1.402
+   ],
+   "b": [
+    -2.289,
+    5.785,
+    4.043
+   ],
+   "radius": 0.483
+  },
+  {
+   "name": "iliac_artery_r.1",
+   "tissue": "artery",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -2.289,
+    5.785,
+    4.043
+   ],
+   "b": [
+    -6.43,
+    8.935,
+    9.488
+   ],
+   "radius": 0.483
+  },
+  {
+   "name": "femoral_artery_r.0",
+   "tissue": "artery",
+   "bone": "thigh_r",
+   "type": "capsule",
+   "a": [
+    -0.784,
+    -10.002,
+    -2.655
+   ],
+   "b": [
+    22.124,
+    -2.084,
+    -2.704
+   ],
+   "radius": 0.41
+  },
+  {
+   "name": "femoral_artery_r.1",
+   "tissue": "artery",
+   "bone": "thigh_twist_02_r",
+   "type": "capsule",
+   "a": [
+    -4.779,
+    -1.975,
+    -2.726
+   ],
+   "b": [
+    5.202,
+    0.123,
+    -1.884
+   ],
+   "radius": 0.377
+  },
+  {
+   "name": "femoral_artery_r.2",
+   "tissue": "artery",
+   "bone": "thigh_twist_02_r",
+   "type": "capsule",
+   "a": [
+    5.202,
+    0.123,
+    -1.884
+   ],
+   "b": [
+    11.359,
+    2.24,
+    0.573
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "femoral_artery_r.3",
+   "tissue": "artery",
+   "bone": "calf_r",
+   "type": "capsule",
+   "a": [
+    -1.787,
+    2.755,
+    0.509
+   ],
+   "b": [
+    21.078,
+    2.237,
+    -0.664
+   ],
+   "radius": 0.251
+  },
+  {
+   "name": "femoral_artery_r.4",
+   "tissue": "artery",
+   "bone": "calf_r",
+   "type": "capsule",
+   "a": [
+    21.078,
+    2.237,
+    -0.664
+   ],
+   "b": [
+    41.024,
+    1.483,
+    -1.871
+   ],
+   "radius": 0.169
+  },
+  {
+   "name": "iliac_vein_r.0",
+   "tissue": "vein",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -2.987,
+    16.21,
+    1.993
+   ],
+   "b": [
+    -4.597,
+    12.188,
+    4.775
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "iliac_vein_r.1",
+   "tissue": "vein",
+   "bone": "spine_01",
+   "type": "capsule",
+   "a": [
+    -4.597,
+    12.188,
+    4.775
+   ],
+   "b": [
+    -6.318,
+    8.55,
+    8.522
+   ],
+   "radius": 0.628
+  },
+  {
+   "name": "femoral_vein_r.0",
+   "tissue": "vein",
+   "bone": "thigh_r",
+   "type": "capsule",
+   "a": [
+    -0.907,
+    -9.486,
+    -3.556
+   ],
+   "b": [
+    22.0,
+    -1.568,
+    -3.605
+   ],
+   "radius": 0.555
+  },
+  {
+   "name": "femoral_vein_r.1",
+   "tissue": "vein",
+   "bone": "thigh_twist_02_r",
+   "type": "capsule",
+   "a": [
+    -4.887,
+    -1.457,
+    -3.627
+   ],
+   "b": [
+    5.094,
+    0.641,
+    -2.785
+   ],
+   "radius": 0.507
+  },
+  {
+   "name": "femoral_vein_r.2",
+   "tissue": "vein",
+   "bone": "thigh_twist_02_r",
+   "type": "capsule",
+   "a": [
+    5.094,
+    0.641,
+    -2.785
+   ],
+   "b": [
+    11.325,
+    2.834,
+    0.653
+   ],
+   "radius": 0.459
+  },
+  {
+   "name": "carotid_r.0",
+   "tissue": "artery",
+   "bone": "neck_01",
+   "type": "capsule",
+   "a": [
+    -8.996,
+    3.091,
+    1.062
+   ],
+   "b": [
+    3.193,
+    2.863,
+    2.172
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "carotid_r.1",
+   "tissue": "artery",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    -0.029,
+    2.125
+   ],
+   "b": [
+    0.966,
+    1.159,
+    2.897
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "jugular_r.0",
+   "tissue": "vein",
+   "bone": "neck_01",
+   "type": "capsule",
+   "a": [
+    -7.123,
+    2.19,
+    1.822
+   ],
+   "b": [
+    3.061,
+    2.296,
+    3.136
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "jugular_r.1",
+   "tissue": "vein",
+   "bone": "head",
+   "type": "capsule",
+   "a": [
+    -6.837,
+    -0.609,
+    3.09
+   ],
+   "b": [
+    0.966,
+    0.659,
+    3.697
+   ],
+   "radius": 0.579
+  },
+  {
+   "name": "subclavian_brachial_r.0",
+   "tissue": "artery",
+   "bone": "spine_05",
+   "type": "capsule",
+   "a": [
+    3.005,
+    4.123,
+    1.198
+   ],
+   "b": [
+    4.771,
+    4.591,
+    5.792
+   ],
+   "radius": 0.42
+  },
+  {
+   "name": "subclavian_brachial_r.1",
+   "tissue": "artery",
+   "bone": "clavicle_r",
+   "type": "capsule",
+   "a": [
+    -3.555,
+    -1.164,
+    -0.139
+   ],
+   "b": [
+    -15.202,
+    -0.727,
+    2.55
+   ],
+   "radius": 0.396
+  },
+  {
+   "name": "subclavian_brachial_r.2",
+   "tissue": "artery",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -1.168,
+    -0.553,
+    2.385
+   ],
+   "b": [
+    -10.732,
+    -0.884,
+    1.65
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "subclavian_brachial_r.3",
+   "tissue": "artery",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -10.732,
+    -0.884,
+    1.65
+   ],
+   "b": [
+    -23.903,
+    -1.71,
+    0.58
+   ],
+   "radius": 0.266
+  },
+  {
+   "name": "radial_artery_r.0",
+   "tissue": "artery",
+   "bone": "lowerarm_r",
+   "type": "capsule",
+   "a": [
+    -0.94,
+    -1.314,
+    0.879
+   ],
+   "b": [
+    -24.358,
+    0.792,
+    -0.109
+   ],
+   "radius": 0.145
+  },
+  {
+   "name": "ulnar_artery_r.0",
+   "tissue": "artery",
+   "bone": "lowerarm_r",
+   "type": "capsule",
+   "a": [
+    -0.94,
+    -1.314,
+    0.879
+   ],
+   "b": [
+    -24.358,
+    -1.851,
+    0.466
+   ],
+   "radius": 0.145
+  },
+  {
+   "name": "brachial_vein_r.0",
+   "tissue": "vein",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -0.766,
+    -0.531,
+    2.83
+   ],
+   "b": [
+    -10.33,
+    -0.862,
+    2.095
+   ],
+   "radius": 0.338
+  },
+  {
+   "name": "brachial_vein_r.1",
+   "tissue": "vein",
+   "bone": "upperarm_r",
+   "type": "capsule",
+   "a": [
+    -10.33,
+    -0.862,
+    2.095
+   ],
+   "b": [
+    -23.502,
+    -1.688,
+    1.025
+   ],
+   "radius": 0.338
+  }
+ ]
+}

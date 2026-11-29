@@ -1,0 +1,56 @@
+{
+  "_doc": "PLASTIC (wave 2, phase 7). Local elastic-plastic shell lattice for metal (Destruction/BRPlastic*.cpp). Per material: youngGPa, poisson, yieldMPa (static), hardeningMPa (linear isotropic), ultimateStrain (equivalent plastic strain at which the lattice tears), csD / csQ (Cowper-Symonds strain-rate law, dynamic yield = static x (1 + (rate/D)^(1/q)), capped at rateMax). A material id of a lattice archetype that is not listed here uses its archetype default entry with yieldMPa scaled by base.json strength. Gauge = base.json thicknessCm unless the caller measured it. Hot-reloaded (cache per BRData version + file time).",
+  "defaults": {
+    "enabled": 1,
+    "maxPlateCm": 0.65,
+    "_maxPlateCm": "SteelPlate thicker than this never gets a lattice: at bullet loads a >= 6.5 mm plate stays elastic (measured: AR500 9.5 mm 0.1 mm, mild 6 mm < 0.4 mm) and the shell lattice is no better than SteelHit craters there",
+    "compressionKnockdown": 1.0,
+    "bendDamageWeight": 0.35,
+    "minSpacingCm": 0.3,
+    "bullet": {
+      "_doc": "bullet = rigid-plastic mode approximation: momentum m (v - v_exit) and dishing energy (deposited x frac) set a cone velocity field starting at the hole rim",
+      "dishEnergyFrac": 0.35,
+      "stopDishEnergyFrac": 0.15,
+      "maxContactCm": 3.0,
+      "patchMinCm": 5.0,
+      "patchPerGaugeCm": 6.0,
+      "patchMaxCm": 14.0,
+      "nodesAcross": 10
+    },
+    "impulse": { "maxBulletJ": 80, "_maxBulletJ": "plain Impulse() of a small contact (no ballistics given): dishing energy cap" },
+    "pressure": { "patchMinCm": 10, "patchMaxCm": 60, "nodesAcross": 14 },
+    "blast": { "patchCm": 45, "decay": 1.3, "variation": 0.12 },
+    "build": { "skinMinCos": -0.2, "foldMinCos": -0.5 },
+    "embed": { "bandGauges": 2.5, "bandCm": 0.35, "minMoveCm": 0.0001 },
+    "refine": { "maxSplitsPerWrite": 1200, "maxSplitsPerLattice": 2500, "maxMeshTris": 80000, "tolCm": 0.05, "minEdgeCm": 0.4, "minEdgeH": 0.8, "coarseEdgeH": 3.0, "gradeEdgeH": 6.0 },
+    "tear": { "minLenH": 2.0, "holeMarginH": 1.2, "minLenCm": 1.0, "maxPerSolve": 4 },
+    "solver": {
+      "cfl": 1.5, "hingeSpeedMs": 250, "nodeCfl": 0.1,
+      "dampingPerS": 30, "settleDampingPerS": 6000, "plasticQuietMs": 0.3, "elasticQuietMs": 0.6, "settleHoldMs": 0.6, "quietKeFrac": 0.35, "quietWorkFrac": 0.002, "maxSimMs": 12,
+      "settleKeFrac": 0.002, "settleKeJ": 0.001, "relaxIterations": 10, "frameEvery": 4,
+      "applyBudgetMs": 3.0, "stepBudgetMs": 2.0, "finishBudgetMs": 12.0
+    }
+  },
+  "materials": {
+    "sheet_steel": {
+      "_note": "low-carbon cold-rolled sheet (drums, jerrycans, signs, roofing, containers, car panels): DC01 / SPCC / A1008",
+      "youngGPa": 200, "poisson": 0.29, "yieldMPa": 250, "hardeningMPa": 600, "ultimateStrain": 0.28,
+      "csD": 40.4, "csQ": 5.0, "rateMax": 2.5
+    },
+    "aluminium": {
+      "_note": "5052-H32 / 6061-T6 sheet: lower modulus, little hardening and rate sensitivity, ~12 % elongation -> tears sooner",
+      "youngGPa": 70, "poisson": 0.33, "yieldMPa": 200, "hardeningMPa": 300, "ultimateStrain": 0.12,
+      "csD": 6500, "csQ": 4.0, "rateMax": 1.3
+    },
+    "mild_steel": {
+      "_note": "A36 plate (gun-table frame, thin mild plates)",
+      "youngGPa": 200, "poisson": 0.29, "yieldMPa": 250, "hardeningMPa": 700, "ultimateStrain": 0.22,
+      "csD": 40.4, "csQ": 5.0, "rateMax": 2.5
+    },
+    "steel_ar500": {
+      "_note": "through-hardened abrasion-resistant plate: yield ~1250 MPa, ~8 % elongation, weakly rate sensitive",
+      "youngGPa": 200, "poisson": 0.29, "yieldMPa": 1250, "hardeningMPa": 1500, "ultimateStrain": 0.08,
+      "csD": 3000, "csQ": 5.0, "rateMax": 1.3
+    }
+  }
+}

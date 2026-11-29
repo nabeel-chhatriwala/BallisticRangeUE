@@ -1,0 +1,10 @@
+{
+  "id": "watermelon",
+  "_doc": "BOOM: a real-size watermelon (26-30 cm, ~6-8 kg, floats low). burst_fruit: 9 mm = through-and-through (entry hole, exit blowout, cracks, juice), 5.56 / .308 = hydrostatic burst, .50 = obliterated; overpressure bursts it. Params override Config/BRData/boom.json 'fruit'.",
+  "shape": {"type": "generator", "name": "watermelon", "lengthCm": [26, 30], "widthCm": [21, 23.5], "heightRatio": [0.96, 1.0]},
+  "material": "watermelon",
+  "physics": {"mode": "simulate", "linearDamping": 0.05, "angularDamping": 1.2},
+  "destructible": false,
+  "tags": ["BRMelon"],
+  "behaviours": [{"type": "burst_fruit"}]
+}

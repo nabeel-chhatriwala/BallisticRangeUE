@@ -1,0 +1,28 @@
+{
+  "_doc": "LEAD. Core physical properties. interiorColor / look.color arrays are LINEAR albedo. strength = resistance multiplier vs the archetype reference (AR500 / 18-ga steel / pine / 30 MPa concrete / granite ...). thicknessCm = gauge used when it cannot be measured.",
+  "materials": {
+    "steel_ar500":  {"archetype": "SteelPlate", "archetypeDefault": true, "density": 7850, "strength": 1.0, "thicknessCm": 0.95, "interiorColor": [0.268, 0.268, 0.279], "look": {"color": [0.07, 0.07, 0.07], "metallic": 0.0, "roughness": 0.55}},
+    "mild_steel":   {"archetype": "SteelPlate", "density": 7850, "strength": 0.45, "thicknessCm": 1.0, "interiorColor": [0.325, 0.325, 0.349], "look": {"color": "steel", "metallic": 1.0, "roughness": 0.45}},
+    "sheet_steel":  {"archetype": "SheetMetal", "archetypeDefault": true, "density": 7850, "strength": 1.0, "thicknessCm": 0.12, "interiorColor": [0.349, 0.349, 0.375], "look": {"color": "steel", "metallic": 1.0, "roughness": 0.4}},
+    "aluminium":    {"archetype": "SheetMetal", "density": 2700, "strength": 0.45, "thicknessCm": 0.1, "interiorColor": [0.531, 0.531, 0.563], "look": {"color": "silver", "metallic": 1.0, "roughness": 0.35}},
+    "pine":         {"archetype": "Wood", "archetypeDefault": true, "density": 500, "strength": 1.0, "interiorColor": [0.349, 0.199, 0.071], "look": {"color": "tan", "roughness": 0.75}},
+    "hardwood":     {"archetype": "Wood", "density": 750, "strength": 1.5, "interiorColor": [0.218, 0.093, 0.029], "look": {"color": "brown", "roughness": 0.7}},
+    "plywood":      {"archetype": "Wood", "density": 600, "strength": 1.1, "thicknessCm": 1.8, "interiorColor": [0.325, 0.190, 0.071], "look": {"color": "tan", "roughness": 0.8}},
+    "concrete":     {"archetype": "Concrete", "archetypeDefault": true, "density": 2300, "strength": 1.0, "interiorColor": [0.173, 0.164, 0.148], "look": {"color": [0.32, 0.31, 0.29], "roughness": 0.9}},
+    "cinder_block": {"archetype": "Concrete", "density": 1900, "strength": 0.6, "thicknessCm": 3.0, "interiorColor": [0.40, 0.39, 0.36], "look": {"color": [0.3, 0.3, 0.29], "roughness": 0.95}},
+    "brick":        {"archetype": "Concrete", "density": 1900, "strength": 0.8, "interiorColor": [0.173, 0.029, 0.009], "look": {"color": [0.3, 0.1, 0.06], "roughness": 0.9}},
+    "stone":        {"archetype": "Stone", "archetypeDefault": true, "density": 2650, "strength": 1.3, "interiorColor": [0.218, 0.208, 0.190], "look": {"color": [0.25, 0.24, 0.22], "roughness": 0.85}},
+    "glass":        {"archetype": "Glass", "archetypeDefault": true, "density": 2500, "strength": 1.0, "thicknessCm": 0.4, "interiorColor": [0.456, 0.531, 0.485], "look": {"material": "/Game/BRDestruction/Surface/M_BRS_WindowGlass.M_BRS_WindowGlass", "color": [0.11, 0.14, 0.125], "params": {"OpacityFacing": 0.12, "OpacityGrazing": 0.8}}},
+    "ceramic":      {"archetype": "Ceramic", "archetypeDefault": true, "density": 2300, "strength": 1.0, "thicknessCm": 0.8, "interiorColor": [0.612, 0.579, 0.516], "look": {"color": "white", "roughness": 0.3}},
+    "hdpe":         {"archetype": "Plastic", "archetypeDefault": true, "density": 950, "strength": 1.0, "thicknessCm": 0.3, "interiorColor": [0.612, 0.612, 0.579], "look": {"color": "white", "roughness": 0.5}},
+    "rubber":       {"archetype": "Rubber", "archetypeDefault": true, "density": 1150, "strength": 1.0, "thicknessCm": 1.2, "interiorColor": [0.001, 0.001, 0.001], "look": {"color": "black", "roughness": 0.85}},
+    "sandbag":      {"archetype": "Soft", "density": 1600, "strength": 2.0, "interiorColor": [0.268, 0.190, 0.099], "look": {"color": "khaki", "roughness": 0.95}},
+    "fabric":       {"archetype": "Soft", "archetypeDefault": true, "density": 300, "strength": 0.2, "thicknessCm": 0.1, "interiorColor": [0.133, 0.133, 0.099], "look": {"color": "olive", "roughness": 0.95}},
+    "cardboard":    {"archetype": "Soft", "density": 650, "strength": 0.3, "thicknessCm": 0.5, "interiorColor": [0.268, 0.148, 0.052], "look": {"color": "tan", "roughness": 0.9}},
+    "paper":        {"archetype": "Soft", "density": 800, "strength": 0.05, "thicknessCm": 0.02, "interiorColor": [0.699, 0.681, 0.612], "look": {"color": "white", "roughness": 0.9}},
+    "tree_wood":    {"archetype": "Foliage", "archetypeDefault": true, "density": 700, "strength": 1.1, "interiorColor": [0.388, 0.237, 0.093], "look": {"color": "brown", "roughness": 0.85}},
+    "soil":         {"archetype": "Soil", "archetypeDefault": true, "density": 1600, "strength": 1.0, "interiorColor": [0.13, 0.095, 0.062], "look": {"color": "brown", "roughness": 1.0}},
+    "tempered_glass": {"archetype": "Glass", "density": 2500, "strength": 4.0, "thicknessCm": 0.5, "interiorColor": [0.45, 0.5, 0.47], "look": {"material": "/Game/BRDestruction/Surface/M_BRS_WindowGlass.M_BRS_WindowGlass", "color": [0.11, 0.14, 0.125], "params": {"OpacityFacing": 0.12, "OpacityGrazing": 0.8}}},
+    "laminated_glass": {"archetype": "Glass", "density": 2450, "strength": 1.5, "thicknessCm": 0.65, "interiorColor": [0.45, 0.5, 0.47], "look": {"material": "/Game/BRDestruction/Surface/M_BRS_WindowGlass.M_BRS_WindowGlass", "color": [0.11, 0.14, 0.125], "params": {"OpacityFacing": 0.16, "OpacityGrazing": 0.8}}}
+  }
+}

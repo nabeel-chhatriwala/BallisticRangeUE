@@ -1,0 +1,9 @@
+{
+  "_doc": "W4 WOUND test target (WOUND owns this file): a generated human (variant from Config/BRData/Human/variants.json, HUMANASSET) with the 'human' behaviour (wound ballistics + physiology). br.Spawn human_test dist=6 [shape.variant=m01]",
+  "id": "human_test",
+  "shape": {"type": "class", "class": "BRHumanTarget", "variant": "m01"},
+  "behaviours": ["human"],
+  "destructible": false,
+  "tags": ["BRHuman"],
+  "material": "human_tissue"
+}

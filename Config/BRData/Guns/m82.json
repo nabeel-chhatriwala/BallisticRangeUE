@@ -1,0 +1,18 @@
+{
+ "_doc": "W6 ARMORY gun catalogue entry, see p17.json.",
+ "id": "m82",
+ "name": "M82 anti-materiel rifle",
+ "calibre": ".50 BMG (12.7x99 mm)",
+ "description": "29 in recoil-operated semi-automatic with a muzzle brake, 10+1 rounds. Heavy, loud and long-ranged: the zero matters.",
+ "trigger": "Single stage, 3.2 kg",
+ "fireModes": "Semi-automatic",
+ "recoilMech": 1.0,
+ "tacticalReloadRate": 1.2,
+ "optics": [
+  {"id": "scope_5_25", "name": "Scope 5-25x56 (FFP mrad)", "kind": "scope", "useGunScope": true, "magMin": 5.0, "magMax": 25.0, "magStart": 10.0, "clickMrad": 0.1,
+   "trueFovDegAtMin": 4.4, "reticle": "mrad", "ffp": true}
+ ],
+ "ammo": ["50bmg_amax750", "50bmg_m33"],
+ "zeroRangesM": [100, 200, 300, 50],
+ "defaultZeroM": 100
+}

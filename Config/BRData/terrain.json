@@ -1,0 +1,68 @@
+{
+  "_doc": "TERRAIN (wave 3): real terrain deformation (TerrainDig/). Read at use time, hot-reloaded. Crater physics sources in TerrainDig/BRTerrainCrater.cpp.",
+  "enable": true,
+  "requireContent": true,
+  "naniteLandscape": "off",
+  "_naniteLandscape": "off = once the dig content is present, landscape.RenderNanite 0: Nanite landscapes ignore the hole mask (measured), the classic renderer costs the same GPU at Medium (10.7-11.5 vs 11.2-11.6 ms) and only loses the ENV2 tessellation micro-relief (+-2-3 cm, fades out 16-28 m away). keep = leave Nanite on (craters then hidden on the near landscape).",
+  "_requireContent": "dig only when the landscapes use the masked dig material (M_BRTerrain_Landscape*, ue_scripts/terrain_dig/apply_terrain_dig.sh); otherwise craters would be hidden under the intact landscape render",
+  "budget": {"maxPatches": 64},
+  "tile": {
+    "near": {"quads": 8, "sub": 5},
+    "far": {"quads": 1, "sub": 20},
+    "skirtCm": 25,
+    "_doc": "tile = quads landscape quads per side at sub vertices per quad: near 8 x 0.25 m = 2 m at 5 cm, far 1 x 2 m at 10 cm"
+  },
+  "minAngularMrad": 0.08,
+  "job": {"maxCraters": 24, "slumpIter": 24},
+  "holes": {"collision": true, "render": true, "maxSwapsPerFrame": 2},
+  "grassExclusion": true,
+  "mask": {"farCenterCm": [110000, 0, 0]},
+  "content": {
+    "patchMaterial": "/Game/BRTerrain/M_BRTerrain_Patch.M_BRTerrain_Patch",
+    "patchMaterialFallback": "/Game/Range/Materials/M_RangeLandscape.M_RangeLandscape",
+    "landscapeMaterialKey": "M_BRTerrain_Landscape",
+    "maskNear": "/Game/BRTerrain/RT_BRTerrain_MaskNear.RT_BRTerrain_MaskNear",
+    "maskFar": "/Game/BRTerrain/RT_BRTerrain_MaskFar.RT_BRTerrain_MaskFar",
+    "mpc": "/Game/BRTerrain/MPC_BRTerrain.MPC_BRTerrain"
+  },
+  "soil": {
+    "_doc": "Holsapple strength-regime impact scaling for cohesive dry soil (K1 0.24, mu 0.41, Y 0.18 MPa); bulletEff = penetrator vs blunt impactor; volume ~ sin(angle) and elongation below obliqueCircularDeg (Gault & Wedekind 1978); ejecta blanket (r/R)^-3 (McGetchin et al. 1973)",
+    "densityKgM3": 1600,
+    "strengthPa": 180000,
+    "K1": 0.24,
+    "mu": 0.41,
+    "bulletEff": 0.5,
+    "depthToRadius": 0.45,
+    "obliqueCircularDeg": 15,
+    "maxElong": 3.0,
+    "bulking": 1.25,
+    "rimFrac": 0.45,
+    "rimOuter": 2.5,
+    "reposeDeg": 38,
+    "bedrockCm": 180,
+    "minVolumeCm3": 2
+  },
+  "blast": {
+    "_doc": "apparent crater D = diamK W^(1/3) m (Ambrosini, Luccioni & Danesi 2003: 0.61 energy centre at ground level, 0.42 charge lying on the ground; Kinney & Graham 1985: ~0.8), depth = depthToDiam D, none above hobMaxScaled m/kg^(1/3)",
+    "diamK": 0.61,
+    "depthToDiam": 0.25,
+    "hobMaxScaled": 0.8,
+    "rimFrac": 0.35,
+    "nearGroundCm": 400,
+    "minTntKg": 0.02
+  },
+  "clumps": {
+    "enable": true,
+    "material": "soil_clump",
+    "bulletMinJ": 2500,
+    "bulletJPerClump": 3000,
+    "maxPerHit": 3,
+    "maxPerBlast": 24,
+    "bulletRadiusCm": [1.2, 3.0],
+    "blastRadiusFrac": [0.08, 0.3],
+    "blastRadiusMaxCm": 18,
+    "bulletSpeedMs": 5,
+    "blastSpeedMs": 14,
+    "shareOfThrown": 0.35
+  }
+}

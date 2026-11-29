@@ -1,0 +1,41 @@
+{
+ "_doc": "W7 TPS (Weapon/BRThirdPerson.cpp). Hot-reloaded. F5 toggles third person (toggleKey), shoulderKey swaps the shoulder (needs the gun's keys: B). hip / ads: vfov (vertical deg), armCm (spring arm length behind the head), shoulderCm (sideways), upCm. Magnifying optics: the camera flies to the eye as the aim completes and the first-person scope view takes over at scopeHandoffAds (back below scopeReturnAds). playerVariant: /Game/BRHuman2 variant id (Human/variants.json) drawn as the third-person body (leader-pose followers of the mannequin; '' = the white mannequin).",
+ "defaultShoulder": "right",
+ "toggleKey": "F5",
+ "shoulderKey": "B",
+ "hip": {
+  "vfov": 66,
+  "armCm": 170,
+  "shoulderCm": 62,
+  "upCm": 26
+ },
+ "ads": {
+  "vfov": 52,
+  "armCm": 90,
+  "shoulderCm": 34,
+  "upCm": 8
+ },
+ "lagSpeed": 16,
+ "probeCm": 12,
+ "hideHeadWithinCm": 75,
+ "shoulderSwapRate": 7,
+ "scopeHandoffAds": 0.97,
+ "scopeReturnAds": 0.9,
+ "aim": {
+  "minTargetCm": 150,
+  "farCm": 30000
+ },
+ "gun": {
+  "maxCorrectionDeg": 28,
+  "correctionRate": 14
+ },
+ "body": {
+  "maxShiftCm": 8
+ },
+ "crosshair": {
+  "ads": true,
+  "dot": false,
+  "alpha": 0.85
+ },
+ "playerVariant": "m01h"
+}

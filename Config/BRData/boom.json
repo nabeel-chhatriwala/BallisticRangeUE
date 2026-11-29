@@ -1,0 +1,274 @@
+{
+ "_doc": "BOOM knobs (hot reloaded). Per-spawnable behaviour params override 'fruit.*' / 'charge.*' / 'stand.*' keys of the same name. Colours linear [r,g,b].",
+ "explosion": {
+  "flashLifeS": 0.055,
+  "flashSize0": 2.2,
+  "flashSize1": 4.0,
+  "flashGain": 7.0,
+  "starGain": 3.0,
+  "flashColor0": [
+   1.0,
+   0.93,
+   0.78
+  ],
+  "flashColor1": [
+   1.0,
+   0.62,
+   0.32
+  ],
+  "lightCandela": 100000,
+  "lightRadiusCm": 2000,
+  "lightS": 0.05,
+  "sparks": 14,
+  "cloudCount": 90,
+  "cloudLifeS": 8.5,
+  "cloudSpeed": 55,
+  "cloudSize0": 0.45,
+  "cloudSize1": 2.1,
+  "cloudDrag": 16,
+  "cloudBuoy": 0.22,
+  "cloudAlpha": 0.8,
+  "cloudColor0": [
+   0.74,
+   0.73,
+   0.7
+  ],
+  "cloudColor1": [
+   0.6,
+   0.59,
+   0.57
+  ],
+  "coreCount": 22,
+  "coreSize1": 3.0,
+  "coreColor0": [
+   0.66,
+   0.65,
+   0.62
+  ],
+  "coreColor1": [
+   0.54,
+   0.53,
+   0.51
+  ],
+  "skirtCount": 34,
+  "skirtLifeS": 6.5,
+  "skirtSpeed": 48,
+  "skirtSize1": 2.4,
+  "skirtAlpha": 0.78,
+  "skirtColor0": [
+   0.7,
+   0.64,
+   0.54
+  ],
+  "skirtColor1": [
+   0.64,
+   0.59,
+   0.51
+  ],
+  "shockShellAlpha": 0.14,
+  "kickColor": [
+   0.68,
+   0.62,
+   0.52
+  ],
+  "kickAlpha": 0.32,
+  "kickMinKPa": 3.0,
+  "clods": 90,
+  "streaks": 170,
+  "grassBits": 50,
+  "clodColor": [
+   0.16,
+   0.12,
+   0.09
+  ],
+  "scorchCm": 230,
+  "boomVolume": 3.4,
+  "echoVolume": 2.2,
+  "bigBoomKg": 2.0,
+  "shakeKPa": 2.5,
+  "waterRadiusCm": 450,
+  "waterStrength": 7.0,
+  "kickLifeS": 1.8,
+  "cloudFadePow": 0.8,
+  "cloudWindK": 0.6
+ },
+ "fruit": {
+  "densityKgM3": 950,
+  "neckPistolM": 0.08,
+  "neckRifleM": 0.12,
+  "neckHeavyM": 0.2,
+  "cdStable": 0.3,
+  "cdYawPistol": 0.45,
+  "cdYawRifle": 0.9,
+  "cdFragment": 2.0,
+  "fragmentMs": 750,
+  "splitJkg": 55,
+  "burstJkg": 120,
+  "oblitJkg": 350,
+  "minBurstMs": 450,
+  "damageCarry": 0.6,
+  "crackJkg": 18,
+  "exitRadiusK": 0.9,
+  "momentumFrac": 0.6,
+  "leakS": 7.0,
+  "blastSplitKPa": 70,
+  "blastJkgPerKPa": 1.2,
+  "blastCrackKPa": 25,
+  "splitShells": 3,
+  "splitFleshAttach": 0.8,
+  "splitKineticFrac": 0.07,
+  "splitChunks": 3,
+  "burstShells": 7,
+  "burstFleshAttach": 0.45,
+  "burstKineticFrac": 0.035,
+  "burstChunks": 12,
+  "oblitShells": 26,
+  "oblitFleshAttach": 0.12,
+  "oblitKineticFrac": 0.2,
+  "oblitChunks": 26,
+  "sprayCount": 1.0,
+  "mistAlpha": 0.25,
+  "juiceColor": [
+   0.42,
+   0.025,
+   0.035
+  ],
+  "fleshColor": [
+   0.55,
+   0.03,
+   0.04
+  ],
+  "rindColor": [
+   0.06,
+   0.15,
+   0.04
+  ],
+  "pithColor": [
+   0.72,
+   0.76,
+   0.58
+  ],
+  "seedColor": [
+   0.015,
+   0.011,
+   0.008
+  ],
+  "mistColor": [
+   0.5,
+   0.1,
+   0.11
+  ],
+  "mistLifeS": 0.45,
+  "entryDepthCm": 4.5,
+  "pieceLeakS": 6.0,
+  "pieceSprayPerKg": 0.6,
+  "rindPieceFrac": 0.0,
+  "blastRegisterDelayS": 0.3,
+  "_wave3": "pieceLeakS: juice leak of a promoted piece; pieceSprayPerKg: juice spray when a piece breaks; rindPieceFrac: a shell is melon_rind only if the rind is >= this share of its wall, else melon_flesh (0 = every shell is rind-backed melon_rind: the rind skin holds a wedge together, real 5.56 bursts leave rind wedges with flesh attached; loose chunks are melon_flesh); blastRegisterDelayS: pieces of a blast-burst melon become fragments after the front passed",
+  "cutFacesMelonMaterial": 1,
+  "_burst": "5.56 / .308 burst (tier 2): a few big rind wedges with deep red flesh attached + chunks + pulp spray. No published fragment speed measurement found; calibrated to high-speed footage (e.g. The Slow Mo Guys' four-watermelon rifle shot, Phantom Flex at 1,000-5,000 fps): the wedges fall within ~1-3 m of the stand, only juice / pulp spray goes farther. Fragment KE = burstKineticFrac x deposited energy: 0.035 x ~1.4 kJ over ~4.8 kg -> v_rms ~4.5 m/s (was 0.13 -> 8.7 m/s, pieces landed ~10 m away). fleshColor = linear mean of T_BRBoom_FleshD (deep red ~sRGB 199/39/50).",
+  "splitTear": 1,
+  "splitParts": 3,
+  "shellMaxAttach": 0.6,
+  "shellTearCm": 1.2,
+  "shellRaggedK": 0.12,
+  "shellCornerCut": 0.4,
+  "_tear": "Round 3 (no 'fan of pie wedges'): splitTear = the split tier tears the fruit's own mesh into splitParts unequal ragged parts from the wound (BRMeshOps::TearApart, MATS); bursts keep rind shells but their walls are torn by a smooth 3D noise (shellTearCm), attached flesh is capped at shellMaxAttach x radius (the core goes to chunks / pulp; walls reaching the centre made a cone of flat facets), the flesh underside is lumpy (shellRaggedK) and the grid staircase on the rim is cut (shellCornerCut cells). Real reference: a rifle-burst melon = a few irregular rind wedges of different sizes with ragged red flesh attached + pulp. splitTearAsync: the tear runs on a worker (the fruit stays, frozen, until its parts replace it 1-2 frames later). splitLayeredFaces: the torn faces get the real radial layering (r / R_surface -> green skin line, ~1-1.5 cm white rind, red flesh; cut melon anatomy) and smooth shading across each face instead of MATS' flat flesh paint, then material id 0 so later pulp cuts repaint only their own faces.",
+  "splitTearAsync": 1,
+  "splitLayeredFaces": 1
+ },
+ "charge": {
+  "tntFactor": 0.9,
+  "minImpactMs": 580,
+  "sureImpactMs": 640,
+  "minBulletG": 2.0,
+  "sympatheticZ": 0.9,
+  "knockKPa": 8.0,
+  "leakS": 5.0,
+  "exitSpeedFrac": 0.88,
+  "shardSpeedMin": 25,
+  "shardSpeedMax": 70,
+  "powderColor": [
+   0.78,
+   0.78,
+   0.76
+  ],
+  "shardDensityKgM3": 955,
+  "registerDelayS": 0.3,
+  "shardMinHalfCm": 1.0
+ },
+ "stand": {
+  "contactCm": 35,
+  "fragments": 6,
+  "postCm": 9,
+  "registerDelayS": 0.3
+ },
+ "debris": {
+  "_doc": "WAVE 3: every piece is hittable + breakable (destruction fragment) and stays until the budget forces it out: maxPieces x the perf governor's budget scale; eviction picks the highest score (smaller than sizeCm, older than ageS, farther than distCm, outOfView weight) and turns it into juice / crumbs / dust. chunkSizeStep: flesh chunk size bins (shared geometry). followS: how long a promoted piece keeps its juice leak / landing splats. spawnPerFrame: pieces created per frame (a burst's rest appears in the next frames, advanced along its flight). fallThroughCm: a piece this far below where it was born tunnelled through the ground and is dropped. ccd: continuous collision for every piece (they are small and fast).",
+  "maxPieces": 600,
+  "chunkSizeStep": 1.1,
+  "followS": 20.0,
+  "evict": {
+   "sizeCm": 25.0,
+   "ageS": 180.0,
+   "distCm": 6000.0,
+   "outOfView": 1.0
+  },
+  "spawnPerFrame": 14,
+  "fallThroughCm": 2500,
+  "ccd": 1,
+  "hullBody": 0,
+  "_hullBody": "WAVE 5 FLOAT: 1 = a piece body is the convex hull of its geometry instead of a box / sphere (no visual gap on curved rind shards). Measured 2026-11-28: sync hull cook ~0.45 ms per piece (a 3-melon burst: body spawns 3.8 ms vs 0.3 ms for 8 pieces, worst frame 111 vs 67 ms) while the box bodies leave only 2 of 62 pieces more than 1 cm above the ground visually (max 3.6 cm, FloatCheck visual gaps) -> default 0.",
+  "spawnTrisPerFrame": 4500,
+  "_spawnTris": "Game-thread budget for dynamic-mesh piece visuals per frame (measured 2026-11-27: ~0.9-1.0 ms per 1000 triangles for the DynamicMeshComponent proxy + auto tangents); a burst past it continues next frame, queued pieces advanced along their flight. Torn split parts always spawn together (they replace the fruit in one frame)."
+ },
+ "look": {
+  "_doc": "WAVE 3: parameters of M_BRBoom_MelonW3 (a dynamic instance drives every melon mesh: intact fruit, shells, chunks; hot reloaded). Colours linear. SkinTint / FleshTint multiply the rind / flesh textures, PithCol = white rind, Pith = [layer where the white rind starts, where it is full] (layer = r / R_surface), Pith.z = pale flesh-to-rind transition strength, Rgh = [skin, flesh, wet] roughness, SssAmt = [skin, flesh] subsurface scattering (1 - opacity), SssSkin / SssFlesh = subsurface colours, Spec = specular. The old M_BRBoom_Melon (roughness 0.34, spec 0.4, bright SSS, wide pink band) rendered the dark green rind sRGB 53/75/32 as 182/206/158 and the flesh 199/39/50 as 220/132/132 (QA review).",
+  "melon": {
+   "SkinTint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "FleshTint": [
+    0.8,
+    0.75,
+    0.75
+   ],
+   "PithCol": [
+    0.66,
+    0.7,
+    0.48
+   ],
+   "Pith": [
+    0.875,
+    0.905,
+    0.25,
+    0.0
+   ],
+   "Rgh": [
+    0.5,
+    0.62,
+    0.52,
+    0.0
+   ],
+   "SssAmt": [
+    0.05,
+    0.22,
+    0.0,
+    0.0
+   ],
+   "SssSkin": [
+    0.04,
+    0.09,
+    0.02
+   ],
+   "SssFlesh": [
+    0.55,
+    0.035,
+    0.035
+   ],
+   "Spec": 0.25
+  }
+ }
+}

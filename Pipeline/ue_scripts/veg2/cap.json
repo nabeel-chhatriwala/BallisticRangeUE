@@ -1,0 +1,2 @@
+{"shots": [{"name": "path_prints", "eye": [-11.5, 1.2, -12.0], "tgt": [-10.6, 0.0, -17.0], "vfov": 60}],
+ "grass": false, "tod": null, "res": [1200, 675], "frames": 30, "tag": "_fixfl", "grass_stats": false}

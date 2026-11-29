@@ -1,0 +1,7 @@
+[
+ {"tag": "it19_ref"},
+ {"tag": "it19_vig25", "params": {"PostProcess_Range.settings": {"vignette_intensity": 0.25}}},
+ {"tag": "it19_vig45", "params": {"PostProcess_Range.settings": {"vignette_intensity": 0.45}}},
+ {"tag": "it19_sharp6", "params": {"PostProcess_Range.settings": {"sharpen": 0.6}}},
+ {"tag": "it19_grain03", "params": {"PostProcess_Range.settings": {"film_grain_intensity": 0.03}}}
+]

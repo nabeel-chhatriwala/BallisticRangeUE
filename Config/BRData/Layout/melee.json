@@ -1,0 +1,14 @@
+{
+  "_doc": "W7 MELEE tameshigiri corner beside the bench (X downrange, Y right; ground is flat here (z ~ +2), the berm slope starts at Y -700). Stands snap to the ground; what stands on a stand has an explicit centre height (snap none): the spawner's ground snap cannot see a stand spawned the same frame. Stand top = 77 cm.",
+  "place": [
+    {"id": "tameshi_stand", "pos": [500, -400, 39], "yaw": 0, "snap": "none"},
+    {"id": "tatami_roll", "pos": [500, -400, 122.5], "yaw": 0, "snap": "none"},
+    {"id": "tameshi_stand", "pos": [500, -480, 39], "yaw": 0, "snap": "none"},
+    {"id": "tameshi_melon", "pos": [500, -480, 77.5], "yaw": 40, "snap": "none"},
+    {"id": "tameshi_stand", "pos": [500, -560, 39], "yaw": 0, "snap": "none"},
+    {"id": "bamboo_culm", "pos": [500, -560, 127.5], "yaw": 0, "snap": "none"},
+    {"id": "tameshi_stand", "pos": [500, -620, 39], "yaw": 0, "snap": "none"},
+    {"id": "tameshi_bottle", "pos": [500, -620, 90], "yaw": 0, "snap": "none"},
+    {"id": "pine_board", "pos": [500, -680, 150], "yaw": 0}
+  ]
+}

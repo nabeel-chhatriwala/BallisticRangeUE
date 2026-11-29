@@ -1,0 +1,68 @@
+{
+ "_doc": "BOOM: wooden target stands (generator post_stand: a 4x4 post + plank shelf). Bullets damage them like any wood (generic destruction); a charge sitting on one blows it apart (contact_shatter).",
+ "spawnables": [
+  {
+   "id": "melon_table",
+   "shape": {
+    "type": "generator",
+    "name": "post_stand",
+    "heightCm": 85,
+    "topCm": [
+     42,
+     38
+    ],
+    "topThickCm": 2.6,
+    "postCm": 9
+   },
+   "material": "boom_pine",
+   "physics": {
+    "mode": "static"
+   },
+   "tags": [
+    "BRBoomStand"
+   ],
+   "behaviours": [
+    "contact_shatter"
+   ]
+  },
+  {
+   "id": "bet_stand",
+   "extends": "melon_table",
+   "shape": {
+    "heightCm": 100,
+    "topCm": [
+     26,
+     26
+    ]
+   }
+  },
+  {
+   "id": "low_table",
+   "extends": "melon_table",
+   "shape": {
+    "heightCm": 45,
+    "topCm": [
+     60,
+     34
+    ]
+   }
+  },
+  {
+   "id": "boom_stub",
+   "_doc": "WAVE 3: what a contact blast leaves of a stand's post (spawned by UBRBoomSubsystem::ShatterStand, not placed by a layout): a static splintered stub, shot apart by generic destruction.",
+   "shape": {
+    "type": "generator",
+    "name": "boom_board",
+    "postCm": 9,
+    "heightCm": 30
+   },
+   "material": "boom_pine",
+   "physics": {
+    "mode": "static"
+   },
+   "tags": [
+    "BRBoomStub"
+   ]
+  }
+ ]
+}

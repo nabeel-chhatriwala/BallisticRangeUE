@@ -1,0 +1,4 @@
+{"shots": [{"name": "dec_lane", "eye": [0.8, 1.6, 3.4], "tgt": [0.0, 0.0, 1.85], "vfov": 50},
+  {"name": "dec_oil", "eye": [19.5, 1.6, 7.0], "tgt": [21.0, 0.0, 9.0], "vfov": 55},
+  {"name": "dec_rust", "eye": [23.0, 1.7, 8.8], "tgt": [23.0, 1.7, 12.3], "vfov": 60}],
+ "res": [1280, 720], "frames": 30, "tag": "", "grass": false}

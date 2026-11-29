@@ -1,0 +1,431 @@
+{
+  "_doc": "WAVE 4 BODYPHYS (report phase 3): hit reactions of the Physics Control powered ragdoll (Human/BRBodyPhysComponent.cpp). Hot-reloaded. Every number is either from the literature (source next to it) or labelled (design): a tuning value bounded by a sourced anchor. Report: /home/confido_employee/reports/Realistic gunshot wound simulation.md, section 'Bullets nudge a torso...' + 'UE 5.8's Physics Control powered ragdoll'. Physics Control strengths are natural frequencies in Hz in acceleration drive mode (UE 5.8 PhysicsControlHelpers.h: stiffness = (2 pi f)^2, damping = extra + 2 zeta (2 pi f)).",
+  "_sources": {
+    "momentum": "Wikipedia: Table of handgun and rifle cartridges (9x19 2.63 N*s, 5.56x45 3.40, 7.62x51 8.42, .50 BMG 41.7); 'no knock-back could ever exceed the recoil felt by the shooter' (Wikipedia: Stopping power, citing Karger & Kneubuehl 1996)",
+    "segments": "de Leva 1996, J Biomech 29(9):1223-1230 (adjusted Zatsiorsky), via Duarte BMC notebook BodySegmentParameters.ipynb",
+    "startle": "blink 20-40 ms, neck 75-121 ms (Wikipedia: Startle response); SCM within 120 ms marks a true startle (Frontiers Hum Neurosci 2025, 10.3389/fnhum.2025.1592691); earliest limb muscle 70-80 ms (PMC4393208); brainstem origin, bilateral (Oxford Neuroscience 369009)",
+    "fall": "Force Science via Police1: 2/3 s to 1 s or more to fall from standing; free fall of a 1 m centre of mass = 0.45 s, so < 0.5 s means too little damping (report, derived)",
+    "cns": "FBI 1989 (Patrick, Handgun Wounding Factors and Effectiveness): only brain / upper spinal cord stop a person immediately; heart destroyed -> 10-15 s of voluntary action",
+    "psych": "FBI 1989: psychological factors 'probably the most important' for torso hits; Jason, AAFS 2010 D22: a collapse from wounds cannot be distinguished from a deliberate tactical manoeuvre",
+    "tlou2": "Mattson, GDC 2024 'A Second Shot' notes: leg-shot instant stun, thigh split for knee hits",
+    "physicscontrol": "UE 5.8 PhysicsControlData (damping ratio 1 = critical, acceleration mode default); UE forum: mesh + control component in the same tick group (missing bone data), Simulation Generates Hit Events for hits; GASP 5.8 sample asset not available offline -> values tuned from the report's starting table against the sourced anchors"
+  },
+  "skeleton": {
+    "_doc": "UE5-mannequin bone names (HUMANASSET's skeleton shares them). forward = mesh forward in component space (mannequin +Y); checked at runtime against hand_l -> hand_r and flipped if mirrored.",
+    "forward": [0, 1, 0],
+    "up": [0, 0, 1],
+    "pelvis": "pelvis",
+    "chest": "spine_03",
+    "head": "head",
+    "neck": "neck_01",
+    "handL": "hand_l",
+    "handR": "hand_r",
+    "footL": "foot_l",
+    "footR": "foot_r",
+    "shoulderL": "upperarm_l",
+    "shoulderR": "upperarm_r",
+    "groups": [["thigh_l", "legL"],
+      ["thigh_r", "legR"],
+      ["clavicle_l", "armL"],
+      ["clavicle_r", "armR"],
+      ["neck_01", "head"],
+      ["pelvis", "spine"]
+    ],
+    "types": ["upperarm", "lowerarm", "clavicle", "thigh", "calf", "foot", "ball", "hand", "spine", "neck", "head", "pelvis"],
+    "chainTypes": ["spine", "neck"],
+    "flexSign": {
+      "_doc": "+1: flexion moves an up-pointing segment forward / a down-pointing one backward (knee); -1 the other way (hip, shoulder, elbow, ankle dorsiflexion)",
+      "spine": 1,
+      "neck": 1,
+      "head": 1,
+      "calf": 1,
+      "thigh": -1,
+      "upperarm": -1,
+      "lowerarm": -1,
+      "hand": -1,
+      "foot": -1,
+      "ball": -1
+    }
+  },
+  "mass": {
+    "_doc": "deLeva: the variant's massKg is split over the physics bodies by de Leva 1996 fractions (male / female; limb rows are per side; a segment with several bodies is split by body volume; segments the asset lacks are renormalised so the total is exact). 'asset' keeps the physics asset's masses (HUMANASSET's asset already uses de Leva).",
+    "mode": "deLeva",
+    "useVariantTable": false,
+    "_useVariantTable": "true: variants.json bodyMassesKg overrides the physics asset masses; false: HUMANASSET variants keep their authored asset masses (de Leva) and only assets without such a table (template mannequin) get the de Leva split",
+    "segments": [["head", "head"],
+      ["neck", "head"],
+      ["clavicle", "upperTrunk"],
+      ["spine_05", "upperTrunk"],
+      ["spine_04", "upperTrunk"],
+      ["spine_03", "middleTrunk"],
+      ["spine_02", "middleTrunk"],
+      ["spine_01", "lowerTrunk"],
+      ["pelvis", "lowerTrunk"],
+      ["upperarm", "upperArm"],
+      ["lowerarm", "forearm"],
+      ["hand", "hand"],
+      ["thigh", "thigh"],
+      ["calf", "shank"],
+      ["foot", "foot"],
+      ["ball", "foot"]
+    ],
+    "sided": ["upperArm", "forearm", "hand", "thigh", "shank", "foot"],
+    "male": {
+      "head": 0.0694,
+      "upperTrunk": 0.1596,
+      "middleTrunk": 0.1633,
+      "lowerTrunk": 0.1117,
+      "upperArm": 0.0271,
+      "forearm": 0.0162,
+      "hand": 0.0061,
+      "thigh": 0.1416,
+      "shank": 0.0433,
+      "foot": 0.0137
+    },
+    "female": {
+      "head": 0.0668,
+      "upperTrunk": 0.1545,
+      "middleTrunk": 0.1465,
+      "lowerTrunk": 0.1247,
+      "upperArm": 0.0255,
+      "forearm": 0.0138,
+      "hand": 0.0056,
+      "thigh": 0.1478,
+      "shank": 0.0481,
+      "foot": 0.0129
+    }
+  },
+  "solver": {
+    "_doc": "Report: 'physics at >= 120 Hz (substepping or async tick)' (inference). MEASURED (BODYPHYS round 2, m01 suite): 60 Hz physics without substeps behaves like 120 Hz (feet 0.7-1.2 cm, same collapse times, no divergence), 30 Hz frames degrade (feet 3-10 cm, unsettled bodies, CNS fall < 0.5 s). So the human needs >= 60 Hz, not 120: substepping at 60 Hz, max 2 substeps = no extra cost at >= 60 fps, a second step only on 30 fps frames. Applied to UPhysicsSettings at runtime while any human body is awake, restored when the last one sleeps (console br.human.Substep -1|0|1). Iterations 0 = solver default.",
+    "globalSubstepping": true,
+    "substepHz": 60,
+    "maxSubsteps": 2,
+    "positionIterations": 0,
+    "velocityIterations": 0,
+    "projectionIterations": 0,
+    "limitViolationResponse": 1,
+    "_limitViolationResponse": "drive targets outside the physics asset joint limits: -1 asset setting, 0 none, 1 clamp (linear), 2 clamp exact, 3 widen; clamping stops motors fighting tight limits",
+    "autoNoCollideShrink": 0.25,
+    "_autoNoCollideShrink": "non-adjacent bodies whose bounds (shrunk by this fraction) overlap at setup get their collision filtered on this component (inert zero-strength control); -1 off"
+  },
+  "motors": {
+    "_doc": "(design) parent-space angular motors on every joint, target = the idle animation (velocity tracked); world-space support on the pelvis (linear + angular) and chest (angular) while the target can stand (report: 'weak world-space control on pelvis and spine while alive'). Hz = natural frequency of the LOADED joint: Chaos acceleration-mode drives only see the two bodies' own inertia, so the code multiplies by sqrt(I_load / I_eff) (legs: half of the body above them; other joints: their distal chain; support: the whole body). Damping ratio 0.8-1.0 (report: <= 0.5 reads rubbery, >= 1.5 wooden). passiveDampingNms (N*m*s/rad per joint, design; converted per joint by its own inertia) is the damping of passive tissue that remains when tone is gone: tuned so the fall lands in 0.67-1.0 s, never < 0.5 s.",
+    "spineHz": 4.5,
+    "headHz": 4,
+    "armHz": 3,
+    "legHz": 5,
+    "otherHz": 4,
+    "typeHz": {
+      "foot": 3,
+      "ball": 3,
+      "hand": 3,
+      "clavicle": 4
+    },
+    "maxLoadScale": 60,
+    "dampingRatio": 0.9,
+    "passiveDampingNms": 2.4,
+    "passiveTypeMultiplier": {
+      "spine": 1.0,
+      "thigh": 1.0,
+      "neck": 1.5,
+      "head": 1.5,
+      "calf": 1.0,
+      "foot": 0.8,
+      "ball": 0.8
+    },
+    "_passiveTypeMultiplier": "(design) passive damping per joint (keyed by the child bone type: thigh = hip, calf = knee, foot = ankle): the trunk and hips are more viscous than knees / ankles (larger muscle and ligament mass), so a body without tone folds at the knees and drops as a unit instead of jackknifing at the hips",
+    "targetVelocityMultiplier": 1,
+    "stancePose": [["thigh", "flex", 6],
+      ["calf", "flex", 18],
+      ["foot", "flex", 12]
+    ],
+    "_stancePose": "(design) relaxed stance on top of the idle animation: soft knees put the gravity line behind the knee and the shanks lean forward so the centre of mass sits in front of the ankles as in real quiet standing (held by tone, not by balance), so a body that loses tone buckles at the knees and pitches forward (report: knees buckle) instead of toppling as a locked column",
+    "supportLinearHz": 1.5,
+    "supportAngularHz": 2,
+    "supportDampingRatio": 1.0,
+    "chestAngularHz": 1.5,
+    "vitalsToneWeight": 1.0,
+    "_passiveDampingW8": "W8 BEHAVIOR: 3.0 -> 2.0 Nms. The HUMANASSET physics assets also carry 0.6 angular BODY damping on every body (measured at setup), which W8 now drops to 0.05 while falling (damping.*): together they made falls viscous (slow-motion). Fall timing is now set by the leg-tone ramps + this joint damping: PhysSuite fall_s 0.6-0.85 s with a 1.8-2.4 m/s peak COM speed (Force Science 0.67-1.0 s)."
+  },
+  "impulse": {
+    "_doc": "AddImpulseAtLocation(dir x m(v_in - v_out) x 100) at the entry point (UE impulse kg*cm/s; report recipe, gain 1 = physically correct). Clamped to the bullet's own momentum m*v_in (no knock-back can exceed the shooter's recoil) and maxNs (.50 BMG 41.7 N*s + margin).",
+    "gain": 1.0,
+    "maxNs": 45,
+    "clampToBulletMomentum": true
+  },
+  "localDrop": {
+    "_doc": "(design, report table) angular strength of the hit body and its parent x U(0.2, 0.4), smoothstep back to 1 over U(150, 300) ms: the visible local twitch.",
+    "toneMin": 0.2,
+    "toneMax": 0.4,
+    "recoverMinS": 0.15,
+    "recoverMaxS": 0.3,
+    "parentLevels": 1
+  },
+  "startle": {
+    "_doc": "Onset U(70, 120) ms (sourced: limb muscle 70-80 ms, neck 75-121 ms, SCM within 120 ms); duration U(150, 300) ms (inference); bilateral, the same wherever the bullet lands; none for CNS hits. Pose (design, report: shoulders up and forward, head down, elbows in, knees flexed 5-10 deg): [bone type, motion, degrees], chain types split over their bodies. toneBoost (design): co-contraction during the flinch.",
+    "onsetMinS": 0.07,
+    "onsetMaxS": 0.12,
+    "durationMinS": 0.15,
+    "durationMaxS": 0.3,
+    "riseFraction": 0.3,
+    "toneBoost": 1.3,
+    "pose": [["clavicle", "elevate", 9],
+      ["clavicle", "protract", 6],
+      ["neck", "flex", 8],
+      ["head", "flex", 6],
+      ["spine", "flex", 5],
+      ["upperarm", "adduct", 8],
+      ["lowerarm", "flex", 14],
+      ["thigh", "flex", 5],
+      ["calf", "flex", 8],
+      ["foot", "flex", 3]
+    ]
+  },
+  "protective": {
+    "_doc": "(design, report: 'from 200-400 ms while conscious: hand IK to the wound, torso turns away; stagger step only if the CoM leaves the support polygon') Hand reach = a linear control between the WOUNDED body (parent) and the hand (internal force: the hand and the wounded segment move toward each other; no external push on the feet), pulling the hand toward the wound (reachOffsetCm off the skin), the arm's joints soften to reachArmTone so it can comply; hunch toward the wound. Held holdS, then relaxes to relaxTo (pressure kept on the wound). reachMaxCm: no reach beyond the arm's span (back wounds). reachDownMultiplier 0: the reach is a world-space pull (an external force), so once down it is switched off (it would drag a body that cannot reach its wound along the ground). Not implemented: stepping (rare below .50 BMG per the report).",
+    "onsetMinS": 0.2,
+    "onsetMaxS": 0.4,
+    "rampS": 0.35,
+    "holdS": 6.0,
+    "relaxTo": 0.5,
+    "reachHz": 2.5,
+    "reachDampingRatio": 1.0,
+    "reachOffsetCm": 6,
+    "reachArmTone": 0.45,
+    "reachDownMultiplier": 0.0,
+    "reachMaxCm": 75,
+    "hunchPose": [["spine", "flex", 16],
+      ["spine", "lateral", 6],
+      ["neck", "flex", 8],
+      ["head", "flex", 6],
+      ["thigh", "flex", 8],
+      ["calf", "flex", 12],
+      ["foot", "flex", 4]
+    ]
+  },
+  "structural": {
+    "_doc": "Report table: structural leg hit -> hit-leg hip, knee, ankle strength 0-0.1 over 50 ms, arms stay active (TLOU2 leg stun; game precedent). The standing support goes over supportRampS the intact leg yields to otherLegTone and the trunk to spineTone over otherLegRampS (design: nobody balances on one leg after a sudden loss; a rigid trunk on folding legs would topple backward like a plank). map: StructuralBone substring -> limb (side from _l / _r).",
+    "rampS": 0.05,
+    "limbTone": 0.05,
+    "supportRampS": 0.25,
+    "otherLegTone": 0.12,
+    "otherLegRampS": 0.25,
+    "spineTone": 0.4,
+    "fallPose": [["spine", "lateral", 20],
+      ["neck", "lateral", 8]
+    ],
+    "_fallPose": "(design) the trunk leans toward the leg that went, so the body drops onto that side (report table: structural leg hit; GORE: leg gone -> fall onto the stump side) instead of toppling backward",
+    "map": [["femur", "leg"],
+      ["tibia", "leg"],
+      ["fibula", "leg"],
+      ["thigh", "leg"],
+      ["calf", "leg"],
+      ["knee", "leg"],
+      ["hip", "leg"],
+      ["pelvis", "legs"],
+      ["sacrum", "legs"],
+      ["humerus", "arm"],
+      ["radius", "arm"],
+      ["ulna", "arm"],
+      ["upperarm", "arm"],
+      ["clavicle", "arm"],
+      ["scapula", "arm"],
+      ["spine", "spine"],
+      ["vertebra", "spine"]
+    ]
+  },
+  "collapse": {
+    "_doc": "Circulatory / hypovolemic / unconscious collapse (report: at t_incap knee + hip extensors 1 -> 0 over 150-250 ms, spine 1 -> 0.1 over 300-500 ms, then neck and arms; tune so the centre of mass lands in 0.67-1.0 s, never < 0.5 s: Force Science). Triggered by Vitals.bCanStand == false, Vitals.Tone < standTone, consciousness lost, OnIncap (non-CNS) or OnDeath. Conscious targets keep downConsciousTone in the arms / neck. legRamp 0.25-0.35 s (design, longer than the report's 150-250 ms starting value): tuned on the HUMANASSET physics assets so the body is down in 0.67-1.0 s.",
+    "legRampMinS": 0.3,
+    "legRampMaxS": 0.4,
+    "spineRampMinS": 0.3,
+    "spineRampMaxS": 0.5,
+    "spineTone": 0.1,
+    "upperDelayS": 0.25,
+    "upperRampS": 0.3,
+    "supportRampS": 0.2,
+    "standTone": 0.35,
+    "onIncapEvent": true,
+    "bucklePose": [["thigh", "flex", 6],
+      ["calf", "flex", 12],
+      ["foot", "flex", 4],
+      ["spine", "flex", 6]
+    ],
+    "_bucklePose": "(design) knees / hips buckle over the leg ramp while the leg strengths fall (report: legs first, knees buckle)",
+    "_legRampW8": "W8: 0.25-0.35 -> 0.3-0.4 s: with the viscous body damping gone (damping.*) the falls landed in 0.60-0.65 s; this puts them back at ~0.67-0.8 s (Force Science 0.67-1 s) while the COM still reaches ~2 m/s (gravity-driven, not damped)"
+  },
+  "sever": {
+    "_doc": "GORE OnSever(Joint, Part): the cut subtree (bodies at / below Joint) leaves this body: its controls are destroyed first, then Body->TermBodiesBelow (termBodies) so mass, centre of mass and contacts are the remaining body's; leg -> that leg has nothing to stand on (immediate give-way toward the stump side), arm -> no protective use, head -> flaccid in the same frame. GORE owns the visible part (Part) and the stump.",
+    "termBodies": true,
+    "mode": "term",
+    "_mode": "W8: 'term' = TermBodiesBelow (GORE's severed part is its own mesh), 'detach' = DetachSubtree (bodies leave the simulation, bones stay attached with the animated pose: no 'rod'); SLICE calls UBRBodyPhysComponent::DetachSubtree directly"
+  },
+  "cns": {
+    "_doc": "Brain stem / C1-C3 (FBI 1989): every strength 0 in the same frame, no startle, no protective movement; only passive joint damping (design value, knees stay hinge-limited by the physics asset).",
+    "passiveDampingNms": 0.6,
+    "fadeS": 0.15,
+    "residualTone": 0.12,
+    "residualDecayS": 0.5,
+    "_fade": "(design, WAVE 5) the loss of tone is a 150 ms fade, then a residual 30 % of the strength decays to zero over 0.9 s: the last muscle / connective-tissue stiffness plus the passive damping above, so the body drops nearly straight down but not as a rope"
+  },
+  "psych": {
+    "_doc": "(design) psychological stop: a controlled kneel with strengths kept high so it reads as voluntary (Jason 2010), then the target lies down conscious.",
+    "kneelS": 1.1,
+    "pelvisDropCm": 45,
+    "holdS": 600,
+    "lieDownS": 1.5,
+    "pose": [["thigh", "flex", 70],
+      ["calf", "flex", 105],
+      ["foot", "flex", 20],
+      ["spine", "flex", 14],
+      ["neck", "flex", 8]
+    ],
+    "lieWhenToneBelow": 0.6,
+    "_holdS": "W8 BEHAVIOR: a psychological stop is a controlled drop to the knees that is HELD (conscious, holding the wound, pleading if threatened) instead of a slow lie-down like a ragdoll; the body lies down early when the vitals Tone falls below lieWhenToneBelow or consciousness is impaired (hemorrhagic weakening)"
+  },
+  "down": {
+    "_doc": "(design) lying wounded but conscious: weak tone x Vitals.Tone and slow small movements; unconscious / dead: passive only.",
+    "consciousTone": 0.25,
+    "legTone": 0.1,
+    "writheDeg": 8,
+    "writhePeriodMinS": 1.5,
+    "writhePeriodMaxS": 4.0,
+    "enterAfterS": 1.2,
+    "curlPose": [["spine", "flex", 26],
+      ["neck", "flex", 10],
+      ["thigh", "flex", 70],
+      ["calf", "flex", 85],
+      ["foot", "flex", 8],
+      ["upperarm", "flex", 25],
+      ["lowerarm", "flex", 75]
+    ],
+    "_curlPose": "(design, report: a conscious wounded person curls up, holds the wound) conscious on the ground: after curlDelayS the body draws into a loose curl over curlRampS (limbs the cord / structure left paralysed are excluded)",
+    "curlDelayS": 1.0,
+    "curlRampS": 2.5,
+    "settleSpeedCmS": 8
+  },
+  "settle": {
+    "_doc": "Report: pelvis below 5 cm/s for 0.5 s -> let the bodies sleep. Only passive (unconscious / dead) bodies sleep; controls are disabled (they would wake the bodies every tick); the next hit wakes the body.",
+    "pelvisSpeedCmS": 5,
+    "holdS": 0.5,
+    "minAfterFallS": 1.0,
+    "sleep": true,
+    "groundHitEvents": true,
+    "sleepThresholdMultiplier": 20,
+    "_sleepThresholdMultiplier": "(design) settled bodies get a 20x sleep threshold and are re-put to sleep every 0.5 s while their COM is still: bodies lying across uneven ground / at joint limits otherwise micro-jitter awake forever (round 2: 216 of 240 settled bodies kept syncing)"
+  },
+  "anim": {
+    "_doc": "WAVE 5 MOTION: animation layers (Human/BRHumanAnim.h) the powered ragdoll tracks. The UE5 mannequin clips play directly on SK_BRHuman (exact mannequin bone set = compatible skeleton, HUMANASSET). idle = MM_Idle (a static stagger stance: the life comes from anim.life, per-body random start offset + play rate). hitReact = the mannequin Rifle/HitReact set (LOCAL_SPACE_BASE additives: only the reaction MOTION is added on top of the idle, not the rifle stance), picked by bullet direction and deposited energy (medJ / hvyJ thresholds; 9 mm FMJ ~500 J -> light, 5.56 ~1-2 kJ -> medium, .308 / .50 BMG -> heavy), delta scaled ampMin..ampMax by energy (a .50 BMG deposits ~10x a 9 mm: bigger stagger from the real momentum + muscle reaction, never flight). death = the mannequin Death set: a full-pose tracking target for the limbs / spine while tone fades (root + pelvis of the idle are kept: the physics lays the body down); front / back / left / right = where the bullet came from.",
+    "enabled": true,
+    "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+    "idleRateJitter": 0.06,
+    "life": {
+      "_doc": "(design) quiet-standing life on top of the idle pose: breathing 12-18 /min (0.2-0.3 Hz) as chest flexion + shoulder-girdle motion, slow postural sway (6-12 s: standing sway is ~0.1-0.5 Hz, 0.5-1 deg at the trunk) and head drift; weakness (Vitals.Tone < 1) enlarges the sway.",
+      "breathDeg": 1.2,
+      "breathHzMin": 0.2,
+      "breathHzMax": 0.3,
+      "swayDeg": 1.4,
+      "swayPeriodMinS": 6,
+      "swayPeriodMaxS": 12,
+      "headDriftDeg": 2.5
+    },
+    "hitReact": {
+      "frontLgt": ["/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01", "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_02", "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_03", "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_04"],
+      "frontMed": ["/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Med_01", "/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Med_02"],
+      "frontHvy": ["/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Hvy_01"],
+      "backMed": ["/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Back_Med_01"],
+      "medJ": 700,
+      "hvyJ": 2500,
+      "ampMin": 1.0,
+      "ampMax": 1.6,
+      "ampFullJ": 9000,
+      "rateMin": 0.9,
+      "rateMax": 1.15
+    },
+    "death": {
+      "front": ["/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01", "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_02", "/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_03"],
+      "back": ["/Game/Characters/Mannequins/Anims/Death/MM_Death_Back_01"],
+      "left": ["/Game/Characters/Mannequins/Anims/Death/MM_Death_Left_01"],
+      "right": ["/Game/Characters/Mannequins/Anims/Death/MM_Death_Right_01"],
+      "rate": 0.9,
+      "blendInS": 0.5,
+      "weightFall": 0.15,
+      "weightFlaccid": 0.1,
+      "weightDown": 0.4
+    },
+    "kinematic": {
+      "_doc": "W8 BEHAVIOR: a healthy person is animation-driven (kinematic bodies follow the pose; bullets still hit them; the brain walks / turns the actor with speed-matched clips); the powered ragdoll takes over in the frame of a hit / collapse (EnsurePhysics, the walking velocity is kept: handoffVelocity) and hands back to the animation returnAfterS after the last hit when the body is conscious, standing, slower than returnMaxComSpeedCmS and within returnMaxOffsetCm of its animated pelvis (blend returnBlendS). Why: an always-on ragdoll cannot walk without foot sliding or a 'hand of god'; shipped games (GTA IV / RDR2 Euphoria, TLOU2) blend authored motion and physics on hits the same way. br.human.Kinematic 0 = the old always-on ragdoll for A/B.",
+      "enabled": true,
+      "returnAfterS": 1.4,
+      "returnMaxComSpeedCmS": 30,
+      "returnMaxOffsetCm": 14,
+      "returnBlendS": 0.3,
+      "handoffVelocity": 1.0,
+      "stanceRampS": 0.5,
+      "_stanceRampS": "the relaxed-stance soft knees (motors.stancePose) ramp in over this after the animation hands over (an instant 18 deg knee target made the feet slide 5-7 cm)"
+    }
+  },
+  "giveWay": {
+    "_doc": "(design) conscious give-way (cord below C3, structural leg loss): the arms stay active at armCatchTone and reach forward / down to brace the fall (report: 'they fall and catch themselves with their arms'). catchPose = [bone type, motion, degrees] added to the arms from 0.1 s after the give-way.",
+    "armCatchTone": 0.8,
+    "catchPose": [["upperarm", "flex", 70],
+      ["lowerarm", "flex", 8]
+    ]
+  },
+  "test": {
+    "_doc": "br.human.TestHit / PhysSuite fabricated hits until WOUND's FBRWoundEvents exist: published cartridge rows (m * v = the report's momenta).",
+    "calibres": {
+      "9mm": {
+        "massG": 7.45,
+        "speedMs": 352,
+        "_src": "9x19 115 gr, 1155 ft/s, 2.63 N*s"
+      },
+      "556": {
+        "massG": 3.56,
+        "speedMs": 954,
+        "_src": "5.56x45 55 gr, 3130 ft/s, 3.40 N*s"
+      },
+      "762": {
+        "massG": 8.72,
+        "speedMs": 965,
+        "_src": "7.62x51 135 gr, 3165 ft/s, 8.42 N*s"
+      },
+      "308": {
+        "massG": 9.53,
+        "speedMs": 836,
+        "_src": ".308 Win 147 gr, 7.97 N*s"
+      },
+      "50bmg": {
+        "massG": 48.6,
+        "speedMs": 858,
+        "_src": ".50 BMG 750 gr, 2815 ft/s, 41.7 N*s"
+      }
+    },
+    "guns": {
+      "p17": "9mm",
+      "ar15": "556",
+      "m700": "762",
+      "m82": "50bmg"
+    }
+  },
+  "damping": {
+    "_doc": "W8 BEHAVIOR (user: 'they ragdoll easily', falls must look heavy): linear / angular BODY damping (UE units) per phase. Falling: almost none, so gravity does the work (no viscous slow-motion; the fall timing comes from the leg-tone ramps and joint damping, report 0.67-1.0 s). On the ground / settled: high, so a lying body stops where it lands (MOTION measured 0.55 m/s post-fall creep). Standing: < 0 = the physics asset's own values.",
+    "fallLinear": 0.01,
+    "fallAngular": 0.05,
+    "downLinear": 1.5,
+    "downAngular": 1.5,
+    "standLinear": -1,
+    "standAngular": -1,
+    "landHeightCm": 30,
+    "_landHeightCm": "a falling pelvis within this of the ground counts as landed: ground damping at once (no rebound / slide after the impact)"
+  },
+  "contact": {
+    "_doc": "W8 BEHAVIOR: physical material override on every body (surface type of the asset kept): restitution 0 with combine Min (no bounce), friction with combine Max (a clothed body on soil / concrete: mu ~0.5-1.0, design value in the upper half so it does not slide).",
+    "enabled": true,
+    "friction": 0.9,
+    "staticFriction": 1.1,
+    "restitution": 0.0,
+    "maxDepenetrationCmS": 20,
+    "_maxDepenetrationCmS": "(design) the solver's push-out speed of a body that sank into the ground during a fast fall is capped, else it pops the body back up (measured 0.3-0.5 m/s 'bounce' of the COM after the landing with the default)"
+  }
+}

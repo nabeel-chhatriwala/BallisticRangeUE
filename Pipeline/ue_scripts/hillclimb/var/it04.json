@@ -1,0 +1,12 @@
+[
+ {"tag": "it04_ref"},
+ {"tag": "it04_mie3", "tod_over": {"*mul": {"mie_scattering_scale": 3.0}}},
+ {"tag": "it04_mie3w", "tod_over": {"*mul": {"mie_scattering_scale": 3.0}},
+  "params": {"SkyAtmo.sky": {"mie_scattering": [1.0, 0.92, 0.8, 1.0], "mie_absorption": [0.3, 0.5, 1.0, 1.0], "mie_absorption_scale": 0.0015}}},
+ {"tag": "it04_fogw", "tod_over": {"*mul": {"fog_density": 2.5}},
+  "params": {"HeightFog.component": {"start_distance": 3000.0, "sky_atmosphere_ambient_contribution_color_scale": [1.15, 1.0, 0.75, 1.0]}}},
+ {"tag": "it04_combo", "tod_over": {"*mul": {"mie_scattering_scale": 3.0, "fog_density": 2.5}},
+  "params": {"SkyAtmo.sky": {"mie_scattering": [1.0, 0.92, 0.8, 1.0], "mie_absorption": [0.3, 0.5, 1.0, 1.0], "mie_absorption_scale": 0.0015},
+             "HeightFog.component": {"start_distance": 3000.0, "sky_atmosphere_ambient_contribution_color_scale": [1.15, 1.0, 0.75, 1.0]}}},
+ {"tag": "it04_gamut0", "params": {"PostProcess_Range.settings": {"expand_gamut": 0.0}}}
+]

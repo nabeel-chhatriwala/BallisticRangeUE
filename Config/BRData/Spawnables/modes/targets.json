@@ -1,0 +1,10 @@
+{
+  "_doc": "W6 MODES (owner): range-mode props, spawned and removed by Game/Modes (never part of the layout). Static, destructible:false so the generic destruction ignores them; the mode scores hits from their geometry (Config/BRData/Modes/drills.json). Sizes are real: IPSC Classic paper 45.7 x 76.2 cm (18 x 30 in), Steel Challenge plates 30.5 cm (12 in) / 20.3 cm (8 in).",
+  "spawnables": [
+    {"id": "mode_ipsc_paper", "shape": {"type": "box", "sizeCm": [0.6, 45.7, 76.2]}, "material": "cardboard", "physics": {"mode": "static"}, "destructible": false, "look": {"color": "tan", "roughness": 0.9}, "tags": ["BRModeProp", "BRModeTarget"]},
+    {"id": "mode_ipsc_steel", "shape": {"type": "box", "sizeCm": [0.95, 45.7, 76.2]}, "material": "steel_ar500", "physics": {"mode": "static"}, "destructible": false, "look": {"color": [0.55, 0.05, 0.04], "roughness": 0.6}, "tags": ["BRModeProp", "BRModeTarget"]},
+    {"id": "mode_plate_12", "shape": {"type": "cylinder", "radiusCm": 15.25, "heightCm": 0.95}, "material": "steel_ar500", "physics": {"mode": "static"}, "destructible": false, "look": {"color": [0.6, 0.06, 0.04], "roughness": 0.6}, "tags": ["BRModeProp", "BRModeTarget"]},
+    {"id": "mode_plate_8", "extends": "mode_plate_12", "shape": {"radiusCm": 10.15}},
+    {"id": "mode_post", "shape": {"type": "box", "sizeCm": [4, 4, 100]}, "material": "pine", "physics": {"mode": "static"}, "destructible": false, "tags": ["BRModeProp"]}
+  ]
+}

@@ -1,0 +1,7 @@
+[
+ {"tag": "it01_base", "params": {}, "shots_note": "re-render with new f_forest"},
+ {"tag": "it01_toe30", "params": {"PostProcess_Range.settings": {"film_toe": 0.3}}},
+ {"tag": "it01_le30", "tod_over": {"*": {"local_exposure_shadows": 0.3}}},
+ {"tag": "it01_sky14", "tod_over": {"*mul": {"sky_light_intensity": 1.4}}},
+ {"tag": "it01_gamma", "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.2, 1.2, 1.2, 1.0]}}}
+]

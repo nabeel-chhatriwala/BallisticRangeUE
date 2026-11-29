@@ -1,0 +1,124 @@
+{
+  "_doc": "LAKE (Source/BallisticRangeUE/Water). Hot-reloaded: edit + save, the running game picks it up within ~1 s (render.*, waves, ricochet, penetration, splash, floaters, wading). lake.* and sim.cellCm only apply at the next level load. Units: cm, m/s, metres where named (_m), per-metre coefficients (_perM).",
+  "lake": {
+    "levelCm": -45,
+    "boxCm": [10600, -3000, 29400, 5200],
+    "probeXCm": 15500,
+    "probeYCm": 1000,
+    "_note": "the basin is carved into the landscapes by ue_scripts/lake/carve.py (LEVEL there must match levelCm)"
+  },
+  "render": {
+    "scatterPerM": [0.014, 0.022, 0.012],
+    "absorbPerM": [0.70, 0.40, 1.10],
+    "phaseG": 0.25,
+    "colorScaleBehind": [1.0, 1.0, 1.0],
+    "roughness": 0.035,
+    "roughnessFar": 0.09,
+    "normalStrength": 1.0,
+    "waveTileM": 4.0,
+    "detailTileM": 0.9,
+    "rippleStrength": 1.0,
+    "simNormalStrength": 1.0,
+    "foamColor": [0.82, 0.84, 0.80],
+    "shoreFoam": 0.08,
+    "gustPatchM": 28.0,
+    "shoreWetCm": 28,
+    "wetDarken": 0.55,
+    "siltColor": [0.16, 0.14, 0.10],
+    "silt": 0.8,
+    "caustics": 0.9,
+    "underwaterFogPerM": [1.10, 0.70, 1.30],
+    "underwaterColor": [0.020, 0.034, 0.020]
+  },
+  "waves": {
+    "ampCmPerMs": 0.25,
+    "maxAmpCm": 3.0,
+    "gustAmp": 0.5,
+    "chopDegBase": 0.8,
+    "chopDegPerMs": 0.25
+  },
+  "sim": {
+    "cellCm": 25,
+    "maxSpeedMs": 2.2,
+    "damping": 0.12,
+    "shoreDamping": 2.5,
+    "shoreDampDepthM": 0.35,
+    "idleAmp": 0.0008
+  },
+  "ripples": { "lifeS": 9.0 },
+  "ricochet": {
+    "_doc": "Birkhoff: critical angle = 18 deg / sqrt(rel. density of the bullet ~10) = 5.7 deg",
+    "criticalDeg": 5.7,
+    "pistolFactor": 1.12,
+    "randomLo": 0.9,
+    "randomHi": 1.08,
+    "rampLo": 0.75,
+    "rampHi": 1.15,
+    "exitMin": 1.15,
+    "exitMax": 1.8,
+    "lossBase": 0.12,
+    "lossAngle": 0.38,
+    "deflBaseDeg": 1.5,
+    "deflAngleDeg": 3.0,
+    "breakupSpeedMs": 760,
+    "breakupChance": 0.3
+  },
+  "penetration": {
+    "cd": 0.30,
+    "stopSpeedMs": 20,
+    "pistolBelowMs": 550,
+    "fragLightM": [0.2, 0.5],
+    "fragMidM": [0.3, 0.6],
+    "fragHeavyM": [0.5, 0.9],
+    "fragTailM": [0.1, 0.35],
+    "maxM": 4.0
+  },
+  "splash": {
+    "_doc": "size factor S = (E / 1500 J)^(1/3): 9 mm ~0.7, 5.56 ~1, .308 ~1.25, .50 ~2.1",
+    "columnCm": 105,
+    "columnExp": 1.65,
+    "shallowColumn": 0.55,
+    "ricochetColumn": 0.55,
+    "sheets": [5, 9],
+    "_sheets": "count = sheets[0] + sheets[1] * S (same for drops)",
+    "drops": [28, 70],
+    "mistAboveS": 0.7,
+    "mistAlpha": 0.22,
+    "foamLifeS": [3.0, 6.0],
+    "sprayColor": [0.82, 0.86, 0.87],
+    "explosionDrops": 250,
+    "explosionSheets": 40,
+    "explosionMaxCm": 3500
+  },
+  "floaters": {
+    "dragCd": 1.0,
+    "linDampWet": 1.2,
+    "angDampWet": 1.5,
+    "windDriftFrac": 0.02,
+    "splashMinSpeedCms": 120
+  },
+  "wading": {
+    "slowMax": 0.62,
+    "slowDepthCm": 110,
+    "swimStartCm": 140,
+    "swimStopCm": 120,
+    "swimFloatCm": 150,
+    "swimSpeedCms": 110
+  },
+  "shore": {
+    "_doc": "sedge / rush clumps along the waterline, spawned once at lake init (next level load). bandCm = ground height relative to the water level; excluded inside the bench's firing wedge (X < 260 m) and around excludeCm [x, y, radius].",
+    "excludeWedgeDeg": [-4.5, 13.5],
+    "excludeCm": [[20020, 1160, 900], [20000, 3730, 400]],
+    "plants": [
+      {"mesh": "/Game/Range/Content/Env2/PH/grass_medium_02/grass_medium_02/StaticMeshes/grass_medium_02_a.grass_medium_02_a",
+       "material": "/Game/Range/Content/Env2/Detail/MI_Env2_GrassTuft.MI_Env2_GrassTuft",
+       "perM2": 0.8, "bandCm": [-8, 16], "scale": [0.9, 1.4], "zScale": [1.6, 2.4], "clusterM": 4.5, "cluster": 0.42},
+      {"mesh": "/Game/Range/Content/Env2/PH/grass_medium_02/grass_medium_02/StaticMeshes/grass_medium_02_c.grass_medium_02_c",
+       "material": "/Game/Range/Content/Env2/Detail/MI_Env2_GrassTuft.MI_Env2_GrassTuft",
+       "perM2": 0.6, "bandCm": [-4, 22], "scale": [0.9, 1.3], "zScale": [1.4, 2.0], "clusterM": 6.0, "cluster": 0.45},
+      {"mesh": "/Game/Range/Content/Env2/PH/grass_medium_02/grass_medium_02/StaticMeshes/grass_medium_02_e.grass_medium_02_e",
+       "material": "/Game/Range/Content/Env2/Detail/MI_Env2_GrassTuftDry.MI_Env2_GrassTuftDry",
+       "perM2": 0.4, "bandCm": [5, 30], "scale": [0.9, 1.3], "zScale": [1.2, 1.7], "clusterM": 3.5, "cluster": 0.5}
+    ]
+  }
+}

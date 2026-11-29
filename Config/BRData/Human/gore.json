@@ -1,0 +1,108 @@
+{
+  "_doc": "W4 GORE (owner): dismemberment + cranial destruction for the human targets (Human/BRGoreComponent.*). Report: /home/confido_employee/reports/Realistic gunshot wound simulation.md, 'Modular sections with authored caps beat runtime skeletal slicing for humans' + phase 6. Hot-reloaded (cached per BRData version). Values the literature lacks are labelled (design).",
+  "levels": {
+    "_doc": "Human/human.json goreLevel (LEAD): 0 blood only, 1 + wounds, 2 + dismemberment, 3 everything. A feature needs goreLevel >= its level.",
+    "sever": 2,
+    "head": 3
+  },
+  "gate": {
+    "_doc": "A sever needs BOTH (1) WOUND's SeverJoint: a bone of a severable segment was DESTROYED (comminuted) by this hit, and (2) SeverEnergyJ (energy deposited in that body segment by this hit) >= joints.<kind>.thresholdJ. No calibre tags. P(sever) ramps smoothly from rampLo x threshold (0) to rampHi x threshold (1). Every gate input is logged ('BRGORE gate ...').",
+    "rampLo": 0.9,
+    "rampHi": 1.2,
+    "requireDestroyedBone": true,
+    "_impliedCavityRatio": "(design) slender distal segments (impliedSegments: hands, feet, forearms, shins): WOUND's anatomy can pass a channel between / beside the bones (metacarpals, tarsals, or next to the tibia). If the whole channel stays in that segment and its temporary cavity radius is >= this x half the path through it (a .50 BMG: ~19 cm cavity across a 4-10 cm limb, i.e. the cavity is several times the limb), the whole cross-section is taken as disrupted (the report notes bone fracture from temporary cavitation alone is extremely rare - for handgun-size cavities inside large tissue volumes, not for a cavity larger than the limb), the nearest authored sever point of that segment (anatomy.json severPoints) is the cut and the event's deposited energy is the gate input. 9 mm .. 7.62 still fail the energy thresholds.",
+    "impliedCavityRatio": 2.0,
+    "impliedSegments": ["hand_l", "hand_r", "foot_l", "foot_r", "lowerarm_l", "lowerarm_r", "calf_l", "calf_r"],
+    "logAll": true
+  },
+  "joints": {
+    "_doc": "Energy deposited in the struck segment (J) needed to sever at the authored point (both sides). (design) No source quantifies when a bullet severs a limb (report); the sourced mechanisms are perforation, comminuted bone + secondary fragments and explosive-type wounds above 900 m/s. Bounds used: (1) every threshold x rampLo is above the FULL muzzle energy of 7.62x51 (~4,063 J, report cartridge table), so 9 mm (464 J), 5.56 (1,622 J) and 7.62 can never sever, whatever share they deposit; (2) the distal joints (wrist, ankle, elbow, knee) sit below what WOUND's integrator deposits for a .50 BMG (17.9 kJ at the muzzle) in hands / forearms / feet / shins at range distances ('measured' below), the realistic case; (3) they grow with the limb cross-section (HUMANASSET cap radii: wrist 3.7, elbow 5.9, knee 6.0, ankle 6.3, neck 7.6, shoulder 10.1, hip 12.0 cm), so upper arm / thigh almost never come off.",
+    "wrist":    {"thresholdJ": 4600},
+    "ankle":    {"thresholdJ": 4800},
+    "elbow":    {"thresholdJ": 6500},
+    "knee":     {"thresholdJ": 7500},
+    "shoulder": {"thresholdJ": 14000},
+    "hip":      {"thresholdJ": 22000},
+    "measured": "filled from the in-game gate matrix (suite.sh): see ~/.cache/ue_destruction/wave4/gore/STATUS.md"
+  },
+  "segmentScale": {
+    "_doc": "When the bone was destroyed in a bulkier segment PROXIMAL to the authored cut (WOUND gives the nearest sever point: a lower-thigh hit severs 'at the knee', an upper-arm hit 'at the elbow'), the whole cross-section of THAT segment has to be disrupted: threshold x this (key = part of the entry bone name). (design) ~ cross-section ratio: mid-thigh vs knee ~ (8 / 5.7 cm)^2 ~ 2, mid upper arm vs elbow ~ 1.2-1.5.",
+    "thigh": 2.0,
+    "upperarm": 1.4
+  },
+  "limb": {
+    "_doc": "Severed parts. impulseShare (design): share of the bullet's deposited momentum (FBRWoundEvent.MomentumDepositedNs) given to the part on top of its bones' velocity; the rest went into the stump (BODYPHYS's impulse) and the ejected tissue / blood. maxSpeedMs caps it. Budgets (report budget table: 'cap of 16-32; sleep quickly, then go static'): maxSimulating parts flying (oldest forced to sleep -> static), maxParts alive (oldest handed to the destruction subsystem's piece budget, which evicts to dust); both scaled by the perf governor down to min*. A part ignores other physics bodies (its own stump) for ignoreBodyS after the cut.",
+    "impulseShare": 0.4,
+    "maxSpeedMs": 12,
+    "maxSpinRadS": 20,
+    "ignoreBodyS": 0.35,
+    "settleCmS": 5,
+    "settleAngRadS": 0.8,
+    "settleS": 0.5,
+    "maxFlightS": 8,
+    "refreshS": 0.3,
+    "maxSimulating": 24,
+    "maxParts": 32,
+    "minSimulating": 16,
+    "minParts": 16,
+    "ccd": true,
+    "replayHit": true,
+    "replayOnSettle": true,
+    "_replayOnSettle": "the replay is a full CORE promotion + hit of a 3-5k triangle piece (measured 5-15 ms game thread): true = it happens when the part has settled (static), never in the frames right after the sever (sever frames: GORE <= ~1.1 ms + the other areas' OnSever handlers <= ~1 ms at p99, measured with the full stack)",
+    "_replayHit": "when the severing bullet crossed the severed part itself (a hand / foot / shin hit, not a forearm hit that severs at the wrist), the same shot is replayed on the part through the destruction pipeline once it is a fragment, so the part is torn too (human_flesh pulp tiers) instead of flying off intact",
+    "material": "human_flesh"
+  },
+  "cap": {
+    "material": "/Game/BRHuman/Blood/M_BRG_Cap.M_BRG_Cap",
+    "_doc": "Stump / limb caps (HUMANASSET M_BRH_Cap: BloodAll darkens toward blood red, Wetness lowers roughness): a fresh traumatic amputation surface is wet and bloody (design).",
+    "bloodAll": 0.25,
+    "wetness": 0.85
+  },
+  "head": {
+    "_doc": "Cranial destruction (head sever point = WOUND's 'neck_02': skull / face bones / C1-C3 destroyed) when the energy deposited in the head >= thresholdJ: a burst fracture of the calvarium (Kroenlein-type high-energy head wound): scalp + bone plates and brain pieces thrown as destruction fragments (human_bone / human_brain). thresholdJ (design): above the full 7.62x51 muzzle energy (4,063 J) so only .50 BMG-class deposits destroy the head (brief: '.50 BMG head hit = catastrophic cranial destruction'). Anatomy: scalp 3-8 mm (scalpCm), adult calvarium ~5-8 mm (boneCm), adult brain mass ~1.3-1.45 kg (Dekaban & Sadowsky 1978, Ann Neurol 4:345), brain tissue density ~1.04 g/cm3, skin ~1.1 g/cm3; the calvarium average density (cortical tables ~1.9 g/cm3 + lighter diploe) is (design) 1.75. brainKg: the share thrown as pieces (the rest pulps into BLOOD's spray). kineticFrac (design): share of the deposited energy that becomes fragment kinetic energy (MATS' pulp tiers use 0.07-0.2 for melons; scalp and dura contain a head, so less), giving ~6-12 m/s, i.e. most pieces land within ~2-6 m (tests: 0.03 -> 15 m/s rms, pieces 7-16 m away; 0.015 + max 15 m/s -> still up to 15 m after rolling: now 0.008, max 10 m/s); forwardBias pushes them along the bullet (exit side bursts). plates / exitShare / sizeJitter: fragment count and unequal sizes, finer near the exit (design).",
+    "thresholdJ": 4600,
+    "massShare": 0.9,
+    "_massShare": "(design) the pieces carry this share of the head body's mass (HUMANASSET physics asset, de Leva 1996); the brain keeps brainKg, the plates share the rest; the remainder leaves as spray / pulp (BLOOD).",
+    "plates": 12,
+    "exitShare": 0.5,
+    "exitRadiusCm": 7.0,
+    "sizeJitter": 0.35,
+    "minPlateCm2": 6.0,
+    "smoothIters": 2,
+    "scalpCm": 0.6,
+    "boneCm": 0.65,
+    "scalpDensity": 1100,
+    "boneDensity": 1750,
+    "brainPieces": 5,
+    "brainKg": 1.0,
+    "brainDensity": 1040,
+    "brainSquash": 0.85,
+    "brainUpCm": 2.0,
+    "kineticFrac": 0.008,
+    "maxSpeedMs": 10,
+    "minSpeedMs": 1.5,
+    "forwardBias": 0.6,
+    "spinRadS": 18,
+    "brainSpeedK": 0.6,
+    "piecesPerFrame": 1,
+    "maxPieceTris": 900,
+    "hair": true,
+    "_hair": "scalp plates keep their hair: each hair-card triangle of the head section goes with the plate of the nearest scalp triangle (open two-sided cards, the head's own hair material)",
+    "boneMaterial": "human_bone",
+    "brainMaterial": "human_brain"
+  },
+  "materials": {
+    "_doc": "HUMANASSET's procedural interior masters (no UV): runtime MIDs. interiorDepthCm: cut faces of severed parts render the muscle band of M_BRH_Flesh (skin 0.25 + fat 1.0 cm < depth); scalp band: skin 1.5 mm then subcutis / galea; brain colour: pinkish grey (linear).",
+    "flesh": "/Game/BRHuman/Blood/M_BRG_Flesh.M_BRG_Flesh",
+    "bone": "/Game/BRHuman/Blood/M_BRG_Bone.M_BRG_Bone",
+    "organ": "/Game/BRHuman/Blood/M_BRG_Organ.M_BRG_Organ",
+    "interiorDepthCm": 2.5,
+    "scalpSkinCm": 0.15,
+    "scalpFatCm": 0.45,
+    "brainColor": [0.50, 0.30, 0.28]
+  },
+  "budget": {
+    "_doc": "Report budget table: sever event <= 2 ms game-thread time at p99 (geometry on workers). A sever above severWarnMs logs OVER BUDGET.",
+    "severWarnMs": 2.0
+  }
+}

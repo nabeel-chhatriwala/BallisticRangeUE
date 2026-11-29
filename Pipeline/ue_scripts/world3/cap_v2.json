@@ -1,0 +1,1 @@
+{"shots": ["slab", "yard", "shed_in", {"name": "slab_lanes", "eye": [-1.0, 1.7, 4.2], "tgt": [-3.0, 0.0, 1.5], "vfov": 60}, {"name": "holes", "eye": [-3.6, 1.5, -26.6], "tgt": [-4.1, 1.4, -28.3], "vfov": 35}, {"name": "flags", "eye": [0, 1.62, 1.2], "tgt": [-2, 2.5, -50], "vfov": 25}, "tgt7"], "res": [1280, 720], "frames": 48, "tag": "_v2", "grass": true}

@@ -1,0 +1,130 @@
+[
+ {
+  "label": "Practical_ShedLamp_190_-1100",
+  "loc": [
+   -190,
+   -1100,
+   158
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_540_-1100",
+  "loc": [
+   -540,
+   -1100,
+   141
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_190_-450",
+  "loc": [
+   -190,
+   -450,
+   158
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_540_-450",
+  "loc": [
+   -540,
+   -450,
+   141
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_190_450",
+  "loc": [
+   -190,
+   450,
+   158
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_540_450",
+  "loc": [
+   -540,
+   450,
+   141
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_190_1100",
+  "loc": [
+   -190,
+   1100,
+   158
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ },
+ {
+  "label": "Practical_ShedLamp_540_1100",
+  "loc": [
+   -540,
+   1100,
+   141
+  ],
+  "lumens": 2500.0,
+  "temp": 2700.0,
+  "outer": 75.0,
+  "inner": 35.0,
+  "atten": 700.0,
+  "source_radius": 10.0,
+  "shadows": true,
+  "volumetric": 0.6
+ }
+]

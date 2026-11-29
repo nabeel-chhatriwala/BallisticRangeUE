@@ -1,0 +1,369 @@
+{
+ "_doc": "HUMANASSET variant definitions (fictional generated adults, MakeHuman/MPFB2 CC0 assets). Macros are MakeHuman macro sliders 0..1: age 0.5 = 25 y, 1.0 = 90 y (age_years = 25 + (age-0.5)/0.5*65 above 0.5); weight / muscle 0.5 = average; race = MakeHuman ethnic macro mix (morphology only). face_seed drives small random face/body detail targets so every face is unique and fictional. Assets are paths relative to the MPFB user data dir. Clothing set ids: casual | work | tactical.",
+ "variants": {
+  "m01h": {
+   "label": "male 25, slim, light skin, casual",
+   "sex": "male",
+   "age_years": 25,
+   "clothing_set": "casual",
+   "macros": {
+    "gender": 1.0,
+    "age": 0.5,
+    "muscle": 0.55,
+    "weight": 0.38,
+    "height": 0.58,
+    "proportions": 0.6,
+    "race": {
+     "caucasian": 0.85,
+     "asian": 0.05,
+     "african": 0.1
+    }
+   },
+   "face_seed": 101,
+   "skin": "skins/toigo_light_skin_male_freckles/toigo_light_skin_male_freckles.mhmat",
+   "eyes": "blue",
+   "eyebrows": "eyebrows/eyebrow001/eyebrow001.mhclo",
+   "eyelashes": "eyelashes/eyelashes01/eyelashes01.mhclo",
+   "hair": "hair/short02/short02.mhclo",
+   "hair_tint": [
+    0.32,
+    0.22,
+    0.14
+   ],
+   "clothes": [
+    "clothes/male_casualsuit06/male_casualsuit06.mhclo",
+    "clothes/shoes05/shoes05.mhclo"
+   ],
+   "hair_style": {
+    "flow": "short",
+    "length_cm": 9,
+    "col": [
+     0,
+     1
+    ],
+    "width_cm": 1.6,
+    "spacing_cm": 1.0,
+    "max_cards": 2200,
+    "density": 0.6,
+    "shell_cm": 0.0
+   }
+  },
+  "f01h": {
+   "label": "female 31, average, dark skin, casual",
+   "sex": "female",
+   "age_years": 31,
+   "clothing_set": "casual",
+   "macros": {
+    "gender": 0.0,
+    "age": 0.546,
+    "muscle": 0.5,
+    "weight": 0.6,
+    "height": 0.55,
+    "proportions": 0.55,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+     "african": 0.9,
+     "caucasian": 0.1,
+     "asian": 0.0
+    }
+   },
+   "face_seed": 202,
+   "skin": "skins/young_african_female/young_african_female.mhmat",
+   "eyes": "brown",
+   "eyebrows": "eyebrows/eyebrow010/eyebrow010.mhclo",
+   "eyelashes": "eyelashes/eyelashes02/eyelashes02.mhclo",
+   "hair": "hair/afro01/afro01.mhclo",
+   "hair_tint": [
+    0.06,
+    0.045,
+    0.035
+   ],
+   "clothes": [
+    "clothes/joepal_crude_t-shirt_female/joepal_crude_t-shirt_female.mhclo",
+    "clothes/toigo_wool_pants/toigo_wool_pants.mhclo",
+    "clothes/shoes06/shoes06.mhclo"
+   ],
+   "hair_style": {
+    "flow": "afro",
+    "length_cm": 5.5,
+    "col": 2,
+    "width_cm": 1.5,
+    "step_cm": 1.0,
+    "spacing_cm": 0.95,
+    "max_cards": 2200,
+    "density": 0.8,
+    "shell_cm": 0.0
+   }
+  },
+  "m02h": {
+   "label": "male 46, heavy, dark skin, work",
+   "sex": "male",
+   "age_years": 46,
+   "clothing_set": "work",
+   "macros": {
+    "gender": 1.0,
+    "age": 0.662,
+    "muscle": 0.55,
+    "weight": 1.0,
+    "height": 0.5,
+    "proportions": 0.5,
+    "race": {
+     "african": 0.95,
+     "caucasian": 0.05,
+     "asian": 0.0
+    }
+   },
+   "face_seed": 303,
+   "extra_targets": {
+    "stomach/stomach-pregnant-incr": 0.85,
+    "torso/measure-waist-circ-incr": 1.0,
+    "torso/torso-scale-depth-incr": 0.6,
+    "torso/measure-hips-circ-incr": 0.5,
+    "torso/torso-scale-horiz-incr": 0.25
+   },
+   "skin": "skins/mindfront_skin_male_african_middleage/mindfront_skin_male_african_middleage.mhmat",
+   "eyes": "brown",
+   "eyebrows": "eyebrows/eyebrow002/eyebrow002.mhclo",
+   "eyelashes": "eyelashes/eyelashes01/eyelashes01.mhclo",
+   "hair": "hair/short04/short04.mhclo",
+   "hair_tint": [
+    0.05,
+    0.04,
+    0.035
+   ],
+   "clothes": [
+    "clothes/male_casualsuit05/male_casualsuit05.mhclo",
+    "clothes/shoes03/shoes03.mhclo"
+   ],
+   "hair_style": {
+    "flow": "short",
+    "length_cm": 4,
+    "col": [
+     2,
+     1
+    ],
+    "width_cm": 1.6,
+    "step_cm": 0.8,
+    "spacing_cm": 1.0,
+    "max_cards": 2200,
+    "density": 0.5,
+    "shell_cm": 0.0
+   }
+  },
+  "f02h": {
+   "label": "female 55, average-plus, light skin, work",
+   "sex": "female",
+   "age_years": 55,
+   "clothing_set": "work",
+   "macros": {
+    "gender": 0.0,
+    "age": 0.731,
+    "muscle": 0.45,
+    "weight": 0.82,
+    "height": 0.52,
+    "proportions": 0.5,
+    "cupsize": 0.55,
+    "firmness": 0.4,
+    "race": {
+     "caucasian": 0.95,
+     "asian": 0.0,
+     "african": 0.05
+    }
+   },
+   "face_seed": 404,
+   "extra_targets": {
+    "stomach/stomach-pregnant-incr": 0.3,
+    "torso/measure-waist-circ-incr": 0.45,
+    "torso/measure-hips-circ-incr": 0.4
+   },
+   "skin": "skins/middleage_caucasian_female/middleage_caucasian_female.mhmat",
+   "eyes": "grey",
+   "eyebrows": "eyebrows/eyebrow006/eyebrow006.mhclo",
+   "eyelashes": "eyelashes/eyelashes02/eyelashes02.mhclo",
+   "hair": "hair/bob02/bob02.mhclo",
+   "hair_tint": [
+    0.42,
+    0.38,
+    0.34
+   ],
+   "clothes": [
+    "clothes/toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+    "clothes/toigo_wool_pants/toigo_wool_pants.mhclo",
+    "clothes/toigo_ankle_boots_female/toigo_ankle_boots_female.mhclo"
+   ],
+   "hair_style": {
+    "flow": "short",
+    "length_cm": 16,
+    "col": [
+     0,
+     1
+    ],
+    "step_cm": 1.4,
+    "spacing_cm": 0.95,
+    "width_cm": 1.7,
+    "max_cards": 2200,
+    "density": 0.35,
+    "shell_cm": 0.0
+   }
+  },
+  "m03h": {
+   "label": "male 58, average, east-asian, work",
+   "sex": "male",
+   "age_years": 58,
+   "clothing_set": "work",
+   "macros": {
+    "gender": 1.0,
+    "age": 0.754,
+    "muscle": 0.45,
+    "weight": 0.68,
+    "height": 0.56,
+    "proportions": 0.5,
+    "race": {
+     "asian": 0.92,
+     "caucasian": 0.08,
+     "african": 0.0
+    }
+   },
+   "face_seed": 505,
+   "skin": "skins/middleage_asian_male/middleage_asian_male.mhmat",
+   "eyes": "brown",
+   "eyebrows": "eyebrows/eyebrow005/eyebrow005.mhclo",
+   "eyelashes": "eyelashes/eyelashes01/eyelashes01.mhclo",
+   "hair": "hair/short01/short01.mhclo",
+   "hair_tint": [
+    0.35,
+    0.34,
+    0.33
+   ],
+   "clothes": [
+    "clothes/male_worksuit01/male_worksuit01.mhclo",
+    "clothes/shoes02/shoes02.mhclo"
+   ],
+   "hair_style": {
+    "flow": "short",
+    "length_cm": 7,
+    "col": [
+     0
+    ],
+    "width_cm": 1.6,
+    "spacing_cm": 1.0,
+    "max_cards": 2200,
+    "density": 0.4,
+    "shell_cm": 0.0
+   }
+  },
+  "f03h": {
+   "label": "female 24, slim athletic, east-asian, tactical",
+   "sex": "female",
+   "age_years": 24,
+   "clothing_set": "tactical",
+   "macros": {
+    "gender": 0.0,
+    "age": 0.49,
+    "muscle": 0.62,
+    "weight": 0.52,
+    "height": 0.66,
+    "proportions": 0.65,
+    "cupsize": 0.45,
+    "firmness": 0.6,
+    "race": {
+     "asian": 0.9,
+     "caucasian": 0.1,
+     "african": 0.0
+    }
+   },
+   "face_seed": 606,
+   "skin": "skins/young_asian_female/young_asian_female.mhmat",
+   "eyes": "brown",
+   "eyebrows": "eyebrows/eyebrow009/eyebrow009.mhclo",
+   "eyelashes": "eyelashes/eyelashes02/eyelashes02.mhclo",
+   "hair": "hair/ponytail01/ponytail01.mhclo",
+   "hair_tint": [
+    0.04,
+    0.035,
+    0.03
+   ],
+   "clothes": [
+    "clothes/joepal_crude_t-shirt_female/joepal_crude_t-shirt_female.mhclo",
+    "clothes/cortu_cargo_pants/cortu_cargo_pants.mhclo",
+    "clothes/toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo"
+   ],
+   "cloth_tint": {
+    "joepal_crude_t-shirt_female": [
+     0.32,
+     0.33,
+     0.24
+    ]
+   },
+   "hair_style": {
+    "flow": "ponytail",
+    "length_cm": 30,
+    "col": [
+     0
+    ],
+    "step_cm": 1.4,
+    "spacing_cm": 0.95,
+    "width_cm": 1.6,
+    "max_cards": 2200,
+    "density": 0.5,
+    "shell_cm": 0.0
+   }
+  },
+  "m04h": {
+   "label": "male 35, muscular, medium skin, tactical",
+   "sex": "male",
+   "age_years": 35,
+   "clothing_set": "tactical",
+   "macros": {
+    "gender": 1.0,
+    "age": 0.577,
+    "muscle": 0.82,
+    "weight": 0.6,
+    "height": 0.62,
+    "proportions": 0.6,
+    "race": {
+     "caucasian": 0.55,
+     "african": 0.25,
+     "asian": 0.2
+    }
+   },
+   "face_seed": 707,
+   "skin": "skins/toigo_light_skin_male_bronze/toigo_light_skin_male_bronze.mhmat",
+   "eyes": "brownlight",
+   "eyebrows": "eyebrows/eyebrow003/eyebrow003.mhclo",
+   "eyelashes": "eyelashes/eyelashes01/eyelashes01.mhclo",
+   "hair": "hair/short03/short03.mhclo",
+   "hair_tint": [
+    0.12,
+    0.08,
+    0.05
+   ],
+   "clothes": [
+    "clothes/namuhekam_male_polo_shirt/namuhekam_male_polo_shirt.mhclo",
+    "clothes/cortu_cargo_pants/cortu_cargo_pants.mhclo",
+    "clothes/shoes03/shoes03.mhclo"
+   ],
+   "cloth_tint": {
+    "namuhekam_male_polo_shirt": [
+     0.45,
+     0.38,
+     0.27
+    ]
+   },
+   "hair_style": {
+    "flow": "short",
+    "length_cm": 7,
+    "col": [
+     1,
+     0
+    ],
+    "width_cm": 1.6,
+    "spacing_cm": 1.0,
+    "max_cards": 2200,
+    "density": 0.45,
+    "shell_cm": 0.0
+   }
+  }
+ }
+}

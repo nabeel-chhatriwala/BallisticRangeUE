@@ -1,0 +1,6 @@
+{"shots": ["tgt7", "tgt25", "backstop",
+  {"name": "plate7_cl", "eye": [-2.3, 1.45, -5.6], "tgt": [-2.98, 1.3, -7.0], "vfov": 40},
+  {"name": "stand7_base", "eye": [-2.0, 0.6, -5.9], "tgt": [-3.2, 0.15, -7.2], "vfov": 45},
+  {"name": "scope100", "eye": [0, 1.25, 1.2], "tgt": [-5.3, 1.0, -100], "vfov": 4.0},
+  {"name": "scope300", "eye": [0, 1.25, 1.2], "tgt": [27.94, 1.0, -300], "vfov": 2.2}],
+ "res": [1280, 720], "frames": 48, "tag": "_after", "grass": true}

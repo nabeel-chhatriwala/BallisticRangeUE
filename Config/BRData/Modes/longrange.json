@@ -1,0 +1,14 @@
+{
+  "_doc": "W6 MODES: Long Range Precision. Steel from 100 m to 2000 m already on the map (Weapon/BRRangeTargets). Points = base x (distance/100)^exp x multiplier of the round on which the hit came (first-round hits rewarded).",
+  "sets": {
+    "near": ["steel-100", "steel-200", "steel-300", "steel-400", "steel-500"],
+    "far": ["steel-600", "steel-800", "steel-1000", "steel-1200", "steel-1500", "steel-2000"],
+    "all": ["steel-100", "steel-200", "steel-300", "steel-400", "steel-500", "steel-600", "steel-800", "steel-1000", "steel-1200", "steel-1500", "steel-2000"]
+  },
+  "wind": {
+    "off": {"enabled": false, "speedMs": 0, "fromDeg": 90},
+    "on": {"enabled": true, "speedMs": 4, "fromDeg": 90},
+    "strong": {"enabled": true, "speedMs": 9, "fromDeg": 90}
+  },
+  "scoring": {"basePoints": 10, "distanceExponent": 0.5, "roundMultipliers": [1.5, 1.0, 0.6, 0.4, 0.3], "windBonus": {"off": 1.0, "on": 1.2, "strong": 1.5}}
+}

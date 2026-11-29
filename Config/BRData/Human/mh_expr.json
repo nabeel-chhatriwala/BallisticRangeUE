@@ -1,0 +1,1567 @@
+{
+ "_doc": "W9 MHEXPR (2026-11-29): facial animation of MetaHuman heads in rig-control space (Human/BRFaceMH.{h,cpp}, driven by UBRFaceComponent when the human's UBRMHFaceComponent is active; the old morph path and face.json stay as they are for MakeHuman heads). Controls = the 251 raw controls of the MetaHuman face DNA (engine MetaHumanCoreTechLib/Content/ArchetypeDNA/SKM_Face.dna 'CTRL_expressions.<x>', rig curve 'CTRL_expressions_<x>'), written through UBRMHFaceComponent::SetControl; skin state through SetMaterialScalar. Control keys below are the short names; a trailing '*' means both sides (L and R, or UL/UR, DL/DR by appending L / R). Blink / gaze scheduling tunables shared with the morph path are read from face.json 'blink' / 'gaze' and may be overridden here. Hot reload. Console: br.face.Test <preset> [k=] [target=], br.face.MHCtrl <ctrl> <v|-1>, br.face.MHSkin <param> <v|-1>, br.face.MHList, br.face.MHCal, br.face.MHBench.",
+ "_sources": {
+  "controls": "MetaHuman face DNA raw controls (UE 5.8 engine: Plugins/MetaHuman/MetaHumanCoreTechLib/Content/ArchetypeDNA/SKM_Face.dna, 251 'CTRL_expressions.*'; dumped 2026-11-29, ~/.cache/ue_destruction/wave9/mhexpr/research/ctrl_raw_dna.txt); GUI rig /MetaHumanCharacter/Face/Face_ControlBoard_CtrlRig (175 controls); Epic's ARKit->rig mapping /MetaHumanCharacter/Face/ARKit/AS_MetaHuman_ARKit_Mapping (additive pose per ARKit unit, research/arkit_map_raw.txt, summarised in 'arkitMapping')",
+  "facs": "Ekman P, Friesen WV, Hager JC (2002) Facial Action Coding System, Investigator's Guide (AU definitions, muscles, A-E intensity); Ekman & Friesen (1975) Unmasking the Face (fear vs surprise: fear = brows raised AND drawn together, straight; upper lid raised with tensed lower lid; lips stretched; surprise = curved high brows, no AU4, jaw dropped relaxed); EMFACS fear 1+2+4+5+7+20+26",
+  "pain": "Prkachin KM 1992 Pain 51:297-306 (PMID 1491857); Prkachin KM, Solomon PE 2008 Pain 139:267-274 (PMID 18502049), PSPI = AU4 + max(AU6,AU7) + max(AU9,AU10) + AU43 (Lucey et al. 2011); Kunz M, Meixner D, Lautenbacher S 2019 Pain 160:535-549 (AU4, 6/7, 9/10, 25-27 consistent; AU43 in clinical pain); four pain-face clusters + stoics, ~2/3 of people keep one pattern (Kunz M, Lautenbacher S 2014 Eur J Pain 18:813-823) -> drive.painStyles",
+  "crying": "Darwin 1872 ch. VII: 'grief muscles' (inner brow ends raised by the central frontalis against the corrugators = AU1+4), mouth corners depressed, muscles tremble when tears are held back; sobbing = short, rapid, almost spasmodic inspirations after prolonged expirations (ch. VI); FACS sadness 1+4, 1+4+15+17, 6+15, 11+17 (Clark et al. 2020); Gross JJ, Fredrickson BL, Levenson RW 1994 Psychophysiology 31:460-468 (criers: more somatic + autonomic activation); basal tears 1-2 uL/min, tear film 3-10 uL (StatPearls PMID 34283502), the ocular surface holds ~8 uL then spills (Price & Richard 2009 AAO EyeNet); reddened sclera reads as sadness (Provine RR, Nave-Blodgett J, Cabrera MO 2013 Ethology 119:993)",
+  "scream": "Darwin 1872 ch. VI: screaming face = eyes firmly closed with wrinkled skin around them, frowning brow, mouth wide open with lips retracted into a squarish form, teeth exposed (-> AU4+6/7+43, 10/20, 26/27, platysma AU21 per FACS); screams occupy 30-150 Hz roughness (Arnal LH et al. 2015 Curr Biol 25:2051-2056, PMC4562283)",
+  "dynamics": "spontaneous emotional expressions last 0.5-4 s (Ekman & Friesen 1982, in Frank MG, Ekman P, Friesen WV 1993 J Pers Soc Psychol 64:83-93); smile onset ~0.55-0.6 s, offset ~0.55-0.65 s, deliberate smiles ~2.5x faster onset and ~2x amplitude (Schmidt KL, Ambadar Z, Cohn JF, Reed LI 2006 J Nonverbal Behav 30:37-52, PMC2668537); posed expressions have shorter, more irregular onsets (Hess U, Kleck RE 1990 Eur J Soc Psychol 20:369); micro-expressions: total < 500 ms or onset < 260 ms (Yan WJ, Wu Q, Liang J, Chen YH, Fu X 2013 J Nonverbal Behav 37:217-230); surprise is the briefest emotion and is usually followed by a blend (Ekman & Friesen 1975 Unmasking the Face ch. 4)",
+  "asymmetry": "left hemiface judged more intense (Sackeim HA, Gur RC, Saucy MC 1978 Science 202:434-436); meta-analysis: highly significant but small left-side effect, stronger for posed than spontaneous (Skinner M, Mullen B 1991 Br J Soc Psychol 30:113-124); Ekman P, Hager JC, Friesen WV 1981 Psychophysiology 18:101-106 -> keep the per-person bias a few percent, larger only in pain / crying presets",
+  "duchenne": "enjoyment smile = AU6+AU12 (Ekman P, Davidson RJ, Friesen WV 1990 J Pers Soc Psychol 58:342-353); smiling while distressed is most common when distress is greatest and in social settings (Ansfield ME 2007 Pers Soc Psychol Bull 33:763-775); affiliative / appeasement smiles involve lip pressing (Rychlowska M et al. 2017 Psychol Sci 28:1259-1270); embarrassment / appeasement smile controls (Keltner D 1995 J Pers Soc Psychol 68:441-454)",
+  "shock": "stunned / peritraumatic freezing: fixed stare, reduced blinking and expressiveness (tonic immobility: Marx BP, Forsyth JP, Gallup GG, Fuse T, Lexington JM 2008 Clin Psychol Sci Pract 15:74-90)",
+  "pupil": "range 1.5-2 mm (miosis) to 7.5-8 mm; light reflex latency 180-230 ms, constriction then escape then slow redilation (Hall CA, Chilcott RP 2018 Diagnostics 8:19, PMC5872002); light-adapted size vs luminance (Moon & Spencer 1944 J Opt Soc Am 34:319; Watson AB, Yellott JI 2012 J Vis 12(10):12); emotional pictures dilate over 2-6 s, covarying with skin conductance (Bradley MM, Miccoli L, Escrig MA, Lang PJ 2008 Psychophysiology 45:602-607; ~0.1-0.3 mm for pictures, so arousalMm for real mortal fear is an estimate); terror: pupils 'enormously dilated' (Darwin 1872); brain death: fixed, mid-size to dilated 4-9 mm (Wijdicks et al. 2010 Neurology 74:1911)",
+  "lids": "eye and upper lid share the same average position (~1:1), lid saccades start ~5 ms after the eye's (Becker W, Fuchs AF 1988 J Neurophysiol 60:1227-1252); lower lid moves ~0.24 of the upper lid in young adults, ~0.33 elderly (Leite et al. 2006 Braz J Med Biol Res 39:1651)",
+  "blink": "face.json blink sources (Bentivoglio 1997: 17/min rest, 26 conversation; closing faster than reopening; anxiety raises the rate)",
+  "breathing": "alae nasi EMG starts 92 +- 34 ms before inspiratory flow awake, 316 ms at high CO2, magnitude scales with ventilation (Strohl KP et al. 1980 J Appl Physiol 49:638-642); flaring cuts nasal resistance 23-29 % (Strohl, O'Cain, Slutsky 1982 J Appl Physiol 52:1432); rises with exercise ventilation (Wheatley JR, Amis TC, Engel LA 1991 J Appl Physiol 71:118); ATLS respiratory rate by haemorrhage class; accessory neck muscles in laboured breathing",
+  "swallow": "585 swallows/day (203-1008), fewest asleep (Lear CS, Flanagan JB, Moorrees CF 1965 Arch Oral Biol 10:83-100); awake 0.98/min in younger adults (Bulmer JM et al. 2021 Gerontol Geriatr Med 7:23337214211041801); hyoid movement 0.79-1.39 s, laryngeal closure 0.31-1.07 s (Molfenter SM, Steele CM 2012 Dysphagia 27:162); fear: 'the mouth becomes dry, and is often opened and shut' (Darwin 1872)",
+  "skin": "haemorrhage classes (ATLS): I < 15 %, II 15-30 %, III 30-40 % (HR 120-140, anxious / confused), IV > 40 % (PMC10241213); pale / cool / clammy skin is standard clinical teaching; fear: 'skin instantly becomes pale', cold sweat (Darwin 1872 ch. XII); anger warms the fingers, fear cools them (Levenson RW, Ekman P, Friesen WV 1990 Psychophysiology 27:363-384); facial blood flow rises when expressing anger (Drummond PD, Quah SH 2001 Psychophysiology 38:190-196); cyanosis at ~5 g/dL reduced haemoglobin, ~SpO2 < 85 % (Lundsgaard C, Van Slyke DD 1923 Medicine 2:1); at thermoneutral temperature pain / mental stress sweat the palms, not the face (Machado-Moreira CA et al. 2012 Exp Physiol 97:930) -> facial fear sweat kept low, exertion / shock sweat higher",
+  "lipsync": "Cohen MM, Massaro DW 1993 (per-parameter dominance coarticulation); visible mouth movement leads voice onset by 100-300 ms at utterance starts (Chandrasekaran C et al. 2009 PLoS Comput Biol 5:e1000436), but in running syllables audio-visual asynchrony is only ~20 ms audio lead to 70 ms lag (Schwartz JL, Savariaux C 2014 PLoS Comput Biol 10:e1003743) -> leadS 0.05 + anticipatory dominance; lip rounding starts a roughly fixed time before the rounded vowel (Bell-Berti F, Harris KS 1979 JASA 65:1268); loud speech opens the jaw more (Schulman R 1989 JASA 85:295-312)",
+  "fearSurprise": "Ekman & Friesen 1975 Unmasking the Face chs. 4-5: surprise brows curved and high, forehead wrinkles across, lower lid relaxed, jaw dropped without tension; fear brows raised AND drawn together, straightened, central forehead wrinkles, lower lid tensed and drawn up, lips stretched back; FACS rules fear 1+2+4+5+20+25/26/27, surprise 1+2+5+26/27 (Clark EA et al. 2020 Front Psychol 11:920, table 3); terror: nostrils widely dilated, convulsive lips, gulping, death-like pallor, dilated pupils (Darwin 1872 ch. XII)",
+  "tremor": "shivering: muscles wax and wane together 6-8 cycles/min with 8-10 Hz bursts (Pozos RS et al. 1987 Ann Emerg Med 16:1037); adrenaline increases physiological tremor (Fellows et al. 1986 J Neurol Neurosurg Psychiatry 49:396); tremulousness is an autonomic sign of acute distress (Bracha HS et al. 2004 Ann Gen Hosp Psychiatry 3:8)"
+ },
+ "enabled": true,
+ "controlPrefix": "CTRL_expressions_",
+ "arkitMapping": {
+  "_doc": "Epic's own ARKit-52 -> raw control mapping (AS_MetaHuman_ARKit_Mapping), for reference and for SetARKit users; FACS AU in brackets",
+  "browDownLeft": "browDownL [AU4]",
+  "browInnerUp": "browRaiseInL/R + browLateralL/R [AU1(+4 lateral)]",
+  "browOuterUpLeft": "browRaiseInL + browRaiseOuterL [AU2]",
+  "eyeBlinkLeft": "eyeBlinkL [AU45]",
+  "eyeSquintLeft": "eyeSquintInnerL [AU7]",
+  "eyeWideLeft": "eyeWidenL [AU5]",
+  "cheekSquintLeft": "eyeCheekRaiseL [AU6]",
+  "eyeLookInLeft": "eyeLookRightL",
+  "eyeLookOutLeft": "eyeLookLeftL",
+  "eyeLookUpLeft": "eyeLookUpL",
+  "eyeLookDownLeft": "eyeLookDownL",
+  "eyeLookInRight": "eyeLookLeftR",
+  "eyeLookOutRight": "eyeLookRightR",
+  "noseSneerLeft": "noseWrinkleL [AU9]",
+  "mouthUpperUpLeft": "mouthUpperLipRaiseL [AU10]",
+  "mouthSmileLeft": "mouthCornerPullL [AU12]",
+  "mouthDimpleLeft": "mouthDimpleL [AU14]",
+  "mouthFrownLeft": "mouthCornerDepressL [AU15]",
+  "mouthLowerDownLeft": "mouthLowerLipDepressL [AU16]",
+  "mouthShrugLower": "jawChinRaiseDL/R [AU17]",
+  "mouthShrugUpper": "jawChinRaiseUL/R",
+  "mouthPucker": "mouthLipsPurse* 1 + mouthLipsTowards* .41 + mouthFunnel* .75 [AU18]",
+  "mouthStretchLeft": "mouthStretchL [AU20]",
+  "mouthFunnel": "mouthFunnelUL/UR/DL/DR [AU22]",
+  "mouthPressLeft": "mouthPressUL + mouthPressDL [AU24]",
+  "mouthRollLower": "mouthLowerLipRollIn* 1 + mouthUpperLipRollIn* .5 [AU28]",
+  "mouthRollUpper": "mouthUpperLipRollIn*",
+  "jawOpen": "jawOpen [AU26/27]",
+  "jawForward": "jawFwd [AU29]",
+  "jawLeft": "jawLeft [AU30]",
+  "mouthLeft": "mouthLeft",
+  "cheekPuff": "mouthCheekBlowL/R + mouthLipsBlowL/R [AU34]",
+  "tongueOut": "tongueDown .83 + tongueOut .77 + tongueWide .63 + tongueRollDown .25",
+  "mouthClose": "(not mapped)"
+ },
+ "facs": {
+  "_doc": "FACS action unit -> rig controls at AU intensity 1 (E). Preset 'au' values are AU intensities (A trace .15, B slight .3, C marked .55, D severe .8, E max 1); '12L' / '12R' = one side only",
+  "1": {
+   "_n": "inner brow raiser (frontalis, pars medialis)",
+   "browRaiseIn*": 1.0
+  },
+  "2": {
+   "_n": "outer brow raiser (frontalis, pars lateralis)",
+   "browRaiseOuter*": 1.0
+  },
+  "4": {
+   "_n": "brow lowerer (corrugator supercilii, depressor supercilii, procerus): down + drawn together",
+   "browDown*": 0.8,
+   "browLateral*": 0.9
+  },
+  "5": {
+   "_n": "upper lid raiser (levator palpebrae superioris)",
+   "eyeWiden*": 1.0
+  },
+  "6": {
+   "_n": "cheek raiser (orbicularis oculi, pars orbitalis)",
+   "eyeCheekRaise*": 1.0
+  },
+  "7": {
+   "_n": "lid tightener (orbicularis oculi, pars palpebralis)",
+   "eyeSquintInner*": 1.0
+  },
+  "9": {
+   "_n": "nose wrinkler (levator labii superioris alaeque nasi)",
+   "noseWrinkle*": 1.0,
+   "noseWrinkleUpper*": 0.4
+  },
+  "10": {
+   "_n": "upper lip raiser (levator labii superioris)",
+   "mouthUpperLipRaise*": 1.0,
+   "noseNasolabialDeepen*": 0.25
+  },
+  "11": {
+   "_n": "nasolabial deepener (zygomaticus minor)",
+   "noseNasolabialDeepen*": 1.0
+  },
+  "12": {
+   "_n": "lip corner puller (zygomaticus major)",
+   "mouthCornerPull*": 1.0
+  },
+  "13": {
+   "_n": "sharp lip puller (levator anguli oris)",
+   "mouthSharpCornerPull*": 1.0
+  },
+  "14": {
+   "_n": "dimpler (buccinator)",
+   "mouthDimple*": 1.0
+  },
+  "15": {
+   "_n": "lip corner depressor (depressor anguli oris)",
+   "mouthCornerDepress*": 1.0
+  },
+  "16": {
+   "_n": "lower lip depressor (depressor labii inferioris)",
+   "mouthLowerLipDepress*": 1.0
+  },
+  "17": {
+   "_n": "chin raiser (mentalis)",
+   "jawChinRaiseD*": 1.0,
+   "jawChinRaiseU*": 0.3
+  },
+  "18": {
+   "_n": "lip pucker (incisivii labii)",
+   "mouthLipsPurseU*": 1.0,
+   "mouthLipsPurseD*": 1.0,
+   "mouthLipsTowardsU*": 0.4,
+   "mouthLipsTowardsD*": 0.4
+  },
+  "20": {
+   "_n": "lip stretcher (risorius with platysma)",
+   "mouthStretch*": 1.0
+  },
+  "21": {
+   "_n": "neck tightener (platysma)",
+   "neckStretch*": 1.0
+  },
+  "22": {
+   "_n": "lip funneler (orbicularis oris)",
+   "mouthFunnelU*": 1.0,
+   "mouthFunnelD*": 1.0
+  },
+  "23": {
+   "_n": "lip tightener (orbicularis oris)",
+   "mouthLipsTightenU*": 1.0,
+   "mouthLipsTightenD*": 1.0
+  },
+  "24": {
+   "_n": "lip presser (orbicularis oris)",
+   "mouthPressU*": 1.0,
+   "mouthPressD*": 1.0
+  },
+  "25": {
+   "_n": "lips part (depressor labii / relaxed mentalis / orbicularis)",
+   "mouthUpperLipRaise*": 0.12,
+   "mouthLowerLipDepress*": 0.28,
+   "jawOpen": 0.03
+  },
+  "26": {
+   "_n": "jaw drop (masseter, temporalis relaxed)",
+   "jawOpen": 0.38
+  },
+  "27": {
+   "_n": "mouth stretch (pterygoids, digastric)",
+   "jawOpen": 0.85,
+   "jawOpenExtreme": 0.3,
+   "neckDigastricDown": 0.35
+  },
+  "28": {
+   "_n": "lip suck (orbicularis oris)",
+   "mouthUpperLipRollIn*": 1.0,
+   "mouthLowerLipRollIn*": 1.0
+  },
+  "29": {
+   "_n": "jaw thrust",
+   "jawFwd": 1.0
+  },
+  "31": {
+   "_n": "jaw clencher (masseter)",
+   "jawClench*": 1.0
+  },
+  "32": {
+   "_n": "lip bite",
+   "mouthLowerLipBite*": 1.0
+  },
+  "38": {
+   "_n": "nostril dilator (nasalis, pars alaris)",
+   "noseNostrilDilate*": 1.0
+  },
+  "39": {
+   "_n": "nostril compressor (nasalis, pars transversa)",
+   "noseNostrilCompress*": 1.0
+  },
+  "41": {
+   "_n": "lid droop (relaxed levator)",
+   "eyeRelax*": 1.0
+  },
+  "43": {
+   "_n": "eyes closed (levator relaxed, orbicularis pars palpebralis)",
+   "eyeBlink*": 1.0
+  },
+  "44": {
+   "_n": "squint (orbicularis oculi pars palpebralis, strong)",
+   "eyeSquintInner*": 0.7,
+   "eyeLidPress*": 0.5
+  },
+  "80": {
+   "_n": "swallow (dynamic layer only)",
+   "neckSwallowPh2": 1.0
+  }
+ },
+ "presets": {
+  "_doc": "control-space expression presets at intensity 1: au = FACS AU intensities (via 'facs'), ctrl = control values that REPLACE the AU-derived value, add = added on top; onsetS / offsetS = time to ~90 % of a change (critically damped, S-shaped); asym = extra left-over-right bias (+ = the person's left side stronger); mouthDuck = how much speech reduces this channel's mouth / jaw controls (default lips.exprMouthDuck)",
+  "neutral": {
+   "_facs": "neutral but alive: faint resting tone (orbicularis oris holds the lips together, slight levator tone), a little hemiface asymmetry; the life comes from the breathing / micro-motion / blink / gaze layers",
+   "ctrl": {
+    "browRaiseOuterL": 0.04,
+    "eyeUpperLidUpL": 0.03,
+    "mouthCornerDepressR": 0.03,
+    "eyeRelax*": 0.06
+   },
+   "onsetS": 0.8,
+   "offsetS": 0.8
+  },
+  "fear": {
+   "_facs": "1+2+4+5+7+20+25+26 (+38): brows raised AND drawn together (straight, flattened; the AU4 corrugator component is what separates fear from surprise), upper lids raised with a tensed lower lid, lips stretched horizontally, mouth slightly open",
+   "au": {
+    "1": 0.85,
+    "2": 0.5,
+    "4": 0.42,
+    "5": 0.75,
+    "7": 0.22,
+    "20": 0.6,
+    "25": 0.55,
+    "26": 0.12,
+    "38": 0.15,
+    "21": 0.08
+   },
+   "onsetS": 0.3,
+   "offsetS": 1.4,
+   "asym": 0.04
+  },
+  "terror": {
+   "_facs": "extreme fear: 1+2+4+5E+20E+21+25+27 (+10, 16, 38): eyes maximally wide (white above the iris), lips stretched wide and square, jaw dropped, platysma cords the neck, nostrils flared",
+   "au": {
+    "1": 1.0,
+    "2": 0.7,
+    "4": 0.55,
+    "5": 1.0,
+    "7": 0.12,
+    "10": 0.25,
+    "16": 0.4,
+    "20": 0.95,
+    "21": 0.7,
+    "25": 1.0,
+    "26": 0.15,
+    "27": 0.4,
+    "38": 0.5
+   },
+   "add": {
+    "neckMastoidContract*": 0.25
+   },
+   "onsetS": 0.25,
+   "offsetS": 1.8,
+   "asym": 0.03
+  },
+  "surprise": {
+   "_facs": "1+2+5B+25+26: brows high and CURVED (no AU4), horizontal forehead lines, upper lids up without lower-lid tension, jaw dropped and relaxed (no lip stretch); the briefest expression, blends into fear",
+   "au": {
+    "1": 0.8,
+    "2": 0.85,
+    "5": 0.55,
+    "25": 0.6,
+    "26": 0.42
+   },
+   "onsetS": 0.12,
+   "offsetS": 0.7,
+   "mouthDuck": 0.8
+  },
+  "shock": {
+   "_facs": "stunned / dazed (just hit, haemorrhagic shock, peritraumatic freezing): slack low-tone face, inner brows slightly up, fixed stare (the driver also suppresses blinks and saccades), lids slightly relaxed, lips parted, jaw a little open",
+   "au": {
+    "1": 0.3,
+    "5": 0.12,
+    "25": 0.55,
+    "26": 0.22,
+    "41": 0.18
+   },
+   "ctrl": {
+    "mouthCornerDepress*": 0.08
+   },
+   "onsetS": 0.35,
+   "offsetS": 3.0
+  },
+  "pain": {
+   "_facs": "PSPI core 4+6/7+9/10+43 (+20, 25): brows lowered and drawn together, cheeks raised, lids tightened, nose wrinkled, upper lip raised, eyes narrowing / closing, lips stretched and parted; pain faces are often asymmetric",
+   "au": {
+    "4": 0.7,
+    "6": 0.62,
+    "7": 0.75,
+    "9": 0.5,
+    "10": 0.45,
+    "43": 0.22,
+    "20": 0.35,
+    "25": 0.4,
+    "26": 0.07,
+    "38": 0.2
+   },
+   "onsetS": 0.28,
+   "offsetS": 2.2,
+   "asym": 0.09
+  },
+  "agony": {
+   "_facs": "extreme pain: 4E+6E+7E+9+10+20+21+25+27 + face scrunch: eyes squeezed shut, teeth bared, mouth stretched open, platysma and sternocleidomastoid cord the neck",
+   "au": {
+    "4": 0.95,
+    "6": 0.9,
+    "7": 1.0,
+    "9": 0.8,
+    "10": 0.75,
+    "43": 0.5,
+    "20": 0.75,
+    "21": 0.65,
+    "25": 1.0,
+    "26": 0.25,
+    "27": 0.22,
+    "38": 0.45
+   },
+   "add": {
+    "eyeFaceScrunch*": 0.5,
+    "eyeLidPress*": 0.3,
+    "neckMastoidContract*": 0.3
+   },
+   "onsetS": 0.25,
+   "offsetS": 2.5,
+   "asym": 0.1
+  },
+  "plead": {
+   "_facs": "imploring / distress: 1+4 oblique 'grief' brows (inner corners up and together), 5 slight (eyes open, held on the listener), 15 lip corners down, 17 chin raised between words, 20 slight, lips parted",
+   "au": {
+    "1": 1.0,
+    "4": 0.5,
+    "5": 0.22,
+    "7": 0.1,
+    "15": 0.55,
+    "17": 0.42,
+    "20": 0.25,
+    "25": 0.3
+   },
+   "onsetS": 0.7,
+   "offsetS": 1.6,
+   "asym": 0.05,
+   "mouthDuck": 0.45
+  },
+  "crying": {
+   "_facs": "crying / sobbing: 1+4 grief brows, 6+7 squeezed eyes, 9/10/11 nose wrinkle + upper lip raise + nasolabial deepening, 15+17 corners down with a dimpled raised chin, 20 'square' stretched mouth, 25/26 open while sobbing; dynamic: chin quiver, lip tremor, convulsive inspirations (sob layer), tears",
+   "au": {
+    "1": 0.9,
+    "4": 0.6,
+    "6": 0.55,
+    "7": 0.5,
+    "9": 0.2,
+    "10": 0.35,
+    "11": 0.3,
+    "15": 0.7,
+    "17": 0.5,
+    "20": 0.45,
+    "25": 0.45,
+    "26": 0.1,
+    "43": 0.12
+   },
+   "add": {
+    "jawChinCompress*": 0.25
+   },
+   "onsetS": 1.8,
+   "offsetS": 5.0,
+   "asym": 0.12,
+   "mouthDuck": 0.5
+  },
+  "scream": {
+   "_facs": "pain / rage scream (Darwin 1872: eyes firmly closed, frowning brow, mouth wide open with the lips retracted into a squarish form, teeth exposed): 4+6+7+9+10E+12 slight+16+20E+21+25+27 (+38); jaw less than a yawn, corners pulled wide and back so the opening is rectangular",
+   "au": {
+    "4": 0.7,
+    "6": 0.6,
+    "7": 0.7,
+    "9": 0.35,
+    "10": 0.9,
+    "12": 0.2,
+    "16": 0.6,
+    "20": 0.95,
+    "21": 0.75,
+    "25": 1.0,
+    "26": 0.3,
+    "27": 0.5,
+    "38": 0.6
+   },
+   "add": {
+    "neckMastoidContract*": 0.35,
+    "tongueDown": 0.3,
+    "mouthCornerWide*": 0.55
+   },
+   "onsetS": 0.12,
+   "offsetS": 0.5,
+   "mouthDuck": 0.0
+  },
+  "screamFear": {
+   "_facs": "fear scream: 1+2+4+5E+10+16+20E+21+25+27 (eyes stay wide open on the threat)",
+   "au": {
+    "1": 0.9,
+    "2": 0.6,
+    "4": 0.45,
+    "5": 0.9,
+    "10": 0.65,
+    "16": 0.5,
+    "20": 0.95,
+    "21": 0.75,
+    "25": 1.0,
+    "26": 0.3,
+    "27": 0.5,
+    "38": 0.5
+   },
+   "add": {
+    "neckMastoidContract*": 0.3,
+    "mouthCornerWide*": 0.5
+   },
+   "onsetS": 0.12,
+   "offsetS": 0.5,
+   "mouthDuck": 0.0
+  },
+  "anger": {
+   "_facs": "4+5+7+10+17+23+24 (+31, 38): brows down and together, glaring raised upper lids, tight lower lids, lips pressed thin, jaw clenched, nostrils flared",
+   "au": {
+    "4": 0.9,
+    "5": 0.45,
+    "7": 0.55,
+    "10": 0.2,
+    "17": 0.3,
+    "23": 0.5,
+    "24": 0.5,
+    "31": 0.3,
+    "38": 0.35
+   },
+   "onsetS": 0.35,
+   "offsetS": 1.2,
+   "asym": 0.03
+  },
+  "cower": {
+   "_facs": "cringe / defensive startle: 1+4, 6+7+43 eyes squeezed shut, 9, 20 lips stretched, 21 neck tensed, 24 (head down and turned away is the body's part)",
+   "au": {
+    "1": 0.4,
+    "4": 0.65,
+    "6": 0.6,
+    "7": 0.75,
+    "9": 0.3,
+    "20": 0.65,
+    "21": 0.45,
+    "24": 0.2,
+    "43": 0.75
+   },
+   "add": {
+    "eyeFaceScrunch*": 0.3
+   },
+   "onsetS": 0.18,
+   "offsetS": 1.0
+  },
+  "exertion": {
+   "_facs": "effort / laboured breathing: 4 slight, 7, 20 slight, 25 lips parted (mouth breathing and 38 nostril flare are added by the breathing layer)",
+   "au": {
+    "4": 0.25,
+    "7": 0.2,
+    "20": 0.15,
+    "25": 0.35,
+    "38": 0.2
+   },
+   "onsetS": 1.2,
+   "offsetS": 3.0
+  },
+  "unconscious": {
+   "_facs": "loss of tone: lids mostly closed (43) and drooping (41), jaw slightly open (26), lips parted (25), corners slack",
+   "au": {
+    "25": 0.35,
+    "26": 0.15,
+    "41": 0.5
+   },
+   "ctrl": {
+    "eyeBlinkL": 0.86,
+    "eyeBlinkR": 0.9
+   },
+   "onsetS": 0.5,
+   "offsetS": 0.8
+  },
+  "dead": {
+   "_facs": "primary flaccidity: lids partly open (no orbicularis / levator tone, asymmetric), jaw fallen open, lips parted, corners sag; eyes fixed, slightly divergent and down (Bell's phenomenon lost); pupils fixed mid-dilated (pupil layer)",
+   "au": {
+    "25": 0.6,
+    "26": 0.42,
+    "15": 0.1,
+    "41": 0.6
+   },
+   "ctrl": {
+    "eyeBlinkL": 0.34,
+    "eyeBlinkR": 0.42,
+    "jawOpen": 0.26
+   },
+   "onsetS": 0.7,
+   "offsetS": 0.7
+  },
+  "miserableSmile": {
+   "_facs": "micro / brief: AU12 without AU6, lips pressed (affiliative smile, Rychlowska 2017) over grief brows 1+4: the 'miserable' / appeasement smile of a person pleading (Ansfield 2007: smiling while distressed peaks when distress is greatest)",
+   "au": {
+    "12": 0.35,
+    "24": 0.25,
+    "1": 0.35,
+    "4": 0.2,
+    "14": 0.12
+   },
+   "onsetS": 0.12,
+   "offsetS": 0.3
+  },
+  "cough": {
+   "_facs": "non-verbal pose for coughs: 4+7 squint, jaw thrust open, lips funnelled",
+   "au": {
+    "4": 0.4,
+    "7": 0.6,
+    "6": 0.3,
+    "22": 0.35,
+    "26": 0.35,
+    "9": 0.2
+   },
+   "onsetS": 0.05,
+   "offsetS": 0.25
+  },
+  "agonal": {
+   "_facs": "agonal gasp: jaw drops open (26/27), lips parted, neck accessory muscles, no facial tone above",
+   "au": {
+    "25": 0.8,
+    "26": 0.6,
+    "21": 0.25
+   },
+   "add": {
+    "neckThroatInhale": 0.6,
+    "neckMastoidContract*": 0.25
+   },
+   "onsetS": 0.1,
+   "offsetS": 0.4
+  },
+  "sobBurst": {
+   "_facs": "one convulsive inspiration of a sob (used by the sob layer): brows jump up, jaw drops, lips stretch, nostrils flare, throat inhale",
+   "au": {
+    "1": 0.35,
+    "20": 0.4,
+    "25": 0.6,
+    "26": 0.2,
+    "38": 0.6,
+    "17": 0.2
+   },
+   "add": {
+    "neckThroatInhale": 0.7
+   },
+   "onsetS": 0.05,
+   "offsetS": 0.2
+  },
+  "painOpen": {
+   "_facs": "pain-face cluster II (Kunz & Lautenbacher 2014): open mouth + narrowed eyes, brows less lowered",
+   "au": {
+    "4": 0.4,
+    "6": 0.55,
+    "7": 0.75,
+    "10": 0.35,
+    "20": 0.45,
+    "25": 0.8,
+    "26": 0.3,
+    "43": 0.2,
+    "38": 0.25
+   },
+   "onsetS": 0.28,
+   "offsetS": 2.2,
+   "asym": 0.08
+  },
+  "painRaised": {
+   "_facs": "pain-face cluster III: raised brows (AU1+2) with narrowed eyes and an open mouth",
+   "au": {
+    "1": 0.6,
+    "2": 0.35,
+    "4": 0.25,
+    "6": 0.45,
+    "7": 0.6,
+    "25": 0.45,
+    "26": 0.12,
+    "43": 0.2,
+    "20": 0.3
+   },
+   "onsetS": 0.28,
+   "offsetS": 2.2,
+   "asym": 0.08
+  },
+  "painFurrow": {
+   "_facs": "pain-face cluster IV: furrowed brows and narrowed eyes, mouth closed / pressed",
+   "au": {
+    "4": 0.85,
+    "6": 0.5,
+    "7": 0.8,
+    "24": 0.35,
+    "17": 0.25,
+    "43": 0.25,
+    "9": 0.2
+   },
+   "onsetS": 0.28,
+   "offsetS": 2.2,
+   "asym": 0.08
+  }
+ },
+ "drive": {
+  "_doc": "affect / state -> channel targets. k = gain * affect^gamma. terror / agony take over above their thresholds (smoothstep), shock = stunned after a wound (severity, decays over stunS), haemorrhagic shock class >= 3, impaired consciousness; crying from the distress integrator",
+  "fearGain": 1.0,
+  "fearGamma": 0.8,
+  "painDampsFear": 0.5,
+  "terrorFrom": 0.82,
+  "terrorStates": [
+   "Afraid",
+   "Fleeing",
+   "Cowering",
+   "Pleading",
+   "Surrender"
+  ],
+  "painGain": 1.0,
+  "painGamma": 0.75,
+  "agonyFrom": 0.8,
+  "surpriseGain": 1.0,
+  "stunS": 4.0,
+  "stunGain": 0.85,
+  "shockClass": [
+   0.0,
+   0.0,
+   0.15,
+   0.4,
+   0.65
+  ],
+  "impairedShock": 0.5,
+  "angerGain": 0.8,
+  "exertionGain": 1.0,
+  "pleadStates": {
+   "Surrender": 0.6,
+   "Pleading": 1.0
+  },
+  "pleadFearMin": 0.6,
+  "cowerState": 1.0,
+  "neutral": 1.0,
+  "fallbackWoundPain": 0.85,
+  "fallbackPainDecayS": 25.0,
+  "fallbackShockOnHit": 1.0,
+  "shockDecayS": 0.6,
+  "deathRelaxS": 0.7,
+  "cnsRelaxS": 0.12,
+  "crying": {
+   "_doc": "distress integrator D (0..1): dD/dt = (pain * w.pain + fear * w.fear + plead-state * w.plead - D) / riseS (falls with fallS); crying k = smoothstep((D - from) / (1 - from)); a severe wound adds a kick",
+   "pain": 0.9,
+   "fear": 0.45,
+   "plead": 0.55,
+   "woundKick": 0.25,
+   "riseS": 9.0,
+   "fallS": 40.0,
+   "from": 0.38,
+   "max": 1.0,
+   "consciousMin": 0.5
+  },
+  "painStyles": {
+   "_doc": "per-person pain-face style (weights): cluster I = 'pain' (narrowed eyes, furrowed brow, wrinkled nose), II open mouth, III raised brows, IV furrowed (Kunz & Lautenbacher 2014)",
+   "pain": 0.45,
+   "painOpen": 0.25,
+   "painRaised": 0.1,
+   "painFurrow": 0.2
+  },
+  "_consciousness": "code: consciousness < 0.9 (blood loss, hypoxia, concussion) droops the lids (eyeRelax up to 0.8, eyeBlink 0.3) before the unconscious face takes over"
+ },
+ "dynamics": {
+  "_doc": "per-control smoothing after the channel springs (s), per-person jitter of that lag, hemiface bias (left stronger with leftChance, magnitude range), expressivity range",
+  "controlLagS": 0.045,
+  "lagJitter": [
+   0.75,
+   1.35
+  ],
+  "leftChance": 0.7,
+  "hemiBias": [
+   0.03,
+   0.11
+  ],
+  "expressivity": [
+   0.88,
+   1.08
+  ],
+  "writeEps": 0.003,
+  "_writeEps": "a control is re-sent to the rig only when it moved more than this (0.3 % of its range): fewer SetControl calls, no visible difference"
+ },
+ "micro": {
+  "_doc": "micro-expressions: brief leaks (onset / hold / offset ranges s, total < 0.5 s) at ratePerMin while the condition holds; k = peak intensity",
+  "onsetS": [
+   0.06,
+   0.13
+  ],
+  "holdS": [
+   0.04,
+   0.12
+  ],
+  "offsetS": [
+   0.12,
+   0.24
+  ],
+  "events": [
+   {
+    "preset": "fear",
+    "k": [
+     0.45,
+     0.75
+    ],
+    "when": "plead",
+    "ratePerMin": 3.0
+   },
+   {
+    "preset": "miserableSmile",
+    "k": [
+     0.5,
+     0.9
+    ],
+    "when": "plead",
+    "ratePerMin": 1.2
+   },
+   {
+    "preset": "fear",
+    "k": [
+     0.3,
+     0.55
+    ],
+    "when": "alert",
+    "ratePerMin": 2.0
+   },
+   {
+    "preset": "pain",
+    "k": [
+     0.45,
+     0.8
+    ],
+    "when": "hurt",
+    "ratePerMin": 5.0
+   },
+   {
+    "preset": "anger",
+    "k": [
+     0.25,
+     0.45
+    ],
+    "when": "calm",
+    "ratePerMin": 0.15
+   }
+  ]
+ },
+ "breathing": {
+  "_doc": "rate per min = rest + drive (max of exertion, fear/2, pain/2, crying) * (max - rest), at least the ATLS rate of the shock class; inhale share of the cycle; nostril flare (AU38) phasic with inspiration growing with drive; mouth breathing above mouthFrom; accessory neck muscles above accessoryFrom; throat inhale / exhale controls",
+  "restPerMin": 14.0,
+  "maxPerMin": 40.0,
+  "shockClassPerMin": [
+   14,
+   17,
+   25,
+   34,
+   40
+  ],
+  "inhaleShare": 0.42,
+  "nostrilRest": 0.06,
+  "nostrilDrive": 0.45,
+  "throat": 0.18,
+  "mouthFrom": 0.35,
+  "jawMax": 0.22,
+  "lipsPart": 0.35,
+  "accessoryFrom": 0.7,
+  "accessory": 0.35,
+  "nostrilLeadS": 0.09,
+  "nostrilLeadDriveS": 0.2,
+  "_airHunger": "code: a compromised chest (lung wound / haemothorax, vitals bBreathing) drives breathing >= 0.75, cerebral hypoxia 0.3 + 0.6 x hypoxia, haemorrhage class III / IV 0.5 / 0.75 (tachypnoea, ATLS) - mouth breathing, nostril flare and accessory neck muscles follow, also while unconscious"
+ },
+ "sob": {
+  "_doc": "sobbing (crying k above from): convulsive inspirations at ratePerS (irregular), each a sobBurst pose (rise riseS, decay decayS); chin quiver (mentalis) and lip tremor at chinHz / lipHz scaled by crying",
+  "from": 0.3,
+  "ratePerS": [
+   0.6,
+   1.8
+  ],
+  "riseS": 0.07,
+  "decayS": 0.28,
+  "amp": 0.85,
+  "chinHz": 4.5,
+  "chin": 0.22,
+  "lipHz": 8.0,
+  "lip": 0.12
+ },
+ "tremor": {
+  "_doc": "fear lip tremor above fearFrom (AU20 + AU16 oscillation, lipHz); jaw tremor / teeth chattering (jawHz bursts gated jawGateHz = 6-8 cycles/min, Pozos 1987) in shock class >= jawShockClass or fear >= jawFear",
+  "fearFrom": 0.55,
+  "lipHz": 7.5,
+  "lipAmp": 0.09,
+  "jawHz": 9.0,
+  "jawAmp": 0.035,
+  "jawShockClass": 3,
+  "jawFear": 0.92,
+  "jawGateHz": 0.12
+ },
+ "swallow": {
+  "_doc": "spontaneous swallows (FACS AU80): Poisson rate per min, fear adds dry-mouth gulps; profile = the 4 swallow phases over durS with lips together and jaw closed; never while speaking / screaming / unconscious",
+  "ratePerMin": 0.98,
+  "fearAdd": 2.5,
+  "minGapS": 6.0,
+  "durS": 0.9
+ },
+ "noise": {
+  "_doc": "never-frozen micro-motion: smooth noise (3 incommensurate sines, random phases per person) amplitude per control while awake and within lod.microMaxM (face.json)",
+  "hz": [
+   0.11,
+   0.23,
+   0.41
+  ],
+  "amp": {
+   "browRaiseIn*": 0.04,
+   "browDown*": 0.03,
+   "browRaiseOuter*": 0.025,
+   "eyeSquintInner*": 0.035,
+   "eyeUpperLidUp*": 0.03,
+   "eyeCheekRaise*": 0.015,
+   "mouthCornerPull*": 0.015,
+   "mouthCornerDepress*": 0.02,
+   "mouthPressU*": 0.02,
+   "mouthPressD*": 0.02,
+   "jawOpen": 0.01,
+   "noseNostrilDilate*": 0.02,
+   "mouthLowerLipRollIn*": 0.015,
+   "mouthLipsTogetherU*": 0.03,
+   "jawChinRaiseD*": 0.015
+  }
+ },
+ "gaze": {
+  "_doc": "MetaHuman eye controls (eyeLook{Left,Right,Up,Down}{L,R}; Left / Right = the person's directions): eye-joint rotation at control 1 (deg), temporal (out) / nasal (in) / up / down, measured on the running rig by W9 MHRIG br.mh.EyeCal (eyeLookLeftL 42.3, eyeLookRightL 37.6, eyeLookUpL 29.7, eyeLookDownL 39.9; R mirrored; check with br.face.MHCal); lid-gaze coupling added on top of whatever the rig does (upper lid follows downgaze through eyeBlink, upgaze through eyeUpperLidUp; lower lid through eyeLowerLidDown / Up, ~0.24 of the upper lid). Fixation / saccade tunables come from face.json gaze unless set here",
+  "outDeg": 42.3,
+  "inDeg": 37.6,
+  "upDeg": 29.7,
+  "downDeg": 39.9,
+  "lidUpperDown": 0.25,
+  "lidUpperUp": 0.25,
+  "lidLowerDown": 0.24,
+  "lidLowerUp": 0.15,
+  "shockStare": 0.75,
+  "deadGaze": [
+   -3.0,
+   -6.0
+  ],
+  "deadDiverge": 2.5
+ },
+ "blink": {
+  "_doc": "MetaHuman-only blink tunables (rate / profile from face.json blink): shock / stunned suppresses blinking (x shockRate), crying adds blinks and squeezed blinks (eyeLidPress)",
+  "shockRate": 0.35,
+  "cryingAdd": 14.0,
+  "squeezeChanceCrying": 0.5,
+  "squeezePress": 0.5,
+  "_terror": "code: terror multiplies the blink rate by (1 - 0.6 k): blinks are inhibited while attention locks on a threat (blink rate falls during focused visual attention: Shultz S, Klin A, Jones W 2011 PNAS 108:21270; Nakano T et al. 2009 Proc R Soc B 276:3635), whereas diffuse anxiety raises it"
+ },
+ "lips": {
+  "_doc": "lip sync: visemes -> articulator targets [target, dominance] per viseme; per articulator Cohen-Massaro dominance D = dom * exp(-|dt| / tau) with tauBeforeS (anticipation) / tauAfterS (carry-over), plus restDominance toward the rest value; articulator -> controls in 'articulators'; jaw (and less the lips) scales with loudness; verbal lines duck the expression's mouth by exprMouthDuck (presets may override); non-verbal vocal lines use their category pose (base + gain * loudness) plus the burst vowel shapes x vowels",
+  "leadS": 0.05,
+  "windowS": 0.4,
+  "restDominance": 0.25,
+  "smoothS": 0.03,
+  "ampBase": 0.8,
+  "ampLoud": 0.45,
+  "lipLoud": 0.2,
+  "jawLoud": 0.35,
+  "exprMouthDuck": 0.6,
+  "articulators": {
+   "jaw": {
+    "ctrl": {
+     "jawOpen": 1.0
+    },
+    "tauBeforeS": 0.06,
+    "tauAfterS": 0.06,
+    "rest": 0.0,
+    "loud": 1.0
+   },
+   "lipsClose": {
+    "ctrl": {
+     "mouthLipsTogetherU*": 1.0,
+     "mouthLipsTogetherD*": 1.0,
+     "mouthPressU*": 0.2,
+     "mouthPressD*": 0.2
+    },
+    "tauBeforeS": 0.04,
+    "tauAfterS": 0.035,
+    "rest": 0.0
+   },
+   "round": {
+    "ctrl": {
+     "mouthLipsPurseU*": 0.65,
+     "mouthLipsPurseD*": 0.65,
+     "mouthLipsTowardsU*": 0.6,
+     "mouthLipsTowardsD*": 0.6,
+     "mouthFunnelU*": 0.4,
+     "mouthFunnelD*": 0.4,
+     "mouthCornerNarrow*": 0.3
+    },
+    "tauBeforeS": 0.12,
+    "tauAfterS": 0.07,
+    "rest": 0.0
+   },
+   "spread": {
+    "ctrl": {
+     "mouthStretch*": 0.45,
+     "mouthCornerWide*": 0.35,
+     "mouthCornerPull*": 0.1
+    },
+    "tauBeforeS": 0.06,
+    "tauAfterS": 0.06,
+    "rest": 0.0
+   },
+   "upperLip": {
+    "ctrl": {
+     "mouthUpperLipRaise*": 0.8
+    },
+    "tauBeforeS": 0.05,
+    "tauAfterS": 0.05,
+    "rest": 0.0
+   },
+   "lowerLip": {
+    "ctrl": {
+     "mouthLowerLipDepress*": 0.9
+    },
+    "tauBeforeS": 0.05,
+    "tauAfterS": 0.05,
+    "rest": 0.0
+   },
+   "labiodental": {
+    "ctrl": {
+     "mouthLowerLipBite*": 0.45,
+     "mouthLowerLipTowardsTeeth*": 0.7,
+     "mouthUpperLipRaise*": 0.12
+    },
+    "tauBeforeS": 0.04,
+    "tauAfterS": 0.04,
+    "rest": 0.0
+   },
+   "tongueTip": {
+    "ctrl": {
+     "tongueTipUp": 1.0,
+     "tongueUp": 0.45
+    },
+    "tauBeforeS": 0.04,
+    "tauAfterS": 0.04,
+    "rest": 0.0
+   },
+   "tongueOut": {
+    "ctrl": {
+     "tongueOut": 0.45,
+     "tongueTipUp": 0.2
+    },
+    "tauBeforeS": 0.04,
+    "tauAfterS": 0.04,
+    "rest": 0.0
+   },
+   "tongueBack": {
+    "ctrl": {
+     "tongueUp": 0.7,
+     "tongueIn": 0.35
+    },
+    "tauBeforeS": 0.05,
+    "tauAfterS": 0.05,
+    "rest": 0.0
+   },
+   "tongueBunch": {
+    "ctrl": {
+     "tongueBendUp": 0.5,
+     "tongueIn": 0.3,
+     "tongueNarrow": 0.3
+    },
+    "tauBeforeS": 0.05,
+    "tauAfterS": 0.05,
+    "rest": 0.0
+   }
+  },
+  "visemes": {
+   "sil": {
+    "jaw": [
+     0.0,
+     0.5
+    ],
+    "lipsClose": [
+     0.25,
+     0.4
+    ],
+    "round": [
+     0.0,
+     0.3
+    ],
+    "spread": [
+     0.0,
+     0.3
+    ]
+   },
+   "PP": {
+    "jaw": [
+     0.02,
+     0.9
+    ],
+    "lipsClose": [
+     1.0,
+     3.0
+    ],
+    "round": [
+     0.0,
+     0.25
+    ],
+    "spread": [
+     0.0,
+     0.3
+    ],
+    "upperLip": [
+     0.0,
+     0.8
+    ],
+    "lowerLip": [
+     0.0,
+     0.8
+    ]
+   },
+   "FF": {
+    "jaw": [
+     0.05,
+     0.8
+    ],
+    "labiodental": [
+     1.0,
+     2.5
+    ],
+    "lipsClose": [
+     0.0,
+     1.0
+    ],
+    "upperLip": [
+     0.25,
+     0.6
+    ],
+    "round": [
+     0.0,
+     0.3
+    ]
+   },
+   "TH": {
+    "jaw": [
+     0.09,
+     0.7
+    ],
+    "tongueOut": [
+     0.85,
+     2.0
+    ],
+    "upperLip": [
+     0.12,
+     0.5
+    ],
+    "lipsClose": [
+     0.0,
+     0.8
+    ]
+   },
+   "DD": {
+    "jaw": [
+     0.1,
+     0.6
+    ],
+    "tongueTip": [
+     1.0,
+     1.5
+    ],
+    "lipsClose": [
+     0.0,
+     0.6
+    ],
+    "lowerLip": [
+     0.15,
+     0.4
+    ]
+   },
+   "kk": {
+    "jaw": [
+     0.13,
+     0.6
+    ],
+    "tongueBack": [
+     1.0,
+     1.3
+    ],
+    "lipsClose": [
+     0.0,
+     0.6
+    ]
+   },
+   "CH": {
+    "jaw": [
+     0.07,
+     0.9
+    ],
+    "round": [
+     0.55,
+     1.4
+    ],
+    "upperLip": [
+     0.3,
+     0.6
+    ],
+    "lowerLip": [
+     0.3,
+     0.6
+    ],
+    "tongueTip": [
+     0.6,
+     0.8
+    ],
+    "lipsClose": [
+     0.0,
+     0.8
+    ]
+   },
+   "SS": {
+    "jaw": [
+     0.04,
+     1.3
+    ],
+    "spread": [
+     0.35,
+     0.8
+    ],
+    "upperLip": [
+     0.18,
+     0.5
+    ],
+    "lowerLip": [
+     0.22,
+     0.5
+    ],
+    "tongueTip": [
+     0.55,
+     0.8
+    ],
+    "lipsClose": [
+     0.0,
+     0.8
+    ]
+   },
+   "nn": {
+    "jaw": [
+     0.08,
+     0.5
+    ],
+    "tongueTip": [
+     1.0,
+     1.2
+    ],
+    "lipsClose": [
+     0.0,
+     0.5
+    ]
+   },
+   "RR": {
+    "jaw": [
+     0.1,
+     0.5
+    ],
+    "round": [
+     0.4,
+     1.0
+    ],
+    "tongueBunch": [
+     0.8,
+     1.0
+    ],
+    "lipsClose": [
+     0.0,
+     0.5
+    ]
+   },
+   "aa": {
+    "jaw": [
+     0.38,
+     1.0
+    ],
+    "spread": [
+     0.12,
+     0.5
+    ],
+    "lowerLip": [
+     0.35,
+     0.8
+    ],
+    "upperLip": [
+     0.15,
+     0.5
+    ],
+    "round": [
+     0.0,
+     0.6
+    ],
+    "lipsClose": [
+     0.0,
+     1.2
+    ]
+   },
+   "E": {
+    "jaw": [
+     0.25,
+     1.0
+    ],
+    "spread": [
+     0.55,
+     0.9
+    ],
+    "lowerLip": [
+     0.25,
+     0.6
+    ],
+    "upperLip": [
+     0.15,
+     0.5
+    ],
+    "round": [
+     0.0,
+     0.7
+    ],
+    "lipsClose": [
+     0.0,
+     1.0
+    ]
+   },
+   "ih": {
+    "jaw": [
+     0.15,
+     1.0
+    ],
+    "spread": [
+     0.7,
+     1.0
+    ],
+    "upperLip": [
+     0.15,
+     0.5
+    ],
+    "lowerLip": [
+     0.12,
+     0.4
+    ],
+    "round": [
+     0.0,
+     0.7
+    ],
+    "lipsClose": [
+     0.0,
+     1.0
+    ]
+   },
+   "oh": {
+    "jaw": [
+     0.3,
+     1.0
+    ],
+    "round": [
+     0.75,
+     1.3
+    ],
+    "spread": [
+     0.0,
+     0.7
+    ],
+    "lowerLip": [
+     0.15,
+     0.4
+    ],
+    "lipsClose": [
+     0.0,
+     1.0
+    ]
+   },
+   "ou": {
+    "jaw": [
+     0.12,
+     1.0
+    ],
+    "round": [
+     1.0,
+     1.6
+    ],
+    "spread": [
+     0.0,
+     0.9
+    ],
+    "lipsClose": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  "categories": {
+   "_doc": "per VOICE category: overlay = expression channels raised while the line plays (k x envelope); duck = mouth ducking for verbal lines; tremor = extra lip tremor; pose / poseFear = non-verbal pose preset (poseFear when fear > pain), base + gain x loudness; vowels = weight of the burst-vowel viseme shapes; breath = breathing drive; flush = scream heat to the skin",
+   "plead": {
+    "overlay": {
+     "plead": 0.55
+    },
+    "duck": 0.45
+   },
+   "surrender": {
+    "overlay": {
+     "plead": 0.35
+    },
+    "duck": 0.55
+   },
+   "whimper": {
+    "overlay": {
+     "crying": 0.45,
+     "plead": 0.3
+    },
+    "duck": 0.4,
+    "tremor": 0.6
+   },
+   "panic": {
+    "overlay": {
+     "fear": 0.5,
+     "terror": 0.35
+    },
+    "duck": 0.5
+   },
+   "call_help": {
+    "overlay": {
+     "fear": 0.45
+    },
+    "duck": 0.5
+   },
+   "alarm": {
+    "overlay": {
+     "surprise": 0.35,
+     "fear": 0.3
+    },
+    "duck": 0.55
+   },
+   "scream": {
+    "pose": "scream",
+    "poseFear": "screamFear",
+    "base": 0.35,
+    "gain": 0.65,
+    "vowels": 0.45,
+    "flush": 0.7
+   },
+   "pain_severe": {
+    "pose": "agony",
+    "base": 0.3,
+    "gain": 0.6,
+    "vowels": 0.35,
+    "flush": 0.35
+   },
+   "pain_light": {
+    "pose": "pain",
+    "base": 0.35,
+    "gain": 0.4,
+    "vowels": 0.25
+   },
+   "breath_heavy": {
+    "breath": 0.6
+   },
+   "breath_labored": {
+    "breath": 0.85
+   },
+   "breath_wet": {
+    "breath": 0.8,
+    "pose": "agonal",
+    "base": 0.0,
+    "gain": 0.25
+   },
+   "cough_wet": {
+    "pose": "cough",
+    "base": 0.25,
+    "gain": 0.75
+   },
+   "dying": {
+    "pose": "agonal",
+    "base": 0.2,
+    "gain": 0.5,
+    "vowels": 0.2
+   },
+   "agonal": {
+    "pose": "agonal",
+    "base": 0.3,
+    "gain": 0.7
+   },
+   "synthetic": {
+    "duck": 0.6
+   },
+   "default": {
+    "pose": "",
+    "base": 0.0,
+    "gain": 0.4,
+    "vowels": 0.4
+   }
+  },
+  "_jaw": "MetaHuman jawOpen 1 = a fully open jaw (yawn / scream, ARKit jawOpen 1); speech sits at ~0.05-0.45 (incisor gap ~10-15 mm for /a/ in normal speech, more when shouting), so viseme jaw targets are small and loudness scales them (ampBase + ampLoud * loud) * (1 + jawLoud * loud^2)",
+  "browEmphasis": 0.35,
+  "browEmphasisS": 0.12,
+  "_browEmphasis": "conversational signals: brows flash up (AU1+2) on stressed syllables / F0 peaks (Ekman P 1979 'About brows: emotional and conversational signals', in von Cranach et al. Human Ethology, CUP; Cave C et al. 1996 ICSLP 'About the relationship between eyebrow movements and F0 variations'): raise = browEmphasis x (loudness rise over browEmphasisS) x loudness"
+ },
+ "skin": {
+  "_doc": "material scalars through UBRMHFaceComponent::SetMaterialScalar (MHGORE implements the BR_* parameters): first-order rise / fall times (s); written on change > eps at <= writeHz. extra = additional engine-material parameters driven from a state: value = offset + scale * state",
+  "writeHz": 10.0,
+  "eps": 0.004,
+  "params": {
+   "pallor": [
+    "Skin",
+    "BR_Pallor"
+   ],
+   "cyanosis": [
+    "Skin",
+    "BR_Cyanosis"
+   ],
+   "flush": [
+    "Skin",
+    "BR_Flush"
+   ],
+   "sweat": [
+    "Skin",
+    "BR_Sweat"
+   ],
+   "tearL": [
+    "Skin",
+    "BR_TearL"
+   ],
+   "tearR": [
+    "Skin",
+    "BR_TearR"
+   ],
+   "eyeRed": [
+    "Eyes",
+    "BR_EyeRed"
+   ]
+  },
+  "extra": [
+   {
+    "state": "eyeRed",
+    "group": "Eyes",
+    "param": "Sclera Irritation Veins Opacity",
+    "scale": 0.8,
+    "offset": 0.0
+   }
+  ],
+  "pallor": {
+   "lossKnots": [
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.15,
+     0.15
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.4,
+     0.8
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "shockClass": [
+    0.0,
+    0.05,
+    0.3,
+    0.6,
+    0.9
+   ],
+   "fear": 0.22,
+   "dead": 0.85,
+   "deadRiseS": 90.0,
+   "riseS": 6.0,
+   "fallS": 30.0,
+   "terror": 0.4
+  },
+  "cyanosis": {
+   "hypoxia": 0.6,
+   "breathing": 0.25,
+   "arrest": 0.7,
+   "dead": 0.55,
+   "deadRiseS": 120.0,
+   "riseS": 20.0,
+   "fallS": 40.0
+  },
+  "flush": {
+   "exertion": 0.55,
+   "anger": 0.7,
+   "crying": 0.45,
+   "pain": 0.2,
+   "screamHeatS": 6.0,
+   "pallorBlocks": 0.9,
+   "riseS": 5.0,
+   "fallS": 25.0
+  },
+  "sweat": {
+   "fear": 0.3,
+   "pain": 0.55,
+   "exertion": 0.6,
+   "shockClass3": 0.65,
+   "riseS": 60.0,
+   "fallS": 400.0
+  },
+  "tears": {
+   "crying": 1.0,
+   "agony": 0.35,
+   "plead": 0.22,
+   "delayS": 4.0,
+   "riseS": 15.0,
+   "fallS": 240.0,
+   "asym": [
+    0.78,
+    1.0
+   ]
+  },
+  "eyeRed": {
+   "crying": 0.75,
+   "tears": 0.3,
+   "riseS": 45.0,
+   "fallS": 600.0
+  }
+ },
+ "pupil": {
+  "_doc": "diameter mm = light-adapted (Moon-Spencer, adaptLuminanceCdM2) + arousal (fear / shock / exertion) + pain dilation + hippus noise; unconscious / hypoxic dilate; dead = fixed mid-dilated after deadS; constriction faster than dilation. Output: the eye material scalar (mode material|rig|both): value = scaleAtRef + (mm - refMm) * scalePerMm; rig: eyePupilWide = (mm - refMm) / (maxMm - refMm), eyePupilNarrow = (refMm - mm) / (refMm - minMm)",
+  "mode": "material",
+  "group": "Eyes",
+  "param": "Pupil Dilation",
+  "adaptLuminanceCdM2": 400.0,
+  "minMm": 1.5,
+  "maxMm": 8.0,
+  "refMm": 4.0,
+  "scaleAtRef": 1.0,
+  "scalePerMm": 0.22,
+  "scaleMin": 0.45,
+  "scaleMax": 1.9,
+  "arousalMm": 1.0,
+  "painMm": 1.0,
+  "unconsciousMm": 5.0,
+  "deadMm": 5.0,
+  "deadS": 40.0,
+  "constrictS": 0.35,
+  "dilateS": 1.4,
+  "hippusMm": 0.12,
+  "hippusHz": [
+   0.08,
+   0.31
+  ]
+ }
+}

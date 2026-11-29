@@ -1,0 +1,6 @@
+[
+ {"tag": "it10_ref"},
+ {"tag": "it10_ind13", "params": {"PostProcess_Range.settings": {"indirect_lighting_intensity": 1.3}}},
+ {"tag": "it10_dcb16", "params": {"PostProcess_Range.settings": {"lumen_diffuse_color_boost": 1.6}}},
+ {"tag": "it10_leak12", "params": {"PostProcess_Range.settings": {"lumen_skylight_leaking": 0.12}}}
+]

@@ -1,0 +1,50 @@
+{
+  "_doc": "COVERAGE (wave 3) materials. chainlink_wire: galvanised low-carbon steel chain-link fabric (ASTM A392: >= 550 MPa tensile wire; 2 in mesh, 9 ga = 0.376 cm wire). Used for the wire-cut geometry (a thin steel sheet hole whose petals are the bent wire ends) and the spark / tick FX (fxSet sheet_steel).",
+  "materials": {
+    "chainlink_wire": {
+      "archetype": "SheetMetal",
+      "density": 7850,
+      "strength": 1.0,
+      "thicknessCm": 0.376,
+      "fxSet": "sheet_steel",
+      "soundSet": "sheet_steel",
+      "interiorColor": [
+        0.42,
+        0.42,
+        0.44
+      ],
+      "look": {
+        "color": "steel",
+        "metallic": 1.0,
+        "roughness": 0.5
+      },
+      "dmg": {
+        "petalLen": 0.6,
+        "petalMin": 2,
+        "petalMax": 3,
+        "ragged": 0.5,
+        "dishMaxCm": 0.5,
+        "dishEnergyFrac": 0.0
+      }
+    },
+    "shs_steel": {
+      "_": "structural hollow section (EN 10219 S355 / ASTM A500): mild steel strength vs the AR500 reference (UTS ~470-510 MPa vs ~1700: 0.45 as base.json mild_steel), wall 0.4 cm (SHS 100x100x4)",
+      "archetype": "SteelPlate",
+      "density": 7850,
+      "strength": 0.45,
+      "thicknessCm": 0.4,
+      "fxSet": "mild_steel",
+      "soundSet": "mild_steel",
+      "interiorColor": [
+        0.325,
+        0.325,
+        0.349
+      ],
+      "look": {
+        "color": "steel",
+        "metallic": 1.0,
+        "roughness": 0.45
+      }
+    }
+  }
+}

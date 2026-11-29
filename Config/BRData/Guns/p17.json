@@ -1,0 +1,18 @@
+{
+ "_doc": "W6 ARMORY gun catalogue entry (read by Weapon/BRGunData.cpp, hot reloaded with the file; Game/BRLoadoutSubsystem builds the loadout screen from it). Ballistic constants (barrel, twist, MV, magazine, sight height) come from BallisticCore's gun table by the same id; this file adds presentation, handling and the loadout choices.",
+ "id": "p17",
+ "name": "P17 pistol",
+ "calibre": "9x19 mm Parabellum",
+ "description": "Single-action service pistol (P38 pattern), 4.5 in barrel, 17+1 rounds. Short sight radius, big muzzle flip: a close-range gun.",
+ "trigger": "Single action, 2.0 kg",
+ "fireModes": "Semi-automatic",
+ "recoilMech": 2.1,
+ "_recoilMech": "muzzle rise multiplier over free recoil: the bore sits high above the hand on a pistol (rise ~2x the free-recoil estimate)",
+ "tacticalReloadRate": 1.35,
+ "optics": [
+  {"id": "iron", "name": "Iron sights", "kind": "iron"}
+ ],
+ "ammo": ["9x19_fmj124", "9x19_jhp147"],
+ "zeroRangesM": [25, 50, 100],
+ "defaultZeroM": 25
+}

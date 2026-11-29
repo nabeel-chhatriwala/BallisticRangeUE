@@ -1,0 +1,203 @@
+[
+ {
+  "mat": "/Game/Imported/Guns/ammo/9x19_case/Materials/brass_fired.brass_fired",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/9x19_case/Materials/nickel.nickel",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Range/Models/props/cardboard_box_01/cardboard_box_01/Materials/cardboard_box_01.cardboard_box_01",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Range/Models/props/cement_bag/cement_bag/Materials/cement_bag.cement_bag",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Range/Models/structures/pallet/Materials/pallet.pallet",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Range/Models/structures/sandbag_stack/Materials/sandbag_stack.sandbag_stack",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Range/Models/structures/target_sandbag/Materials/target_sandbag.target_sandbag",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Maps/Range_Terrain.Range_Terrain:PersistentLevel.Landscape_RangeNear_0.LandscapeMaterialInstanceConstant_1",
+  "flags": [
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_ammo_box_302927.MI_CLT_W_ammo_box_302927",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_ammo_can_302927.MI_CLT_W_ammo_can_302927",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_lath_bundle_121110.MI_CLT_W_lath_bundle_121110",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_old_military_crate_a_262523.MI_CLT_W_old_military_crate_a_262523",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_old_tyre_383633.MI_CLT_W_old_tyre_383633",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_pallet_111009.MI_CLT_W_pallet_111009",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_plate_stack_161615.MI_CLT_W_plate_stack_161615",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Clutter/MI/MI_CLT_W_trashbag_323129.MI_CLT_W_trashbag_323129",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/can_rusted/can_rusted/Materials/can_rusted.can_rusted",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/fir_tree_01/fir_tree_01/Materials/fir_tree_01_bark.fir_tree_01_bark",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/fir_tree_01/fir_tree_01/Materials/fir_tree_01_dead_branches.fir_tree_01_dead_branches",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/fir_tree_01/fir_tree_01/Materials/fir_tree_01_trunk_a.fir_tree_01_trunk_a",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/fir_tree_01/fir_tree_01/Materials/fir_tree_01_trunk_b.fir_tree_01_trunk_b",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/jacaranda_tree/jacaranda_tree/Materials/jacaranda_tree_branches.jacaranda_tree_branches",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/jacaranda_tree/jacaranda_tree/Materials/jacaranda_tree_trunk.jacaranda_tree_trunk",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/plastic_bottle_gallon/plastic_bottle_gallon/Materials/plastic_bottle_gallon.plastic_bottle_gallon",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/russian_food_cans_01/russian_food_cans_01/Materials/russian_food_cans_01.russian_food_cans_01",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/stone_01/stone_01/Materials/stone_01.stone_01",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/tree_small_02/tree_small_02/Materials/tree_small_02_branches.tree_small_02_branches",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Content/Env2/PH/tree_small_02/tree_small_02/Materials/tree_small_02_trunk.tree_small_02_trunk",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Range/Materials/MI_RangeBerm.MI_RangeBerm",
+  "flags": [
+   "Nanite"
+  ]
+ }
+]

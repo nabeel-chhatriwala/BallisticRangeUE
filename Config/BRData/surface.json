@@ -1,0 +1,738 @@
+{
+  "_doc": [
+    "W2 SURFACE (Destruction/BRDamageSurface.cpp): impact marks, damage memory (halo bands) and interior cut-face materials. Hot reload (~1 s).",
+    "Lookup per key: materials.<id>.<section>.<key> -> <section>.<Archetype>.<key> -> <section>.default.<key> -> code default. Archetypes: SteelPlate SheetMetal Wood Concrete Stone Glass Ceramic Plastic Rubber Soft Foliage Soil.",
+    "Colours: [r,g,b] LINEAR, '#rrggbb' (sRGB) or a name; 'interior' = the material's interiorColor, 'look' = its look.color; '<key>K' multiplies (innerK, midK, l1K ...).",
+    "marks: set / exitSet = texture set T_BRS_<set>_{L,H,N} in /Game/BRDestruction/Surface (Masonry WoodIn WoodOut MetalIn MetalOut Lead Glass Plastic Rubber Fabric Paper Bark), variants / exitVariants = atlas cells 0..3,",
+    "  size = hole diameter x sizeK (exitSizeK), at least energySizeCm x cbrt(E / 1 kJ), x (1 + farK) at 500 m, clamped to minCm..maxCm; layers: inner (fresh material / bare metal / raw wood), mid (powder / primer / crushed fibre / lead), core (void / smear / bullet wipe);",
+    "  pomDepth = height range as a fraction of the mark size (x convertedPomK on converted meshes, whose crater is real geometry); grain = align the texture U with the member's long axis (wood); relief = extra normal-only decal (dented dish); glass = translucent quad (glass is translucent: DBuffer decals do not show on it).",
+    "budget: maxMarks (oldest removed), maxPerSurface, POM only on the pomNearest marks (screen-size order) within pomMaxDistCm with up to pomSteps steps, fadeScreenSize drops tiny far decals.",
+    "halo: damage memory on converted (dynamic-mesh) components and, with onStatic, plain static meshes: bands in hit radii [l1 exposed under-layer, l2 crushed / primer, l3 stain]; radiusK scales the hole radius; cutBandCm = band along break edges; perforations = masked see-through holes for uncut perforations (holeK).",
+    "  wraps: base material -> wrap master (copy with the band code; '<wrap>_Masked' used for holes). Slots with other materials keep their look (marks only).",
+    "interior: cut-face material M_BRS_Interior: tex = T_BRSI_<tex>_{D,N,R} (Wood Concrete Rock Steel Brick Glass Plastic Rubber Fibre Sand), tint (default interior), tileCm, rough, metal, normalK, detailK, grain (+ringsPerCm end-grain rings) for wood."
+  ],
+  "decal": {
+    "material": "M_BRS_ImpactDecal",
+    "relief": "M_BRS_ImpactRelief",
+    "glass": "M_BRS_GlassMark",
+    "material2": "M_BRS_ImpactDecal2",
+    "relief2": "M_BRS_ImpactRelief2",
+    "shared": 1
+  },
+  "budget": {
+    "maxMarks": 320,
+    "maxPerSurface": 48,
+    "pomNearest": 32,
+    "pomSteps": 20,
+    "pomMaxDistCm": 2500,
+    "lodInterval": 0.2,
+    "fadeScreenSize": 0.0006,
+    "logSlowMs": 2.0,
+    "logFrameMs": 4.0,
+    "ensureShaders": 1
+  },
+  "marks": {
+    "default": {
+      "enabled": true,
+      "set": "Masonry",
+      "variants": [
+        0,
+        1
+      ],
+      "exitVariants": [
+        3
+      ],
+      "sizeK": 3.2,
+      "exitSizeK": 3.2,
+      "minCm": 2.5,
+      "maxCm": 60,
+      "farK": 0.6,
+      "pomDepth": 0.1,
+      "convertedPomK": 0.5,
+      "projK": 0.3,
+      "projMinCm": 1.5,
+      "projMaxCm": 12,
+      "inner": "interior",
+      "innerK": 1.4,
+      "mid": [
+        0.55,
+        0.54,
+        0.5
+      ],
+      "core": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "innerRough": 0.95,
+      "midRough": 1.0,
+      "coreRough": 0.6,
+      "midOnInner": 0.6,
+      "detailK": 1.0,
+      "aoK": 1.0,
+      "roughDetail": 0.3,
+      "midAlpha": 0.8,
+      "fadeDot": 0.2
+    },
+    "Concrete": {
+      "set": "Masonry",
+      "sizeK": 3.4,
+      "exitSizeK": 4.0,
+      "pomDepth": 0.09,
+      "inner": "interior",
+      "innerK": 1.7,
+      "mid": [
+        0.42,
+        0.41,
+        0.39
+      ],
+      "core": [
+        0.11,
+        0.11,
+        0.115
+      ],
+      "coreMetal": 0.3,
+      "midAlpha": 0.5,
+      "variants": [
+        0,
+        1
+      ],
+      "exitVariants": [
+        3
+      ],
+      "aoK": 0.6
+    },
+    "Stone": {
+      "set": "Masonry",
+      "sizeK": 2.6,
+      "pomDepth": 0.08,
+      "inner": "interior",
+      "innerK": 1.9,
+      "mid": [
+        0.5,
+        0.49,
+        0.47
+      ],
+      "midAlpha": 0.55,
+      "core": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "variants": [
+        0,
+        1
+      ],
+      "exitVariants": [
+        3
+      ],
+      "aoK": 0.6
+    },
+    "Ceramic": {
+      "set": "Masonry",
+      "variants": [
+        0,
+        2
+      ],
+      "sizeK": 2.6,
+      "pomDepth": 0.06,
+      "inner": [
+        0.75,
+        0.73,
+        0.68
+      ],
+      "mid": [
+        0.8,
+        0.79,
+        0.76
+      ],
+      "innerRough": 0.6,
+      "midAlpha": 0.6
+    },
+    "Wood": {
+      "set": "WoodIn",
+      "exitSet": "WoodOut",
+      "variants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "exitVariants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "grain": true,
+      "sizeK": 4.2,
+      "exitSizeK": 3.6,
+      "pomDepth": 0.12,
+      "projMaxCm": 4,
+      "inner": "interior",
+      "innerK": 1.55,
+      "mid": "interior",
+      "midK": 0.55,
+      "core": [
+        0.012,
+        0.009,
+        0.006
+      ],
+      "innerRough": 0.8,
+      "midRough": 0.9,
+      "midOnInner": 0.2,
+      "detailK": 1.2
+    },
+    "Foliage": {
+      "set": "Bark",
+      "exitSet": "WoodOut",
+      "variants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "exitVariants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "grain": true,
+      "sizeK": 4.5,
+      "pomDepth": 0.1,
+      "inner": "interior",
+      "innerK": 1.3,
+      "mid": [
+        0.16,
+        0.06,
+        0.03
+      ],
+      "core": [
+        0.012,
+        0.009,
+        0.006
+      ],
+      "innerRough": 0.8,
+      "midOnInner": 0.0
+    },
+    "SheetMetal": {
+      "set": "MetalIn",
+      "exitSet": "MetalOut",
+      "variants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "exitVariants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sizeK": 4.5,
+      "exitSizeK": 4.5,
+      "minCm": 2.0,
+      "pomDepth": 0.05,
+      "projK": 0.15,
+      "projMinCm": 0.6,
+      "projMaxCm": 1.2,
+      "inner": [
+        0.62,
+        0.62,
+        0.64
+      ],
+      "mid": [
+        0.12,
+        0.06,
+        0.045
+      ],
+      "core": [
+        0.005,
+        0.005,
+        0.005
+      ],
+      "innerRough": 0.32,
+      "innerMetal": 1.0,
+      "midRough": 0.75,
+      "coreRough": 0.9,
+      "midOnInner": 0.0,
+      "roughDetail": 0.5,
+      "relief": true,
+      "reliefK": 1.0,
+      "reliefStrength": 0.9,
+      "midAlpha": 0.8
+    },
+    "SteelPlate": {
+      "set": "Lead",
+      "exitSet": "MetalOut",
+      "variants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sizeK": 8.0,
+      "energySizeCm": 14.0,
+      "minCm": 4.0,
+      "maxCm": 32,
+      "pomDepth": 0.02,
+      "projK": 0.15,
+      "projMinCm": 1.0,
+      "projMaxCm": 3.0,
+      "inner": [
+        0.16,
+        0.16,
+        0.17
+      ],
+      "mid": [
+        0.19,
+        0.19,
+        0.2
+      ],
+      "core": [
+        0.08,
+        0.08,
+        0.085
+      ],
+      "innerRough": 0.62,
+      "innerMetal": 0.55,
+      "midRough": 0.8,
+      "midMetal": 0.15,
+      "midOnInner": 1.0,
+      "midAlpha": 0.9,
+      "coreRough": 0.85,
+      "roughDetail": 0.25,
+      "detailK": 1.2
+    },
+    "Glass": {
+      "glass": true,
+      "set": "Glass",
+      "sizeK": 12.0,
+      "minCm": 5,
+      "maxCm": 40,
+      "inner": [
+        0.85,
+        0.9,
+        0.9
+      ],
+      "mid": [
+        0.8,
+        0.82,
+        0.82
+      ],
+      "innerRough": 0.12,
+      "crackAlpha": 0.7,
+      "crushAlpha": 0.9
+    },
+    "Plastic": {
+      "set": "Plastic",
+      "variants": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "sizeK": 4.0,
+      "pomDepth": 0.04,
+      "projK": 0.15,
+      "projMinCm": 0.6,
+      "projMaxCm": 1.5,
+      "inner": "look",
+      "mid": [
+        0.8,
+        0.8,
+        0.78
+      ],
+      "core": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "innerRough": 0.5,
+      "midRough": 0.7,
+      "midAlpha": 0.7
+    },
+    "Rubber": {
+      "set": "Rubber",
+      "sizeK": 3.0,
+      "pomDepth": 0.05,
+      "projMaxCm": 2.0,
+      "inner": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "mid": [
+        0.09,
+        0.085,
+        0.08
+      ],
+      "core": [
+        0.004,
+        0.004,
+        0.004
+      ],
+      "innerRough": 0.9,
+      "midRough": 0.95,
+      "midAlpha": 0.6
+    },
+    "Soft": {
+      "set": "Fabric",
+      "sizeK": 3.0,
+      "pomDepth": 0.05,
+      "projMaxCm": 3.0,
+      "inner": "interior",
+      "innerK": 1.4,
+      "mid": "interior",
+      "core": [
+        0.02,
+        0.018,
+        0.015
+      ],
+      "innerRough": 1.0,
+      "midAlpha": 0.7
+    },
+    "Soil": {
+      "enabled": false
+    }
+  },
+  "materials": {
+    "tatami_omote": {"interior": {"material": "/Game/Melee/Targets/M_Tame_Int_Tatami.M_Tame_Int_Tatami"}},
+    "bamboo_green": {"interior": {"material": "/Game/Melee/Targets/M_Tame_Int_Bamboo.M_Tame_Int_Bamboo"}},
+    "watermelon": {"interior": {"material": "/Game/Melee/Targets/M_Tame_Int_Melon.M_Tame_Int_Melon"}},
+    "cardboard": {
+      "marks": {
+        "set": "Paper",
+        "variants": [
+          2,
+          3
+        ]
+      }
+    },
+    "paper": {
+      "marks": {
+        "set": "Paper",
+        "variants": [
+          0,
+          1
+        ],
+        "inner": [
+          0.85,
+          0.84,
+          0.8
+        ]
+      }
+    },
+    "brick": {
+      "marks": {
+        "inner": "interior",
+        "innerK": 1.8,
+        "mid": [
+          0.45,
+          0.25,
+          0.18
+        ]
+      },
+      "interior": {
+        "tex": "Brick",
+        "tileCm": 25,
+        "tintK": 1.4
+      }
+    },
+    "aluminium": {
+      "marks": {
+        "inner": [
+          0.8,
+          0.8,
+          0.82
+        ]
+      }
+    },
+    "steel_ar500": {
+      "marks": {
+        "inner": [
+          0.15,
+          0.15,
+          0.16
+        ]
+      }
+    },
+    "mild_steel": {
+      "marks": {
+        "set": "Lead",
+        "exitSet": "MetalOut"
+      }
+    },
+    "sandbag": {
+      "interior": {
+        "tex": "Sand",
+        "tileCm": 15
+      }
+    },
+    "cinder_block": {
+      "interior": {
+        "tex": "Concrete",
+        "tileCm": 25
+      }
+    }
+  },
+  "halo": {
+    "default": {
+      "enabled": true,
+      "radiusK": 1.0,
+      "bands": [
+        1.25,
+        1.7,
+        2.6
+      ],
+      "noise": 0.35,
+      "noiseScale": 0.6,
+      "edge": 0.5,
+      "l1": "interior",
+      "l1K": 1.35,
+      "l2": "interior",
+      "l2K": 1.7,
+      "l3": [
+        0.55,
+        0.54,
+        0.5
+      ],
+      "l3K": 0.15,
+      "l1Rough": 0.95,
+      "l2Rough": 1.0,
+      "cutBandCm": 2.0,
+      "perforations": true,
+      "holeK": 1.0,
+      "maskedMaxThicknessCm": 3.0
+    },
+    "onStatic": 0,
+    "wraps": {
+      "/Game/Range/Materials/M_BR_PBR": "M_BRS_Wrap2_PBR",
+      "/InterchangeAssets/gltf/M_Default": "M_BRS_Wrap2_Default",
+      "/Game/Range/Materials/EngineCopies/M_Default_Project": "M_BRS_Wrap2_Default",
+      "_switches_M_BRS_Wrap2_Default": "bHasBaseColorTexture,bHasMetallicRoughnessTexture,bHasNormalTexture,bHasOcclusionTexture,bHasEmissiveTexture,bHasSpecularTexture",
+      "_mic_M_BRS_Wrap2_Default": "MI_BRS_Wrap2Def_",
+      "_mic_masked_M_BRS_Wrap2_Default": "MI_BRS_Wrap2DefM_"
+    },
+    "SheetMetal": {
+      "bands": [
+        1.7,
+        2.1,
+        3.0
+      ],
+      "l1": [
+        0.6,
+        0.6,
+        0.62
+      ],
+      "l1K": 1.0,
+      "l1Metal": 1.0,
+      "l1Rough": 0.35,
+      "l2": [
+        0.12,
+        0.06,
+        0.045
+      ],
+      "l2K": 1.0,
+      "l3": [
+        0.15,
+        0.14,
+        0.13
+      ],
+      "l3K": 0.15,
+      "noise": 0.4,
+      "noiseScale": 1.2,
+      "edge": 0.8
+    },
+    "SteelPlate": {
+      "enabled": false
+    },
+    "Wood": {
+      "bands": [
+        1.12,
+        1.45,
+        2.1
+      ],
+      "l1": "interior",
+      "l1K": 1.5,
+      "l2": "interior",
+      "l2K": 0.75,
+      "l3": "interior",
+      "l3K": 0.1,
+      "noise": 0.6,
+      "noiseScale": 0.9,
+      "edge": 0.45,
+      "cutBandCm": 1.5
+    },
+    "Foliage": {
+      "enabled": false
+    },
+    "Concrete": {
+      "bands": [
+        1.15,
+        1.6,
+        2.6
+      ],
+      "l1": "interior",
+      "l1K": 1.6,
+      "l2": [
+        0.42,
+        0.41,
+        0.39
+      ],
+      "l2K": 1.0,
+      "l3": [
+        0.45,
+        0.44,
+        0.42
+      ],
+      "l3K": 0.15,
+      "noise": 0.3,
+      "noiseScale": 0.7,
+      "cutBandCm": 3.0
+    },
+    "Stone": {
+      "bands": [
+        1.2,
+        1.7,
+        2.6
+      ],
+      "l1": "interior",
+      "l1K": 1.6,
+      "l2": [
+        0.7,
+        0.69,
+        0.66
+      ],
+      "l2K": 1.0,
+      "l3K": 0.2
+    },
+    "Glass": {
+      "enabled": false
+    },
+    "Soil": {
+      "enabled": false
+    },
+    "perforateStatic": 1,
+    "pieces": 0
+  },
+  "interior": {
+    "default": {
+      "enabled": true,
+      "tex": "Concrete",
+      "tint": "interior",
+      "tileCm": 40,
+      "rough": 0.9,
+      "metal": 0.0,
+      "normalK": 1.0,
+      "detailK": 1.0
+    },
+    "Wood": {
+      "tex": "Wood",
+      "tileCm": 60,
+      "grain": true,
+      "ringsPerCm": 0.35,
+      "rough": 0.85,
+      "tintK": 1.25,
+      "detailK": 0.9
+    },
+    "Foliage": {
+      "tex": "Wood",
+      "tileCm": 60,
+      "grain": true,
+      "ringsPerCm": 0.25,
+      "rough": 0.85,
+      "tintK": 1.2
+    },
+    "Concrete": {
+      "tex": "Concrete",
+      "tileCm": 35,
+      "rough": 0.95,
+      "tintK": 1.8,
+      "detailK": 1.2
+    },
+    "Stone": {
+      "tex": "Rock",
+      "tileCm": 50,
+      "rough": 0.8,
+      "tintK": 1.3
+    },
+    "Ceramic": {
+      "tex": "Plastic",
+      "tileCm": 30,
+      "rough": 0.6,
+      "tintK": 1.1
+    },
+    "SheetMetal": {
+      "tex": "Steel",
+      "tileCm": 20,
+      "rough": 0.38,
+      "metal": 1.0,
+      "tint": [
+        0.62,
+        0.62,
+        0.64
+      ],
+      "detailK": 0.6
+    },
+    "SteelPlate": {
+      "tex": "Steel",
+      "tileCm": 20,
+      "rough": 0.38,
+      "metal": 1.0,
+      "tint": [
+        0.58,
+        0.58,
+        0.6
+      ],
+      "detailK": 0.6
+    },
+    "Glass": {
+      "tex": "Glass",
+      "tileCm": 20,
+      "rough": 0.35,
+      "tint": [
+        0.72,
+        0.8,
+        0.77
+      ],
+      "specular": 0.6
+    },
+    "Plastic": {
+      "tex": "Plastic",
+      "tileCm": 25,
+      "rough": 0.55
+    },
+    "Rubber": {
+      "tex": "Rubber",
+      "tileCm": 20,
+      "rough": 0.95,
+      "tint": [
+        0.03,
+        0.03,
+        0.03
+      ]
+    },
+    "Soft": {
+      "tex": "Fibre",
+      "tileCm": 20,
+      "rough": 1.0
+    },
+    "Soil": {
+      "_note": "LEAD wave 3: dug soil (berm / terrain craters) - fresh loam, fully rough (was the concrete default: read as a glossy black hole)",
+      "tex": "Sand",
+      "tileCm": 30,
+      "rough": 1.0,
+      "normalK": 1.2
+    }
+  },
+  "_materials_interior": "per-material interior overrides go under materials.<id>.interior",
+  "_credits": "Interior textures: Poly Haven (CC0 1.0) plywood, gravel_embedded_concrete, rock_01 - polyhaven.com; all other textures procedural (ue_scripts/surface/gen_surface.py, gen_interior.py).",
+  "perf": {
+    "legacy": 0,
+    "prepare": 1,
+    "_doc": "legacy 1 = pre-optimisation behaviour (A/B only); prepare = use PIPE's PrepareMaterials hook when it is called"
+  }
+}

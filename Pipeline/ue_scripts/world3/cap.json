@@ -1,0 +1,3 @@
+{"shots": ["bench", "shed_in", "slab", "bench_cl", "tgt7", "tgt25", "backstop", "yard", "container_dr", "shed_ext", "gravel", "ground_lo",
+           "lawn_std", "g50", "g150", "drone_mid", "berm_foot", "track"],
+ "res": [1280, 720], "frames": 40, "tag": "_before", "grass": true}

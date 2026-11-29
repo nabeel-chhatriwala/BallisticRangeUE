@@ -1,0 +1,7 @@
+[
+ {"tag": "it16_ref"},
+ {"tag": "it16_evm", "tod_over": {"*mul": {"exposure_bias": 1.25}}},
+ {"tag": "it16_evp", "tod_over": {"*mul": {"exposure_bias": 0.8}}},
+ {"tag": "it16_shoulder", "params": {"PostProcess_Range.settings": {"film_shoulder": 0.4}}},
+ {"tag": "it16_satsh", "params": {"PostProcess_Range.settings": {"color_saturation_shadows": [0.85, 0.85, 0.85, 1.0]}}}
+]

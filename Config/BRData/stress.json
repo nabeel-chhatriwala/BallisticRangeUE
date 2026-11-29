@@ -1,0 +1,58 @@
+{
+  "_doc": [
+    "W2 STRESS: bond / stress graph (Source/BallisticRangeUE/Destruction/BRStress.h/.cpp). Hot-reloaded: a new value applies to objects converted after the change.",
+    "UNITS: strengths MPa (= N/mm2), moduli GPa, lengths cm, angles deg, ratios unitless. Densities are NOT here: Materials/base.json 'density' (kg/m3).",
+    "Strengths are EFFECTIVE MEMBER strengths (between characteristic and clear-specimen values) and are multiplied by base.json 'strength' (e.g. hardwood 1.5, cinder_block 0.6) unless useBaseStrength = 0.",
+    "Layers: code defaults (per archetype) <- 'defaults' <- 'archetypes'.<Archetype> <- 'materials'.<material id>.",
+    "Keys: tensileMPa / compressiveMPa (along the grain for wood), tensilePerpMPa / compressivePerpMPa (across the grain; Hankinson's formula in between), shearMPa,",
+    "  youngGPa, youngAniso (E along / E across), shearModGPa, sagFraction (utilisation at which a bond yields into a plastic hinge), sagMaxDeg (hinge rotation at utilisation 1),",
+    "  ductile (1: transient overloads bend permanently, 0: they crack = strength knock-down overloadDamage), joint* (contacts between separate mesh parts: nails / screws /",
+    "  resting: tension / shear / compression as a fraction of the weaker member's strength, jointStiffness = stiffness factor), holeScale (damage radius / bullet hole radius,",
+    "  incl. splits and spall; callers pass max(entry, exit) radius), holeEntryFrac (the hole is a cone: radius holeEntryFrac x R at the entry growing to R at the exit - wood blows out on the exit side), jointFriction (shear capacity of a compressed contact), jointMaxAreaCm2 (fasteners act over at most this contact area: a board screwed flat onto a post holds with a few screws, not its whole overlap), severFrac (a member whose remaining section falls below this fraction is shattered through: wood splinters / concrete rubble carry nothing), crackKnockdown (strength factor lost per hole through a bond), gaugeCm (sheet thickness for single-surface meshes), anchorMode (auto / rest / fixed).",
+    "Global knobs (read from the object's main material): voxel* (member extraction resolution), segmentMinCm / segmentMaxCm / targetNodes (virtual segment size from the node",
+    "  budget), fixedAspect (height / footprint above which an object on auto anchors is set in the ground; also: a vertical member longer than postMinCm and fixedAspect x its width is a post set in the ground), toppleTiltDeg (a resting island whose CoM margin is below",
+    "  height x tan(this) tips over), anchorStiffness (x the stiffest bond at the anchor), authoredSafety (the intact authored state keeps utilisation <= 1/this: never crumbles),",
+    "  impulseScale (x the equivalent static load J * omega of an impulse; 0.5 = dynamic strength increase ~2 of wood / joints under sub-millisecond loads), impulseDecayCm (the equivalent load of an impulse fades as exp(-distance / this): short impulses are absorbed near the impact, so the hit / weakened member fails, not a distant joint), omegaMaxRad (cap of omega), nodesPerPart / maxNodes (node budget grows with the number of parts), sagStiffness (bending stiffness left in a hinge), attachGapCm (authored",
+    "  floating parts within this gap are glued, farther ones pinned), maxTotalCells (voxel-scan budget of all parts: bounds Build time), skipCompactAspect (a single compact solid - boulder, block - gets no graph; 0 = always build), stepBudgetMs (a Step stops re-solving after this and continues next step)."
+  ],
+  "defaults": {
+    "voxelMinCm": 0.75, "voxelMaxCm": 12, "voxPerThin": 2.5, "maxVoxels": 25000, "maxSubgridCells": 3000000, "maxShellSamples": 300000,
+    "segmentMinCm": 10, "segmentMaxCm": 60, "targetNodes": 90, "nodesPerPart": 12, "maxNodes": 240, "maxTotalCells": 8000000, "skipCompactAspect": 2.2, "stepBudgetMs": 6, "smallNodeFrac": 0.3, "tinyPartCm": 2.5, "shellBelowCm": 0.9,
+    "anchorTolCm": 3, "fixedAspect": 2.5, "postMinCm": 120, "toppleTiltDeg": 4, "stabilityMarginCm": 1, "anchorStiffness": 20, "authoredSafety": 2.0,
+    "impulseScale": 0.5, "impulseDecayCm": 20, "omegaMaxRad": 3000, "sagStiffness": 0.08, "sagReportDeg": 2, "minSagDeg": 0.75, "attachGapCm": 6, "maxAnchors": 96
+  },
+  "archetypes": {
+    "Wood":       { "tensileMPa": 40, "compressiveMPa": 30, "shearMPa": 6, "tensilePerpMPa": 2.0, "compressivePerpMPa": 5, "youngGPa": 10, "youngAniso": 20, "shearModGPa": 0.65,
+                    "sagFraction": 0.6, "sagMaxDeg": 7, "ductile": 0, "jointTension": 0.04, "jointShear": 0.12, "jointCompression": 1.0, "jointStiffness": 0.35,
+                    "jointFriction": 0.5, "jointMaxAreaCm2": 150, "holeScale": 0.9, "holeEntryFrac": 0.5, "crackKnockdown": 0.1, "severFrac": 0.15, "overloadDamage": 0.3 },
+    "Foliage":    { "tensileMPa": 30, "compressiveMPa": 20, "shearMPa": 5, "tensilePerpMPa": 1.5, "compressivePerpMPa": 3.5, "youngGPa": 8, "youngAniso": 20, "shearModGPa": 0.5,
+                    "sagFraction": 0.65, "sagMaxDeg": 9, "holeScale": 0.9 },
+    "Concrete":   { "tensileMPa": 2.5, "compressiveMPa": 30, "shearMPa": 4, "tensilePerpMPa": 2.5, "compressivePerpMPa": 30, "youngGPa": 30, "youngAniso": 1, "shearModGPa": 12.5,
+                    "sagFraction": 0.85, "sagMaxDeg": 2, "jointTension": 0.3, "jointShear": 0.5, "jointStiffness": 0.6, "holeScale": 1.3, "holeEntryFrac": 0.6, "crackKnockdown": 0.04, "severFrac": 0.12, "overloadDamage": 0.35, "gaugeCm": 5 },
+    "Stone":      { "tensileMPa": 7, "compressiveMPa": 100, "shearMPa": 10, "tensilePerpMPa": 7, "compressivePerpMPa": 100, "youngGPa": 50, "youngAniso": 1, "shearModGPa": 20,
+                    "sagFraction": 0.9, "sagMaxDeg": 1, "jointTension": 0.1, "jointShear": 0.4, "holeScale": 1.2, "crackKnockdown": 0.03 },
+    "SteelPlate": { "tensileMPa": 1000, "compressiveMPa": 1000, "shearMPa": 580, "tensilePerpMPa": 1000, "compressivePerpMPa": 1000, "youngGPa": 200, "youngAniso": 1, "shearModGPa": 77,
+                    "sagFraction": 0.62, "sagMaxDeg": 25, "ductile": 1, "jointTension": 0.25, "jointShear": 0.35, "jointStiffness": 0.6, "holeScale": 1.0, "crackKnockdown": 0, "overloadDamage": 0.1 },
+    "SheetMetal": { "tensileMPa": 340, "compressiveMPa": 340, "shearMPa": 200, "tensilePerpMPa": 340, "compressivePerpMPa": 340, "youngGPa": 200, "youngAniso": 1, "shearModGPa": 77,
+                    "sagFraction": 0.62, "sagMaxDeg": 20, "ductile": 1, "jointTension": 0.2, "jointShear": 0.3, "jointStiffness": 0.5, "holeScale": 1.0, "crackKnockdown": 0, "gaugeCm": 0.12 },
+    "Glass":      { "tensileMPa": 40, "compressiveMPa": 500, "shearMPa": 30, "tensilePerpMPa": 40, "compressivePerpMPa": 500, "youngGPa": 70, "youngAniso": 1, "shearModGPa": 28,
+                    "sagFraction": 0.98, "sagMaxDeg": 0.5, "holeScale": 1.5, "crackKnockdown": 0.15, "overloadDamage": 0.6, "gaugeCm": 0.4 },
+    "Ceramic":    { "tensileMPa": 30, "compressiveMPa": 300, "shearMPa": 25, "tensilePerpMPa": 30, "compressivePerpMPa": 300, "youngGPa": 60, "youngAniso": 1, "shearModGPa": 25,
+                    "sagFraction": 0.97, "sagMaxDeg": 0.5, "holeScale": 1.5, "crackKnockdown": 0.12, "overloadDamage": 0.6 },
+    "Plastic":    { "tensileMPa": 25, "compressiveMPa": 25, "shearMPa": 15, "tensilePerpMPa": 25, "compressivePerpMPa": 25, "youngGPa": 1.0, "youngAniso": 1, "shearModGPa": 0.35,
+                    "sagFraction": 0.5, "sagMaxDeg": 25, "ductile": 1, "holeScale": 1.1, "crackKnockdown": 0.01 },
+    "Rubber":     { "tensileMPa": 15, "compressiveMPa": 15, "shearMPa": 8, "youngGPa": 0.01, "youngAniso": 1, "shearModGPa": 0.003, "sagFraction": 0.5, "sagMaxDeg": 30, "ductile": 1 },
+    "Soft":       { "tensileMPa": 3, "compressiveMPa": 1.5, "shearMPa": 0.8, "youngGPa": 0.05, "youngAniso": 1, "shearModGPa": 0.02, "sagFraction": 0.6, "sagMaxDeg": 15, "ductile": 1,
+                    "jointTension": 0.05 },
+    "Soil":       { "tensileMPa": 0.02, "compressiveMPa": 0.3, "shearMPa": 0.05, "youngGPa": 0.05, "youngAniso": 1 }
+  },
+  "materials": {
+    "plywood":     { "_": "cross-laminated: no weak direction in its plane", "tensilePerpMPa": 30, "compressivePerpMPa": 25, "youngAniso": 1.6 },
+    "hardwood":    { "jointTension": 0.06 },
+    "tree_wood":   { "anchorMode": "fixed" },
+    "cinder_block":{ "jointTension": 0.15 },
+    "brick":       { "jointTension": 0.15, "jointShear": 0.35 },
+    "sandbag":     { "tensileMPa": 0.05, "jointTension": 0.0 },
+    "aluminium":   { "youngGPa": 70, "shearModGPa": 26 }
+  }
+}

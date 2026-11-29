@@ -1,0 +1,35 @@
+{
+  "_doc": "W7 MELEE: blade cutting resistance of materials (read by UBRDestructionSubsystem::ApplyBladeCut, Destruction/BRDestructionSubsystem_Blade.cpp; hot reloaded). resJPerCm2 = energy to separate 1 cm2 of cut section by a sharp (sharpness 1), well aligned (alignment 1) blade with no slicing motion, INCLUDING wedge deformation and friction on the blade flanks (so it is higher than the pure fracture energy Gc). hard = the edge cannot cut it (deflect: sparks / blunt hit). brittle = shatters under the blow instead of being cut (the blow is passed on as a blunt impact). minAlign = below this edge alignment the blade hits flat (slap, no cut). stick = how readily the blade binds in a partial cut (0..1; wood grips, pulp does not). SOURCES / basis: Atkins, A.G. 2009 'The Science and Engineering of Cutting' (cutting work R = Gc + wedge plasticity + friction; slicing ratio xi = tangential / normal edge velocity lowers the force); Atkins 2009 and Wyeth, Goli, Atkins 2009 Holzforschung 'Fracture toughness, chip types and the mechanics of cutting wood': across-grain wood Gc ~ 0.1-0.4 kJ/m2 for the crack but 1-10 kJ/m2 (0.1-1 J/cm2) of effective cutting work with a thick wedge once flank friction / compression are included, rising with density; Mode I / mixed-mode wood toughness tables, Nairn 'Wood cutting' (OSU); soft tissues / fruit flesh Gc ~ 100-1000 J/m2 (Atkins & Mai; Atkins 2009 ch. on food cutting); bamboo across the fibres ~ 6-12 kJ/m2 transverse (Amada & Untao 2001 Composites B; Shao et al. 2010). Tameshigiri practice (soaked tatami omote roll, 0.6-0.9 kg, ~9 cm; green bamboo ~6 cm) is cut cleanly by a competent swing of ~60-150 J at the edge, which fixes tatami_omote ~0.9-1.2 J/cm2 and bamboo_green ~6 J/cm2 (section = two ~0.8 cm walls); a 3.8 cm pine plank (14 cm wide, 53 cm2) at ~4 J/cm2 needs ~210 J: a katana swing sticks in it before it is through (as in real test cuts of boards). These are engineering estimates matched to those anecdotes, not measurements: tune here.",
+  "default": {"resJPerCm2": 3.0, "minAlign": 0.45, "stick": 0.6},
+  "byArchetype": {
+    "Soft":       {"resJPerCm2": 0.15, "minAlign": 0.3,  "stick": 0.1},
+    "Foliage":    {"resJPerCm2": 0.25, "minAlign": 0.3,  "stick": 0.2},
+    "Wood":       {"resJPerCm2": 5.0,  "minAlign": 0.5,  "stick": 0.85},
+    "Plastic":    {"resJPerCm2": 3.0,  "minAlign": 0.45, "stick": 0.5},
+    "Rubber":     {"resJPerCm2": 2.0,  "minAlign": 0.4,  "stick": 0.5},
+    "Glass":      {"brittle": true, "hard": true, "minAlign": 0.0},
+    "Ceramic":    {"brittle": true, "hard": true, "minAlign": 0.0},
+    "Concrete":   {"hard": true},
+    "Stone":      {"hard": true},
+    "SteelPlate": {"hard": true},
+    "SheetMetal": {"hard": true},
+    "Soil":       {"hard": true}
+  },
+  "byMaterial": {
+    "tatami_omote":  {"resJPerCm2": 0.6, "minAlign": 0.4,  "stick": 0.25},
+    "bamboo_green":  {"resJPerCm2": 6.0,  "minAlign": 0.5,  "stick": 0.7},
+    "watermelon":    {"resJPerCm2": 0.09, "minAlign": 0.3,  "stick": 0.05},
+    "melon_rind":    {"resJPerCm2": 0.3,  "minAlign": 0.3,  "stick": 0.1},
+    "melon_flesh":   {"resJPerCm2": 0.05, "minAlign": 0.3,  "stick": 0.05},
+    "pine":          {"resJPerCm2": 4.0,  "minAlign": 0.5,  "stick": 0.9},
+    "boom_pine":     {"resJPerCm2": 4.0,  "minAlign": 0.5,  "stick": 0.9},
+    "plywood":       {"resJPerCm2": 5.5,  "minAlign": 0.5,  "stick": 0.9},
+    "hardwood":      {"resJPerCm2": 9.0,  "minAlign": 0.5,  "stick": 0.95},
+    "straw_wara":    {"resJPerCm2": 0.7,  "minAlign": 0.4,  "stick": 0.2}
+  },
+  "blade": {
+    "sliceGain": 0.8, "sliceMaxFactor": 2.2, "alignExponent": 1.5,
+    "sharpFloor": 0.4, "samplesHalfWidthCm": 24.0, "sampleStepCm": 2.0, "rayBackCm": 5.0,
+    "kickCmS": 45.0, "momentumShare": 0.12
+  }
+}

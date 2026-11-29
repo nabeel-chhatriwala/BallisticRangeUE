@@ -1,0 +1,8 @@
+[
+ {"tag": "it07_ref"},
+ {"tag": "it07_gsneu", "tod_over": {"*": {"gain_shadows": [1.0, 1.0, 1.0, 1.0]}}},
+ {"tag": "it07_gswarm", "tod_over": {"*": {"gain_shadows": [1.03, 1.0, 0.96, 1.0]}}},
+ {"tag": "it07_skycol", "tod_over": {"*": {"sky_light_color": [0.86, 0.91, 1.0, 1.0]}}},
+ {"tag": "it07_gswarm_ov", "tod_over": {"*": {"gain_shadows": [1.03, 1.0, 0.96, 1.0]}, "Overcast": {"white_temp": 7500.0}}},
+ {"tag": "it07_wt500", "tod_over": {"*mul": {"white_temp": 1.077}}}
+]

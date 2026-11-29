@@ -1,0 +1,7 @@
+[
+ {"tag": "it06_led20toe10", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.0, "film_toe": 0.1}}},
+ {"tag": "it06_led20les35", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.0}}, "tod_over": {"*mul": {"local_exposure_shadows": 0.7}}},
+ {"tag": "it06_led20gam", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.0, "color_gamma_shadows": [1.12, 1.12, 1.12, 1.0]}}},
+ {"tag": "it06_led17toe15", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 1.7, "film_toe": 0.15}}},
+ {"tag": "it06_ovwt", "tod_over": {"Overcast": {"white_temp": 7500.0}}, "shots": ["h_overcast"]}
+]

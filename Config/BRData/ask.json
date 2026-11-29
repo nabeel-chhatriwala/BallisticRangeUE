@@ -1,0 +1,13 @@
+{
+  "_doc": "ASK: in-game 'ask Claude' console + Lua scripting. Hot reloaded. Claude runs through YOUR Claude Code login (Max plan, headless `claude -p`), never an API key. model/effort 'default' = your Claude Code defaults (~/.claude/settings.json). Claude may only edit Config/BRData/** (never this file) and run the game's live console (br-game). C++ edits are not available (later opt-in).",
+  "enabled": true,
+  "openKey": "Shift+C",
+  "model": "default",
+  "effort": "default",
+  "timeoutS": 900,
+  "autoStartBridge": true,
+  "bridge": "~/tools/bin/br-ask-bridge",
+  "wslDistro": "",
+  "chat": {"width": 640, "maxHeight": 380, "fontSize": 11, "fadeS": 5, "maxLines": 80, "bottomPx": 190},
+  "lua": {"memoryMB": 64, "maxMillionInstructions": 20, "handlerMs": 40, "tickMs": 20, "consoleMs": 3000, "maxSpawnsPerCall": 300, "maxTimers": 2000}
+}

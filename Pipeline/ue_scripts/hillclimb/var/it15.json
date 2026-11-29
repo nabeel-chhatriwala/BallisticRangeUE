@@ -1,0 +1,7 @@
+[
+ {"tag": "it15_ref"},
+ {"tag": "it15_led18", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 1.8}}},
+ {"tag": "it15_led22", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.2}}},
+ {"tag": "it15_toe15", "params": {"PostProcess_Range.settings": {"film_toe": 0.15}}},
+ {"tag": "it15_ca0", "params": {"PostProcess_Range.settings": {"scene_fringe_intensity": 0.0}}}
+]

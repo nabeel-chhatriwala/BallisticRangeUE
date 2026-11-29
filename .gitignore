@@ -1,0 +1,24 @@
+# Unreal build output and caches
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.vscode/
+*.sln
+*.VC.db
+*.opendb
+
+# Game content (~11 GB of .uasset/.umap) is not in this repo
+Content/
+
+# Local tool config
+.unrealmcp.json
+
+# Native test build output
+Source/**/tests/build/
+*.obj
+*.exe
+*.pdb
+__pycache__/
+*.pyc

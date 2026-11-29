@@ -1,0 +1,263 @@
+{
+ "sounds": {
+  "saya_draw": [
+   "/Game/Melee/Audio/SW_Melee_saya_draw_v1.SW_Melee_saya_draw_v1",
+   "/Game/Melee/Audio/SW_Melee_saya_draw_v2.SW_Melee_saya_draw_v2",
+   "/Game/Melee/Audio/SW_Melee_saya_draw_v3.SW_Melee_saya_draw_v3"
+  ],
+  "saya_sheathe": [
+   "/Game/Melee/Audio/SW_Melee_saya_sheathe_v1.SW_Melee_saya_sheathe_v1",
+   "/Game/Melee/Audio/SW_Melee_saya_sheathe_v2.SW_Melee_saya_sheathe_v2",
+   "/Game/Melee/Audio/SW_Melee_saya_sheathe_v3.SW_Melee_saya_sheathe_v3"
+  ],
+  "whoosh_slow": [
+   "/Game/Melee/Audio/SW_Melee_whoosh_slow_v1.SW_Melee_whoosh_slow_v1",
+   "/Game/Melee/Audio/SW_Melee_whoosh_slow_v2.SW_Melee_whoosh_slow_v2",
+   "/Game/Melee/Audio/SW_Melee_whoosh_slow_v3.SW_Melee_whoosh_slow_v3"
+  ],
+  "whoosh_mid": [
+   "/Game/Melee/Audio/SW_Melee_whoosh_mid_v1.SW_Melee_whoosh_mid_v1",
+   "/Game/Melee/Audio/SW_Melee_whoosh_mid_v2.SW_Melee_whoosh_mid_v2",
+   "/Game/Melee/Audio/SW_Melee_whoosh_mid_v3.SW_Melee_whoosh_mid_v3"
+  ],
+  "whoosh_fast": [
+   "/Game/Melee/Audio/SW_Melee_whoosh_fast_v1.SW_Melee_whoosh_fast_v1",
+   "/Game/Melee/Audio/SW_Melee_whoosh_fast_v2.SW_Melee_whoosh_fast_v2",
+   "/Game/Melee/Audio/SW_Melee_whoosh_fast_v3.SW_Melee_whoosh_fast_v3"
+  ],
+  "sword_flick": [
+   "/Game/Melee/Audio/SW_Melee_sword_flick_v1.SW_Melee_sword_flick_v1",
+   "/Game/Melee/Audio/SW_Melee_sword_flick_v2.SW_Melee_sword_flick_v2",
+   "/Game/Melee/Audio/SW_Melee_sword_flick_v3.SW_Melee_sword_flick_v3"
+  ],
+  "cut_tatami": [
+   "/Game/Melee/Audio/SW_Melee_cut_tatami_v1.SW_Melee_cut_tatami_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_tatami_v2.SW_Melee_cut_tatami_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_tatami_v3.SW_Melee_cut_tatami_v3"
+  ],
+  "cut_melon": [
+   "/Game/Melee/Audio/SW_Melee_cut_melon_v1.SW_Melee_cut_melon_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_melon_v2.SW_Melee_cut_melon_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_melon_v3.SW_Melee_cut_melon_v3"
+  ],
+  "cut_bamboo": [
+   "/Game/Melee/Audio/SW_Melee_cut_bamboo_v1.SW_Melee_cut_bamboo_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_bamboo_v2.SW_Melee_cut_bamboo_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_bamboo_v3.SW_Melee_cut_bamboo_v3"
+  ],
+  "cut_wood_thud": [
+   "/Game/Melee/Audio/SW_Melee_cut_wood_thud_v1.SW_Melee_cut_wood_thud_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_wood_thud_v2.SW_Melee_cut_wood_thud_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_wood_thud_v3.SW_Melee_cut_wood_thud_v3"
+  ],
+  "cut_flesh": [
+   "/Game/Melee/Audio/SW_Melee_cut_flesh_v1.SW_Melee_cut_flesh_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_flesh_v2.SW_Melee_cut_flesh_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_flesh_v3.SW_Melee_cut_flesh_v3"
+  ],
+  "cut_bone": [
+   "/Game/Melee/Audio/SW_Melee_cut_bone_v1.SW_Melee_cut_bone_v1",
+   "/Game/Melee/Audio/SW_Melee_cut_bone_v2.SW_Melee_cut_bone_v2",
+   "/Game/Melee/Audio/SW_Melee_cut_bone_v3.SW_Melee_cut_bone_v3"
+  ],
+  "stuck_wood": [
+   "/Game/Melee/Audio/SW_Melee_stuck_wood_v1.SW_Melee_stuck_wood_v1",
+   "/Game/Melee/Audio/SW_Melee_stuck_wood_v2.SW_Melee_stuck_wood_v2",
+   "/Game/Melee/Audio/SW_Melee_stuck_wood_v3.SW_Melee_stuck_wood_v3"
+  ],
+  "pull_free": [
+   "/Game/Melee/Audio/SW_Melee_pull_free_v1.SW_Melee_pull_free_v1",
+   "/Game/Melee/Audio/SW_Melee_pull_free_v2.SW_Melee_pull_free_v2",
+   "/Game/Melee/Audio/SW_Melee_pull_free_v3.SW_Melee_pull_free_v3"
+  ],
+  "clang_steel": [
+   "/Game/Melee/Audio/SW_Melee_clang_steel_v1.SW_Melee_clang_steel_v1",
+   "/Game/Melee/Audio/SW_Melee_clang_steel_v2.SW_Melee_clang_steel_v2",
+   "/Game/Melee/Audio/SW_Melee_clang_steel_v3.SW_Melee_clang_steel_v3"
+  ],
+  "clang_hard": [
+   "/Game/Melee/Audio/SW_Melee_clang_hard_v1.SW_Melee_clang_hard_v1",
+   "/Game/Melee/Audio/SW_Melee_clang_hard_v2.SW_Melee_clang_hard_v2",
+   "/Game/Melee/Audio/SW_Melee_clang_hard_v3.SW_Melee_clang_hard_v3"
+  ]
+ },
+ "meta": {
+  "saya_draw": {
+   "volume": 0.6,
+   "pitch_min": 0.96,
+   "pitch_max": 1.04,
+   "duration_s": [
+    0.78,
+    0.82,
+    0.86
+   ],
+   "note": "Play once at the hand/saya; ~0.8 s"
+  },
+  "saya_sheathe": {
+   "volume": 0.6,
+   "pitch_min": 0.96,
+   "pitch_max": 1.04,
+   "duration_s": [
+    0.6,
+    0.62,
+    0.64
+   ],
+   "note": "End click = habaki into koiguchi"
+  },
+  "whoosh_slow": {
+   "volume": 0.45,
+   "pitch_min": 0.9,
+   "pitch_max": 1.1,
+   "duration_s": [
+    0.47,
+    0.5,
+    0.53
+   ],
+   "note": "tip speed ~10 m/s"
+  },
+  "whoosh_mid": {
+   "volume": 0.65,
+   "pitch_min": 0.92,
+   "pitch_max": 1.08,
+   "duration_s": [
+    0.357,
+    0.38,
+    0.403
+   ],
+   "note": "tip speed ~18 m/s"
+  },
+  "whoosh_fast": {
+   "volume": 0.85,
+   "pitch_min": 0.92,
+   "pitch_max": 1.1,
+   "duration_s": [
+    0.282,
+    0.3,
+    0.318
+   ],
+   "note": "tip speed ~25 m/s; may pitch up with speed"
+  },
+  "sword_flick": {
+   "volume": 0.5,
+   "pitch_min": 0.95,
+   "pitch_max": 1.1,
+   "duration_s": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "note": "chiburi blood-shake flick"
+  },
+  "cut_tatami": {
+   "volume": 0.8,
+   "pitch_min": 0.92,
+   "pitch_max": 1.08,
+   "duration_s": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "note": ""
+  },
+  "cut_melon": {
+   "volume": 0.85,
+   "pitch_min": 0.92,
+   "pitch_max": 1.1,
+   "duration_s": [
+    0.55,
+    0.55,
+    0.55
+   ],
+   "note": ""
+  },
+  "cut_bamboo": {
+   "volume": 0.9,
+   "pitch_min": 0.94,
+   "pitch_max": 1.08,
+   "duration_s": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "note": "pitch up for thin canes, down for thick"
+  },
+  "cut_wood_thud": {
+   "volume": 0.85,
+   "pitch_min": 0.92,
+   "pitch_max": 1.06,
+   "duration_s": [
+    0.42,
+    0.42,
+    0.42
+   ],
+   "note": ""
+  },
+  "cut_flesh": {
+   "volume": 0.6,
+   "pitch_min": 0.93,
+   "pitch_max": 1.05,
+   "duration_s": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "note": "deliberately restrained"
+  },
+  "cut_bone": {
+   "volume": 0.8,
+   "pitch_min": 0.92,
+   "pitch_max": 1.06,
+   "duration_s": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "note": ""
+  },
+  "stuck_wood": {
+   "volume": 0.75,
+   "pitch_min": 0.95,
+   "pitch_max": 1.05,
+   "duration_s": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "note": "blade lodged"
+  },
+  "pull_free": {
+   "volume": 0.65,
+   "pitch_min": 0.94,
+   "pitch_max": 1.04,
+   "duration_s": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "note": "blade wrenched out"
+  },
+  "clang_steel": {
+   "volume": 0.9,
+   "pitch_min": 0.94,
+   "pitch_max": 1.1,
+   "duration_s": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "note": "long ring; scale pitch with blade-vs-steel size"
+  },
+  "clang_hard": {
+   "volume": 0.8,
+   "pitch_min": 0.92,
+   "pitch_max": 1.08,
+   "duration_s": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "note": "stone/concrete"
+  }
+ },
+ "notes": "Procedurally generated (wave7/melee/audio/gen_melee_audio.py). All SoundWaves are mono 44.1k, peaked at -3 dBFS, no attenuation asset: C++ plays at location with the project attenuation and applies meta.volume as VolumeMultiplier and a random pitch in [pitch_min,pitch_max]. Pick a random variation per play. Whoosh selection by tip speed: slow<14, mid 14-22, fast>22 m/s."
+}

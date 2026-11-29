@@ -1,0 +1,242 @@
+{
+ "saya_draw_v1": {
+  "dur": 0.78,
+  "peak_db": -3.0,
+  "rms_db": -20.88
+ },
+ "saya_sheathe_v1": {
+  "dur": 0.6,
+  "peak_db": -3.0,
+  "rms_db": -21.05
+ },
+ "saya_draw_v2": {
+  "dur": 0.82,
+  "peak_db": -3.0,
+  "rms_db": -19.42
+ },
+ "saya_sheathe_v2": {
+  "dur": 0.62,
+  "peak_db": -3.0,
+  "rms_db": -19.42
+ },
+ "saya_draw_v3": {
+  "dur": 0.86,
+  "peak_db": -3.0,
+  "rms_db": -21.01
+ },
+ "saya_sheathe_v3": {
+  "dur": 0.64,
+  "peak_db": -3.0,
+  "rms_db": -20.32
+ },
+ "whoosh_slow_v1": {
+  "dur": 0.47,
+  "peak_db": -3.0,
+  "rms_db": -19.89
+ },
+ "whoosh_mid_v1": {
+  "dur": 0.357,
+  "peak_db": -3.0,
+  "rms_db": -20.32
+ },
+ "whoosh_fast_v1": {
+  "dur": 0.282,
+  "peak_db": -3.0,
+  "rms_db": -19.25
+ },
+ "sword_flick_v1": {
+  "dur": 0.15,
+  "peak_db": -3.0,
+  "rms_db": -16.83
+ },
+ "whoosh_slow_v2": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -20.04
+ },
+ "whoosh_mid_v2": {
+  "dur": 0.38,
+  "peak_db": -3.0,
+  "rms_db": -20.19
+ },
+ "whoosh_fast_v2": {
+  "dur": 0.3,
+  "peak_db": -3.0,
+  "rms_db": -18.31
+ },
+ "sword_flick_v2": {
+  "dur": 0.15,
+  "peak_db": -3.0,
+  "rms_db": -16.9
+ },
+ "whoosh_slow_v3": {
+  "dur": 0.53,
+  "peak_db": -3.0,
+  "rms_db": -19.01
+ },
+ "whoosh_mid_v3": {
+  "dur": 0.403,
+  "peak_db": -3.0,
+  "rms_db": -19.68
+ },
+ "whoosh_fast_v3": {
+  "dur": 0.318,
+  "peak_db": -3.0,
+  "rms_db": -19.67
+ },
+ "sword_flick_v3": {
+  "dur": 0.15,
+  "peak_db": -3.0,
+  "rms_db": -16.99
+ },
+ "cut_tatami_v1": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -18.67
+ },
+ "cut_melon_v1": {
+  "dur": 0.55,
+  "peak_db": -3.0,
+  "rms_db": -18.93
+ },
+ "cut_bamboo_v1": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -23.4
+ },
+ "cut_wood_thud_v1": {
+  "dur": 0.42,
+  "peak_db": -3.0,
+  "rms_db": -20.85
+ },
+ "cut_flesh_v1": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -21.03
+ },
+ "cut_bone_v1": {
+  "dur": 0.4,
+  "peak_db": -3.0,
+  "rms_db": -21.32
+ },
+ "stuck_wood_v1": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -20.06
+ },
+ "pull_free_v1": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -20.56
+ },
+ "cut_tatami_v2": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -18.92
+ },
+ "cut_melon_v2": {
+  "dur": 0.55,
+  "peak_db": -3.0,
+  "rms_db": -18.9
+ },
+ "cut_bamboo_v2": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -23.27
+ },
+ "cut_wood_thud_v2": {
+  "dur": 0.42,
+  "peak_db": -3.0,
+  "rms_db": -20.67
+ },
+ "cut_flesh_v2": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -20.85
+ },
+ "cut_bone_v2": {
+  "dur": 0.4,
+  "peak_db": -3.0,
+  "rms_db": -22.74
+ },
+ "stuck_wood_v2": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -19.98
+ },
+ "pull_free_v2": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -19.37
+ },
+ "cut_tatami_v3": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -18.68
+ },
+ "cut_melon_v3": {
+  "dur": 0.55,
+  "peak_db": -3.0,
+  "rms_db": -17.74
+ },
+ "cut_bamboo_v3": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -22.55
+ },
+ "cut_wood_thud_v3": {
+  "dur": 0.42,
+  "peak_db": -3.0,
+  "rms_db": -21.27
+ },
+ "cut_flesh_v3": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -19.35
+ },
+ "cut_bone_v3": {
+  "dur": 0.4,
+  "peak_db": -3.0,
+  "rms_db": -21.3
+ },
+ "stuck_wood_v3": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -19.4
+ },
+ "pull_free_v3": {
+  "dur": 0.45,
+  "peak_db": -3.0,
+  "rms_db": -20.34
+ },
+ "clang_steel_v1": {
+  "dur": 1.1,
+  "peak_db": -3.0,
+  "rms_db": -20.32
+ },
+ "clang_hard_v1": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -24.99
+ },
+ "clang_steel_v2": {
+  "dur": 1.1,
+  "peak_db": -3.0,
+  "rms_db": -19.61
+ },
+ "clang_hard_v2": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -22.94
+ },
+ "clang_steel_v3": {
+  "dur": 1.1,
+  "peak_db": -3.0,
+  "rms_db": -20.68
+ },
+ "clang_hard_v3": {
+  "dur": 0.5,
+  "peak_db": -3.0,
+  "rms_db": -24.09
+ }
+}

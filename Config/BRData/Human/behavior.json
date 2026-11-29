@@ -1,0 +1,76 @@
+{
+  "_doc": "W8 BEHAVIOR (2026-11-28): the human targets' brain (Human/BRHumanBrainComponent.cpp): perception -> threat-response states -> affect / look target / voice / pose / movement. Hot-reloaded. Numbers from the literature cite their source here; values the literature lacks are labelled (design) and bounded by the sourced behaviour. Body physics / falls stay in reactions.json.",
+  "_sources": {
+    "defenseCascade": "Kozlowska, Walker, McLean & Carrive 2015, 'Fear and the Defense Cascade: Clinical Implications and Management', Harv Rev Psychiatry 23(4):263-287 (PMC4495877): arousal -> freezing (flight / fight on hold) -> flight / fight -> tonic immobility / collapse",
+    "freeze": "Roelofs 2017, 'Freeze for action: neurobiological mechanisms in animal and human freezing', Phil Trans R Soc B 372:20160206; Hagenaars, Oitzl & Roelofs 2014, Neurosci Biobehav Rev 47:165-176: attentive immobility with heart-rate deceleration, typically < 1-3 s before acting",
+    "defensiveDistance": "Blanchard, Hynd, Minke, Minemoto & Blanchard 2001, Neurosci Biobehav Rev 25(7-8):761-770 (threat scenarios, replicated across cultures, e.g. PLOS ONE 2015 pone.0133682): flight when escape is possible, defensive / compliant behaviour when the threat is close and inescapable, hiding when there is a place",
+    "compliance": "Tark & Kleck 2004, Criminology 42(4):861-910 (NCVS 1992-2001): non-resistance is the common response of victims to armed offenders -> surrender is the most likely single response to a gun pointed at you (weights: design)",
+    "tonicImmobility": "Marx, Forsyth, Gallup, Fuse & Lexington 2008, Clin Psychol Sci Pract 15(1):74-90: immobility under inescapable threat",
+    "weaponFocus": "Loftus, Loftus & Messo 1987, Law Hum Behav 11:55-62: victims fixate the weapon",
+    "startle": "report 'Bullets nudge a torso' (blink 20-40 ms, neck 75-121 ms, SCM < 120 ms); acoustic startle needs a sudden sound > ~85-100 dB and habituates with repetition (Davis 1970)",
+    "gunshotSpl": "unsuppressed firearms 150-170 dB peak SPL near the muzzle (Lobarinas et al. 2016, Int J Audiol 55 Suppl 1:S59-S71: AR-15 ~165 dB); spherical spreading -20 log10(d); speed of sound 343 m/s",
+    "tueller": "Tueller 1983, 'How close is too close?', SWAT Magazine: an edged-weapon attacker covers 21 ft (6.4 m) in ~1.5 s",
+    "analgesia": "Butler & Finn 2009, Prog Neurobiol 88(3):184-202 (stress-induced analgesia); Artwohl & Christensen 1997 'Deadly Force Encounters': many victims do not feel the hit at first",
+    "gait": "Bohannon 1997, Age Ageing 26:15-19: comfortable gait 1.27-1.46 m/s (adults 20-59); backward walking ~0.5-0.8 m/s with short steps (design within that range); frightened running 3-4 m/s (design)"
+  },
+  "enabled": true,
+  "perception": {
+    "_doc": "hz = perception updates per second (staggered per person). fovDeg = half-angle in which the person sees the player (eyes + head ~100 deg), gunFovDeg = half-angle in which they notice the gun is aimed at them. aim: the player's aim ray (pawn camera + control rotation) within bodyRadiusCm + distance x tan(coneDeg) of the pelvis -> head segment for dwellS = 'pointed at' (brief: a few degrees, > 0.25 s); threat 1 at <= nearM falling to farThreat at maxRangeM; hip aim counts hipMul, ADS adsMul (design). presence: an armed person within rangeM (alert), approaching faster than approachSpeedMs within approachRangeM, or within closeM. katana: drawn blade inside the Tueller distance.",
+    "hz": 10, "fovDeg": 110, "gunFovDeg": 95, "losIntervalS": 0.3,
+    "aim": {"bodyRadiusCm": 32, "coneDeg": 2.5, "dwellS": 0.25, "maxRangeM": 80, "nearM": 5, "farThreat": 0.45, "adsMul": 1.0, "hipMul": 0.7},
+    "presence": {"rangeM": 8, "threat": 0.14, "approachRangeM": 8, "approachSpeedMs": 0.6, "approachThreat": 0.38, "closeM": 2.5, "closeThreat": 0.55},
+    "katana": {"rangeM": 6.4, "closeM": 3.0, "threat": 0.5, "closeThreat": 0.95},
+    "shot": {
+      "_doc": "dbAt1m = peak SPL 1 m from the muzzle per gun (sources: gunshotSpl); level at the listener = dbAt1m - 20 log10(d m), heard after d / soundMs. startleDb: louder -> startle (habituates by habitPerShot per report, recovers with habitTauS). Fear from a report = clamp((dB - fearDb0) / (fearDb1 - fearDb0)) x fearMax x direction factor (awayMul for a shot fired away from them .. 1 toward them) (design). nearMissM: the bullet path or impact within this of the head / chest / feet -> nearMissFear + a duck reflex.",
+      "dbAt1m": {"default": 160, "p17": 157, "ar15": 165, "m700": 167, "m82": 172},
+      "startleDb": 100, "fearDb0": 105, "fearDb1": 150, "fearMax": 0.55, "awayMul": 0.6,
+      "nearMissM": 2.0, "nearMissFear": 0.95, "soundMs": 343, "habitTauS": 10, "habitPerShot": 0.3
+    },
+    "witness": {"_doc": "another person shot (fear) / falling (fallFear) within rangeM, seen (field of view + line of sight) or heard within closeM; falls off to 40 % at rangeM (design)", "rangeM": 45, "fear": 0.85, "fallFear": 0.6, "closeM": 8}
+  },
+  "affect": {
+    "_doc": "fear rises with time constant fearRiseS and decays with fearDecayS (de-escalation is slow: tens of seconds, design); a scare raises a sensitisation that speeds the next rise and slows the decay. events (shots, near misses, a person shot) decay with eventDecayS. shock = startle spike, decays with shockDecayS (FACE keys blinks / brows off it). pain = painMin + depositedJ x painPerJ (+ painStructural for broken bone), arriving painDelayS after the hit and rising with painRiseS, slowly fading (painDecayS); felt pain x (1 - analgesia x 0.6 x fear) (stress-induced analgesia).",
+    "fearRiseS": 0.35, "fearDecayS": 14, "eventDecayS": 8, "shockDecayS": 0.6, "sensitization": 0.3,
+    "painRiseS": 0.9, "painDelayS": 0.3, "painDecayS": 120, "analgesia": 0.5, "painPerJ": 0.0012, "painStructural": 0.35, "painMin": 0.25
+  },
+  "states": {
+    "_doc": "fear thresholds: alertFear -> Alert, afraidFear -> Afraid (startle, then an attentive freeze of freezeMin..MaxS, longer in timid people, shorter under continuing fire), then Surrender / Fleeing / Cowering (personality). Surrender -> Pleading after pleadAfter (vocal people sooner), pleading for pleadMin..MaxS then quiet for quietMin..MaxS, alternating while threatened. Exits only after fear stays below the exit level for exitHoldS. Fleeing runs fleeDistMin..MaxM away for fleeMin..MaxS, then hides (cower) if still afraid. hurtFear = fear of being shot (design: near maximal).",
+    "alertFear": 0.1, "afraidFear": 0.33, "calmFear": 0.06, "alertHoldS": 6,
+    "freezeMinS": 0.5, "freezeMaxS": 2.0, "cowerExitFear": 0.25, "surrenderExitFear": 0.18, "exitHoldS": 3,
+    "pleadAfterMinS": 1.5, "pleadAfterMaxS": 4, "pleadMinS": 3, "pleadMaxS": 7, "quietMinS": 2, "quietMaxS": 5,
+    "fleeMinS": 5, "fleeMaxS": 11, "fleeDistMinM": 18, "fleeDistMaxM": 40, "hurtFear": 0.75, "refreezeAimS": 1.2, "reactJump": 0.25
+  },
+  "personality": {
+    "_doc": "base weights of the responses (design, ordered by the sources: compliance most likely, then flight, then cowering) x a per-person trait in 0..1 seeded from the home spot + variant (stable across key H) or a spawn spec 'personality' {compliance, flight, timidity, vocal, fearfulness, fidget}. Flee weight x escape factor = clamp((threat distance - escapeNearM) / (escapeFarM - escapeNearM), 0.12, 1.2) (Blanchard 2001: flight needs distance / an escape route). shots* = weights when the danger is gunfire / a person shot, not a gun on them.",
+    "surrender": 0.62, "flee": 0.22, "cower": 0.16, "shotsFlee": 0.55, "shotsCower": 0.45, "escapeNearM": 4, "escapeFarM": 15
+  },
+  "move": {
+    "_doc": "kinematic mover while the body is animation-driven (BODYPHYS mode 'animated'): walkMs / backMs / fleeMs / hurtMs / limpMs (m/s; sources: gait), accelerations m/s^2, turn rates deg/s. Avoidance: a capsule (radiusCm, halfHeightCm, bottom above maxStepCm) swept lookaheadS ahead every probeS, 11 candidate headings; personal distance avoidHumansCm. Ground: trace down within maxStepCm up / maxDropCm down, slopes steeper than ~35 deg and lake water deeper than lakeDepthCm are not walkable. The range area: boundsMin / boundsMax (world cm, X downrange) and maxFromHomeM. Surrendering people step back backStepMin..MaxM if the gun is closer than backWhenCloserM.",
+    "walkMs": 1.35, "fleeMs": 3.6, "backMs": 0.55, "hurtMs": 0.75, "limpMs": 0.55,
+    "accel": 2.5, "decel": 4.0, "runAccel": 4.0, "turnDegS": 220, "faceDegS": 140,
+    "radiusCm": 30, "halfHeightCm": 70, "lookaheadS": 0.9, "probeS": 0.15, "maxStepCm": 45, "maxDropCm": 70, "avoidHumansCm": 110, "lakeDepthCm": 15,
+    "boundsMin": [250, -6000, 0], "boundsMax": [25000, 9000, 0], "maxFromHomeM": 70,
+    "backStepMinM": 0.8, "backStepMaxM": 2.2, "backWhenCloserM": 8, "homeReturnS": 12, "homeTolM": 0.6, "hurtAwayM": 6,
+    "spawnYawIsFacing": true, "_spawnYawIsFacing": "the layouts' yaw (e.g. Modes/humans_default.json: yaw = 180 + atan2 = facing the bench) is the facing direction; the mesh faces +Y in component space, so before W8 the layout humans stood side-on to the bench"
+  },
+  "idle": {
+    "_doc": "(design) calm life, per-person timers (no two in sync): small wanders within wanderRadiusM every wanderMin..MaxS, gestures (hands on hips, hands clasped, hand to the face, checking the wrist) every gestureMin..MaxS held gestureHoldMin..MaxS, weight shifts every weightShiftMin..MaxS, look-around every lookMin..MaxS (lookPlayerP: a glance at the armed player). weaponFocusP: share of glances that go to the gun while it is pointed at them.",
+    "wander": true, "wanderRadiusM": 2.5, "wanderMinS": 18, "wanderMaxS": 50,
+    "gestureMinS": 5, "gestureMaxS": 14, "gestureHoldMinS": 2.5, "gestureHoldMaxS": 7,
+    "lookMinS": 1.5, "lookMaxS": 5, "lookPlayerP": 0.25, "weightShiftMinS": 5, "weightShiftMaxS": 12, "weaponFocusP": 0.35
+  },
+  "voice": {
+    "_doc": "UBRVoiceComponent::Say categories BEHAVIOR calls (VOICE handles pain / scream / dying / breathing itself): own cool-down per category (s), priority, a minimum gap between this person's lines, and a group limiter: one person starts a category at a time (groupGapS) so a crowd does not chant in unison.",
+    "cooldownS": {"alarm": 6, "surrender": 6, "plead": 4, "panic": 5, "whimper": 5, "call_help": 9},
+    "priority": {"alarm": 0.5, "surrender": 0.6, "plead": 0.6, "panic": 0.7, "whimper": 0.35, "call_help": 0.55},
+    "groupGapS": 1.2, "minGapS": 1.0
+  },
+  "modes": {"_doc": "range modes where the humans may not walk / flee (they still react, look, plead): Ballistics Lab is a forensic stand", "move": {"lab": false}},
+  "anim": {
+    "_doc": "locomotion clips (UE5 mannequin unarmed set, compatible skeleton), 8 directions: fwd, fwd-right, right, bwd-right, bwd, bwd-left, left, fwd-left. walkClipMs / jogClipMs <= 0: the natural speed of each clip is MEASURED on each body (planted-foot speed relative to the root) and the stride phase advances by the distance travelled (speed-matched play rate, no foot sliding). walkMaxMs: above it the jog blends in, fully at jogFullMs. poseRaiseS / poseLowerS: time constants of the procedural poses (hands go up fast, come down slowly).",
+    "walk": ["/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Bwd_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Bwd", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Bwd_Left", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Left", "/Game/Characters/Mannequins/Anims/Unarmed/Walk/MF_Unarmed_Walk_Fwd_Left"],
+    "jog": ["/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Bwd_Right", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Bwd", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Bwd_Left", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Left", "/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd_Left"],
+    "walkClipMs": 0, "jogClipMs": 0, "walkMaxMs": 1.7, "jogFullMs": 2.8,
+    "poseRaiseS": 0.22, "poseLowerS": 0.8
+  }
+}

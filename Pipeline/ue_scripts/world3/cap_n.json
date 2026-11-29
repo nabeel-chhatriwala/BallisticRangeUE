@@ -1,0 +1,4 @@
+{"shots": ["shed_in", "shed_ext", "bench_cl", "yard", "tgt7",
+  {"name": "roof_under", "eye": [0.0, 1.7, 3.0], "tgt": [0.0, 3.2, 1.0], "vfov": 60},
+  {"name": "bench_top", "eye": [0.3, 1.5, 1.0], "tgt": [0.0, 0.85, -0.3], "vfov": 55}],
+ "res": [1280, 720], "frames": 60, "tag": "_nrm", "grass": true}

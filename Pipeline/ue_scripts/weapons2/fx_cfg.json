@@ -1,0 +1,8 @@
+{"jobs": [
+ {"name": "fx_dirt_015", "kind": "impact", "surface": 0, "pos": [1400, -150, 0], "ground": true, "t": 0.15, "cam": [-120, 0, 162], "look": [1400, -150, 60], "fov": 30},
+ {"name": "fx_dirt_060", "kind": "impact", "surface": 0, "pos": [1400, -150, 0], "ground": true, "t": 0.6, "cam": [-120, 0, 162], "look": [1400, -150, 60], "fov": 30},
+ {"name": "fx_steel_005", "kind": "impact", "surface": 5, "pos": [700, -298, 135], "normal": [-1, 0, 0], "t": 0.05, "cam": [-120, 0, 162], "look": [700, -298, 135], "fov": 25},
+ {"name": "fx_wood_020", "kind": "impact", "surface": 3, "pos": [300, 200, 120], "normal": [-1, 0, 0], "t": 0.2, "cam": [100, 150, 140], "look": [300, 200, 120], "fov": 50},
+ {"name": "fx_concrete_030", "kind": "impact", "surface": 4, "pos": [600, 0, 0], "ground": true, "t": 0.3, "cam": [100, 60, 160], "look": [600, 0, 20], "fov": 50},
+ {"name": "fx_brass_bench", "kind": "brass", "gun": "ar15", "pos": [-90, 30, 140], "vel": [0, 150, 150], "n": 8, "t": 2.5, "cam": [-160, -40, 190], "look": [-80, 60, 90], "fov": 60}
+]}

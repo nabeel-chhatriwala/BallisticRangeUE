@@ -1,0 +1,18 @@
+{
+  "_doc": "LEAD: generic objects. Spawn: br.Spawn <id> [key=value]. Areas put their own objects in their own files / folders.",
+  "spawnables": [
+    {"id": "sphere", "shape": {"type": "sphere", "radiusCm": 25}, "material": "hdpe"},
+    {"id": "box", "shape": {"type": "box", "sizeCm": [50, 50, 50]}, "material": "pine"},
+    {"id": "cylinder", "shape": {"type": "cylinder", "radiusCm": 15, "heightCm": 60}, "material": "pine"},
+    {"id": "red_metal_sphere", "extends": "sphere", "material": "sheet_steel", "hollow": {"wallCm": 0.3}, "look": {"color": "red", "metallic": 0.0, "roughness": 0.4}},
+    {"id": "steel_drum", "shape": {"type": "cylinder", "radiusCm": 28.5, "heightCm": 88}, "material": "sheet_steel", "hollow": {"wallCm": 0.12}, "look": {"color": "navy", "metallic": 0.0, "roughness": 0.45}},
+    {"id": "pine_plank", "shape": {"type": "box", "sizeCm": [180, 14, 3.8]}, "material": "pine"},
+    {"id": "cinder_block", "shape": {"type": "generator", "name": "cmu_block"}, "material": "cinder_block", "physics": {"massKg": 12.4}},
+    {"id": "concrete_barrier", "shape": {"type": "box", "sizeCm": [300, 60, 80]}, "material": "concrete", "physics": {"mode": "static"}},
+    {"id": "glass_pane", "shape": {"type": "box", "sizeCm": [0.6, 100, 80]}, "material": "glass", "physics": {"mode": "static"}},
+    {"id": "tempered_glass_pane", "extends": "glass_pane", "material": "tempered_glass"},
+    {"id": "laminated_glass_pane", "extends": "glass_pane", "material": "laminated_glass", "shape": {"sizeCm": [0.65, 100, 80]}},
+    {"id": "glass_bottle", "shape": {"type": "cylinder", "radiusCm": 3.6, "heightCm": 25}, "material": "glass", "hollow": {"wallCm": 0.35}, "look": {"color": [0.05, 0.12, 0.04], "roughness": 0.05}},
+    {"id": "ar500_plate", "shape": {"type": "box", "sizeCm": [1, 30, 45]}, "material": "steel_ar500", "physics": {"mode": "static"}}
+  ]
+}

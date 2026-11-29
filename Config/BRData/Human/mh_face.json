@@ -1,0 +1,462 @@
+{
+  "_doc": "W9 MHRIG tunables for UBRMHFaceComponent (Human/BRMHFaceComponent.cpp): the MetaHuman head on a BR human. The DATA switch is mh_faces.json (MHGEN: enabled + per-variant face entries); this file only tunes how an active face is driven, LOD'd and hidden. Read at use time (BRData hot reload).",
+  "enabled": true,
+  "oldHead": {
+    "section": "head",
+    "hide": "renderflags",
+    "_hide": "renderflags = old head section out of every render pass (main, depth, shadow, ray tracing, DF, GI) but still IsVisible()/WasRecentlyRendered(), so BRFaceComponent keeps animating it (the bridge reads its weights); visibility = SetVisibility(false) (BRFace then stops: bridge frozen)",
+    "keepSlotsWithoutGrooms": [
+      "hair"
+    ],
+    "_keepSlotsWithoutGrooms": "old head material slots (substring, lower case) kept visible while the MetaHuman face has no groom/cards (MHGEN's faces are fitted to the old head, so its hair cards sit on the new scalp); the other sections are hidden with ShowMaterialSection. An mh_faces.json entry may set keepOldHeadSlots explicitly ([] = hide all). Old head slots: skin, eyes, eyebrows, eyelashes, teeth, tongue, hair."
+  },
+  "anim": {
+    "postProcessDefault": "/MetaHumanCharacter/Face/ABP_Face_PostProcess.ABP_Face_PostProcess_C",
+    "_postProcessDefault": "used when the mh_faces.json entry has no postProcessAnimBP and the face mesh has none (the engine archetype SKM_Face has none): RigLogic + face correctives",
+    "ppUsingCopyPose": true,
+    "tickPoseOnlyWhenRendered": true,
+    "constControls": {
+      "_doc": "controls forced to a constant every update (none needed so far)"
+    }
+  },
+  "arkit": {
+    "poseAsset": "/MetaHumanCharacter/Face/ARKit/PA_MetaHuman_ARKit_Mapping.PA_MetaHuman_ARKit_Mapping",
+    "_poseAsset": "ARKit-52 -> CTRL_expressions_* read once at runtime from this additive pose asset (pose deltas); br.mh.DumpARKit writes the table",
+    "fallbackMap": {
+      "browDownLeft": {
+        "CTRL_expressions_browDownL": 1,
+        "CTRL_expressions_browLateralL": 0.03099999949336052
+      },
+      "browDownRight": {
+        "CTRL_expressions_browDownR": 1,
+        "CTRL_expressions_browLateralL": 0.03099999949336052
+      },
+      "browInnerUp": {
+        "CTRL_expressions_browLateralL": 1,
+        "CTRL_expressions_browLateralR": 1,
+        "CTRL_expressions_browRaiseInL": 1,
+        "CTRL_expressions_browRaiseInR": 1
+      },
+      "browOuterUpLeft": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_browRaiseInL": 1,
+        "CTRL_expressions_browRaiseOuterL": 1
+      },
+      "browOuterUpRight": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_browRaiseInR": 1,
+        "CTRL_expressions_browRaiseOuterR": 1
+      },
+      "cheekPuff": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_mouthCheekBlowL": 1,
+        "CTRL_expressions_mouthCheekBlowR": 1,
+        "CTRL_expressions_mouthLipsBlowL": 1,
+        "CTRL_expressions_mouthLipsBlowR": 1
+      },
+      "cheekSquintLeft": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_eyeCheekRaiseL": 1
+      },
+      "cheekSquintRight": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_eyeCheekRaiseR": 1
+      },
+      "eyeBlinkLeft": {
+        "CTRL_expressions_eyeBlinkL": 1
+      },
+      "eyeBlinkRight": {
+        "CTRL_expressions_eyeBlinkR": 1
+      },
+      "eyeLookDownLeft": {
+        "CTRL_expressions_eyeLookDownL": 1
+      },
+      "eyeLookDownRight": {
+        "CTRL_expressions_eyeLookDownR": 1
+      },
+      "eyeLookInLeft": {
+        "CTRL_expressions_eyeLookRightL": 1
+      },
+      "eyeLookInRight": {
+        "CTRL_expressions_eyeLookLeftR": 1
+      },
+      "eyeLookOutLeft": {
+        "CTRL_expressions_eyeLookLeftL": 1
+      },
+      "eyeLookOutRight": {
+        "CTRL_expressions_eyeLookRightR": 1
+      },
+      "eyeLookUpLeft": {
+        "CTRL_expressions_eyeLookUpL": 1
+      },
+      "eyeLookUpRight": {
+        "CTRL_expressions_eyeLookUpR": 1
+      },
+      "eyeSquintLeft": {
+        "CTRL_expressions_eyeSquintInnerL": 1
+      },
+      "eyeSquintRight": {
+        "CTRL_expressions_eyeSquintInnerR": 1
+      },
+      "eyeWideLeft": {
+        "CTRL_expressions_eyeWidenL": 1
+      },
+      "eyeWideRight": {
+        "CTRL_expressions_eyeWidenR": 1
+      },
+      "jawForward": {
+        "CTRL_expressions_jawFwd": 0.9990000128746033
+      },
+      "jawLeft": {
+        "CTRL_expressions_jawLeft": 1
+      },
+      "jawOpen": {
+        "CTRL_expressions_jawOpen": 1
+      },
+      "jawRight": {
+        "CTRL_expressions_jawRight": 1
+      },
+      "mouthClose": {},
+      "mouthDimpleLeft": {
+        "CTRL_expressions_mouthDimpleL": 1
+      },
+      "mouthDimpleRight": {
+        "CTRL_expressions_mouthDimpleR": 1
+      },
+      "mouthFrownLeft": {
+        "CTRL_expressions_mouthCornerDepressL": 1
+      },
+      "mouthFrownRight": {
+        "CTRL_expressions_mouthCornerDepressR": 1
+      },
+      "mouthFunnel": {
+        "CTRL_expressions_mouthFunnelUL": 1,
+        "CTRL_expressions_mouthFunnelUR": 1,
+        "CTRL_expressions_mouthFunnelDL": 1,
+        "CTRL_expressions_mouthFunnelDR": 1
+      },
+      "mouthLeft": {
+        "CTRL_expressions_mouthLeft": 1
+      },
+      "mouthLowerDownLeft": {
+        "CTRL_expressions_mouthLowerLipDepressL": 1
+      },
+      "mouthLowerDownRight": {
+        "CTRL_expressions_mouthLowerLipDepressR": 1
+      },
+      "mouthPressLeft": {
+        "CTRL_expressions_mouthPressUL": 1,
+        "CTRL_expressions_mouthPressDL": 1
+      },
+      "mouthPressRight": {
+        "CTRL_expressions_mouthPressUR": 1,
+        "CTRL_expressions_mouthPressDR": 1
+      },
+      "mouthPucker": {
+        "CTRL_expressions_mouthLipsPurseUL": 1,
+        "CTRL_expressions_mouthLipsPurseUR": 1,
+        "CTRL_expressions_mouthLipsPurseDL": 1,
+        "CTRL_expressions_mouthLipsPurseDR": 1,
+        "CTRL_expressions_mouthLipsTowardsUL": 0.41200000047683716,
+        "CTRL_expressions_mouthLipsTowardsUR": 0.41200000047683716,
+        "CTRL_expressions_mouthLipsTowardsDL": 0.41200000047683716,
+        "CTRL_expressions_mouthLipsTowardsDR": 0.41200000047683716,
+        "CTRL_expressions_mouthFunnelUL": 0.7519999742507935,
+        "CTRL_expressions_mouthFunnelUR": 0.7519999742507935,
+        "CTRL_expressions_mouthFunnelDL": 0.7519999742507935,
+        "CTRL_expressions_mouthFunnelDR": 0.7519999742507935
+      },
+      "mouthRight": {
+        "CTRL_expressions_mouthRight": 1
+      },
+      "mouthRollLower": {
+        "CTRL_expressions_mouthUpperLipRollInL": 0.49900001287460327,
+        "CTRL_expressions_mouthUpperLipRollInR": 0.49900001287460327,
+        "CTRL_expressions_mouthLowerLipRollInL": 1,
+        "CTRL_expressions_mouthLowerLipRollInR": 1
+      },
+      "mouthRollUpper": {
+        "CTRL_expressions_mouthUpperLipRollInL": 0.9980000257492065,
+        "CTRL_expressions_mouthUpperLipRollInR": 0.9980000257492065
+      },
+      "mouthShrugLower": {
+        "CTRL_expressions_jawChinRaiseDL": 1,
+        "CTRL_expressions_jawChinRaiseDR": 1
+      },
+      "mouthShrugUpper": {
+        "CTRL_expressions_jawChinRaiseUL": 1,
+        "CTRL_expressions_jawChinRaiseUR": 1
+      },
+      "mouthSmileLeft": {
+        "CTRL_expressions_mouthCornerPullL": 1
+      },
+      "mouthSmileRight": {
+        "CTRL_expressions_mouthCornerPullR": 1,
+        "CTRL_expressions_mouthDimpleR": 0.003000000026077032
+      },
+      "mouthStretchLeft": {
+        "CTRL_expressions_mouthStretchL": 1
+      },
+      "mouthStretchRight": {
+        "CTRL_expressions_mouthStretchR": 1
+      },
+      "mouthUpperUpLeft": {
+        "CTRL_expressions_mouthUpperLipRaiseL": 1
+      },
+      "mouthUpperUpRight": {
+        "CTRL_expressions_mouthUpperLipRaiseR": 1
+      },
+      "noseSneerLeft": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_noseWrinkleL": 1,
+        "CTRL_expressions_tongueRollDown": -0.004999999888241291
+      },
+      "noseSneerRight": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_noseWrinkleR": 1
+      },
+      "tongueOut": {
+        "CTRL_expressions_browLateralL": 0.03099999949336052,
+        "CTRL_expressions_tongueDown": 0.8259999752044678,
+        "CTRL_expressions_tongueRight": 0.07000000029802322,
+        "CTRL_expressions_tongueOut": 0.7689999938011169,
+        "CTRL_expressions_tongueRollDown": 0.24699999392032623,
+        "CTRL_expressions_tongueWide": 0.628000020980835
+      }
+    },
+    "_fallbackMap": "ARKit-52 -> CTRL_expressions_* (additive deltas per unit) dumped from /MetaHumanCharacter/Face/ARKit/PA_MetaHuman_ARKit_Mapping.PA_MetaHuman_ARKit_Mapping (66 poses, 1172 curves, 97 entries, additive 1) by br.mh.DumpARKit 2026-11-29; used only when the pose asset cannot be loaded (e.g. a runtime without the MetaHumanCharacter plugin content)",
+    "extra": {
+      "mouthClose": {
+        "CTRL_expressions_mouthLipsTogetherUL": 1.0,
+        "CTRL_expressions_mouthLipsTogetherUR": 1.0,
+        "CTRL_expressions_mouthLipsTogetherDL": 1.0,
+        "CTRL_expressions_mouthLipsTogetherDR": 1.0
+      }
+    },
+    "_extra": "rows added to the pose-asset map: PA_MetaHuman_ARKit_Mapping has no MouthClose pose (ARKit mouthClose = lips sealed while the jaw is open: bilabials, the PP viseme), so it maps to the DNA's mouthLipsTogether controls"
+  },
+  "align": {
+    "default": "none",
+    "_doc": "mh_faces.json entry 'align': none (face built on this body), a bone name (translate the face's reference bone onto the body's: used for the engine archetype _test face), or 'alignCm': [x,y,z]"
+  },
+  "lod": {
+    "distM": [
+      2.5,
+      4.5,
+      8.0,
+      13.0,
+      20.0,
+      30.0,
+      45.0
+    ],
+    "_distM": "LOD i up to distM[i] m from the camera (LOD 7 beyond). MetaHuman face LODs 0..7 = 34.7k / 19.3k / 9.7k / 4.1k / 2.0k / 0.9k / 0.5k / 0.24k vertices (SKM_Face); RigLogic evaluates the DNA LOD that matches the mesh LOD (fewer joints / blend shapes)",
+    "hysteresisM": 0.4,
+    "minLod": 0,
+    "maxLod": 7,
+    "rigLogicMaxM": 40.0,
+    "_rigLogicMaxM": "beyond: post-process AnimBP (RigLogic) off = neutral face, pose copy only",
+    "distMByLodCount": {
+      "4": [
+        4.0,
+        9.0,
+        18.0
+      ]
+    },
+    "_distMByLodCount": "per face LOD count: MHGEN's 'Optimized' builds have 4 LODs (m01h: 18.2k / 3.8k / 0.8k / 0.2k verts). The rig's animated maps (wrinkle / blood-flow material curves) exist only at LOD0 of that DNA, so LOD0 is kept to 4 m; joint expressions run at every LOD."
+  },
+  "rate": {
+    "fullM": 8.0,
+    "hz30M": 15.0,
+    "hz15M": 30.0,
+    "hiddenHz": 4.0,
+    "_doc": "update rate of the control computation (bridge + ARKit mapping): every frame within fullM, 30 Hz to hz30M, 15 Hz to hz15M, 8 Hz beyond; hiddenHz when the body is not rendered. The face pose copy + RigLogic run every rendered frame (the face SKM ticks only when rendered; its bounds are the body's)"
+  },
+  "hair": {
+    "strandsMaxM": 3.0,
+    "maxM": 60.0,
+    "cardsLod": -1,
+    "_doc": "groom strands within strandsMaxM, cards beyond (a separate 'cards' mesh of the entry, or the groom LOD 'cardsLod' of the entry / this default via ILODSyncInterface), hidden beyond maxM"
+  },
+  "bridge": {
+    "enabled": true,
+    "gain": 1.0,
+    "visemeGain": 1.0,
+    "_doc": "until MHEXPR drives this component: BRFaceComponent's 52 ARKit morph weights (except eyeLook*, the gaze solve drives the eyes) + its 15 visemes as ARKit combos below + its eye gaze. Turns itself off on the first SetARKit / SetControl / SetGazeWorld from anyone else.",
+    "visemes": {
+      "PP": {
+        "mouthClose": 0.55,
+        "mouthPressLeft": 0.35,
+        "mouthPressRight": 0.35,
+        "jawOpen": 0.04
+      },
+      "FF": {
+        "mouthRollLower": 0.55,
+        "mouthUpperUpLeft": 0.2,
+        "mouthUpperUpRight": 0.2,
+        "jawOpen": 0.08
+      },
+      "TH": {
+        "jawOpen": 0.14,
+        "tongueOut": 0.35,
+        "mouthLowerDownLeft": 0.1,
+        "mouthLowerDownRight": 0.1
+      },
+      "DD": {
+        "jawOpen": 0.2,
+        "mouthStretchLeft": 0.15,
+        "mouthStretchRight": 0.15
+      },
+      "kk": {
+        "jawOpen": 0.26,
+        "mouthStretchLeft": 0.2,
+        "mouthStretchRight": 0.2
+      },
+      "CH": {
+        "mouthFunnel": 0.5,
+        "mouthPucker": 0.25,
+        "jawOpen": 0.16,
+        "mouthShrugUpper": 0.15
+      },
+      "SS": {
+        "mouthStretchLeft": 0.35,
+        "mouthStretchRight": 0.35,
+        "jawOpen": 0.08,
+        "mouthSmileLeft": 0.15,
+        "mouthSmileRight": 0.15
+      },
+      "nn": {
+        "jawOpen": 0.16,
+        "mouthClose": 0.08,
+        "mouthStretchLeft": 0.1,
+        "mouthStretchRight": 0.1
+      },
+      "RR": {
+        "mouthFunnel": 0.3,
+        "mouthPucker": 0.3,
+        "jawOpen": 0.14
+      },
+      "aa": {
+        "jawOpen": 0.58,
+        "mouthLowerDownLeft": 0.25,
+        "mouthLowerDownRight": 0.25,
+        "mouthStretchLeft": 0.1,
+        "mouthStretchRight": 0.1
+      },
+      "E": {
+        "jawOpen": 0.32,
+        "mouthStretchLeft": 0.32,
+        "mouthStretchRight": 0.32,
+        "mouthSmileLeft": 0.18,
+        "mouthSmileRight": 0.18
+      },
+      "ih": {
+        "jawOpen": 0.18,
+        "mouthStretchLeft": 0.38,
+        "mouthStretchRight": 0.38,
+        "mouthSmileLeft": 0.25,
+        "mouthSmileRight": 0.25
+      },
+      "oh": {
+        "jawOpen": 0.42,
+        "mouthFunnel": 0.6,
+        "mouthPucker": 0.15
+      },
+      "ou": {
+        "mouthPucker": 0.75,
+        "mouthFunnel": 0.35,
+        "jawOpen": 0.12
+      },
+      "_src": "Meta/Oculus 15-viseme reference shapes (Oculus Lipsync viseme reference), approximated with ARKit units: jaw from vowel height, funnel/pucker from rounding, stretch/smile from spreading, press/close for bilabials"
+    }
+  },
+  "gaze": {
+    "enabled": true,
+    "eyeBoneL": "FACIAL_L_Eye",
+    "eyeBoneR": "FACIAL_R_Eye",
+    "maxYawDeg": 35.0,
+    "maxUpDeg": 25.0,
+    "maxDownDeg": 30.0,
+    "defaultFixCm": 300.0,
+    "matchDeg": 12.0,
+    "_doc": "per-eye yaw/pitch to the fixation point from the MetaHuman eye joints (convergence), converted to eye controls with the deg-per-unit below (br.mh.EyeCal measures them on the running rig). Fixation point = BRFace's gaze direction at the distance of the view camera / brain look target that lies along it (else defaultFixCm).",
+    "controls": {
+      "CTRL_expressions_eyeLookLeftL": {
+        "eye": 0,
+        "yaw": 42.31,
+        "pitch": 0
+      },
+      "CTRL_expressions_eyeLookRightL": {
+        "eye": 0,
+        "yaw": -37.6,
+        "pitch": 0
+      },
+      "CTRL_expressions_eyeLookUpL": {
+        "eye": 0,
+        "yaw": 0,
+        "pitch": 29.65
+      },
+      "CTRL_expressions_eyeLookDownL": {
+        "eye": 0,
+        "yaw": 0,
+        "pitch": -39.9
+      },
+      "CTRL_expressions_eyeLookLeftR": {
+        "eye": 1,
+        "yaw": 37.57,
+        "pitch": 0
+      },
+      "CTRL_expressions_eyeLookRightR": {
+        "eye": 1,
+        "yaw": -42.38,
+        "pitch": 0
+      },
+      "CTRL_expressions_eyeLookUpR": {
+        "eye": 1,
+        "yaw": 0,
+        "pitch": 29.83
+      },
+      "CTRL_expressions_eyeLookDownR": {
+        "eye": 1,
+        "yaw": 0,
+        "pitch": -39.88
+      },
+      "_src": "br.mh.EyeCal 2026-11-29 05:14 on the archetype SKM_Face rig (RigLogic, LOD3): eye joint rotation per 1.0 of each control (temporal 42 deg, nasal 38, up 30, down 40)"
+    }
+  },
+  "materials": {
+    "slotPatterns": {
+      "hair": [
+        "lash",
+        "brow",
+        "hair",
+        "beard",
+        "mustache",
+        "fuzz",
+        "peach"
+      ],
+      "mouth": [
+        "teeth",
+        "saliva",
+        "tongue",
+        "mouth"
+      ],
+      "eyes": [
+        "eye",
+        "cartilage",
+        "tear",
+        "occlusion"
+      ],
+      "skin": [
+        "head",
+        "skin",
+        "neck",
+        "body"
+      ],
+      "_doc": "material slot -> group when the mh_faces.json entry has no materialSlots; checked hair, mouth, eyes, skin in that order (default skin)"
+    }
+  },
+  "sever": {
+    "hideOnNeckSever": false,
+    "_doc": "false (MHGORE 05:38): GORE broadcasts OnSever(neck) at the START of a cranial destruction and calls SetHeadHidden(true) itself once the skull pieces exist; SLICE neck cuts keep the face (clip materials). true = hide the MetaHuman head on the next update after OnSever(neck) unless SetPoseSource re-targeted it."
+  }
+}

@@ -1,0 +1,34 @@
+{
+ "m01h": {
+  "cloth_malecasualsuit06": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_cloth_malecasualsuit06",
+  "cloth_shoes05": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_cloth_shoes05"
+ },
+ "f01h": {
+  "cloth_joepalcrudetshirtfemale": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_joepalcrudetshirtfemale",
+  "cloth_toigowoolpants": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_toigowoolpants",
+  "cloth_shoes06": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_shoes06"
+ },
+ "f03h": {
+  "cloth_joepalcrudetshirtfemale": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_joepalcrudetshirtfemale",
+  "cloth_cortucargopants": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_cortucargopants",
+  "cloth_toigoanklebootsmale": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_toigoanklebootsmale"
+ },
+ "m04h": {
+  "cloth_namuhekammalepoloshirt": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_namuhekammalepoloshirt",
+  "cloth_cortucargopants": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_cortucargopants",
+  "cloth_shoes03": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_shoes03"
+ },
+ "m02": {
+  "cloth_malecasualsuit05": "/Game/BRHumanCloth/m02/MI_BRHC_m02_cloth_malecasualsuit05",
+  "cloth_shoes03": "/Game/BRHumanCloth/m02/MI_BRHC_m02_cloth_shoes03"
+ },
+ "f02": {
+  "cloth_toigofishermansweater": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigofishermansweater",
+  "cloth_toigowoolpants": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigowoolpants",
+  "cloth_toigoanklebootsfemale": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigoanklebootsfemale"
+ },
+ "m03": {
+  "cloth_maleworksuit01": "/Game/BRHumanCloth/m03/MI_BRHC_m03_cloth_maleworksuit01",
+  "cloth_shoes02": "/Game/BRHumanCloth/m03/MI_BRHC_m03_cloth_shoes02"
+ }
+}

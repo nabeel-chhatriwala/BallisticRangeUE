@@ -1,0 +1,29 @@
+{
+  "_doc": "BOOM placements (world cm; X downrange, Y right of the bench; snapped to whatever is below: stand first, then what sits on it). Spots keep >= 2.5 m off the bench->target lines of fire and dry (lake X 112..288 m, Y -22..+44 m).",
+  "place": [
+    {"id": "melon_table", "pos": [1500, 460, 150], "yaw": 10},
+    {"id": "watermelon", "pos": [1500, 460, 150], "yaw": 95},
+    {"id": "watermelon", "pos": [1620, 600, 150], "yaw": 30},
+    {"id": "melon_table", "pos": [2500, 680, 150], "yaw": -8},
+    {"id": "watermelon", "pos": [2500, 680, 150], "yaw": 80},
+    {"id": "melon_table", "pos": [5000, 1100, 150], "yaw": 5},
+    {"id": "watermelon", "pos": [5000, 1100, 150], "yaw": 100},
+    {"id": "melon_table", "pos": [10500, 3000, 150], "yaw": 12},
+    {"id": "watermelon", "pos": [10500, 3000, 150], "yaw": 85},
+    {"id": "melon_table", "pos": [15000, 5380, 150], "yaw": -4},
+    {"id": "watermelon", "pos": [15000, 5380, 150], "yaw": 92},
+    {"id": "melon_table", "pos": [19700, 2850, 150], "yaw": 7},
+    {"id": "watermelon", "pos": [19700, 2850, 150], "yaw": 88},
+    {"id": "bet_stand", "pos": [10000, 2450, 150], "yaw": 0},
+    {"id": "bet_0_5lb", "pos": [10000, 2450, 150], "yaw": 20},
+    {"id": "bet_stand", "pos": [15000, 5160, 150], "yaw": 0},
+    {"id": "bet_1lb", "pos": [15000, 5160, 150], "yaw": 50},
+    {"id": "low_table", "pos": [10600, 3700, 150], "yaw": 0},
+    {"id": "bet_0_5lb", "pos": [10600, 3686, 150], "yaw": 10},
+    {"id": "bet_0_5lb", "pos": [10600, 3700, 150], "yaw": 70},
+    {"id": "bet_0_5lb", "pos": [10600, 3714, 150], "yaw": 140},
+    {"id": "bet_stand", "pos": [20400, 2800, 150], "yaw": 0},
+    {"id": "bet_2lb", "pos": [20400, 2800, 150], "yaw": 30},
+    {"id": "bet_10lb_pail", "pos": [31000, 4600, 150], "yaw": 0}
+  ]
+}

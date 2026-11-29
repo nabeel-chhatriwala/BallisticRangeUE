@@ -1,0 +1,8 @@
+{
+  "_doc": "W7 MELEE: tameshigiri target materials. tatami_omote: rolled rush (igusa) mat, ~9 cm roll, dry density ~150 kg/m3 (0.6-0.9 kg per 90 cm roll; soaking in water adds ~0.4 kg and is not modelled in the density). bamboo_green: Moso / madake culm wall, ~700 kg/m3 green. Cutting resistances: Config/BRData/Melee/materials.json.",
+  "materials": {
+    "tatami_omote": {"archetype": "Soft", "density": 150, "strength": 0.2, "interiorColor": [0.36, 0.32, 0.10], "look": {"material": "/Game/Melee/Targets/M_Tame_Tatami.M_Tame_Tatami"}},
+    "bamboo_green": {"archetype": "Wood", "density": 700, "strength": 0.9, "thicknessCm": 0.8, "interiorColor": [0.55, 0.50, 0.20], "look": {"material": "/Game/Melee/Targets/M_Tame_Bamboo.M_Tame_Bamboo"}},
+    "straw_wara":   {"archetype": "Foliage", "density": 120, "strength": 0.1, "interiorColor": [0.45, 0.36, 0.14], "look": {"color": [0.5, 0.4, 0.15], "roughness": 0.9}}
+  }
+}

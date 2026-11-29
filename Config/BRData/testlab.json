@@ -1,0 +1,8 @@
+{
+  "_doc": "TOOLS: -BRLab light test world (Source/BallisticRangeUE/Test/BRTestLab.cpp, ~/.cache/ue_destruction/TESTING.md). dropLevels = always-loaded sublevels of the map removed before they load (short package names). Command line: -BRLabKeep=A,B keeps some of them, -BRLabDrop=A,B drops more. cvars are set at world init (code priority; -ExecCmds / br-live still override).",
+  "dropLevels": ["Range_Veg", "Range_Detail", "Range_Clutter"],
+  "cvars": {
+    "_grass": "landscape grass off (it is vegetation too; rendering-only)",
+    "grass.Enable": "0"
+  }
+}

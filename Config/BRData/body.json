@@ -1,0 +1,198 @@
+{
+ "extensions": [
+  "BRMeleeComponent",
+  "BRThirdPersonComponent"
+ ],
+ "_doc": "W2 BODY (Weapon/BRWeaponTypes.cpp ApplyBodyOverrides, Weapon/BRBody.cpp). Hot-reloaded. 'body' = full-body shadow caster knobs; 'guns'.<id> = overrides of the C++ gun table: hand anchors gripR / supportL / supportAds / magL / chargeL / boltKnob {pos mm, fingers, back (Godot gun space), offset mm, rot [deg about fingers, back, side]}, shoulderR/L + poleR/L (Godot camera m), frameSupportRoll/Fwd/Up (hip CoD framing), gripPose/triggerPose/supportPose/supportPoseAds, body {hipPos, hipRot, sprintPos, sprintRot (Godot camera m / deg, offsets pivot about the grip), animSet}. 'fingers'.'<gun>/<pose>' or '<pose>' = 5 rows (thumb, index, middle, ring, pinky) x 5 deg, null row = keep.",
+ "body": {
+  "eyeFwdCm": 9.0,
+  "eyeUpCm": 9.0,
+  "spineShare": 0.5,
+  "maxShiftCm": 30.0,
+  "palmDepthCm": 2.6,
+  "walkSpeed": 1.5,
+  "jogSpeed": 3.4,
+  "walkAnimSpeed": 2.6,
+  "jogAnimSpeed": 4.6,
+  "poleR": [
+   -0.3,
+   0.8,
+   -0.6
+  ],
+  "poleL": [
+   -0.1,
+   -0.35,
+   -1.0
+  ],
+  "poleRPistol": [
+   -0.2,
+   0.5,
+   -1.0
+  ],
+  "poleLPistol": [
+   -0.2,
+   -0.5,
+   -1.0
+  ]
+ },
+ "guns": {
+  "ar15": {
+   "gripR": {
+    "pos": [
+     14.5,
+     -69,
+     168
+    ],
+    "fingers": [
+     -0.1805,
+     -0.2006,
+     -0.9629
+    ],
+    "back": [
+     0.9836,
+     -0.0368,
+     -0.1767
+    ]
+   }
+  },
+  "p17": {
+   "gripR": {
+    "pos": [
+     16.5,
+     -62,
+     55
+    ],
+    "fingers": [
+     -0.2494,
+     -0.1995,
+     -0.9476
+    ],
+    "back": [
+     0.9684,
+     -0.0514,
+     -0.244
+    ]
+   },
+   "supportL": {
+    "pos": [
+     -19,
+     -72,
+     38
+    ],
+    "fingers": [
+     0.2494,
+     -0.449,
+     -0.858
+    ],
+    "back": [
+     -0.9361,
+     -0.3387,
+     -0.0948
+    ]
+   }
+  }
+ },
+ "fingers": {
+  "ar15/grip": [
+   [
+    18,
+    48,
+    40,
+    38,
+    28
+   ],
+   [
+    -6,
+    4,
+    2,
+    24,
+    0
+   ],
+   null,
+   null,
+   null
+  ],
+  "ar15/trigger": [
+   [
+    18,
+    48,
+    40,
+    38,
+    28
+   ],
+   null,
+   null,
+   null,
+   null
+  ],
+  "p17/grip": [
+   [
+    30,
+    10,
+    -25,
+    0,
+    0
+   ],
+   [
+    -18,
+    2,
+    0,
+    48,
+    0
+   ],
+   null,
+   null,
+   null
+  ],
+  "m700/grip": [
+   null,
+   [
+    -10,
+    4,
+    2,
+    30,
+    0
+   ],
+   null,
+   null,
+   null
+  ],
+  "katana/grip": [
+   [
+    28,
+    26,
+    48,
+    30,
+    26
+   ],
+   [
+    62,
+    90,
+    52,
+    0,
+    0
+   ],
+   [
+    64,
+    92,
+    52,
+    0,
+    0
+   ],
+   [
+    66,
+    92,
+    50,
+    -2,
+    0
+   ],
+   [
+    68,
+    90,
+    48,
+    -4,
+    0
+   ]
+  ]
+ }
+}

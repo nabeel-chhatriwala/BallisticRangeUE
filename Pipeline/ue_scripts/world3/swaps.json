@@ -1,0 +1,1426 @@
+{
+ "P_Targets_000_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_000_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_7"
+ },
+ "P_Targets_000_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_000_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_000_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_000_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_000_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_7|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_001_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_7"
+ },
+ "P_Targets_004_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_004_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_15"
+ },
+ "P_Targets_004_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_004_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_004_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_004_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_004_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_15|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_005_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_15"
+ },
+ "P_Targets_008_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_008_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_25"
+ },
+ "P_Targets_008_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_008_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_008_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_008_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_008_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_25|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_009_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_25"
+ },
+ "P_Targets_013_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_013_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_paper_25"
+ },
+ "P_Targets_013_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_013_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "P_Targets_013_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_014_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_014_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_100"
+ },
+ "P_Targets_014_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_014_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_014_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_014_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_014_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_100|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_015_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_100"
+ },
+ "P_Targets_019_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_019_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_paper_100"
+ },
+ "P_Targets_019_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_019_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "P_Targets_019_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_020_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_020_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_200"
+ },
+ "P_Targets_020_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_020_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_020_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_020_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_020_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_200|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_021_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_200"
+ },
+ "P_Targets_024_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_024_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_300"
+ },
+ "P_Targets_024_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_024_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_024_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_024_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_024_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_300|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_025_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_300"
+ },
+ "P_Targets_028_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_028_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_400"
+ },
+ "P_Targets_028_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_028_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_028_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_028_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_028_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_400|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_029_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_400"
+ },
+ "P_Targets_032_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_032_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_500"
+ },
+ "P_Targets_032_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_032_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_032_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_032_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_032_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_500|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_033_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_500"
+ },
+ "P_Targets_036_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_036_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_600"
+ },
+ "P_Targets_036_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_036_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_036_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_036_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_036_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_600|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_037_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_600"
+ },
+ "P_Targets_040_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_040_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_800"
+ },
+ "P_Targets_040_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_040_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_040_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_040_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_040_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_800|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_041_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_800"
+ },
+ "P_Targets_044_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_044_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_1000"
+ },
+ "P_Targets_044_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_044_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_044_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_044_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_044_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_1000|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_045_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_1000"
+ },
+ "P_Targets_048_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_048_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_1200"
+ },
+ "P_Targets_048_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_048_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_048_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_048_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_048_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_1200|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_049_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_1200"
+ },
+ "P_Targets_052_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_052_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_1500"
+ },
+ "P_Targets_052_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_052_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_052_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_052_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_052_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_1500|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_053_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_1500"
+ },
+ "P_Targets_056_StandMesh|0|mesh": {
+  "old": "/Game/Range/Content/Dump/proc_Targets/proc_Targets/StaticMeshes/P_Targets_056_StandMesh",
+  "new": "/Game/Range/Hero/Targets/w3_target_stands/StaticMeshes/W3_Stand_steel_2000"
+ },
+ "P_Targets_056_StandMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_056_StandMesh|0|mat1": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Enamel",
+  "new": null
+ },
+ "P_Targets_056_StandMesh|0|mat2": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Rebar",
+  "new": null
+ },
+ "P_Targets_056_StandMesh|0|mat3": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Board",
+  "new": null
+ },
+ "P_Targets_056_StandMesh|0|mat4": {
+  "old": "/Game/Range/Content/MI/MI_BR_TargetFrame_Wood",
+  "new": null
+ },
+ "Label_Targets_2000|0|hidden": {
+  "old": false,
+  "new": true
+ },
+ "P_Targets_057_PlateMesh|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_SteelPaint",
+  "new": "/Game/Range/Hero/MI/MI_W3_Plate_steel_2000"
+ },
+ "W3Decal_Lane1|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_1"
+ },
+ "W3Decal_Lane2|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_2"
+ },
+ "W3Decal_Lane3|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_3"
+ },
+ "W3Decal_Lane4|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_4"
+ },
+ "W3Decal_Lane5|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_5"
+ },
+ "W3Decal_Lane6|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_6"
+ },
+ "W3Decal_Lane7|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Lane_7"
+ },
+ "W3Decal_Oil0|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_0"
+ },
+ "W3Decal_Oil1|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_1"
+ },
+ "W3Decal_Oil2|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_2"
+ },
+ "W3Decal_Oil3|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_3"
+ },
+ "W3Decal_Oil4|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_0"
+ },
+ "W3Decal_Oil5|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_1"
+ },
+ "W3Decal_Oil6|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_2"
+ },
+ "W3Decal_Oil7|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Oil_3"
+ },
+ "W3Decal_Hole0|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_0"
+ },
+ "W3Decal_Hole1|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_1"
+ },
+ "W3Decal_Hole2|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_2"
+ },
+ "W3Decal_Hole3|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_3"
+ },
+ "W3Decal_Hole4|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_4"
+ },
+ "W3Decal_Hole5|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_5"
+ },
+ "W3Decal_Hole6|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_6"
+ },
+ "W3Decal_Hole7|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_7"
+ },
+ "W3Decal_Hole8|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_8"
+ },
+ "W3Decal_Hole9|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_9"
+ },
+ "W3Decal_Hole10|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_10"
+ },
+ "W3Decal_Hole11|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_11"
+ },
+ "W3Decal_Hole12|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_12"
+ },
+ "W3Decal_Hole13|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_13"
+ },
+ "W3Decal_Hole14|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_14"
+ },
+ "W3Decal_Hole15|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_15"
+ },
+ "W3Decal_Hole16|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_0"
+ },
+ "W3Decal_Hole17|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Hole_1"
+ },
+ "W3Decal_Rust0|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Rust_0"
+ },
+ "W3Decal_Rust1|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Rust_1"
+ },
+ "W3Decal_Rust2|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Rust_2"
+ },
+ "W3Decal_Rust3|0|added": {
+  "old": null,
+  "new": "/Game/Range/Hero/Decals/MI_W3_Rust_3"
+ },
+ "P_Targets_000_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_004_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_008_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_013_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_014_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_019_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_020_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_024_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_028_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_032_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_036_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_040_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_044_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_048_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_052_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_Targets_056_StandMesh|0|receives_decals": {
+  "old": true,
+  "new": false
+ },
+ "P_WindFlags_001__MeshInstance3D_491|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Flag",
+  "new": "/Game/Range/Hero/MI/MI_W3_Flag"
+ },
+ "P_WindFlags_003__MeshInstance3D_496|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Sock",
+  "new": "/Game/Range/Hero/MI/MI_W3_Sock"
+ },
+ "P_WindFlags_006__MeshInstance3D_502|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Flag",
+  "new": "/Game/Range/Hero/MI/MI_W3_Flag"
+ },
+ "P_WindFlags_008__MeshInstance3D_507|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Sock",
+  "new": "/Game/Range/Hero/MI/MI_W3_Sock"
+ },
+ "P_WindFlags_011__MeshInstance3D_513|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Flag",
+  "new": "/Game/Range/Hero/MI/MI_W3_Flag"
+ },
+ "P_WindFlags_013__MeshInstance3D_518|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Sock",
+  "new": "/Game/Range/Hero/MI/MI_W3_Sock"
+ },
+ "P_WindFlags_016__MeshInstance3D_524|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Flag",
+  "new": "/Game/Range/Hero/MI/MI_W3_Flag"
+ },
+ "P_WindFlags_018__MeshInstance3D_529|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_Flag",
+  "new": "/Game/Range/Hero/MI/MI_W3_Flag"
+ },
+ "P_WindFlags_020__MeshInstance3D_534|0|mat0": {
+  "old": "/Game/Range/Content/MI/MI_BR_FlagRed",
+  "new": "/Game/Range/Hero/MI/MI_W3_FlagRed"
+ },
+ "bench2_1_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "sandbag_front2_2_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "sandbag_rear2_3_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "@Node3D@188_4_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@189_5_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "@Node3D@190_6_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "@Node3D@191_7_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@192_8_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "@Node3D@193_9_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "@Node3D@194_10_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@195_11_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@196_12_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "@Node3D@197_13_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "@Node3D@198_14_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@199_15_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "@Node3D@200_16_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "@Node3D@201_17_bench|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/bench/StaticMeshes/bench",
+  "new": "/Game/Range/Hero/Rebake/bench/bench/StaticMeshes/bench"
+ },
+ "@Node3D@202_18_sandbag_front|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_front/StaticMeshes/sandbag_front",
+  "new": "/Game/Range/Hero/Rebake/sandbag_front/sandbag_front/StaticMeshes/sandbag_front"
+ },
+ "@Node3D@203_19_sandbag_rear|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_rear/StaticMeshes/sandbag_rear",
+  "new": "/Game/Range/Hero/Rebake/sandbag_rear/sandbag_rear/StaticMeshes/sandbag_rear"
+ },
+ "gun_table_20_gun_table_frame|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/gun_table_frame",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/gun_table_frame"
+ },
+ "gun_table_20_gun_table_top|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/gun_table_top",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/gun_table_top"
+ },
+ "gun_table_20_pad0|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/pad0",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/pad0"
+ },
+ "gun_table_20_pad1|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/pad1",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/pad1"
+ },
+ "gun_table_20_pad2|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/pad2",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/pad2"
+ },
+ "gun_table_20_pad3|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/gun_table/StaticMeshes/pad3",
+  "new": "/Game/Range/Hero/Rebake/gun_table/gun_table/StaticMeshes/pad3"
+ },
+ "rubber_mat2_21_rubber_mat|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/rubber_mat/StaticMeshes/rubber_mat",
+  "new": "/Game/Range/Hero/Rebake/rubber_mat/rubber_mat/StaticMeshes/rubber_mat"
+ },
+ "@Node3D@204_22_rubber_mat|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/rubber_mat/StaticMeshes/rubber_mat",
+  "new": "/Game/Range/Hero/Rebake/rubber_mat/rubber_mat/StaticMeshes/rubber_mat"
+ },
+ "ammo_can2_23_ammo_can|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/ammo_can/StaticMeshes/ammo_can",
+  "new": "/Game/Range/Hero/Rebake/ammo_can/ammo_can/StaticMeshes/ammo_can"
+ },
+ "@Node3D@205_24_ammo_can|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/ammo_can/StaticMeshes/ammo_can",
+  "new": "/Game/Range/Hero/Rebake/ammo_can/ammo_can/StaticMeshes/ammo_can"
+ },
+ "@Node3D@206_25_ammo_can|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/ammo_can/StaticMeshes/ammo_can",
+  "new": "/Game/Range/Hero/Rebake/ammo_can/ammo_can/StaticMeshes/ammo_can"
+ },
+ "@Node3D@207_26_ammo_can|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/ammo_can/StaticMeshes/ammo_can",
+  "new": "/Game/Range/Hero/Rebake/ammo_can/ammo_can/StaticMeshes/ammo_can"
+ },
+ "barrier_jersey2_31_barrier_jersey|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/barrier_jersey/StaticMeshes/barrier_jersey",
+  "new": "/Game/Range/Hero/Rebake/barrier_jersey/barrier_jersey/StaticMeshes/barrier_jersey"
+ },
+ "@Node3D@209_32_barrier_jersey|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/barrier_jersey/StaticMeshes/barrier_jersey",
+  "new": "/Game/Range/Hero/Rebake/barrier_jersey/barrier_jersey/StaticMeshes/barrier_jersey"
+ },
+ "sandbag_stack2_33_sandbag_stack|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sandbag_stack/StaticMeshes/sandbag_stack",
+  "new": "/Game/Range/Hero/Rebake/sandbag_stack/sandbag_stack/StaticMeshes/sandbag_stack"
+ },
+ "barricade_wood2_34_barricade_wood|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/barricade_wood/StaticMeshes/barricade_wood",
+  "new": "/Game/Range/Hero/Rebake/barricade_wood/barricade_wood/StaticMeshes/barricade_wood"
+ },
+ "@Node3D@210_35_barricade_wood|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/barricade_wood/StaticMeshes/barricade_wood",
+  "new": "/Game/Range/Hero/Rebake/barricade_wood/barricade_wood/StaticMeshes/barricade_wood"
+ },
+ "stool2_36_stool|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/stool/StaticMeshes/stool",
+  "new": "/Game/Range/Hero/Rebake/stool/stool/StaticMeshes/stool"
+ },
+ "@Node3D@211_37_stool|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/stool/StaticMeshes/stool",
+  "new": "/Game/Range/Hero/Rebake/stool/stool/StaticMeshes/stool"
+ },
+ "trash_barrel2_39_trash_barrel|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/trash_barrel/StaticMeshes/trash_barrel",
+  "new": "/Game/Range/Hero/Rebake/trash_barrel/trash_barrel/StaticMeshes/trash_barrel"
+ },
+ "@Node3D@212_40_trash_barrel|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/trash_barrel/StaticMeshes/trash_barrel",
+  "new": "/Game/Range/Hero/Rebake/trash_barrel/trash_barrel/StaticMeshes/trash_barrel"
+ },
+ "timber_backstop2_41_timber_backstop|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/timber_backstop/StaticMeshes/timber_backstop",
+  "new": "/Game/Range/Hero/Rebake/timber_backstop/timber_backstop/StaticMeshes/timber_backstop"
+ },
+ "target_sandbag2_42_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@214_43_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_44_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@229_45_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_46_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@244_47_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_49_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@266_50_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_52_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@288_53_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_54_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@303_55_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_56_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@318_57_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_58_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@333_59_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_60_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@348_61_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_62_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@363_63_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@364_64_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@365_65_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_66_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@380_67_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@381_68_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@382_69_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_70_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@397_71_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@398_72_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@399_73_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_74_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@414_75_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@415_76_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@416_77_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag2_78_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@431_79_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@432_80_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "@Node3D@433_81_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "marker_post2_82_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_82_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_83_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_83_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_84_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_84_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_85_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_85_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_86_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_86_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_87_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_87_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_88_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_88_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_89_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_89_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_90_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_90_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_91_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_91_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_92_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_92_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_93_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_93_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_94_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_94_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_95_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_95_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_96_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_96_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_97_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_97_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_98_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_98_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_99_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_99_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_100_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_100_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post2_101_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post2_101_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "wind_meter_102_Base|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/wind_meter/StaticMeshes/Base",
+  "new": "/Game/Range/Hero/Rebake/wind_meter/wind_meter/StaticMeshes/Base"
+ },
+ "wind_meter_102_Cups|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/wind_meter/StaticMeshes/Cups",
+  "new": "/Game/Range/Hero/Rebake/wind_meter/wind_meter/StaticMeshes/Cups"
+ },
+ "wind_meter_102_Vane|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/wind_meter/StaticMeshes/Vane",
+  "new": "/Game/Range/Hero/Rebake/wind_meter/wind_meter/StaticMeshes/Vane"
+ },
+ "range_signs_185_fp_1|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_1",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_1"
+ },
+ "range_signs_186_fp_2|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_2",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_2"
+ },
+ "range_signs_187_fp_3|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_3",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_3"
+ },
+ "range_signs_188_fp_4|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_4",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_4"
+ },
+ "range_signs_189_fp_5|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_5",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_5"
+ },
+ "range_signs_190_fp_6|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_6",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_6"
+ },
+ "range_signs_191_fp_7|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/fp_7",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/fp_7"
+ },
+ "range_signs_192_sign_ppe|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/sign_ppe",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/sign_ppe"
+ },
+ "range_signs_193_sign_ppe|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/sign_ppe",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/sign_ppe"
+ },
+ "range_signs_194_sign_cease|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/sign_cease",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/sign_cease"
+ },
+ "range_signs_195_sign_cease|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/range_signs/StaticMeshes/sign_cease",
+  "new": "/Game/Range/Hero/Rebake/range_signs/range_signs/StaticMeshes/sign_cease"
+ },
+ "container_203_container|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/container/StaticMeshes/container",
+  "new": "/Game/Range/Hero/Rebake/container/container/StaticMeshes/container"
+ },
+ "pallet_206_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_211_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_212_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_213_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_243_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_244_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_245_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_246_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "fence_sign_256_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_257_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_258_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_259_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_260_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_261_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_262_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_263_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "fence_sign_264_fence_sign|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/fence_sign/StaticMeshes/fence_sign",
+  "new": "/Game/Range/Hero/Rebake/fence_sign/fence_sign/StaticMeshes/fence_sign"
+ },
+ "target_sandbag_267_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag_268_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag_270_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag_271_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag_273_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "target_sandbag_274_target_sandbag|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/target_sandbag/StaticMeshes/target_sandbag",
+  "new": "/Game/Range/Hero/Rebake/target_sandbag/target_sandbag/StaticMeshes/target_sandbag"
+ },
+ "marker_post_276_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post_276_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "marker_post_277_board_face|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/board_face",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/board_face"
+ },
+ "marker_post_277_marker_post|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/marker_post/StaticMeshes/marker_post",
+  "new": "/Game/Range/Hero/Rebake/marker_post/marker_post/StaticMeshes/marker_post"
+ },
+ "container_278_container|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/container/StaticMeshes/container",
+  "new": "/Game/Range/Hero/Rebake/container/container/StaticMeshes/container"
+ },
+ "pallet_279_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "pallet_280_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ },
+ "sleeper_wall_286_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_287_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_288_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_289_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_290_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_291_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_292_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "sleeper_wall_293_sleeper_wall|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/sleeper_wall/StaticMeshes/sleeper_wall",
+  "new": "/Game/Range/Hero/Rebake/sleeper_wall/sleeper_wall/StaticMeshes/sleeper_wall"
+ },
+ "container_294_container|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/container/StaticMeshes/container",
+  "new": "/Game/Range/Hero/Rebake/container/container/StaticMeshes/container"
+ },
+ "pallet_295_pallet|0|mesh": {
+  "old": "/Game/Imported/Range/Models/structures/pallet/StaticMeshes/pallet",
+  "new": "/Game/Range/Hero/Rebake/pallet/pallet/StaticMeshes/pallet"
+ }
+}

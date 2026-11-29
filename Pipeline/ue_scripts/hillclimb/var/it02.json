@@ -1,0 +1,7 @@
+[
+ {"tag": "it02_toe20", "params": {"PostProcess_Range.settings": {"film_toe": 0.2}}},
+ {"tag": "it02_toe30g", "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.12, 1.12, 1.12, 1.0]}}},
+ {"tag": "it02_lutid", "params": {"PostProcess_Range.settings": {"color_grading_lut": "/Game/Range/Lighting/LUT/LUT_BR_Identity", "color_grading_intensity": 1.0}}},
+ {"tag": "it02_lutidS", "params": {"PostProcess_Range.settings": {"color_grading_lut": "/Game/Range/Lighting/LUT/LUT_BR_IdentityS", "color_grading_intensity": 1.0}}},
+ {"tag": "it02_luttest1", "params": {"PostProcess_Range.settings": {"color_grading_lut": "/Game/Range/Lighting/LUT/LUT_BR_Test1", "color_grading_intensity": 1.0}}}
+]

@@ -1,0 +1,14 @@
+{
+  "_doc": "BOOM: materials of the fruit / binary-target / stand spawnables (no 'look': the generators supply their own materials). WAVE 3: melon_rind / melon_flesh = the pieces of a burst melon (rind shells with attached flesh / flesh chunks), registered as destruction fragments; their frag.* knobs live in MATS' frag.json, the fx profile mirrors 'watermelon'. Densities: whole watermelons float (specific gravity ~0.93-0.98, the rind and air pockets make it < 1; flesh is ~91 % water: USDA SR Legacy 'Watermelon, raw'), so flesh ~960 and rind-with-flesh shells ~930 kg/m3. interiorColor / fx colours = deep red flesh (linear mean of T_BRBoom_FleshD, ~sRGB 199/39/50; was a salmon pink).",
+  "materials": {
+    "watermelon":    {"archetype": "Soft", "density": 950, "strength": 0.15, "interiorColor": [0.55, 0.03, 0.04]},
+    "melon_rind":    {"archetype": "Soft", "density": 930, "strength": 0.25, "interiorColor": [0.55, 0.03, 0.04],
+                      "fx": {"flakes": {"density": 950, "color": [0.55, 0.03, 0.04]}, "puff": {"opacity": 0.3}, "haze": {"opacity": 0.0},
+                             "debris": {"family": "clod", "restitution": 0.04, "friction": 0.9, "color": [0.5, 0.03, 0.04]}}},
+    "melon_flesh":   {"archetype": "Soft", "density": 960, "strength": 0.1, "interiorColor": [0.57, 0.025, 0.035],
+                      "fx": {"flakes": {"density": 960, "color": [0.57, 0.025, 0.035]}, "puff": {"opacity": 0.3}, "haze": {"opacity": 0.0},
+                             "debris": {"family": "clod", "restitution": 0.03, "friction": 0.95, "color": [0.52, 0.025, 0.035]}}},
+    "binary_target": {"archetype": "Plastic", "density": 1100, "strength": 0.8, "thicknessCm": 0.15, "interiorColor": [0.8, 0.8, 0.78]},
+    "boom_pine":     {"archetype": "Wood", "density": 500, "strength": 1.0, "interiorColor": [0.62, 0.48, 0.3]}
+  }
+}

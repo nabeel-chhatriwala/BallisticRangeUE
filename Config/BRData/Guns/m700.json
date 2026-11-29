@@ -1,0 +1,20 @@
+{
+ "_doc": "W6 ARMORY gun catalogue entry, see p17.json. Optics: 5-25x56 FFP (the existing mrad tree), and a 4-16x SFP variant on the same mesh whose reticle is only calibrated at its reference magnification.",
+ "id": "m700",
+ "name": "M700 bolt-action .308",
+ "calibre": ".308 Winchester (7.62x51 mm)",
+ "description": "24 in heavy-barrel bolt-action, 1:10 twist, 5+1 rounds in a detachable box. Match accuracy; one aimed shot at a time.",
+ "trigger": "Two-stage match, 1.1 kg",
+ "fireModes": "Bolt-action",
+ "recoilMech": 1.0,
+ "tacticalReloadRate": 1.25,
+ "optics": [
+  {"id": "scope_5_25", "name": "Scope 5-25x56 (FFP mrad)", "kind": "scope", "useGunScope": true, "magMin": 5.0, "magMax": 25.0, "magStart": 10.0, "clickMrad": 0.1,
+   "trueFovDegAtMin": 4.4, "reticle": "mrad", "ffp": true},
+  {"id": "scope_4_16", "name": "Scope 4-16x50 (SFP mrad, calibrated at 10x)", "kind": "scope", "useGunScope": true, "magMin": 4.0, "magMax": 16.0, "magStart": 10.0, "clickMrad": 0.1,
+   "trueFovDegAtMin": 5.5, "reticle": "mrad", "ffp": false, "refMag": 10.0}
+ ],
+ "ammo": ["308_smk175"],
+ "zeroRangesM": [100, 50, 200, 300],
+ "defaultZeroM": 100
+}

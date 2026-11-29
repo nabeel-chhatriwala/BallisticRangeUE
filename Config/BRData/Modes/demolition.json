@@ -1,0 +1,22 @@
+{
+  "_doc": "W6 MODES: Demolition presets. Items: spawnable id, distance (m) and lateral offset (m) from the bench along the preset's bearing; 'kind' tags the score row (explosive / melon / prop). Positions are validated at spawn so nothing blocks another object's line of fire.",
+  "presets": {
+    "pyro": {"name": "Binary targets", "items": [
+      {"id": "bet_stand", "dist": 80, "lat": 0, "kind": "stand"}, {"id": "bet_1lb", "dist": 80, "lat": 0, "kind": "explosive"},
+      {"id": "bet_stand", "dist": 110, "lat": 6, "kind": "stand"}, {"id": "bet_2lb", "dist": 110, "lat": 6, "kind": "explosive"},
+      {"id": "bet_stand", "dist": 140, "lat": 12, "kind": "stand"}, {"id": "bet_0_5lb", "dist": 140, "lat": 12, "kind": "explosive"},
+      {"id": "bet_10lb_pail", "dist": 200, "lat": 20, "kind": "explosive"}]},
+    "melons": {"name": "Melon alley", "items": [
+      {"id": "melon_table", "dist": 15, "lat": 0, "kind": "stand"}, {"id": "watermelon", "dist": 15, "lat": 0, "kind": "melon"},
+      {"id": "melon_table", "dist": 25, "lat": 5, "kind": "stand"}, {"id": "watermelon", "dist": 25, "lat": 5, "kind": "melon"},
+      {"id": "melon_table", "dist": 50, "lat": 9, "kind": "stand"}, {"id": "watermelon", "dist": 50, "lat": 9, "kind": "melon"},
+      {"id": "melon_table", "dist": 100, "lat": 14, "kind": "stand"}, {"id": "watermelon", "dist": 100, "lat": 14, "kind": "melon"}]},
+    "glass": {"name": "Glass house", "items": [
+      {"id": "glass_pane", "dist": 15, "lat": -1.5, "kind": "prop"}, {"id": "tempered_glass_pane", "dist": 15, "lat": 0, "kind": "prop"}, {"id": "laminated_glass_pane", "dist": 15, "lat": 1.5, "kind": "prop"},
+      {"id": "glass_bottle", "dist": 25, "lat": -1, "kind": "prop"}, {"id": "glass_bottle", "dist": 25, "lat": 0, "kind": "prop"}, {"id": "glass_bottle", "dist": 25, "lat": 1, "kind": "prop"}]},
+    "yard": {"name": "Barrel yard", "items": [
+      {"id": "steel_drum", "dist": 15, "lat": -2, "kind": "prop"}, {"id": "steel_drum", "dist": 15, "lat": 0, "kind": "prop"}, {"id": "steel_drum", "dist": 15, "lat": 2, "kind": "prop"},
+      {"id": "cinder_block", "dist": 25, "lat": -1, "kind": "prop"}, {"id": "cinder_block", "dist": 25, "lat": 0, "kind": "prop"}, {"id": "cinder_block", "dist": 25, "lat": 1, "kind": "prop"},
+      {"id": "concrete_barrier", "dist": 35, "lat": 0, "kind": "prop"}, {"id": "pine_plank", "dist": 45, "lat": 0, "kind": "prop"}, {"id": "red_metal_sphere", "dist": 55, "lat": 0, "kind": "prop"}]}
+  }
+}

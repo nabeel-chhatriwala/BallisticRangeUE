@@ -1,0 +1,41 @@
+{
+ "tag": "k2",
+ "tod": "19",
+ "frames": 24,
+ "variants": [
+  {
+   "name": "hip",
+   "gun": "ar15"
+  },
+  {
+   "name": "ads",
+   "gun": "ar15",
+   "ads": 1.0,
+   "vfov": 34.0
+  },
+  {
+   "name": "rl12",
+   "gun": "ar15",
+   "reload": 2.1,
+   "cvars": {
+    "br.vm.ActPush": 0.12
+   }
+  },
+  {
+   "name": "rl20",
+   "gun": "ar15",
+   "reload": 2.1,
+   "cvars": {
+    "br.vm.ActPush": 0.2
+   }
+  },
+  {
+   "name": "rl26",
+   "gun": "ar15",
+   "reload": 2.1,
+   "cvars": {
+    "br.vm.ActPush": 0.26
+   }
+  }
+ ]
+}

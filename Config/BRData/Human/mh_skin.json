@@ -1,0 +1,164 @@
+{
+  "_doc": "W9 MHGORE (writer): BR face material overrides per MetaHuman variant (BLOOD wound / blood layers, skin state BR_Pallor / BR_Cyanosis / BR_Flush / BR_Sweat / BR_TearL / BR_TearR, eyes BR_EyeRed). MHRIG applies 'materials' (slot name -> material instance) to the face mesh before creating its dynamic instances; variants without an entry use 'default' only if their slot names match. Regenerate: ~/.cache/ue_destruction/wave9/mhgore/run_convert.sh (ue_scripts/mh_gore/convert_mh_skin.py).",
+  "variants": {
+    "m01h": {
+      "face": "/Game/BRHumanMH/m01h/MH_m01h/Face/SKM_MHC_m01h_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_eyeLeft.MI_BRMH_m01h_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_eyeRight.MI_BRMH_m01h_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD1.MI_BRMH_m01h_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD3.MI_BRMH_m01h_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD57.MI_BRMH_m01h_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD1_Clip.MI_BRMH_m01h_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD3_Clip.MI_BRMH_m01h_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m01h/MI_BRMH_m01h_head_LOD57_Clip.MI_BRMH_m01h_head_LOD57_Clip"
+      }
+    },
+    "f01h": {
+      "face": "/Game/BRHumanMH/f01h/MH_f01h/Face/SKM_MHC_f01h_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_eyeLeft.MI_BRMH_f01h_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_eyeRight.MI_BRMH_f01h_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD1.MI_BRMH_f01h_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD3.MI_BRMH_f01h_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD57.MI_BRMH_f01h_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD1_Clip.MI_BRMH_f01h_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD3_Clip.MI_BRMH_f01h_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f01h/MI_BRMH_f01h_head_LOD57_Clip.MI_BRMH_f01h_head_LOD57_Clip"
+      }
+    },
+    "f03h": {
+      "face": "/Game/BRHumanMH/f03h/MH_f03h/Face/SKM_MHC_f03h_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_eyeLeft.MI_BRMH_f03h_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_eyeRight.MI_BRMH_f03h_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD1.MI_BRMH_f03h_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD3.MI_BRMH_f03h_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD57.MI_BRMH_f03h_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD1_Clip.MI_BRMH_f03h_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD3_Clip.MI_BRMH_f03h_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f03h/MI_BRMH_f03h_head_LOD57_Clip.MI_BRMH_f03h_head_LOD57_Clip"
+      }
+    },
+    "m04h": {
+      "face": "/Game/BRHumanMH/m04h/MH_m04h/Face/SKM_MHC_m04h_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_eyeLeft.MI_BRMH_m04h_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_eyeRight.MI_BRMH_m04h_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD1.MI_BRMH_m04h_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD3.MI_BRMH_m04h_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD57.MI_BRMH_m04h_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD1_Clip.MI_BRMH_m04h_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD3_Clip.MI_BRMH_m04h_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m04h/MI_BRMH_m04h_head_LOD57_Clip.MI_BRMH_m04h_head_LOD57_Clip"
+      }
+    },
+    "m02": {
+      "face": "/Game/BRHumanMH/m02/MH_m02/Face/SKM_MHC_m02_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_eyeLeft.MI_BRMH_m02_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_eyeRight.MI_BRMH_m02_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD1.MI_BRMH_m02_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD3.MI_BRMH_m02_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD57.MI_BRMH_m02_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD1_Clip.MI_BRMH_m02_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD3_Clip.MI_BRMH_m02_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m02/MI_BRMH_m02_head_LOD57_Clip.MI_BRMH_m02_head_LOD57_Clip"
+      }
+    },
+    "f02": {
+      "face": "/Game/BRHumanMH/f02/MH_f02/Face/SKM_MHC_f02_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_eyeLeft.MI_BRMH_f02_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_eyeRight.MI_BRMH_f02_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD1.MI_BRMH_f02_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD3.MI_BRMH_f02_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD57.MI_BRMH_f02_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD1_Clip.MI_BRMH_f02_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD3_Clip.MI_BRMH_f02_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/f02/MI_BRMH_f02_head_LOD57_Clip.MI_BRMH_f02_head_LOD57_Clip"
+      }
+    },
+    "m03": {
+      "face": "/Game/BRHumanMH/m03/MH_m03/Face/SKM_MHC_m03_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_eyeLeft.MI_BRMH_m03_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_eyeRight.MI_BRMH_m03_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD1.MI_BRMH_m03_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD3.MI_BRMH_m03_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD57.MI_BRMH_m03_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD1_Clip.MI_BRMH_m03_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD3_Clip.MI_BRMH_m03_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/m03/MI_BRMH_m03_head_LOD57_Clip.MI_BRMH_m03_head_LOD57_Clip"
+      }
+    },
+    "_test": {
+      "face": "/Game/BRHumanMH/m01h/MH_m01h/Face/SKM_MHC_m01h_FaceMesh",
+      "materials": {
+        "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_eyeLeft.MI_BRMH__test_eyeLeft",
+        "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_eyeRight.MI_BRMH__test_eyeRight",
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD1.MI_BRMH__test_head_LOD1",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD3.MI_BRMH__test_head_LOD3",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD57.MI_BRMH__test_head_LOD57"
+      },
+      "clip": {
+        "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD1_Clip.MI_BRMH__test_head_LOD1_Clip",
+        "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD3_Clip.MI_BRMH__test_head_LOD3_Clip",
+        "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/_test/MI_BRMH__test_head_LOD57_Clip.MI_BRMH__test_head_LOD57_Clip"
+      }
+    }
+  },
+  "default": {
+    "face": "/MetaHumanCharacter/Face/SKM_Face",
+    "materials": {
+      "head_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head.MI_BRMH_Archetype_head",
+      "eyeLeft_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_eyeLeft.MI_BRMH_Archetype_eyeLeft",
+      "eyeRight_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_eyeRight.MI_BRMH_Archetype_eyeRight",
+      "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD1.MI_BRMH_Archetype_head_LOD1",
+      "head_LOD2_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD2.MI_BRMH_Archetype_head_LOD2",
+      "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD3.MI_BRMH_Archetype_head_LOD3",
+      "head_LOD4_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD4.MI_BRMH_Archetype_head_LOD4",
+      "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD57.MI_BRMH_Archetype_head_LOD57"
+    },
+    "clip": {
+      "head_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_Clip.MI_BRMH_Archetype_head_Clip",
+      "head_LOD1_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD1_Clip.MI_BRMH_Archetype_head_LOD1_Clip",
+      "head_LOD2_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD2_Clip.MI_BRMH_Archetype_head_LOD2_Clip",
+      "head_LOD3_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD3_Clip.MI_BRMH_Archetype_head_LOD3_Clip",
+      "head_LOD4_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD4_Clip.MI_BRMH_Archetype_head_LOD4_Clip",
+      "head_LOD57_shader_shader": "/Game/BRHumanMH/Materials/Archetype/MI_BRMH_Archetype_head_LOD57_Clip.MI_BRMH_Archetype_head_LOD57_Clip"
+    }
+  },
+  "tuning": {
+    "_doc": "W9 MHGORE tunables (read at use time). gore.headPiecesMinVerts / blood.posMapMinVerts: the face LOD used for the cranial-destruction pieces and for BLOOD's position map is the highest LOD with at least this many vertices (the engine archetype's LOD0 is ~2x the old head's density -> LOD1; MHGEN's Optimized faces start at MetaHuman LOD1 -> LOD0): per-hit / per-piece cost like the old head. blood.maskRes / posMapRes: the face's WoundMask / BloodMask render targets (512 = ~1 mm per texel on a MetaHuman head, finer than the old head's ~1.3 mm) and its position map. orifices: blood from the nose after a head wound (skull-base / facial fractures: epistaxis) and from a mouth corner after a lung wound (haemoptysis), painted runs only (the volume stays WOUND's internal bleeding); delays are design values.",
+    "gore": {
+      "headPiecesMinVerts": 15000
+    },
+    "blood": {
+      "maskRes": 512,
+      "posMapRes": 1024,
+      "posMapMinVerts": 15000
+    },
+    "orifices": {
+      "enabled": true,
+      "nose": true,
+      "mouth": true,
+      "noseDelayS": 1.2,
+      "mouthDelayS": 3.0
+    }
+  }
+}

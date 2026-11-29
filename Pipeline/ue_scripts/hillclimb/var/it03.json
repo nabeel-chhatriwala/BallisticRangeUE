@@ -1,0 +1,7 @@
+[
+ {"tag": "it03_sat85", "tod_over": {"*mul": {"saturation": 0.85}}},
+ {"tag": "it03_sat75", "tod_over": {"*mul": {"saturation": 0.75}}},
+ {"tag": "it03_skylum", "tod_over": {"Golden hour": {"sky_luminance_factor": [1.15, 1.35, 1.9, 1.0]}, "Noon": {"sky_luminance_factor": [1.0, 1.0, 1.0, 1.0]}}},
+ {"tag": "it03_led16", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 1.6}}},
+ {"tag": "it03_sharp8", "params": {"PostProcess_Range.settings": {"sharpen": 0.8}}}
+]

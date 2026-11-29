@@ -1,0 +1,38 @@
+{
+ "_doc": "W6 ARMORY gun catalogue entry, see p17.json. Optics: the LPVO is the existing FFP optic with a 1-6x range; the red dot is a reflex window + a canvas dot (HUD), no magnification. The red dot entry was removed 2026-11-28: the AR-15 mesh has fixed scope rings and no sight-body model, so a dot in the rings looked like a bug. Re-add {id:reddot,kind:reddot,sightHeightM:0.066,eyeMm:[0,66,280.5]} once a micro red dot mesh exists (HUD dot + br.vm.RedDotFrame are in the code).",
+ "id": "ar15",
+ "name": "AR-15 carbine",
+ "calibre": "5.56x45 mm NATO",
+ "description": "16 in direct-impingement carbine, 1:7 twist, 30+1 rounds. Civilian semi-automatic only. Flat and fast, light recoil.",
+ "trigger": "Single stage, 2.3 kg",
+ "fireModes": "Semi-automatic (civilian)",
+ "recoilMech": 1.0,
+ "tacticalReloadRate": 1.4,
+ "optics": [
+  {
+   "id": "lpvo_1_6",
+   "name": "LPVO 1-6x24 (FFP)",
+   "kind": "scope",
+   "useGunScope": true,
+   "magMin": 1.0,
+   "magMax": 6.0,
+   "magStart": 1.0,
+   "clickMrad": 0.1,
+   "trueFovDegAtMin": 34.0,
+   "reticle": "lpvo",
+   "ffp": true
+  }
+ ],
+ "ammo": [
+  "556_m855",
+  "556_m193"
+ ],
+ "zeroRangesM": [
+  100,
+  25,
+  50,
+  200,
+  300
+ ],
+ "defaultZeroM": 100
+}

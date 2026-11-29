@@ -1,0 +1,19 @@
+{
+ "species": [
+  {
+   "id": "shrub_a",
+   "count": 29286,
+   "file": "under_shrub_a.f32"
+  },
+  {
+   "id": "shrub_b",
+   "count": 28440,
+   "file": "under_shrub_b.f32"
+  },
+  {
+   "id": "sapling",
+   "count": 19424,
+   "file": "under_sapling.f32"
+  }
+ ]
+}

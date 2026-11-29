@@ -1,0 +1,855 @@
+{
+ "_doc": [
+  "MATS round 2 (QA realism review 17:00: every impact hung a 1-2 m grey sheet for ~1.5 s, a standing wall under sustained fire): puff.size / life / opacity / count and haze.* multipliers cut to a short translucent 20-40 cm puff that disperses in < 1 s (rifle hit on concrete: 0.45 m x 1.15 x 0.5 = ~25 cm, 2.2 s x 0.4 = 0.9 s, alpha 0.55 x 0.55 = 0.3), lingering haze nearly off and volumetric-fog blobs off. Soil / dirt hits are drawn by Weapon/BRFxSubsystem::Impact(Dirt) (hard-coded smoke: 10 sprites, 1.8 s, 0.32 m) - not data-driven, see the MATS board note.",
+  "Steel / sheet metal (QA review live4): a hit on steel gives a BRIEF small grey lead / paint puff + sparks, not a dust cloud -> steel_ar500 / sheet_steel puff opacity 0.45, life 0.5, size 0.7, no haze (the weapons plate-impact smoke in UBRFxSubsystem::Impact is toned down the same way).",
+  "VFX (W2 phase 3, was FXTEST): ONE DESTRUCTION PROFILE PER MATERIAL id (merged into base.json / boom.json ids, hot-reloaded). Read by Destruction/BRDestructionFx.cpp + Weapon/BRFxSubsystemVfx.cpp. SURFACE adds its decal / halo keys for the same ids in surface.json.",
+  "Lookup per key: the material's own block -> its fxSet / soundSet material -> the archetype default material (archetypeDefault in base.json) -> code default. Keys inherit one by one (cinder_block can override only chips.count).",
+  "Colours are NOT inherited from the archetype default: unless a material sets them, debris / dust come from ITS OWN base.json data (interiorColor = freshly broken material, look.color = paint).",
+  "TIERS per hit / break: (1) mesh debris (real 3D pieces, opaque lit, worker sim, collide with the struck plane + a sampled height field, settle and stay), (2) sparks, (3) dust: puff + lingering haze (sprites + volumetric-fog blobs lit with real sun shadows), (4) big pieces = PIPE rigid bodies (fx.debris.* is their profile).",
+  "fx.chips / fx.splinters / fx.shards / fx.flakes / fx.fines (mesh debris layers): mesh (chip | splinter | shard | flake | clod | sliver), count, size, speed (x), restitution, friction (0..1), life (s a settled piece stays), albedoK (albedo = interiorColor x this), color, roughness, metallic, specular, density (kg/m3: drag), glints (shards).",
+  "fx.sparks: chance (0..1 per qualifying hit), minSpeed (m/s: below it a jacketed bullet does not spark), count (x).",
+  "fx.puff: opacity, size, life, count (x), lighten (puff albedo = interiorColor lightened 0..1), color.  fx.haze: opacity, size, life, count (x), fog (x volumetric-fog blob density; EXPERIMENTAL, only with br.vfx.Fog 1), color. The haze sprites use the same per-pixel VSM-shadowed lighting as the puff, so they light up only where the sun reaches (shafts through holes).",
+  "fx.debris (PIPE rigid bodies + UBRFxSubsystem::SpawnDebrisParticles): family (mesh family for pieces turned into particles), restitution, friction, life, color, roughness, metallic.",
+  "fx.marks: auto (default: SURFACE draws the marks when BRDamageSurface::HandlesImpactMarks(material), i.e. surface.json enables it; else VFX decals) | decal | surface. Console override br.vfx.Marks -1|0|1.",
+  "global multipliers fx: count, size, speed, dust (puff opacity), linger (haze opacity), lingerLife, decalScale.",
+  "legacy / per-family knobs: chipK (sprite-chip fallback br.vfx.Mesh 0), dustLighten, flakeK, flakeColor, chipColor, dustColor, fillColor, sawdustColor, barkColor, leafColor, crackMinJ, powderOpacity, craterTint / craterTintK, crater / crack / powder / hole / stress (decal assets of /Game/BRDestruction/FX, none = no decal), kind (Soft: sand | fabric | paper), trickle, trickleS, airJet, airJetS, bark.",
+  "sound: hit, exit, break, debris (also the landing tick of mesh debris), air, pour (prefix of /Game/BRDestruction/Audio/SW_<prefix>_<n> or /Game/BRWeapons/Audio/SW_<prefix>_<n>; none = silent), volume, pitch, layers: [{bank, volume, pitch, delay (s), on: hit | exit | break, near}].",
+  "Banks: dest_hit_{wood,sheet,concrete,stone,glass,ceramic,plastic,rubber,sand,fabric,paper} dest_break_{concrete,wood,metal,glass,ceramic,plastic,soft} dest_deb_{stone,wood,metal,glass,ceramic,plastic,rubber,soft} dest_air_hiss dest_sand_pour dest_tinkle steel_ring dirt_thud."
+ ],
+ "materials": {
+  "steel_ar500": {
+   "fx": {
+    "family": "metal",
+    "chipK": 0.72,
+    "chips": {
+     "mesh": "sliver",
+     "restitution": 0.45,
+     "friction": 0.3,
+     "roughness": 0.45,
+     "metallic": 1.0,
+     "life": 30
+    },
+    "sparks": {
+     "chance": 1.0,
+     "minSpeed": 500
+    },
+    "puff": {
+     "opacity": 0.45,
+     "life": 0.5,
+     "size": 0.7,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.0,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "sliver",
+     "restitution": 0.45,
+     "friction": 0.35,
+     "life": 40,
+     "metallic": 1.0,
+     "roughness": 0.45
+    }
+   },
+   "sound": {
+    "hit": "steel_ring",
+    "break": "dest_break_metal",
+    "debris": "dest_deb_metal",
+    "volume": 1.0
+   }
+  },
+  "mild_steel": {
+   "sound": {
+    "hit": "steel_ring",
+    "pitch": 0.85
+   }
+  },
+  "sheet_steel": {
+   "fx": {
+    "family": "metal",
+    "chipK": 0.72,
+    "flakeK": 0.45,
+    "hole": "MI_BRD_DecalMetalHole",
+    "chips": {
+     "mesh": "sliver",
+     "restitution": 0.4,
+     "friction": 0.35,
+     "roughness": 0.4,
+     "metallic": 1.0,
+     "life": 30
+    },
+    "flakes": {
+     "density": 1500,
+     "life": 25
+    },
+    "sparks": {
+     "chance": 0.75,
+     "minSpeed": 600
+    },
+    "puff": {
+     "opacity": 0.45,
+     "life": 0.55,
+     "size": 0.75,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.0,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "sliver",
+     "restitution": 0.35,
+     "friction": 0.4,
+     "life": 40,
+     "metallic": 1.0,
+     "roughness": 0.45
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_sheet",
+    "break": "dest_break_metal",
+    "debris": "dest_deb_metal",
+    "layers": [
+     {
+      "on": "hit",
+      "bank": "dest_deb_metal",
+      "volume": 0.12,
+      "delay": 0.3
+     }
+    ]
+   }
+  },
+  "aluminium": {
+   "fx": {
+    "sparks": {
+     "chance": 0.0
+    },
+    "chips": {
+     "roughness": 0.35
+    }
+   },
+   "sound": {
+    "pitch": 1.15,
+    "volume": 0.85
+   }
+  },
+  "pine": {
+   "fx": {
+    "family": "wood",
+    "chipK": 0.8,
+    "dustLighten": 0.3,
+    "splinters": {
+     "mesh": "splinter",
+     "restitution": 0.25,
+     "friction": 0.55,
+     "roughness": 0.8,
+     "life": 30,
+     "albedoK": 1.0,
+     "color": [
+      0.52,
+      0.37,
+      0.19
+     ]
+    },
+    "chips": {
+     "restitution": 0.05,
+     "friction": 0.8,
+     "roughness": 0.9,
+     "life": 20,
+     "albedoK": 1.25
+    },
+    "flakes": {
+     "density": 600
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.7,
+     "lighten": 0.35,
+     "size": 0.6,
+     "life": 0.45,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.15,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.3,
+     "count": 0.5
+    },
+    "debris": {
+     "family": "splinter",
+     "restitution": 0.25,
+     "friction": 0.55,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_wood",
+    "break": "dest_break_wood",
+    "debris": "dest_deb_wood",
+    "layers": [
+     {
+      "on": "hit",
+      "bank": "dest_deb_wood",
+      "volume": 0.12,
+      "delay": 0.25
+     },
+     {
+      "on": "break",
+      "bank": "dest_deb_wood",
+      "volume": 0.4,
+      "delay": 0.35
+     }
+    ]
+   }
+  },
+  "hardwood": {
+   "fx": {
+    "count": 0.85,
+    "size": 0.85,
+    "splinters": {
+     "color": [
+      0.36,
+      0.2,
+      0.09
+     ]
+    }
+   },
+   "sound": {
+    "pitch": 1.1
+   }
+  },
+  "plywood": {
+   "fx": {
+    "count": 1.2,
+    "size": 0.7,
+    "splinters": {
+     "color": [
+      0.5,
+      0.36,
+      0.2
+     ],
+     "count": 1.3,
+     "size": 0.8
+    }
+   },
+   "sound": {
+    "pitch": 1.05
+   }
+  },
+  "tree_wood": {
+   "fx": {
+    "family": "wood",
+    "chipK": 0.75,
+    "dustLighten": 0.3,
+    "barkColor": [
+     0.12,
+     0.09,
+     0.06
+    ],
+    "leafColor": [
+     0.07,
+     0.1,
+     0.03
+    ],
+    "splinters": {
+     "mesh": "splinter",
+     "restitution": 0.2,
+     "friction": 0.6,
+     "roughness": 0.8,
+     "life": 30,
+     "color": [
+      0.46,
+      0.33,
+      0.17
+     ]
+    },
+    "chips": {
+     "restitution": 0.05,
+     "friction": 0.8,
+     "life": 20,
+     "albedoK": 1.2
+    },
+    "flakes": {
+     "density": 500
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.65,
+     "lighten": 0.35,
+     "size": 0.6,
+     "life": 0.45,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.12,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.3,
+     "count": 0.5
+    },
+    "debris": {
+     "family": "splinter",
+     "restitution": 0.2,
+     "friction": 0.6,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_wood",
+    "break": "dest_break_wood",
+    "debris": "dest_deb_wood",
+    "pitch": 0.88
+   }
+  },
+  "boom_pine": {
+   "fx": {
+    "splinters": {
+     "color": [
+      0.62,
+      0.48,
+      0.3
+     ]
+    }
+   }
+  },
+  "concrete": {
+   "fx": {
+    "family": "masonry",
+    "chipK": 0.62,
+    "dustLighten": 0.55,
+    "crackMinJ": 1200,
+    "powderOpacity": 0.6,
+    "crater": "MI_BRD_DecalCrater",
+    "crack": "MI_BRD_DecalCrack",
+    "powder": "MI_BRD_DecalPowder",
+    "chips": {
+     "mesh": "chip",
+     "restitution": 0.3,
+     "friction": 0.6,
+     "roughness": 0.92,
+     "life": 30,
+     "albedoK": 1.3
+    },
+    "fines": {
+     "count": 1.0,
+     "life": 10
+    },
+    "sparks": {
+     "chance": 0.3,
+     "minSpeed": 600
+    },
+    "puff": {
+     "opacity": 0.55,
+     "lighten": 0.5,
+     "size": 0.5,
+     "life": 0.4,
+     "count": 0.6
+    },
+    "haze": {
+     "opacity": 0.15,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.25,
+     "count": 0.5
+    },
+    "debris": {
+     "family": "chip",
+     "restitution": 0.25,
+     "friction": 0.65,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_concrete",
+    "break": "dest_break_concrete",
+    "debris": "dest_deb_stone",
+    "layers": [
+     {
+      "on": "hit",
+      "bank": "dest_deb_stone",
+      "volume": 0.18,
+      "delay": 0.35
+     },
+     {
+      "on": "break",
+      "bank": "dest_deb_stone",
+      "volume": 0.5,
+      "delay": 0.4
+     }
+    ]
+   }
+  },
+  "cinder_block": {
+   "fx": {
+    "count": 1.3,
+    "crackMinJ": 600,
+    "chips": {
+     "albedoK": 1.25,
+     "count": 1.2
+    },
+    "fines": {
+     "count": 1.4
+    }
+   }
+  },
+  "brick": {
+   "fx": {
+    "dustLighten": 0.45,
+    "linger": 0.8,
+    "chips": {
+     "albedoK": 1.1
+    },
+    "sparks": {
+     "chance": 0.05
+    },
+    "puff": {
+     "lighten": 0.4
+    }
+   }
+  },
+  "stone": {
+   "fx": {
+    "family": "stone",
+    "chipK": 0.6,
+    "dustLighten": 0.55,
+    "powderOpacity": 0.35,
+    "crackMinJ": 2500,
+    "chips": {
+     "mesh": "chip",
+     "restitution": 0.35,
+     "friction": 0.55,
+     "roughness": 0.75,
+     "life": 30,
+     "albedoK": 1.2,
+     "specular": 0.55
+    },
+    "fines": {
+     "count": 0.6,
+     "life": 10
+    },
+    "sparks": {
+     "chance": 0.55,
+     "minSpeed": 600
+    },
+    "puff": {
+     "opacity": 0.45,
+     "lighten": 0.5,
+     "size": 0.5,
+     "life": 0.4,
+     "count": 0.6
+    },
+    "haze": {
+     "opacity": 0.1,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.25,
+     "count": 0.5
+    },
+    "debris": {
+     "family": "chip",
+     "restitution": 0.3,
+     "friction": 0.6,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_stone",
+    "break": "dest_break_concrete",
+    "debris": "dest_deb_stone",
+    "pitch": 1.0,
+    "layers": [
+     {
+      "on": "hit",
+      "bank": "dest_deb_stone",
+      "volume": 0.15,
+      "delay": 0.3
+     }
+    ]
+   }
+  },
+  "glass": {
+   "fx": {
+    "family": "glass",
+    "chipK": 0.8,
+    "dustLighten": 0.75,
+    "crack": "MI_BRD_DecalGlassCrack",
+    "shards": {
+     "mesh": "shard",
+     "restitution": 0.3,
+     "friction": 0.3,
+     "roughness": 0.03,
+     "specular": 1.0,
+     "life": 40,
+     "albedoK": 0.25,
+     "glints": 1.0
+    },
+    "chips": {
+     "mesh": "shard",
+     "roughness": 0.05,
+     "specular": 1.0,
+     "albedoK": 0.4
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "lighten": 0.75,
+     "size": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.1,
+     "fog": 0.0,
+     "life": 0.3
+    },
+    "debris": {
+     "family": "shard",
+     "restitution": 0.3,
+     "friction": 0.3,
+     "life": 40,
+     "roughness": 0.03
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_glass",
+    "exit": "dest_tinkle",
+    "break": "dest_break_glass",
+    "debris": "dest_deb_glass",
+    "layers": [
+     {
+      "on": "break",
+      "bank": "dest_tinkle",
+      "volume": 0.6,
+      "delay": 0.45
+     }
+    ]
+   }
+  },
+  "ceramic": {
+   "fx": {
+    "family": "ceramic",
+    "chipK": 0.7,
+    "dustLighten": 0.5,
+    "crack": "MI_BRD_DecalCrack",
+    "shards": {
+     "mesh": "shard",
+     "restitution": 0.35,
+     "friction": 0.4,
+     "roughness": 0.3,
+     "specular": 0.6,
+     "life": 30,
+     "albedoK": 1.0,
+     "glints": 0.25
+    },
+    "chips": {
+     "mesh": "chip",
+     "roughness": 0.4,
+     "life": 25
+    },
+    "fines": {
+     "count": 0.8,
+     "life": 8
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "lighten": 0.5,
+     "size": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.15,
+     "fog": 0.0,
+     "life": 0.3
+    },
+    "debris": {
+     "family": "shard",
+     "restitution": 0.35,
+     "friction": 0.4,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_ceramic",
+    "break": "dest_break_ceramic",
+    "debris": "dest_deb_ceramic",
+    "layers": [
+     {
+      "on": "break",
+      "bank": "dest_deb_ceramic",
+      "volume": 0.4,
+      "delay": 0.3
+     }
+    ]
+   }
+  },
+  "hdpe": {
+   "fx": {
+    "family": "polymer",
+    "chipK": 0.4,
+    "dustColor": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "stress": "MI_BRD_DecalStress",
+    "chips": {
+     "mesh": "sliver",
+     "restitution": 0.45,
+     "friction": 0.4,
+     "roughness": 0.5,
+     "life": 25,
+     "density": 950
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.2,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "sliver",
+     "restitution": 0.45,
+     "friction": 0.4,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_plastic",
+    "break": "dest_break_plastic",
+    "debris": "dest_deb_plastic"
+   }
+  },
+  "binary_target": {
+   "fx": {
+    "puff": {
+     "lighten": 0.8
+    }
+   }
+  },
+  "rubber": {
+   "fx": {
+    "family": "rubber",
+    "chipK": 0.5,
+    "dustColor": [
+     0.35,
+     0.34,
+     0.33
+    ],
+    "airJetS": 4.0,
+    "chips": {
+     "mesh": "clod",
+     "restitution": 0.6,
+     "friction": 0.8,
+     "roughness": 0.9,
+     "life": 25,
+     "density": 1150
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.5,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.2,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "clod",
+     "restitution": 0.6,
+     "friction": 0.8,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_rubber",
+    "break": "dest_deb_rubber",
+    "debris": "dest_deb_rubber",
+    "air": "dest_air_hiss"
+   }
+  },
+  "sandbag": {
+   "fx": {
+    "kind": "sand",
+    "chipK": 0.8,
+    "dustLighten": 0.5,
+    "trickle": 1.0,
+    "trickleS": 6.0,
+    "chips": {
+     "mesh": "chip",
+     "restitution": 0.05,
+     "friction": 0.9,
+     "roughness": 0.95,
+     "life": 20,
+     "density": 2600,
+     "albedoK": 1.1
+    },
+    "puff": {
+     "opacity": 0.6,
+     "lighten": 0.45,
+     "size": 0.6,
+     "life": 0.45,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.15,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.3
+    },
+    "debris": {
+     "family": "chip",
+     "restitution": 0.05,
+     "friction": 0.9,
+     "life": 30
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_sand",
+    "pour": "dest_sand_pour",
+    "break": "dest_break_soft",
+    "debris": "dest_deb_soft"
+   }
+  },
+  "fabric": {
+   "fx": {
+    "family": "soft",
+    "kind": "fabric",
+    "dustLighten": 0.6,
+    "flakeK": 0.6,
+    "flakes": {
+     "mesh": "flake",
+     "density": 400,
+     "life": 25
+    },
+    "chips": {
+     "mesh": "flake",
+     "restitution": 0.0,
+     "friction": 0.9,
+     "density": 400
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.2,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "flake",
+     "restitution": 0.0,
+     "friction": 0.9,
+     "life": 30
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_fabric",
+    "break": "dest_break_soft",
+    "debris": "dest_deb_soft"
+   }
+  },
+  "cardboard": {
+   "fx": {
+    "kind": "paper",
+    "chipK": 0.65,
+    "dustLighten": 0.4,
+    "flakes": {
+     "density": 650
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_paper"
+   }
+  },
+  "paper": {
+   "fx": {
+    "kind": "paper",
+    "chipK": 0.7,
+    "dustLighten": 0.3,
+    "count": 1.3,
+    "flakes": {
+     "density": 800,
+     "albedoK": 1.0
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_paper",
+    "volume": 0.6
+   }
+  },
+  "watermelon": {
+   "fx": {
+    "flakes": {
+     "density": 950,
+     "color": [
+      0.75,
+      0.12,
+      0.15
+     ]
+    },
+    "puff": {
+     "opacity": 0.3
+    },
+    "haze": {
+     "opacity": 0.0
+    }
+   }
+  },
+  "soil": {
+   "fx": {
+    "family": "soil",
+    "marks": "decal",
+    "chips": {
+     "mesh": "clod",
+     "restitution": 0.1,
+     "friction": 0.8,
+     "roughness": 1.0,
+     "life": 20
+    },
+    "puff": {
+     "opacity": 0.6,
+     "size": 0.6,
+     "life": 0.45,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.1,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.25
+    },
+    "debris": {
+     "family": "clod",
+     "restitution": 0.1,
+     "friction": 0.8,
+     "life": 30
+    }
+   },
+   "sound": {
+    "hit": "dirt_thud",
+    "break": "dirt_thud",
+    "debris": "dirt_thud"
+   }
+  }
+ }
+}

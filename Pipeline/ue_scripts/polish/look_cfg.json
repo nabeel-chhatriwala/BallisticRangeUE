@@ -1,0 +1,2 @@
+{"params": {}, "shots": ["chart","bench","standing","lawn","aerial","shedin","hill","sun","scope800"], "res": [1920, 1080], "frames": 48, "tods": [19.0],
+ "variants": [{"tag": "final", "extra": {"PostProcess_Range.settings": {"auto_exposure_speed_up": 40.0, "auto_exposure_speed_down": 40.0}}}]}

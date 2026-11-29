@@ -1,0 +1,132 @@
+{
+ "_doc": "W9 MHCLOTH: photoreal clothing switch + material overrides, applied by Human/BRHumanCloth.cpp in ABRHumanTarget::BuildFromVariant (before BLOOD / SLICE make their MIDs). enabled=false (or no file) = the shipped clothing exactly. variants.<v>.slots: material slot name -> MaterialInstance (children of /Game/BRHumanCloth/Materials/M_BRHC_Cloth). Per-human variation through Custom Primitive Data [cpdBase..+3] = seed, wear, dirt, lint (0..1; variation.* = defaults, *Jitter = +- random per actor; variants.<v>.wear/dirt/lint override). skin: the secondary body-skin override (hands / arms / neck), its own switch. Console: br.cloth.Force -1|0|1, br.cloth.SkinForce, br.cloth.Info. Sources / licences: ue_scripts/cloth/SOURCES.md; rebuild: ue_scripts/cloth/README.md.",
+ "enabled": true,
+ "cpdBase": 8,
+ "variation": {
+  "wear": 0.35,
+  "wearJitter": 0.25,
+  "dirt": 0.25,
+  "dirtJitter": 0.2,
+  "lint": 0.4,
+  "lintJitter": 0.3
+ },
+ "variants": {
+  "m01h": {
+   "slots": {
+    "cloth_malecasualsuit06": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_cloth_malecasualsuit06.MI_BRHC_m01h_cloth_malecasualsuit06",
+    "cloth_shoes05": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_cloth_shoes05.MI_BRHC_m01h_cloth_shoes05"
+   },
+   "wear": 0.45
+  },
+  "f01h": {
+   "slots": {
+    "cloth_joepalcrudetshirtfemale": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_joepalcrudetshirtfemale.MI_BRHC_f01h_cloth_joepalcrudetshirtfemale",
+    "cloth_toigowoolpants": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_toigowoolpants.MI_BRHC_f01h_cloth_toigowoolpants",
+    "cloth_shoes06": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_cloth_shoes06.MI_BRHC_f01h_cloth_shoes06"
+   }
+  },
+  "f03h": {
+   "slots": {
+    "cloth_joepalcrudetshirtfemale": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_joepalcrudetshirtfemale.MI_BRHC_f03h_cloth_joepalcrudetshirtfemale",
+    "cloth_cortucargopants": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_cortucargopants.MI_BRHC_f03h_cloth_cortucargopants",
+    "cloth_toigoanklebootsmale": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_cloth_toigoanklebootsmale.MI_BRHC_f03h_cloth_toigoanklebootsmale"
+   },
+   "dirt": 0.3
+  },
+  "m04h": {
+   "slots": {
+    "cloth_namuhekammalepoloshirt": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_namuhekammalepoloshirt.MI_BRHC_m04h_cloth_namuhekammalepoloshirt",
+    "cloth_cortucargopants": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_cortucargopants.MI_BRHC_m04h_cloth_cortucargopants",
+    "cloth_shoes03": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_cloth_shoes03.MI_BRHC_m04h_cloth_shoes03"
+   },
+   "dirt": 0.3
+  },
+  "m02": {
+   "slots": {
+    "cloth_malecasualsuit05": "/Game/BRHumanCloth/m02/MI_BRHC_m02_cloth_malecasualsuit05.MI_BRHC_m02_cloth_malecasualsuit05",
+    "cloth_shoes03": "/Game/BRHumanCloth/m02/MI_BRHC_m02_cloth_shoes03.MI_BRHC_m02_cloth_shoes03"
+   }
+  },
+  "f02": {
+   "slots": {
+    "cloth_toigofishermansweater": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigofishermansweater.MI_BRHC_f02_cloth_toigofishermansweater",
+    "cloth_toigowoolpants": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigowoolpants.MI_BRHC_f02_cloth_toigowoolpants",
+    "cloth_toigoanklebootsfemale": "/Game/BRHumanCloth/f02/MI_BRHC_f02_cloth_toigoanklebootsfemale.MI_BRHC_f02_cloth_toigoanklebootsfemale"
+   },
+   "wear": 0.3
+  },
+  "m03": {
+   "slots": {
+    "cloth_maleworksuit01": "/Game/BRHumanCloth/m03/MI_BRHC_m03_cloth_maleworksuit01.MI_BRHC_m03_cloth_maleworksuit01",
+    "cloth_shoes02": "/Game/BRHumanCloth/m03/MI_BRHC_m03_cloth_shoes02.MI_BRHC_m03_cloth_shoes02"
+   },
+   "wear": 0.6,
+   "dirt": 0.5
+  }
+ },
+ "skin": {
+  "_doc": "secondary: visible body skin (hands / forearms): MI_BRHC_<v>_skin = today's skin MI + baked hand / wrist / elbow creases (NormalTex) + skin micro-relief tile (DetailNormalTex / DetailMaskTex). Same masters as today (BLOOD / SLICE / GORE unchanged). excludeSections: the head keeps its skin (face / neck = W9 MHGEN).",
+  "enabled": true,
+  "excludeSections": [
+   "head"
+  ],
+  "variants": {
+   "m01h": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_skin.MI_BRHC_m01h_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/m01h/MI_BRHC_m01h_skin_mh.MI_BRHC_m01h_skin_mh"
+    }
+   },
+   "f01h": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_skin.MI_BRHC_f01h_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/f01h/MI_BRHC_f01h_skin_mh.MI_BRHC_f01h_skin_mh"
+    }
+   },
+   "f03h": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_skin.MI_BRHC_f03h_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/f03h/MI_BRHC_f03h_skin_mh.MI_BRHC_f03h_skin_mh"
+    }
+   },
+   "m04h": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_skin.MI_BRHC_m04h_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/m04h/MI_BRHC_m04h_skin_mh.MI_BRHC_m04h_skin_mh"
+    }
+   },
+   "m02": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/m02/MI_BRHC_m02_skin.MI_BRHC_m02_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/m02/MI_BRHC_m02_skin_mh.MI_BRHC_m02_skin_mh"
+    }
+   },
+   "f02": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/f02/MI_BRHC_f02_skin.MI_BRHC_f02_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/f02/MI_BRHC_f02_skin_mh.MI_BRHC_f02_skin_mh"
+    }
+   },
+   "m03": {
+    "slots": {
+     "skin": "/Game/BRHumanCloth/m03/MI_BRHC_m03_skin.MI_BRHC_m03_skin"
+    },
+    "slotsMH": {
+     "skin": "/Game/BRHumanCloth/m03/MI_BRHC_m03_skin_mh.MI_BRHC_m03_skin_mh"
+    }
+   }
+  }
+ }
+}

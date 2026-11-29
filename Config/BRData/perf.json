@@ -1,0 +1,104 @@
+{
+  "_doc": "QA (wave 3): quality governor UBRPerfGovernor (Perf/BRPerfGovernor.h). User 2026-11-27: under heavy destruction quality may drop to MEDIUM and the frame rate to 30 FPS, never lower. Frame-time percentiles over windows (never single frames) step the scalability groups 4 Cinematic -> 3 Epic -> 2 High -> 1 Medium by the measured bottleneck (GPU-bound -> tracks.gpu, render/game-thread-bound -> tracks.cpu; the two tracks stay within maxTrackSplit levels), then at the Medium floor an optional screen-percentage step (GPU-bound only), then the destruction budget scale (budgetSteps; CORE scales awake bodies / live pieces / promotions by it). Up steps in reverse order after upWindowS of headroom (x2 backoff when a step up does not hold for probationS). Frames while shaders compile (uncooked -game) / while loading are ignored. A scalability change the governor did not make pauses it (br.perf.enable 1 resumes). Console: br.perf.status | br.perf.enable 0|1 | br.perf.force <1..4> (0 = auto) | br.perf.budget <0.25..1> (-1 = auto) | br.perf.log 1. Command line: -BRPerf=0, -BRPerfForce=N, -BRPerfBudget=S, -BRPerfLog. Hot-reloaded.",
+  "enabled": true,
+  "targetFps": 30,
+  "down": {
+    "_doc": "step down when the frame-time percentile over the trailing window exceeds ms (default 1000/targetFps); panic = p50 over panicWindowS above panicMs. explainFrac: if none of game / render / GPU p90 reaches explainFrac x ms the slow frames are stalls (hitches, waits) that quality cannot fix -> no step. hitchMs: single frames slower than this (loading / PSO compile / GC stalls) are ignored - scalability cannot fix a stall; warm-up (warmupS) counts from the moment every streaming level is in. jumpRatio / floorRatio: at p90 >= jumpRatio x ms both tracks step down in one change, at >= floorRatio x ms straight to the floor (each scalability switch costs a render-thread stall in the uncooked game, so fewer, bigger steps).",
+    "percentile": 90,
+    "windowS": 2.0,
+    "explainFrac": 0.7,
+    "panicMs": 50,
+    "panicWindowS": 1.0,
+    "hitchMs": 250,
+    "jumpRatio": 1.6,
+    "floorRatio": 2.5,
+    "costlySettleS": 20
+  },
+  "up": {
+    "ms": 22,
+    "percentile": 90,
+    "windowS": 10.0,
+    "probationS": 20,
+    "maxBackoff": 8,
+    "backoffResetS": 120,
+    "costlyHoldS": 60,
+    "costlyMinGapS": 30,
+    "costlyProbationS": 60,
+    "costlyMaxHoldS": 1800,
+    "costlyResetS": 300,
+    "levelMemoryS": 600,
+    "levelHeadroomRatio": 0.8
+  },
+  "tail": {
+    "_doc": "Tail trigger (LEAD after F1, 2026-11-27): the 1 % low missed 30 FPS at Medium while p90 was fine (F1: p90 26.9 ms, p99 34.8 ms, worst-1 % mean 45.5 ms = 1 % low 23 fps; render-thread cost of ~1,600 pieces). When the tail statistic of the usable frames over windowS exceeds ms, step the destruction budget down (budgetSteps), and once it is at its minimum the costly quality bundle (qualityAfterBudget). One step per full window after the last change. Hysteresis: no step up at all (budget, screen, quality) until the tail is below upMs over upWindowS. stat: 'low1' = mean of the slowest 1 % of frames (exactly what the benches call the 1 % low, as a frame time: 40 ms = 25 fps), 'percentile' = the percentile below (p99 is gentler: in F1 it never reached 40 ms). Frames ignored by the governor (hitches > down.hitchMs, settle after a change, shader compiling, warm-up) are not counted.",
+    "enabled": false,
+    "stat": "low1",
+    "percentile": 99,
+    "ms": 40,
+    "windowS": 10.0,
+    "upMs": 30,
+    "upWindowS": 20.0,
+    "minFrames": 200,
+    "qualityAfterBudget": true
+  },
+  "memory": {
+    "_doc": "Commit headroom (LEAD 2026-11-28: the user's game died of 'paging file too small' 7 s after 'up (costly groups back)' to Cinematic, with agents' runs alongside). Free commit = system commit limit - commit charge (Windows GlobalMemoryStatusEx ullAvailPageFile; unknown elsewhere = guard off). Below minFreeCommitGB: no step up into the costly bundle or Cinematic ('BRPERF up blocked' once per episode). Below panicFreeCommitGB: straight to the Medium floor bundle (panicStepDown) and the destruction budget capped at panicBudget; nothing steps up until free commit stayed >= minFreeCommitGB for panicRecoverS. Every level line logs process commit and free commit. Test: br.perf.FakeFreeCommitGB <GB> (-1 = real).",
+    "minFreeCommitGB": 6,
+    "panicFreeCommitGB": 3,
+    "panicRecoverS": 20,
+    "panicBudget": 0.5,
+    "panicStepDown": true,
+    "logS": 60
+  },
+  "settleS": 2.0,
+  "evalHz": 4,
+  "warmupS": 8,
+  "floorLevel": 1,
+  "maxTrackSplit": 1,
+  "tracks": {
+    "_doc": "scalability groups (sg.<name>) per track; a group never goes above its level at startup (DefaultEngine.ini [SystemSettings]). TextureQuality is not managed (memory, not frame time).",
+    "gpu": [
+      "ShadowQuality",
+      "GlobalIlluminationQuality",
+      "ReflectionQuality",
+      "PostProcessQuality",
+      "ShadingQuality",
+      "AntiAliasingQuality"
+    ],
+    "cpu": [
+      "ViewDistanceQuality",
+      "FoliageQuality",
+      "EffectsQuality",
+      "LandscapeQuality"
+    ]
+  },
+  "costlyGroups": [
+    "ShadowQuality",
+    "GlobalIlluminationQuality",
+    "AntiAliasingQuality",
+    "EffectsQuality"
+  ],
+  "_costlyGroups_doc": "Measured (QA gov_steps, 1080p offscreen, warm DDC, both passes): switching sg.Shadow / GlobalIllumination / AntiAliasing / Effects stalls the render thread 0.5-1.3 s EVERY time (VSM / Lumen / TSR / Niagara state rebuilt), Reflection / PostProcess / Shading / ViewDistance / Foliage / Landscape switch in < 90 ms. So the costly groups move together in ONE change (to the floor, first when p90 >= down.jumpRatio x budget, else after the cheap tracks), and come back only after up.costlyHoldS of headroom; the tracks step the cheap groups. LEAD 2026-11-28 (idle oscillation floor <-> Cinematic every 3.5 min, +0.15-0.3 GB commit per round trip): the costly groups now climb ONE level at a time (floor -> 2 -> 3 -> 4), each step after up.costlyHoldS x 2^failures (capped at up.costlyMaxHoldS; failures reset after up.costlyResetS at a level with no step down) and >= up.costlyMinGapS after any change. A step down within up.costlyProbationS of a costly step up undoes that step first and counts a failure. Frames within down.costlySettleS after a costly change do not count for p90 down decisions (panic still does). A costly level measured over budget within up.levelMemoryS is not retried unless the current p90 is below up.levelHeadroomRatio x the p90 measured before that step.",
+  "floorScreenPercent": [
+    100
+  ],
+  "budgetSteps": [
+    1.0,
+    0.75,
+    0.5,
+    0.35,
+    0.25
+  ],
+  "floorCvars": {
+    "_doc": "Render cvars the governor sets (SetByCode, so it also beats project settings) while the costly bundle sits at the Medium floor (forced / capped Medium or stepped down) and restores above it. QA config search 2026-11-28: the global distance field's updates were the Medium render-thread tail. The scalability-only fix (r.AOGlobalDistanceField=0 + r.DistanceFieldAO=0 in DefaultScalability [GlobalIlluminationQuality@1]) needs nothing here. To also swap Lumen GI / reflections for SSGI / SSR at the floor (config C7), add e.g. \"r.DynamicGlobalIlluminationMethod\": 2, \"r.ReflectionMethod\": 2. Empty = off."
+  },
+  "gtBoundBudgetFirst": false,
+  "ignoreWhileCompiling": true,
+  "honourScalabilityCommand": true,
+  "restoreOnExit": true,
+  "onScreen": true,
+  "onScreenSeconds": 3,
+  "onScreenStyle": "game",
+  "_onScreen_doc": "onScreen: show a notice when the governor changes the level (false = off). onScreenStyle 'game': a small game-styled text top-left (Roboto caps like the HUD, soft shadow, 0.15 s fade-in, onScreenSeconds hold, 0.6 s fade-out; Perf/SBRPerfNotice), 'debug': the old engine debug message.",
+  "statLogS": 0
+}

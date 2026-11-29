@@ -1,0 +1,485 @@
+{
+ "casualsuit06": {
+  "variant_geometry": "m01h",
+  "slot": "cloth_malecasualsuit06",
+  "res": 2048,
+  "layers": [
+   "Jersey",
+   "Denim"
+  ],
+  "islands": 6,
+  "seam_half_edges": 872,
+  "hem_half_edges": 508,
+  "filled_pct": 47.37,
+  "cm_per_uv_islands": {
+   "min": 188.6,
+   "median": 190.2,
+   "max": 192.1
+  },
+  "layer1_area_pct": 56.6,
+  "thread": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.78,
+    0.52,
+    0.22,
+    1.0
+   ]
+  ],
+  "sigma_texels": 1.3,
+  "cm_per_uv_layer": [
+   190.4
+  ]
+ },
+ "casualsuit05": {
+  "variant_geometry": "m02",
+  "slot": "cloth_malecasualsuit05",
+  "res": 2048,
+  "layers": [
+   "Canvas",
+   "Denim"
+  ],
+  "islands": 21,
+  "seam_half_edges": 598,
+  "hem_half_edges": 394,
+  "filled_pct": 40.63,
+  "cm_per_uv_islands": {
+   "min": 247.3,
+   "median": 257.3,
+   "max": 281.6
+  },
+  "layer1_area_pct": 41.2,
+  "thread": [
+   [
+    0.85,
+    0.85,
+    0.8,
+    0.0
+   ],
+   [
+    0.78,
+    0.52,
+    0.22,
+    1.0
+   ]
+  ],
+  "sigma_texels": 1.2,
+  "cm_per_uv_layer": [
+   259.6
+  ]
+ },
+ "worksuit01": {
+  "variant_geometry": "m03",
+  "slot": "cloth_maleworksuit01",
+  "res": 2048,
+  "layers": [
+   "Denim",
+   "Jersey"
+  ],
+  "islands": 11,
+  "seam_half_edges": 380,
+  "hem_half_edges": 554,
+  "filled_pct": 51.82,
+  "cm_per_uv_islands": {
+   "min": 14.7,
+   "median": 56.3,
+   "max": 261.6
+  },
+  "layer1_area_pct": 11.7,
+  "thread": [
+   [
+    0.78,
+    0.52,
+    0.22,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "sigma_texels": 1.3,
+  "cm_per_uv_layer": [
+   56.0
+  ]
+ },
+ "tshirt_f": {
+  "variant_geometry": "f01h",
+  "slot": "cloth_joepalcrudetshirtfemale",
+  "res": 1024,
+  "layers": [
+   "Jersey"
+  ],
+  "islands": 2,
+  "seam_half_edges": 212,
+  "hem_half_edges": 252,
+  "filled_pct": 46.3,
+  "cm_per_uv_islands": {
+   "min": 103.2,
+   "median": 104.9,
+   "max": 106.5
+  },
+  "layer1_area_pct": 0.0,
+  "thread": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "sigma_texels": 1.0,
+  "cm_per_uv_layer": [
+   104.9
+  ]
+ },
+ "polo": {
+  "variant_geometry": "m04h",
+  "slot": "cloth_namuhekammalepoloshirt",
+  "res": 2048,
+  "layers": [
+   "Pique"
+  ],
+  "islands": 11,
+  "seam_half_edges": 608,
+  "hem_half_edges": 536,
+  "filled_pct": 60.38,
+  "cm_per_uv_islands": {
+   "min": 65.6,
+   "median": 114.8,
+   "max": 119.4
+  },
+  "layer1_area_pct": 0.0,
+  "thread": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "sigma_texels": 3.0,
+  "cm_per_uv_layer": [
+   114.8
+  ]
+ },
+ "cargo": {
+  "variant_geometry": "m04h",
+  "slot": "cloth_cortucargopants",
+  "res": 2048,
+  "layers": [
+   "Canvas"
+  ],
+  "islands": 1,
+  "seam_half_edges": 80,
+  "hem_half_edges": 64,
+  "filled_pct": 36.46,
+  "cm_per_uv_islands": {
+   "min": 120.2,
+   "median": 120.2,
+   "max": 120.2
+  },
+  "layer1_area_pct": 0.0,
+  "thread": [
+   [
+    0.85,
+    0.85,
+    0.8,
+    0.0
+   ]
+  ],
+  "sigma_texels": 1.5,
+  "cm_per_uv_layer": [
+   120.2
+  ]
+ },
+ "woolpants": {
+  "variant_geometry": "f01h",
+  "slot": "cloth_toigowoolpants",
+  "res": 2048,
+  "layers": [
+   "Suiting"
+  ],
+  "islands": 4,
+  "seam_half_edges": 636,
+  "hem_half_edges": 154,
+  "filled_pct": 40.58,
+  "cm_per_uv_islands": {
+   "min": 113.0,
+   "median": 135.8,
+   "max": 157.8
+  },
+  "layer1_area_pct": 0.0,
+  "thread": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "sigma_texels": 2.0,
+  "cm_per_uv_layer": [
+   135.8
+  ]
+ },
+ "sweater": {
+  "variant_geometry": "f02",
+  "slot": "cloth_toigofishermansweater",
+  "res": 1024,
+  "layers": [
+   "WoolRib"
+  ],
+  "islands": 9,
+  "seam_half_edges": 498,
+  "hem_half_edges": 94,
+  "filled_pct": 63.53,
+  "cm_per_uv_islands": {
+   "min": 98.1,
+   "median": 110.2,
+   "max": 129.1
+  },
+  "layer1_area_pct": 0.0,
+  "thread": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "sigma_texels": 5.0,
+  "cm_per_uv_layer": [
+   110.2
+  ]
+ },
+ "shoes05": {
+  "variant_geometry": "m01h",
+  "slot": "cloth_shoes05",
+  "res": 1024,
+  "layers": [
+   "Leather",
+   "Rubber"
+  ],
+  "islands": 8,
+  "seam_half_edges": 552,
+  "hem_half_edges": 240,
+  "filled_pct": 61.09,
+  "cm_per_uv_islands": {
+   "min": 41.0,
+   "median": 53.5,
+   "max": 130.2
+  },
+  "layer1_area_pct": 32.6,
+  "thread": [
+   [
+    0.9,
+    0.9,
+    0.85,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 0.8,
+  "cm_per_uv_layer": [
+   65.9
+  ]
+ },
+ "shoes06": {
+  "variant_geometry": "f01h",
+  "slot": "cloth_shoes06",
+  "res": 1024,
+  "layers": [
+   "Leather",
+   "Rubber"
+  ],
+  "islands": 8,
+  "seam_half_edges": 552,
+  "hem_half_edges": 240,
+  "filled_pct": 61.09,
+  "cm_per_uv_islands": {
+   "min": 36.1,
+   "median": 48.7,
+   "max": 115.0
+  },
+  "layer1_area_pct": 34.8,
+  "thread": [
+   [
+    0.9,
+    0.9,
+    0.85,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 0.8,
+  "cm_per_uv_layer": [
+   60.5
+  ]
+ },
+ "shoes03": {
+  "variant_geometry": "m04h",
+  "slot": "cloth_shoes03",
+  "res": 1024,
+  "layers": [
+   "Leather",
+   "Rubber"
+  ],
+  "islands": 20,
+  "seam_half_edges": 1112,
+  "hem_half_edges": 592,
+  "filled_pct": 36.66,
+  "cm_per_uv_islands": {
+   "min": 50.4,
+   "median": 67.4,
+   "max": 101.8
+  },
+  "layer1_area_pct": 32.6,
+  "thread": [
+   [
+    0.9,
+    0.9,
+    0.85,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 0.8,
+  "cm_per_uv_layer": [
+   79.2
+  ]
+ },
+ "shoes02": {
+  "variant_geometry": "m03",
+  "slot": "cloth_shoes02",
+  "res": 1024,
+  "layers": [
+   "LeatherWorn",
+   "Rubber"
+  ],
+  "islands": 8,
+  "seam_half_edges": 276,
+  "hem_half_edges": 120,
+  "filled_pct": 61.09,
+  "cm_per_uv_islands": {
+   "min": 37.3,
+   "median": 50.8,
+   "max": 116.9
+  },
+  "layer1_area_pct": 31.7,
+  "thread": [
+   [
+    0.8,
+    0.75,
+    0.6,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 0.8,
+  "cm_per_uv_layer": [
+   63.1
+  ]
+ },
+ "bootsm": {
+  "variant_geometry": "f03h",
+  "slot": "cloth_toigoanklebootsmale",
+  "res": 1024,
+  "layers": [
+   "Suede",
+   "Rubber"
+  ],
+  "islands": 12,
+  "seam_half_edges": 1296,
+  "hem_half_edges": 88,
+  "filled_pct": 27.75,
+  "cm_per_uv_islands": {
+   "min": 55.0,
+   "median": 65.3,
+   "max": 112.6
+  },
+  "layer1_area_pct": 28.1,
+  "thread": [
+   [
+    0.95,
+    0.95,
+    0.9,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 1.5,
+  "cm_per_uv_layer": [
+   64.0
+  ]
+ },
+ "bootsf": {
+  "variant_geometry": "f02",
+  "slot": "cloth_toigoanklebootsfemale",
+  "res": 1024,
+  "layers": [
+   "Suede",
+   "Rubber"
+  ],
+  "islands": 16,
+  "seam_half_edges": 652,
+  "hem_half_edges": 44,
+  "filled_pct": 27.75,
+  "cm_per_uv_islands": {
+   "min": 41.3,
+   "median": 48.8,
+   "max": 52.5
+  },
+  "layer1_area_pct": 32.8,
+  "thread": [
+   [
+    0.95,
+    0.95,
+    0.9,
+    0.0
+   ],
+   [
+    1,
+    1,
+    1,
+    0.0
+   ]
+  ],
+  "sigma_texels": 1.5,
+  "cm_per_uv_layer": [
+   48.8
+  ]
+ }
+}

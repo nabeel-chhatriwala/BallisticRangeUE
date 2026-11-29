@@ -1,0 +1,16 @@
+{"tag":"_i08","ab":false,"warm":16,"variants":[
+ ["_xbrass",["Clutter_brass_","Clutter_bench_"]],
+ ["_xflit",["Clutter_fl_"]],
+ ["_xposts",["Clutter_posts_"]],
+ ["_xhip",["Clutter_hip_"]],
+ ["_xtgtp",["Clutter_tgt_props_"]],
+ ["_xtgtd",["Clutter_tgt_chips_","Clutter_tgt_splinters_"]],
+ ["_xberm",["Clutter_berm_"]],
+ ["_xlawn",["Clutter_lawn_","CltDecal_lawn_","CltDecal_mole_"]],
+ ["_xpath",["Clutter_path_","CltDecal_path_"]],
+ ["_xgdec",["CltDecal_lanes_","CltDecal_burn_","CltDecal_fan_","CltDecal_tgt_","CltDecal_apron_","CltDecal_dust_","CltDecal_drip"]],
+ ["_xpaper",["CltDecal_paper_","CltDecal_benchpaper_"]],
+ ["_xwet",["CltDecal_puddle","CltDecal_benchstain_"]],
+ ["_xyard",["Clutter_yard_","CltDecal_yard_","CltDecal_rust_","CltDecal_chips_","CltDecal_contbase_"]],
+ ["_xshed",["Clutter_shed_","CltDecal_shed","Clutter_fence_","CltDecal_leaves_"]],
+ ["_off",["Clutter_","CltDecal_"]]]}

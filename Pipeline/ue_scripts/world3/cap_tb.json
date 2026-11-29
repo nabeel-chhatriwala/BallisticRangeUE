@@ -1,0 +1,1 @@
+{"shots": ["gravel", "ground_lo", "tgt7", "g50", "track", "berm_foot", {"name": "macro_gravel", "eye": [-1.0, 0.6, -1.6], "tgt": [-1.6, 0.0, -2.8], "vfov": 50}, {"name": "macro_dirt", "eye": [-3.6, 0.7, -9.0], "tgt": [-4.2, 0.0, -10.4], "vfov": 50}, "lawn_std", "g150", "drone_mid"], "res": [1280, 720], "frames": 40, "tag": "_before", "grass": true}

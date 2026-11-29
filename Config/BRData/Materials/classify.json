@@ -1,0 +1,46 @@
+{
+  "_doc": "SUBSTRATE: classification of LEVEL objects (spawned / attached actors carry a BRMat=<id> tag instead). Keywords are lower-case substrings of the struck face's material name (tried first) and then of mesh / actor / component names; among several matching materials the higher classifyPriority wins. 'overrides' (SUBSTRATE key, checked before the keywords, first match wins) settles names a generic keyword would get wrong. 'ignoreMaterialPrefixes': generic material names that say nothing (fall through to the object names). 'passThrough': faces bullets fly through (leaves, grass, chain-link): base materials and name keywords. Built from a survey of Range_Main + sublevels (2026-11-26, 1612 mesh components, 0 unclassified).",
+  "overrides": [
+    {"match": "spray_paint", "material": "sheet_steel"},
+    {"match": "table_frame", "material": "sheet_steel"},
+    {"match": "poles_pieces", "material": "sheet_steel"},
+    {"match": "paper_frame", "material": "pine"},
+    {"match": "stand_paper", "material": "pine"},
+    {"match": "ammo_box", "material": "sheet_steel"},
+    {"match": "portable", "material": "sheet_steel"},
+    {"match": "p_windflags", "material": "sheet_steel"},
+    {"match": "gun_table_pad", "material": "rubber"},
+    {"match": "electricity_poles_modular_electricity_poles", "material": "pine"},
+    {"match": "preset_01_pole", "material": "pine"},
+    {"match": "preset_02_pole", "material": "pine"},
+    {"match": "korean_fire_extinguisher_01_paper", "material": "paper"}
+  ],
+  "ignoreMaterialPrefixes": ["mi_default", "worldgrid", "defaultmaterial", "mi_br_role_std", "m_br_pbr", "basicshapematerial"],
+  "passThrough": {
+    "baseMaterials": ["M_BR_Foliage", "M_BR_Grass"],
+    "keywords": ["leaf", "leaves", "needle", "grass", "ground_cover", "flower", "dandelion", "nettle", "clover", "daisy", "buttercup", "chainlinkwire", "slab_decals", "decal"]
+  },
+  "materials": {
+    "glass":        {"classifyPriority": 100, "keywords": ["glass", "bulb", "window", "lens", "mirror"]},
+    "steel_ar500":  {"classifyPriority": 95,  "keywords": ["plate_steel", "steel_plate", "platemesh", "plate_stack", "ar500"]},
+    "rubber":       {"classifyPriority": 90,  "keywords": ["tyre", "tire", "rubber", "car_wheel", "boots", "cable"]},
+    "sandbag":      {"classifyPriority": 88,  "keywords": ["sandbag", "sand_bag", "cement_bag", "compost_bag"]},
+    "cardboard":    {"classifyPriority": 86,  "keywords": ["cardboard", "carton"]},
+    "fabric":       {"classifyPriority": 85,  "keywords": ["trashbag", "trash_bag", "sack", "tarp", "cloth", "fabric", "canvas", "flag", "w3_sock", "windsock", "gloves", "medical_tape", "strap"]},
+    "paper":        {"classifyPriority": 84,  "keywords": ["paper"]},
+    "hdpe":         {"classifyPriority": 80,  "keywords": ["plastic", "pvc", "monobloc", "broom", "megaphone", "binoculars", "ear_muffs", "multi_cleaner", "medical_box", "wind_meter_cups", "wind_meter_vane", "clipboard", "bottle"]},
+    "ceramic":      {"classifyPriority": 75,  "keywords": ["ceramic", "porcelain", "insulator", "flowerpot", "terracotta", "tile"]},
+    "cinder_block": {"classifyPriority": 72,  "keywords": ["cinder"]},
+    "brick":        {"classifyPriority": 71,  "keywords": ["brick", "masonry"]},
+    "concrete":     {"classifyPriority": 70,  "keywords": ["concrete", "cement", "jersey", "road_barrier", "shed_slab", "shed_joint", "firing_line"]},
+    "tree_wood":    {"classifyPriority": 65,  "keywords": ["jacaranda", "fir_tree", "pine_tree", "tree_small", "searsia", "fir_sapling", "sm_env2_broad", "sm_env2_fir", "sm_br_pine", "sm_br_fir", "sm_br_broad", "sm_br_sapling", "sm_br_shrub", "vegbark"]},
+    "plywood":      {"classifyPriority": 62,  "keywords": ["plywood", "notice_board", "board_face", "rules_sign"]},
+    "hardwood":     {"classifyPriority": 61,  "keywords": ["sleeper", "barrel_01", "barrel_02", "hardwood", "oak"]},
+    "pine":         {"classifyPriority": 60,  "keywords": ["wood", "timber", "plank", "lumber", "pallet", "military_crate", "crate", "lath", "barricade", "backstop", "stool", "gun_table_top", "picnic", "bench", "marker_post", "targetframe_wood", "bark", "branch", "stump", "root_cluster", "single_root", "dead_tree", "trunk", "table"]},
+    "stone":        {"classifyPriority": 55,  "keywords": ["boulder", "rock", "stone", "pebble", "gravel", "namaqualand"]},
+    "aluminium":    {"classifyPriority": 52,  "keywords": ["ladder", "sign", "alumin"]},
+    "mild_steel":   {"classifyPriority": 51,  "keywords": ["rebar", "rafter", "i_beam", "ibeam", "girder", "sledgehammer", "crowbar", "pipe_wrench", "anvil", "ism_targets"]},
+    "sheet_steel":  {"classifyPriority": 50,  "keywords": ["container", "barrel", "drum", "jerrycan", "ammo_can", "can_", "_can", "cans_", "_tin", "tin_", "spray", "bucket", "toolbox", "tool_chest", "power_box", "utility_box", "extinguisher", "propane", "generator", "welding", "hand_truck", "lamp", "light", "shelves", "tripod", "covered_car", "fence", "galv", "corrug", "roof", "gutter", "purlin", "shed", "conduit", "conductor", "pipe", "stand_steel", "targetframe", "frame", "electricity_poles", "wind_meter", "brass", "metal", "steel", "iron", "p_structures", "p_targets"]},
+    "soil":         {"classifyPriority": 10,  "keywords": ["berm", "landscape", "terrain", "soil", "dirt", "mud"]}
+  }
+}

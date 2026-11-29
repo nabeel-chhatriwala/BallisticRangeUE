@@ -1,0 +1,54 @@
+{
+ "_doc": "W5 LOOK (owner): spawnables for the wave-5 look set (/Game/BRHuman2, variants m01h..m04h in Human/variants.json). To switch the game over, change shape.variant in human/humans.json (m01 -> m01h, ...) and in Layout/humans.json the ids human_m01 -> human_m01h; the old set stays as the rollback.",
+ "spawnables": [
+  {
+   "id": "human_m01h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "m01h"
+   }
+  },
+  {
+   "id": "human_f01h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "f01h"
+   }
+  },
+  {
+   "id": "human_m02h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "m02h"
+   }
+  },
+  {
+   "id": "human_f02h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "f02h"
+   }
+  },
+  {
+   "id": "human_m03h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "m03h"
+   }
+  },
+  {
+   "id": "human_f03h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "f03h"
+   }
+  },
+  {
+   "id": "human_m04h",
+   "extends": "human_test",
+   "shape": {
+    "variant": "m04h"
+   }
+  }
+ ]
+}

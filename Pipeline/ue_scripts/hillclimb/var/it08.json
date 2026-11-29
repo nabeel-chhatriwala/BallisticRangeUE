@@ -1,0 +1,7 @@
+[
+ {"tag": "it08_ref"},
+ {"tag": "it08_c110g120", "tod_over": {"*mul": {"contrast": 1.1}}, "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.2, 1.2, 1.2, 1.0]}}},
+ {"tag": "it08_c110g125t15", "tod_over": {"*mul": {"contrast": 1.1}}, "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.25, 1.25, 1.25, 1.0], "film_toe": 0.15}}},
+ {"tag": "it08_sharp10", "params": {"PostProcess_Range.settings": {"sharpen": 1.0}}},
+ {"tag": "it08_c105", "tod_over": {"*mul": {"contrast": 1.05}}}
+]

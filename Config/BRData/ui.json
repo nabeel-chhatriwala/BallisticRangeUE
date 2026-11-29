@@ -1,0 +1,24 @@
+{
+  "_comment": "UI agent (wave 6). Read at menu / HUD creation. Colours: [r,g,b] linear or '#rrggbb' sRGB. Pixel values are 1080p (Slate DPI-scales for 1440p / 4K).",
+  "title": "BALLISTIC RANGE",
+  "subtitle": "PRECISION SHOOTING SIMULATOR",
+  "version": "v0.6",
+  "accent": "#E8A33D",
+  "rowHeight": 38,
+  "flyby": {
+    "_comment": "main-menu camera: slow sweep around a point downrange of the firing line. Distances in cm from the player start along its facing.",
+    "centerCm": 2600,
+    "radiusCm": 3600,
+    "heightCm": 800,
+    "lookCm": 6500,
+    "speed": 0.045,
+    "sweepRad": 0.62,
+    "fov": 52
+  },
+  "hud": {
+    "modePanel": { "top": 118, "right": 40, "width": 300 },
+    "promptY": 0.24,
+    "toastTop": 54,
+    "fps": { "left": 40, "top": 20 }
+  }
+}

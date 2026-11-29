@@ -1,0 +1,7 @@
+[
+ {"tag": "it12_ref"},
+ {"tag": "it12_les80", "tod_over": {"*mul": {"local_exposure_shadows": 0.8}}},
+ {"tag": "it12_les60", "tod_over": {"*mul": {"local_exposure_shadows": 0.6}}},
+ {"tag": "it12_leh100", "tod_over": {"*": {"local_exposure_highlights": 1.0}}},
+ {"tag": "it12_bloom6", "tod_over": {"*": {"bloom_intensity": 0.6}}}
+]

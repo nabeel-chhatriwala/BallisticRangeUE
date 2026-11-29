@@ -1,0 +1,636 @@
+{
+ "_doc": "W8 FACE (2026-11-28): facial animation of the human targets (UBRFaceComponent, Human/BRFaceComponent.cpp). Morph targets on the head section: the 52 ARKit face units + 15 Meta visemes (MakeHuman CC0 packs faceunits01 / visemes02, built into /Game/BRHuman3/<variant>/SKM_BRH_<variant>_head by ue_scripts/human3). Layers: expression (affect + state -> FACS action units -> ARKit units), blinks, gaze (saccades + fixation on the brain's look target), lip sync (visemes with Cohen-Massaro dominance coarticulation, loudness for non-verbal sounds), micro-motion. Read at use time (hot reload). Console: br.face.Test <expr> [target=all|nearest|i] [k=1] [blend=0.25], br.face.Say <text>, br.face.Look <x y z|player|clear>, br.face.Blink, br.face.Morph <name> <w>, br.face.Stats, br.face.List.",
+ "_sources": {
+  "facs": "Ekman P, Friesen WV, Hager JC (2002) FACS Investigator's Guide: prototypes fear 1+2+4+5+20(+25/26/27), surprise 1+2+5B+26/27, sadness/distress 1+4+15(+17), anger 4+5+7+23/24; EMFACS fear variant adds AU7 (en.wikipedia.org/wiki/Facial_Action_Coding_System)",
+  "pain": "Prkachin KM (1992) Pain 51:297; Prkachin & Solomon (2008) Pain 139:267: PSPI = AU4 + max(AU6,AU7) + max(AU9,AU10) + AU43 (pmc.ncbi.nlm.nih.gov/articles/PMC3296481); AU20 / AU25-27 often accompany intense pain",
+  "arkit_facs": "ARKit ARFaceAnchor.BlendShapeLocation ~ FACS: browInnerUp AU1, browOuterUp AU2, browDown AU4, eyeWide AU5, cheekSquint AU6, eyeSquint AU7, noseSneer AU9, mouthUpperUp AU10, mouthSmile AU12, mouthDimple AU14, mouthFrown AU15, mouthLowerDown AU16, mouthShrugLower AU17, mouthPucker AU18, mouthStretch AU20, mouthFunnel AU22, mouthPress AU24, jawOpen AU26/27, mouthRoll AU28, eyeBlink AU43/45, eyeLook* AU61-64 (Melinda Ozel ARKit-to-FACS cheat sheet; Apple developer forums thread 703686)",
+  "blink": "Bentivoglio AR et al. (1997) Mov Disord 12:1028: 17 blinks/min at rest, 26 in conversation, 4.5 reading (pubmed 9399231); full blink 100-400 ms, closing faster than reopening (Caffier et al. 2003 Eur J Appl Physiol 89:319); blink rate rises with anxiety / arousal (Harrigan & O'Connell 1996 Pers Indiv Diff 21:205)",
+  "saccades": "main sequence: duration ~ 2.2 ms/deg + 21 ms, peak velocity saturating toward ~500 deg/s (Carpenter 1988; Baloh 1975); fixations ~200-400 ms in free viewing; gaze shifts < 20-25 deg are made with the eyes almost alone, larger ones recruit the head (Freedman & Sparks 1997 J Neurophysiol 77:2328); saccades > ~30 deg are often accompanied by a blink (Evinger et al. 1994 Exp Brain Res 100:337); upper lid follows vertical gaze (lid-saccade coupling, Becker & Fuchs 1988)",
+  "visemes": "Meta / Oculus OVRLipSync 15-viseme set (sil PP FF TH DD kk CH SS nn RR aa E ih oh ou); coarticulation: Cohen & Massaro (1993) dominance functions D = a*exp(-theta*|t|^c), weighted average of viseme targets; bilabials / labiodentals resist coarticulation (higher dominance)",
+  "slack": "primary flaccidity after death: eyelids lose tension (partly open), lower jaw falls, mouth corners sag; no blinking, fixed gaze; unconscious: lids mostly closed, jaw slightly open (forensic thanatology: StatPearls NBK554464 / NBK539741)",
+  "breathing": "resting respiratory rate 12-20 /min, up to 40-50 /min in heavy exertion; mouth breathing above ~35-40 L/min ventilation (Niinimaa et al. 1980 Respir Physiol 41:61)"
+ },
+ "enabled": true,
+ "faceSection": "head",
+ "_faceSection": "variants.json section whose mesh carries the morph targets; a head mesh without 'jawOpen' disables the component (old heads)",
+ "lod": {
+  "_doc": "update rate by distance to the player camera (m): full rate below fullM, then 30 Hz, 10 Hz, frozen beyond freezeM; not rendered recently -> hiddenHz",
+  "fullM": 10.0,
+  "m30": 25.0,
+  "m10": 50.0,
+  "freezeM": 80.0,
+  "hiddenHz": 4.0,
+  "lipsMaxM": 30.0,
+  "microMaxM": 25.0
+ },
+ "smoothing": {
+  "_doc": "expression layer first-order lag (s): attack when rising, release when falling; lips tau",
+  "attackS": 0.09,
+  "releaseS": 0.3,
+  "lipsS": 0.035,
+  "deathRelaxS": 0.7,
+  "cnsRelaxS": 0.12
+ },
+ "expressions": {
+  "_doc": "ARKit unit weights per expression at intensity 1 (combined by probabilistic OR: w = 1 - prod(1 - k_i * p_i)); the FACS AUs each preset encodes are in _facs",
+  "fear": {
+   "_facs": "1+2+4+5+20+25/26 (+7 EMFACS): brows raised AND drawn together (straight, flattened), upper lids up, lips stretched sideways, jaw slightly dropped",
+   "browInnerUp": 1.0,
+   "browOuterUpLeft": 0.65,
+   "browOuterUpRight": 0.65,
+   "browDownLeft": 0.28,
+   "browDownRight": 0.28,
+   "eyeWideLeft": 0.85,
+   "eyeWideRight": 0.85,
+   "mouthStretchLeft": 0.7,
+   "mouthStretchRight": 0.7,
+   "mouthLowerDownLeft": 0.3,
+   "mouthLowerDownRight": 0.3,
+   "jawOpen": 0.16,
+   "mouthFrownLeft": 0.12,
+   "mouthFrownRight": 0.12
+  },
+  "shock": {
+   "_facs": "surprise 1+2+5B+26/27: brows high and curved, eyes wide, jaw dropped, lips relaxed",
+   "browInnerUp": 0.95,
+   "browOuterUpLeft": 0.95,
+   "browOuterUpRight": 0.95,
+   "eyeWideLeft": 1.0,
+   "eyeWideRight": 1.0,
+   "jawOpen": 0.5,
+   "mouthFunnel": 0.12,
+   "mouthLowerDownLeft": 0.15,
+   "mouthLowerDownRight": 0.15
+  },
+  "pain": {
+   "_facs": "PSPI 4 + 6/7 + 9/10 + 43 (+20, 25): brows lowered, cheeks up, lids tightened, nose wrinkled, upper lip raised, eyes closing, lips stretched",
+   "browDownLeft": 0.85,
+   "browDownRight": 0.85,
+   "browInnerUp": 0.25,
+   "cheekSquintLeft": 0.75,
+   "cheekSquintRight": 0.75,
+   "eyeSquintLeft": 0.9,
+   "eyeSquintRight": 0.9,
+   "noseSneerLeft": 0.75,
+   "noseSneerRight": 0.75,
+   "mouthUpperUpLeft": 0.6,
+   "mouthUpperUpRight": 0.6,
+   "eyeBlinkLeft": 0.3,
+   "eyeBlinkRight": 0.3,
+   "mouthStretchLeft": 0.45,
+   "mouthStretchRight": 0.45,
+   "jawOpen": 0.1,
+   "mouthLowerDownLeft": 0.2,
+   "mouthLowerDownRight": 0.2
+  },
+  "plead": {
+   "_facs": "distress / imploring: 1+4 oblique 'grief' brows (inner corners up and together), 15 lip corners down, 17 chin raised, 20, eyes open",
+   "browInnerUp": 1.0,
+   "browDownLeft": 0.42,
+   "browDownRight": 0.42,
+   "mouthFrownLeft": 0.55,
+   "mouthFrownRight": 0.55,
+   "mouthShrugLower": 0.4,
+   "mouthStretchLeft": 0.3,
+   "mouthStretchRight": 0.3,
+   "eyeWideLeft": 0.25,
+   "eyeWideRight": 0.25,
+   "eyeSquintLeft": 0.15,
+   "eyeSquintRight": 0.15
+  },
+  "anger": {
+   "_facs": "4+5+7+23/24 (+10): brows down and together, glare, lids tight, lips pressed",
+   "browDownLeft": 0.9,
+   "browDownRight": 0.9,
+   "eyeWideLeft": 0.3,
+   "eyeWideRight": 0.3,
+   "eyeSquintLeft": 0.45,
+   "eyeSquintRight": 0.45,
+   "mouthPressLeft": 0.6,
+   "mouthPressRight": 0.6,
+   "noseSneerLeft": 0.25,
+   "noseSneerRight": 0.25,
+   "mouthUpperUpLeft": 0.15,
+   "mouthUpperUpRight": 0.15
+  },
+  "exertion": {
+   "_facs": "effort + mouth breathing: 4 (brow lowered), 7, 25/26 lips parted / jaw open (breath-modulated at runtime), nostril flare",
+   "browDownLeft": 0.25,
+   "browDownRight": 0.25,
+   "eyeSquintLeft": 0.2,
+   "eyeSquintRight": 0.2,
+   "jawOpen": 0.16,
+   "mouthStretchLeft": 0.12,
+   "mouthStretchRight": 0.12
+  },
+  "cower": {
+   "_facs": "cringe / defensive startle: eyes squeezed (6+7+43), brows down, lips stretched (20), head down",
+   "eyeBlinkLeft": 0.85,
+   "eyeBlinkRight": 0.85,
+   "eyeSquintLeft": 0.7,
+   "eyeSquintRight": 0.7,
+   "cheekSquintLeft": 0.5,
+   "cheekSquintRight": 0.5,
+   "browDownLeft": 0.6,
+   "browDownRight": 0.6,
+   "browInnerUp": 0.5,
+   "mouthStretchLeft": 0.6,
+   "mouthStretchRight": 0.6,
+   "noseSneerLeft": 0.3,
+   "noseSneerRight": 0.3
+  },
+  "unconscious": {
+   "_facs": "loss of tone: lids mostly closed (43), jaw slightly open (26), everything else relaxed",
+   "eyeBlinkLeft": 0.9,
+   "eyeBlinkRight": 0.92,
+   "jawOpen": 0.16,
+   "mouthLowerDownLeft": 0.05,
+   "mouthLowerDownRight": 0.05
+  },
+  "dead": {
+   "_facs": "primary flaccidity: lids partly open (no orbicularis / levator tone), jaw fallen open, corners sag, no blinks, fixed slightly divergent gaze",
+   "eyeBlinkLeft": 0.3,
+   "eyeBlinkRight": 0.34,
+   "jawOpen": 0.34,
+   "mouthLowerDownLeft": 0.12,
+   "mouthLowerDownRight": 0.12,
+   "mouthFrownLeft": 0.12,
+   "mouthFrownRight": 0.12,
+   "eyeLookOutLeft": 0.14,
+   "eyeLookOutRight": 0.14,
+   "eyeLookDownLeft": 0.12,
+   "eyeLookDownRight": 0.12
+  }
+ },
+ "affect": {
+  "_doc": "how FBRHumanAffect + state become expression intensities (k = gain * affect^gamma, clamped 0..1)",
+  "fearGain": 1.0,
+  "fearGamma": 0.8,
+  "painGain": 1.0,
+  "painGamma": 0.75,
+  "shockGain": 1.0,
+  "angerGain": 0.8,
+  "exertionGain": 1.0,
+  "pleadStates": {
+   "Surrender": 0.6,
+   "Pleading": 1.0
+  },
+  "pleadFearMin": 0.6,
+  "cowerState": 1.0,
+  "painDampsFear": 0.5,
+  "_painDampsFear": "pain replaces part of the fear face (pain AUs dominate the upper face)",
+  "fallbackWoundPain": 0.85,
+  "fallbackPainDecayS": 25.0,
+  "fallbackShockOnHit": 1.0,
+  "shockDecayS": 0.6
+ },
+ "blink": {
+  "_doc": "Poisson blinks: rate (per min) = base + talk (while speaking) + stress * stressAdd; profile close / hold / open (s); some blinks incomplete",
+  "baseRate": 17.0,
+  "talkAdd": 9.0,
+  "stressAdd": 22.0,
+  "minGapS": 0.28,
+  "closeS": 0.085,
+  "holdS": 0.04,
+  "openS": 0.19,
+  "jitter": 0.25,
+  "partialChance": 0.15,
+  "partialMin": 0.6,
+  "startleShockJump": 0.3,
+  "saccadeBlinkDeg": 25.0,
+  "saccadeBlinkChance": 0.5,
+  "lidFollowDown": 0.25,
+  "lidFollowUp": 0.25,
+  "_calibration": "eyeBlink morph: 0.3 = lids half closed, 0.4 = mostly closed, 0.55 = closed (clay previews shots/preview/blink_sheet.jpg)"
+ },
+ "gaze": {
+  "_doc": "eye-in-head limits are the measured rotation of the eyeLook* morphs at weight 1 (ue_assets_human3/<v>/face_manifest.json eyes.*.morphDeg); fixation = intersaccadic interval (s) by arousal; facial scan targets on a person (eyes / mouth), aversion when calm",
+  "outDeg": 25.87,
+  "inDeg": 25.57,
+  "upDeg": 13.13,
+  "downDeg": 20.86,
+  "fixCalmS": [
+   0.6,
+   1.8
+  ],
+  "fixAfraidS": [
+   0.18,
+   0.5
+  ],
+  "scanCalmDeg": 1.5,
+  "scanAfraidDeg": 4.0,
+  "faceScanCm": [
+   3.2,
+   6.5
+  ],
+  "aversionChance": 0.18,
+  "aversionDeg": [
+   8.0,
+   18.0
+  ],
+  "saccMsPerDeg": 2.2,
+  "saccBaseMs": 21.0,
+  "microDeg": 0.25,
+  "microHz": 1.5,
+  "noTargetAheadCm": 300.0,
+  "eyeHeightFallbackCm": 9.0,
+  "eyeForwardFallbackCm": 8.0,
+  "eyeSpacingFallbackCm": 3.1
+ },
+ "lips": {
+  "_doc": "Cohen-Massaro dominance coarticulation: D_i(t) = dom[v] * exp(-|t - t_i| / tauS); viseme weight = sum D of that viseme / sum D (+ restBias for silence); loudness scales the amplitude; mouth channels of the expression are reduced while speaking",
+  "tauS": 0.055,
+  "windowS": 0.25,
+  "leadS": 0.03,
+  "restBias": 0.15,
+  "ampBase": 0.85,
+  "ampLoud": 0.45,
+  "exprMouthDuck": 0.6,
+  "dominance": {
+   "sil": 0.6,
+   "PP": 2.2,
+   "FF": 1.7,
+   "TH": 1.1,
+   "DD": 1.0,
+   "kk": 0.9,
+   "CH": 1.2,
+   "SS": 1.1,
+   "nn": 0.9,
+   "RR": 1.0,
+   "aa": 1.0,
+   "E": 1.0,
+   "ih": 1.0,
+   "oh": 1.1,
+   "ou": 1.2
+  },
+  "nonVerbal": {
+   "_doc": "category -> ARKit unit: [base, gain * loudness] while the sound plays (no visemes)",
+   "scream": {
+    "jawOpen": [
+     0.25,
+     0.6
+    ],
+    "mouthStretchLeft": [
+     0.25,
+     0.5
+    ],
+    "mouthStretchRight": [
+     0.25,
+     0.5
+    ],
+    "mouthUpperUpLeft": [
+     0.1,
+     0.35
+    ],
+    "mouthUpperUpRight": [
+     0.1,
+     0.35
+    ],
+    "browInnerUp": [
+     0.3,
+     0.4
+    ],
+    "eyeSquintLeft": [
+     0.2,
+     0.4
+    ],
+    "eyeSquintRight": [
+     0.2,
+     0.4
+    ]
+   },
+   "pain_severe": {
+    "jawOpen": [
+     0.12,
+     0.45
+    ],
+    "mouthStretchLeft": [
+     0.3,
+     0.4
+    ],
+    "mouthStretchRight": [
+     0.3,
+     0.4
+    ],
+    "mouthUpperUpLeft": [
+     0.2,
+     0.3
+    ],
+    "mouthUpperUpRight": [
+     0.2,
+     0.3
+    ],
+    "eyeSquintLeft": [
+     0.3,
+     0.4
+    ],
+    "eyeSquintRight": [
+     0.3,
+     0.4
+    ]
+   },
+   "pain_light": {
+    "jawOpen": [
+     0.04,
+     0.3
+    ],
+    "mouthStretchLeft": [
+     0.2,
+     0.3
+    ],
+    "mouthStretchRight": [
+     0.2,
+     0.3
+    ],
+    "eyeSquintLeft": [
+     0.25,
+     0.3
+    ],
+    "eyeSquintRight": [
+     0.25,
+     0.3
+    ],
+    "mouthPressLeft": [
+     0.15,
+     0.0
+    ],
+    "mouthPressRight": [
+     0.15,
+     0.0
+    ]
+   },
+   "whimper": {
+    "jawOpen": [
+     0.05,
+     0.2
+    ],
+    "mouthFrownLeft": [
+     0.3,
+     0.2
+    ],
+    "mouthFrownRight": [
+     0.3,
+     0.2
+    ],
+    "mouthShrugLower": [
+     0.25,
+     0.2
+    ],
+    "browInnerUp": [
+     0.4,
+     0.3
+    ]
+   },
+   "breath_heavy": {
+    "jawOpen": [
+     0.08,
+     0.3
+    ],
+    "mouthStretchLeft": [
+     0.05,
+     0.1
+    ],
+    "mouthStretchRight": [
+     0.05,
+     0.1
+    ]
+   },
+   "breath_labored": {
+    "jawOpen": [
+     0.12,
+     0.3
+    ],
+    "mouthStretchLeft": [
+     0.05,
+     0.15
+    ],
+    "mouthStretchRight": [
+     0.05,
+     0.15
+    ]
+   },
+   "breath_wet": {
+    "jawOpen": [
+     0.12,
+     0.3
+    ],
+    "mouthFunnel": [
+     0.0,
+     0.15
+    ]
+   },
+   "cough_wet": {
+    "jawOpen": [
+     0.05,
+     0.55
+    ],
+    "mouthFunnel": [
+     0.1,
+     0.25
+    ],
+    "eyeSquintLeft": [
+     0.2,
+     0.4
+    ],
+    "eyeSquintRight": [
+     0.2,
+     0.4
+    ]
+   },
+   "dying": {
+    "jawOpen": [
+     0.15,
+     0.35
+    ],
+    "mouthFunnel": [
+     0.0,
+     0.1
+    ]
+   },
+   "agonal": {
+    "jawOpen": [
+     0.18,
+     0.55
+    ],
+    "mouthFunnel": [
+     0.0,
+     0.12
+    ],
+    "mouthLowerDownLeft": [
+     0.05,
+     0.15
+    ],
+    "mouthLowerDownRight": [
+     0.05,
+     0.15
+    ]
+   },
+   "default": {
+    "jawOpen": [
+     0.05,
+     0.4
+    ]
+   }
+  },
+  "synth": {
+   "_doc": "br.face.Say: grapheme -> viseme rules, seconds per segment",
+   "vowelS": 0.11,
+   "consonantS": 0.065,
+   "spaceS": 0.06,
+   "pauseS": 0.22
+  },
+  "jawLoud": 0.3,
+  "_jawLoud": "extra jawOpen = jawLoud x loudness x open-vowel activity (shouted lines open wider; VOICE env is per-category jaw-scaled)"
+ },
+ "breathing": {
+  "restPerMin": 14.0,
+  "maxPerMin": 42.0,
+  "jawOpenMax": 0.22,
+  "nostril": 0.12,
+  "exertionMouthMin": 0.35
+ },
+ "micro": {
+  "_doc": "never-frozen motion: smooth noise amplitude per unit (sum of 3 incommensurate sines per unit, random phases per person); fear lip tremor",
+  "amp": {
+   "browInnerUp": 0.05,
+   "browDownLeft": 0.035,
+   "browDownRight": 0.035,
+   "browOuterUpLeft": 0.03,
+   "browOuterUpRight": 0.03,
+   "eyeSquintLeft": 0.04,
+   "eyeSquintRight": 0.04,
+   "mouthSmileLeft": 0.02,
+   "mouthSmileRight": 0.02,
+   "mouthFrownLeft": 0.025,
+   "mouthFrownRight": 0.025,
+   "mouthPressLeft": 0.03,
+   "mouthPressRight": 0.03,
+   "jawOpen": 0.012,
+   "noseSneerLeft": 0.015,
+   "noseSneerRight": 0.015,
+   "mouthRollLower": 0.02,
+   "cheekSquintLeft": 0.02,
+   "cheekSquintRight": 0.02
+  },
+  "hz": [
+   0.11,
+   0.23,
+   0.41
+  ],
+  "tremorHz": 7.5,
+  "tremorAmp": 0.06,
+  "tremorFear": 0.55
+ },
+ "variants": {
+  "_doc": "generated by ue_scripts/human3/gen_face_json.py from ue_assets_human3/<id>/face_manifest.json: eye centres in reference-pose component space (cm, UE axes: +X the person's left, +Y forward); morphDeg = rotation of each eyeLook* morph at weight 1",
+  "m01h": {
+   "eyeL": [
+    3.751,
+    13.918,
+    174.262
+   ],
+   "eyeR": [
+    -2.351,
+    13.918,
+    174.264
+   ],
+   "eyeRadiusCm": 1.386,
+   "morphs": 66,
+   "headVerts": 28711
+  },
+  "f01h": {
+   "eyeL": [
+    2.948,
+    11.932,
+    160.636
+   ],
+   "eyeR": [
+    -2.948,
+    11.932,
+    160.636
+   ],
+   "eyeRadiusCm": 1.327,
+   "morphs": 66,
+   "headVerts": 44965
+  },
+  "f03h": {
+   "eyeL": [
+    3.014,
+    13.362,
+    160.221
+   ],
+   "eyeR": [
+    -3.014,
+    13.362,
+    160.221
+   ],
+   "eyeRadiusCm": 1.247,
+   "morphs": 66,
+   "headVerts": 39940
+  },
+  "m04h": {
+   "eyeL": [
+    3.206,
+    14.817,
+    177.145
+   ],
+   "eyeR": [
+    -3.206,
+    14.817,
+    177.145
+   ],
+   "eyeRadiusCm": 1.427,
+   "morphs": 66,
+   "headVerts": 26725
+  },
+  "m02": {
+   "eyeL": [
+    2.936,
+    13.207,
+    168.877
+   ],
+   "eyeR": [
+    -2.936,
+    13.207,
+    168.883
+   ],
+   "eyeRadiusCm": 1.33,
+   "morphs": 66,
+   "headVerts": 10520
+  },
+  "f02": {
+   "eyeL": [
+    2.885,
+    12.423,
+    150.801
+   ],
+   "eyeR": [
+    -2.885,
+    12.423,
+    150.801
+   ],
+   "eyeRadiusCm": 1.316,
+   "morphs": 66,
+   "headVerts": 11363
+  },
+  "m03": {
+   "eyeL": [
+    3.118,
+    12.33,
+    157.982
+   ],
+   "eyeR": [
+    -3.109,
+    12.33,
+    157.982
+   ],
+   "eyeRadiusCm": 1.312,
+   "morphs": 66,
+   "headVerts": 12665
+  }
+ },
+ "mh": {
+  "_doc": "W9 MHEXPR (2026-11-29): when a human wears a MetaHuman head (UBRMHFaceComponent active) this component drives the MetaHuman rig directly in control space (Human/BRFaceMH.{h,cpp}, Human/BRFaceMHFace.cpp); presets, FACS -> rig-control table, lip-sync articulators, skin / pupil state and their sources are in Config/BRData/Human/mh_expr.json. This file's blink / gaze / lod / smoothing blocks are shared with that path; everything above still drives the MakeHuman morph heads unchanged.",
+  "config": "mh_expr.json"
+ }
+}

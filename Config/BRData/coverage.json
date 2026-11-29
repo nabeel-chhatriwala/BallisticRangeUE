@@ -1,0 +1,331 @@
+{
+  "_doc": "COVERAGE (wave 3) tunables: trees, range targets (AR500 / paper), chain-link wire, clutter, STRESS assemblies. Read at use time (hot reload ~1 s). Units: cm, kg, m/s, J, MPa. Sources next to the numbers (and in Destruction/BRCoverage*.cpp).",
+  "trees": {
+    "_doc": "Trees (BRCoverageTrees*.cpp). A hit is resolved on the model's bark (leaf cards never stop bullets); the wood a bullet removes is rasterised into the member's cross-section (stations every stationCm along trunk / branch); a station fails when N/(A fc) + M c/(I MOR) > 1 under what it carries (crown / branch weight x offset of its centre of mass from the remaining wood's centroid, + leanCm for trunks) or less than severFrac of it is left. Craters on members >= craterMinRadiusCm once the tree is converted (first hit >= geometryMinJ deposited, or any break).",
+    "enabled": true,
+    "material": "tree_wood",
+    "stationCm": 5,
+    "holeScale": 0.9,
+    "_holeScale": "removed-wood radius / BRMeshOps::Penetrate entry..exit radius (splits + spall around the channel; STRESS uses 0.9 for wood)",
+    "severFrac": 0.12,
+    "_severFrac": "a member with less than this fraction of its section left is shattered through (green wood splinters carry nothing; directional-felling hinges are ~10 % of the diameter)",
+    "leanCm": 15,
+    "_leanCm": "natural lean / sway of the crown's centre of mass over the trunk axis (no tree is plumb; adds m g x lean to the bending moment)",
+    "geometryMinJ": 900,
+    "craterMinRadiusCm": 2.5,
+    "hullSearchCm": 120,
+    "modelMaxTris": 150000,
+    "smallPieceCm": 35,
+    "_smallPieceCm": "separated wood smaller than this (bounding radius) without big limbs becomes a generic fragment (UBRDestructionSubsystem::SpawnFragment)",
+    "pieceMinTris": 40,
+    "hullMaxPoints": 20,
+    "maxHulls": 16,
+    "maxPieces": 24,
+    "linearDamping": 0.1,
+    "angularDamping": 0.6,
+    "_damping": "felled crowns / snapped branches: foliage drag slows a falling crown (a rigid body has no air drag of its own)",
+    "hingeBreakDeg": 18,
+    "hingeMaxS": 8,
+    "fellStartRadS": 0.08,
+    "cardBaseMaterials": [
+      "M_BR_Foliage",
+      "M_BR_Grass"
+    ],
+    "cardKeywords": [
+      "leaf",
+      "leaves",
+      "needle",
+      "grass",
+      "flower",
+      "foliage"
+    ],
+    "species": {
+      "_doc": "matched on the tree mesh name (first key contained in it). Green (living) wood, Wood Handbook FPL-GTR-190 (2010) table 5-3a green MOR / compression parallel to grain: ponderosa pine 35 / 16.9 MPa, eastern white pine 34 / 16.8, Douglas-fir 53 / 26.1, red oak 57 / 23.7. Green density = basic SG x (1 + MC) x 1000 (ch. 4): pines 0.38-0.42 x ~2.0-2.2 = 800-900 kg/m3. group: Jenkins et al. 2003 foliage ratio (softwood / hardwood).",
+      "pine": {
+        "densityKgM3": 850,
+        "morMPa": 38,
+        "compMPa": 18,
+        "group": "softwood",
+        "basicSG": 0.4,
+        "jenkinsB0": -2.5356,
+        "jenkinsB1": 2.4349,
+        "jenkinsMaxDbhCm": 180
+      },
+      "fir": {
+        "densityKgM3": 800,
+        "morMPa": 45,
+        "compMPa": 22,
+        "group": "softwood",
+        "basicSG": 0.37,
+        "jenkinsB0": -2.5384,
+        "jenkinsB1": 2.4814,
+        "jenkinsMaxDbhCm": 230
+      },
+      "sapling": {
+        "densityKgM3": 800,
+        "morMPa": 40,
+        "compMPa": 19,
+        "group": "softwood",
+        "basicSG": 0.4,
+        "jenkinsB0": -2.5356,
+        "jenkinsB1": 2.4349,
+        "jenkinsMaxDbhCm": 180
+      },
+      "shrub": {
+        "densityKgM3": 800,
+        "morMPa": 40,
+        "compMPa": 19,
+        "group": "hardwood",
+        "basicSG": 0.56,
+        "jenkinsB0": -2.48,
+        "jenkinsB1": 2.4835,
+        "jenkinsMaxDbhCm": 56
+      },
+      "broad": {
+        "densityKgM3": 950,
+        "morMPa": 55,
+        "compMPa": 25,
+        "group": "hardwood",
+        "basicSG": 0.56,
+        "jenkinsB0": -2.48,
+        "jenkinsB1": 2.4835,
+        "jenkinsMaxDbhCm": 56
+      },
+      "jacaranda": {
+        "densityKgM3": 950,
+        "morMPa": 55,
+        "compMPa": 25,
+        "group": "hardwood",
+        "basicSG": 0.56,
+        "jenkinsB0": -2.48,
+        "jenkinsB1": 2.4835,
+        "jenkinsMaxDbhCm": 56
+      }
+    },
+    "naniteLocalOnly": false,
+    "_naniteLocalOnly": "false: Nanite trees (broad_a/b, fir_a/b) build their model from the full-detail MeshDescription (uncooked game, WITH_EDITOR; bulk load on the game thread at level load, conversion + decimation to nanite.targetTris on a worker) and break like the classic pines; true = FX + section bookkeeping only",
+    "swayG": 0.06,
+    "_swayG": "lateral crown load in a light breeze as a fraction of the weight above a trunk station, applied at its centre of mass (0.5 rho v^2 Cd A of a conifer crown at ~5 m/s is a few % of its weight: mechanistic wind-firmness models HWIND, Peltola et al. 1999; GALES, Gardiner et al. 2000)",
+    "nanite": {
+      "targetTris": 60000,
+      "maxSourceTris": 6000000,
+      "_doc": "Nanite trees: MeshDescription loaded + converted on ONE worker queue (FStaticMeshSourceModel::LoadMeshDescription is thread-safe; 0 ms game thread); leaf slots (card materials, or slots of many tiny elements with no element > 2000 tris) keep a deterministic cardTris share of their leaves, each grown about its centre (<= maxLeafScale) to keep canopy cover; bark above barkTris is decimated. The replacement is built when the tree first changes geometry (game thread ~40-80 ms once per tree).",
+      "cardTris": 120000,
+      "barkTris": 50000,
+      "maxLeafScale": 3.0
+    },
+    "impactCoupling": 0.012,
+    "_impactCoupling": "impact fracture of a member: coupling x deposited bullet energy vs the bending work to failure of its section over one diameter (work to maximum load, green: pines 35-55 kJ/m3, oaks 70-90 kJ/m3, Wood Handbook FPL-GTR-190 table 5-3a; tension perpendicular to grain ~2 MPa green splits the section). 0.012: 5.56 / .308 snap 3-6 cm branches, a 17 cm pine trunk needs several .50",
+    "allometry": {
+      "enabled": true,
+      "minDbhCm": 10,
+      "_doc": "each tree's wood masses are scaled so its above-ground green wood equals the published biomass for its DBH: Jenkins J.C., Chojnacky D.C., Heath L.S., Birdsey R.A. (2003) National-scale biomass estimators for United States tree species, Forest Science 49(1):12-35, table 4: bm = exp(b0 + b1 ln dbh) [kg dry, dbh cm]; pine b0 -2.5356 b1 2.4349, true fir / hemlock -2.5384 / 2.4814, mixed hardwood -2.4800 / 2.4835 (cf. Chojnacky et al. 2014, Forestry 87:129-151). Green mass = dry x green density / (basic SG x 1000) (Wood Handbook FPL-GTR-190 ch. 4). Foliage = Jenkins component ratio x wood (1.8 % for an 80 cm hardwood, 6.7 % for a 17 cm pine). Example: 80 cm DBH broadleaf 4.5 t dry / 7.6 t green above ground. Applied per stem at 1.37 m (bark loops of the model cut there; Chojnacky et al. 2014: multi-stemmed trees per stem). Beyond the equation's largest sampled dbh (table 4: mixed hardwood 56 cm, pine 180, true fir 230) it is an extrapolation and only caps the model's mass, never raises it."
+    },
+    "instanceCollision": "nearBodies",
+    "nearBodies": {
+      "_doc": "memory pass 2026-11-28 (COVERAGE). Range_Veg's band-0 tree ISMs (202,602 conifer / broadleaf / shrub instances, ue_scripts/range/ue/veg.json) were 202,602 of the game's ~209k physics bodies (QA LLM: Physics 1.34 GB + Chaos ~0.9 GB). Only 2,682 of them stand within 500 m of the range origin (5,540 within 700 m, 10,582 within 1 km; densest 50 m cell 68 trees). instanceCollision 'nearBodies': bullets hit every level tree on its model's bark (2D instance grid, instanceCellCm) as before; every other query / the pawn / debris meets REAL instance bodies (hidden ISMs on the same Veg_ actor, the source's own mesh body setup, object type and responses) for the standing trees within playerRadiusM of the player (dropped beyond playerRadiusM + hysteresisM; rescan after hysteresisM/2 of travel), impactRadiusM of any bullet impact for impactHoldS, and around falling tree pieces (+ pieceMarginM). playerRadiusM 600 covers the 600 m echo / shrapnel probes (BRFxSubsystem BREcho, BRBoom) from the bench. A species' source bodies are released only once its bark model is ready, within releaseWindowS of load (that update adds its near set uncapped); walking adds / removes at most maxAddsPerUpdate / maxRemovesPerUpdate per update (~11 us per body), nearest first / farthest first. A tree band is one that collides as built or carries the component tag BRCovTreeBodies (set by the content script); VEG2's never-colliding VegU_ understory is not one. 'bodies' = the old per-instance bodies.",
+      "playerRadiusM": 600,
+      "hysteresisM": 50,
+      "impactRadiusM": 30,
+      "impactHoldS": 20,
+      "impactMergeM": 5,
+      "impactMax": 16,
+      "pieceMarginM": 10,
+      "updateS": 0.25,
+      "maxAddsPerUpdate": 150,
+      "instanceCellCm": 2000,
+      "releaseWindowS": 600,
+      "maxRemovesPerUpdate": 150
+    },
+    "conversion": {
+      "_doc": "memory pass 2 (2026-11-28, QA soak 10:45-11:19: +0.25-0.3 GB commit per converted tree, never released). A converted tree / its pieces carry and render a CONVERSION MESH per species instead of the full model: every bark part decimated ON ITS OWN (a member stays one closed piece of surface: one decimation over all bark mixed parts and a crater on the 'trunk' triangles then removed far more than the crater) to its share of barkTris (>= 12 tris per part; time budget by its share of decimateBudgetMs; the model's own Nanite bark reduction never ran: CORE's Decimate stops after 250 ms), and a deterministic share of the card elements (cardTris / cards), each grown about its centre by up to maxLeafScale so the crown keeps at least the cover the full model had (the model itself keeps 3-6 % of the Nanite source's leaves grown x3). Members of at least keepRadiusCm (default none) keep the model's resolution. Before each crater is cut, edges longer than refineEdgeCm within refineRadiusCm (or 3 x the hole radius) of the bullet's path through the member are split. Same parts / sections as the model, so the damage bookkeeping is unchanged. Models up to barkTris + cardTris (classic pines, shrubs) convert as they are. keepBase false: no full Base copy between jobs (rebuilt per job from the conversion mesh + alive + edited parts); the query snapshot holds the bark only. enabled false + keepBase true = the old behaviour (A/B). Measured (headless -LLM, in use per converted tree): fir_a 110 -> 12 MB, broad_a 159 -> 12 MB; rendered commit +18-23 MB per tree (QA soak: 271 MB).",
+      "enabled": true,
+      "barkTris": 14000,
+      "cardTris": 22000,
+      "maxLeafScale": 2.3,
+      "decimateBudgetMs": 8000,
+      "keepBase": false,
+      "keepRadiusCm": 1000000.0,
+      "refineEdgeCm": 3.0,
+      "refineRadiusCm": 12.0
+    },
+    "lazy": {
+      "_doc": "memory pass 2: a tree still on its instance converts only when the damage needs geometry: a member snaps / the trunk is severed (section model), or a section the bullet carved has less than trunkAreaFrac (trunk) / branchAreaFrac (branch) of its wood left (a notch that must show). Pocks and chips stay on the instance: the section bookkeeping and the impact marks / FX as before; their craters are kept (up to maxDeferred per tree) and cut into the geometry if the tree converts later. enabled false = convert on any crater (old behaviour).",
+      "enabled": true,
+      "trunkAreaFrac": 0.75,
+      "branchAreaFrac": 0.5,
+      "maxDeferred": 48
+    },
+    "budget": {
+      "_doc": "memory pass 2: converted-tree memory budget (standing converted trees + their free pieces), estimated per triangle (bytesPer*: render mesh with overlays / tangents + GPU buffers, bark snapshot + AABB, edited / kept meshes; calibrated against measured commit per converted tree) and checked every updateS. Budget = convertedMB x the governor's destruction budget scale, never below minScale of it. Over budget, least-recently-touched first (none touched within minIdleS, none with a job / hinge): out of view first, then resting pieces -> dust (BRDestFx::Break), standing converted trees idle >= revertIdleS -> back to their instance (their pieces dust with them), then other standing ones; farthest, oldest, smallest first. A trunk-cut stump is never reverted (its top lies as a piece). Key H restores every tree. A free piece below the world's KillZ (or lostBelowZCm) is removed at the next check (it got through the ground); pieces under ccdBelowKg use CCD so a bullet-kicked twig does not tunnel through the heightfield.",
+      "convertedMB": 1500,
+      "minScale": 0.5,
+      "minIdleS": 5,
+      "revertIdleS": 120,
+      "updateS": 0.5,
+      "bytesPerRenderTri": 420,
+      "bytesPerSnapTri": 130,
+      "bytesPerEditedTri": 250,
+      "bytesPerRecord": 65536,
+      "lostBelowZCm": -100000
+    },
+    "ccdBelowKg": 25
+  },
+  "targets": {
+    "_doc": "AR500 plates: mesh-edited by the generic pipeline (hook P1): craters / dents from BRMeshOps (work-hardening AR500), a hole only when BRMeshOps::Penetrate perforates 3/8 in (1/2 in from 1000 m). Swing / scoring / ring stay with the target logic (Weapon/BRRangeTargets: the plate's damageable copy swings with it; momentum = splash rebound x1.6 when stopped, m (v_in - v_out) when perforated).",
+    "meshEdits": true
+  },
+  "paper": {
+    "_doc": "Paper target faces: real holes (a bullet punches ~ its calibre: holeCalibers), holes closer than tearLinkCm tear into each other (the ligament between them is the weakest path) and a closed tear loop frees a shred: a fragment of arealKgM2 (80 g/m2 paper + card backing ~ 0.4 kg/m2) with high air drag (shredLinearDamping 5 /s -> ~2 m/s terminal speed; real paper ~1 m/s, tumbling).",
+    "enabled": true,
+    "material": "paper",
+    "thicknessCm": 0.3,
+    "holeCalibers": 1.05,
+    "tearLinkCm": 1.5,
+    "arealKgM2": 0.4,
+    "shredLinearDamping": 5.0,
+    "shredAngularDamping": 0.8,
+    "minShredCm": 1.0,
+    "clusterCm": 2.5,
+    "clusterHoles": 4,
+    "shredArealKgM2": 0.08,
+    "_cluster": "clusterHoles holes within clusterCm: the ligaments between them are narrower than a hole and the paper tears through (ASTM D1938 trouser tear ~0.5 N cm/cm for 80 g/m2 paper): one ragged hole, 1-3 shreds (80 g/m2) flutter away as light fragments"
+  },
+  "wire": {
+    "_doc": "Chain-link fabric (BRCoverageWire.cpp): a bullet crossing the pass-through card meets a wire with probability = the fabric's solidity at that incidence, 1 - ((p - w)/p)((p cos i - w)/(p cos i)), p = meshCm + wireCm (ASTM A392 / F668: 2 in mesh, 9 ga 0.376 cm -> 13.3 % at normal incidence; 11 ga 0.305 cm -> 11 %). bulletWidthFactor > 0 also counts partial (grazing) overlaps. A struck wire is sheared (~550 MPa wire -> ~330 MPa shear, ~7 J for 9 ga) + bending / jacket damage: lossJ; deflection sigma deflectDeg x sqrt(1 kJ / E) (thin intermediate targets yaw a bullet a few degrees: Sellier & Kneubuehl, Wound Ballistics 2016, ch. 5). The cut leaves a cutGapCm gap; cuts within unravelLinkCm tear into each other and a closed loop drops the patch.",
+    "enabled": true,
+    "material": "chainlink_wire",
+    "materialKeywords": [
+      "chainlinkwire",
+      "chainlink",
+      "chain_link"
+    ],
+    "meshCm": 5.08,
+    "wireCm": 0.376,
+    "bulletWidthFactor": 0.0,
+    "lossJ": 20,
+    "deflectDeg": 1.5,
+    "markRadiusCm": 0.4,
+    "cutGapCm": 2.0,
+    "sheetCm": 0.3,
+    "unravelLinkCm": 6.0,
+    "requireMasked": true,
+    "_requireMasked": "the fabric is an alpha-tested card: an opaque face (the kit's posts / rails share the 'chainlink' keyword) is never wire"
+  },
+  "clutter": {
+    "_doc": "Clutter >= 1 cm below CORE's query-collision threshold (destruction.json prepare.minExtentCm / minExtentVegCm): a spatial hash of oriented boxes answers bullet segments (no physics bodies; br.cov.ClutterBench measures both ways). A hit kicks the item as a breakable fragment with the momentum the bullet left in it (capped maxKickMs, kickUp = share thrown upward by the ground reaction), or pulverises brittle stone hit at >= pulverizeMinSpeedMs with more than frag.crushJPerKg (MATS, else crushJPerKg) of deposited energy per kg. items: mass overrides by mesh name (spent cases: 5.56 NATO ~6.2 g, 7.62 NATO ~11.5 g, 9x19 ~3.9 g, wall ~0.3 mm).",
+    "enabled": true,
+    "minExtentCm": 0.5,
+    "cellCm": 100,
+    "maxKickMs": 60,
+    "kickUp": 0.35,
+    "pulverizeMinSpeedMs": 550,
+    "crushJPerKg": 3000,
+    "items": [
+      {
+        "match": "case556",
+        "massKg": 0.0062,
+        "wallCm": 0.03,
+        "pulverize": false
+      },
+      {
+        "match": "case308",
+        "massKg": 0.0115,
+        "wallCm": 0.03,
+        "pulverize": false
+      },
+      {
+        "match": "case9mm",
+        "massKg": 0.0039,
+        "wallCm": 0.03,
+        "pulverize": false
+      }
+    ],
+    "pristineMaxInstances": 20000,
+    "_pristine": "key H: kicked / pulverised items get their level-load transform back; one frame later every level-clutter instanced component (<= pristineMaxInstances) is compared with its level-load snapshot and anything still hidden / moved by a later reset in the chain (terrain) is put back"
+  },
+  "structures": {
+    "_doc": "Assemblies (BRCoverageStruct.cpp): one BRStress graph spans every member of an assembly instance (members = level actors whose label contains <group prefix><member match>; instance = the prefix). wallCm > 0: hollow section (ballistics: two walls; stress: shell wall). anchor: fixed = set in the ground / bolted to the slab at its lowest point, rest = sits on it (compression + friction), none = carried by the other members (contact bonds with fastener capacity, stress.json joint*).",
+    "enabled": true,
+    "stepHz": 30,
+    "iterations": 12,
+    "maxSectionCm": 40,
+    "stationCm": 5,
+    "holeWidthFactor": 1.4,
+    "severFrac": 0.12,
+    "rebuildPieceCm": 15,
+    "_section": "member section model: material a bullet removes from the section at its station (hole width = 2 x crater radius x holeWidthFactor: thin walls petal to ~1.5 d, Wierzbicki 1999 'Petalling of plates under explosive and impact loading'; through a wall: width x wall, along a wall: a slot path x wall). A light roof loads a post to a few % of fy A (net-section yielding), so it holds until nearly cut through; below severFrac the last ligaments tear / buckle under the roof's sway and the stress graph loses that load path (sag, then collapse). Graph topology is rebuilt only for pieces > rebuildPieceCm (a shed rebuild is ~1 s of worker time).",
+    "footBandCm": 3,
+    "tipMarginCm": 2,
+    "lineGapCm": 100,
+    "restCm": 5,
+    "_legs": "legs = slender ground-standing parts of anchored members (posts, table legs, sign posts), each with its own section stations; separate posts under beams (shed) fail by span (spanFailFactor), a rigid frame on legs (table) tips once the centre of mass leaves the intact feet's support polygon (tipMarginCm), all supports cut -> what they carried falls free",
+    "graphWithLegs": false,
+    "_graphWithLegs": "false: structures on tracked legs (shed, gun table, marker posts) are decided by the member model only; the voxel stress graph released whole members (a post with its buried foot) on its own"
+  },
+  "assemblies": [
+    {
+      "id": "shed",
+      "_": "steel shed: SHS posts set in the slab, rafters + purlins carrying the corrugated roof",
+      "members": [
+        {
+          "match": "shed_post",
+          "material": "shs_steel",
+          "wallCm": 0.4,
+          "anchor": "fixed"
+        },
+        {
+          "match": "shed_rafter",
+          "material": "shs_steel",
+          "wallCm": 0.4
+        },
+        {
+          "match": "shed_purlins",
+          "material": "mild_steel",
+          "wallCm": 0.2
+        },
+        {
+          "match": "shed_roof",
+          "material": "sheet_steel",
+          "wallCm": 0.05
+        },
+        {
+          "match": "shed_gutters",
+          "material": "sheet_steel",
+          "wallCm": 0.06
+        }
+      ]
+    },
+    {
+      "id": "gun_table",
+      "_": "steel tube frame standing on the slab + wooden top resting on it",
+      "members": [
+        {
+          "match": "gun_table_frame",
+          "material": "sheet_steel",
+          "wallCm": 0.2,
+          "anchor": "rest"
+        },
+        {
+          "match": "gun_table_top",
+          "material": "pine"
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "_": "distance marker: post set in the ground + board screwed to it",
+      "members": [
+        {
+          "match": "marker_post",
+          "material": "pine",
+          "anchor": "fixed"
+        },
+        {
+          "match": "board_face",
+          "material": "plywood"
+        }
+      ]
+    }
+  ]
+}

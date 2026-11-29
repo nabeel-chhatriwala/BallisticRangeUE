@@ -1,0 +1,304 @@
+{
+ "_doc": "W9 MHGEN per-variant MetaHuman face spec (fictional adults). Source of truth for ue_scripts/mh/*. Values come from the BR variant definitions (ue_scripts/human3/variants.json, variants_v1.json, ue_assets_human*/<v>/manifest.json) and from measurements of OUR generated MakeHuman heads (ue_scripts/mh/src/<v>/head_skin.json: neck-band albedo, eye centres, neck ring). Nothing is derived from photos of real people. skin.uv / face_texture_index are MetaHuman Creator skin-model parameters; they are re-estimated from neckAlbedoSrgb with the synthesis model once 'MetaHuman Creator Core Data' is installed (EstimateSkinTone). Grooms name wardrobe items under /MetaHumanCharacter/Optional/Grooms/Bindings/<Slot>/ (Core Data) - closest match to the BR hair; 'none' = slot empty.",
+ "common": {
+  "package_root": "/Game/BRHumanMH",
+  "build": {
+   "pipeline": "OPTIMIZED",
+   "quality": "HIGH",
+   "common_folder": "/Game/BRHumanMH/Common"
+  },
+  "rig": "JOINTS_AND_BLEND_SHAPES",
+  "texture_max": 4096,
+  "conform": {
+   "parts": "HEAD_ONLY",
+   "pipeline": "head_only"
+  },
+  "seam": {
+   "bone": "neck_02",
+   "tuck_mm": 3.0,
+   "blend_band_cm": 2.0
+  }
+ },
+ "variants": {
+  "m01h": {
+   "sex": "male",
+   "age": 25,
+   "label": "male 25, slim, light skin, casual",
+   "ancestry": {
+    "caucasian": 0.85,
+    "asian": 0.05,
+    "african": 0.1
+   },
+   "eyes": "blue",
+   "brl_skin_texture": "T_skin_toigo_light_skin_male_freckles_D.png",
+   "freckles": {
+    "mask": "TYPE2",
+    "density": 0.45,
+    "strength": 0.55,
+    "saturation": 0.8,
+    "tone_shift": 0.2
+   },
+   "hair": {
+    "br": "short02",
+    "tint_srgb": [
+     0.32,
+     0.22,
+     0.14
+    ],
+    "groom_pref": [
+     "Hair_S_CurlyFade"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Natural"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.15,
+    "eyelashes_groom": "Eyelashes_S_Fine"
+   },
+   "eyelashes": "SHORT_FINE"
+  },
+  "f01h": {
+   "sex": "female",
+   "age": 31,
+   "label": "female 31, average, dark skin, casual",
+   "ancestry": {
+    "african": 0.9,
+    "caucasian": 0.1,
+    "asian": 0.0
+   },
+   "eyes": "brown",
+   "brl_skin_texture": "T_skin_young_african_female_D.png",
+   "freckles": null,
+   "hair": {
+    "br": "afro01",
+    "tint_srgb": [
+     0.06,
+     0.045,
+     0.035
+    ],
+    "groom_pref": [
+     "Hair_S_Coil"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_SlightArch"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.0,
+    "eyelashes_groom": "Eyelashes_L_SlightCurl"
+   },
+   "eyelashes": "LONG_SLIGHT_CURL"
+  },
+  "f03h": {
+   "sex": "female",
+   "age": 24,
+   "label": "female 24, slim athletic, east-asian, tactical",
+   "ancestry": {
+    "asian": 0.9,
+    "caucasian": 0.1,
+    "african": 0.0
+   },
+   "eyes": "brown",
+   "brl_skin_texture": "T_skin_young_asian_female_D.png",
+   "freckles": null,
+   "hair": {
+    "br": "ponytail01",
+    "tint_srgb": [
+     0.04,
+     0.035,
+     0.03
+    ],
+    "groom_pref": [
+     "Hair_S_LowPonytail"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Thin"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.0,
+    "eyelashes_groom": "Eyelashes_L_Curl"
+   },
+   "eyelashes": "LONG_CURL"
+  },
+  "m04h": {
+   "sex": "male",
+   "age": 35,
+   "label": "male 35, muscular, medium skin, tactical",
+   "ancestry": {
+    "caucasian": 0.55,
+    "african": 0.25,
+    "asian": 0.2
+   },
+   "eyes": "hazel",
+   "brl_skin_texture": "T_skin_toigo_light_skin_male_bronze_D.png",
+   "freckles": null,
+   "hair": {
+    "br": "short03",
+    "tint_srgb": [
+     0.12,
+     0.08,
+     0.05
+    ],
+    "groom_pref": [
+     "Hair_S_SideSweptFringe"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Thick"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.5,
+    "eyelashes_groom": "Eyelashes_S_Thin"
+   },
+   "eyelashes": "SHORT_THIN"
+  },
+  "m02": {
+   "sex": "male",
+   "age": 46,
+   "label": "male 46, heavy, dark skin, work",
+   "ancestry": {
+    "african": 0.95,
+    "caucasian": 0.05,
+    "asian": 0.0
+   },
+   "eyes": "brown",
+   "brl_skin_texture": "T_skin_mindfront_skin_male_african_middleage_D.png",
+   "freckles": null,
+   "hair": {
+    "br": "short04",
+    "tint_srgb": [
+     0.05,
+     0.04,
+     0.035
+    ],
+    "groom_pref": [
+     "Hair_S_CoilBuzzCut"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Dense"
+    ],
+    "beard": "Beard_S_Full",
+    "mustache": "Mustache_S_Full",
+    "stubble": 0.6,
+    "eyelashes_groom": "Eyelashes_S_Fine"
+   },
+   "eyelashes": "SHORT_FINE"
+  },
+  "f02": {
+   "sex": "female",
+   "age": 55,
+   "label": "female 55, average-plus, light skin, work",
+   "ancestry": {
+    "caucasian": 0.95,
+    "asian": 0.0,
+    "african": 0.05
+   },
+   "eyes": "grey",
+   "brl_skin_texture": "T_skin_middleage_caucasian_female_D.png",
+   "freckles": {
+    "mask": "TYPE1",
+    "density": 0.12,
+    "strength": 0.25,
+    "saturation": 0.5,
+    "tone_shift": 0.1
+   },
+   "hair": {
+    "br": "bob02",
+    "tint_srgb": [
+     0.42,
+     0.38,
+     0.34
+    ],
+    "groom_pref": [
+     "Hair_M_BobStraight"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Fine"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.0,
+    "grey": 0.55,
+    "eyelashes_groom": "Eyelashes_S_Sparse"
+   },
+   "eyelashes": "SHORT_SPARSE",
+   "fit": {
+    "target": "N4",
+    "adapt_neck": false,
+    "_why": "the MetaHuman body's shoulders rose above f02's low neck ring (collar 'wings' up to 16.7 cm out); fitting without neck adaptation keeps the neck on the BR neck"
+   }
+  },
+  "m03": {
+   "sex": "male",
+   "age": 58,
+   "label": "male 58, average, east-asian, work",
+   "ancestry": {
+    "asian": 0.92,
+    "caucasian": 0.08,
+    "african": 0.0
+   },
+   "eyes": "brown",
+   "brl_skin_texture": "T_skin_middleage_asian_male_D.png",
+   "freckles": null,
+   "hair": {
+    "br": "short01",
+    "tint_srgb": [
+     0.35,
+     0.34,
+     0.33
+    ],
+    "groom_pref": [
+     "Hair_S_Clean"
+    ],
+    "eyebrows": [
+     "Eyebrows_M_Messy"
+    ],
+    "beard": "none",
+    "mustache": "none",
+    "stubble": 0.3,
+    "grey": 0.7,
+    "eyelashes_groom": "Eyelashes_S_Sparse"
+   },
+   "eyelashes": "SHORT_SPARSE"
+  }
+ },
+ "iris": {
+  "_doc": "from the MetaHuman Creator eye presets (Tools/EyePresets: 001 dark brown, 002 light brown, 004 blue, 007 grey-green)",
+  "brown": {
+   "pattern": "IRIS007",
+   "primary_color_u": 0.875,
+   "primary_color_v": 0.264,
+   "secondary_color_u": 0.963,
+   "secondary_color_v": 0.142,
+   "color_blend": 0.536
+  },
+  "hazel": {
+   "pattern": "IRIS001",
+   "primary_color_u": 0.854,
+   "primary_color_v": 0.652,
+   "secondary_color_u": 0.952,
+   "secondary_color_v": 0.252,
+   "color_blend": 0.536
+  },
+  "blue": {
+   "pattern": "IRIS007",
+   "primary_color_u": 0.236,
+   "primary_color_v": 0.77,
+   "secondary_color_u": 0.284,
+   "secondary_color_v": 0.495,
+   "color_blend": 0.627
+  },
+  "grey": {
+   "pattern": "IRIS008",
+   "primary_color_u": 0.454,
+   "primary_color_v": 0.602,
+   "secondary_color_u": 0.364,
+   "secondary_color_v": 0.477,
+   "color_blend": 0.627
+  }
+ },
+ "_doc_grooms": "groom names = /MetaHumanCharacter/Optional/Grooms/Bindings/<Slot>/WI_<name>, chosen by eye from the Core Data thumbnails (out/hair_thumbs.jpg) vs the BR MakeHuman hair (out/br_portraits.jpg): short02 curly mop -> S_CurlyFade, afro01 -> S_Coil, ponytail01 -> S_LowPonytail, short03 side fringe -> S_SideSweptFringe, short04 -> S_CoilBuzzCut, bob02 -> M_BobStraight, short01 -> S_Clean. No peach fuzz (it drew a dark line along the face silhouette). Hair colour: Melanin from the BR tint luminance (1.05 - 2.6*lum), Redness from (r-b)/r, grey variants: melanin .55 + Whiteness/SaltAndPepper = grey.",
+ "_doc_stubble": "stubble beard grooms (Beard_*_Stubble / Mustache_*_Stubble) rendered a thick dark line along the jaw/cheek silhouette (strands seen edge-on) -> removed; m02 keeps Beard_S_Full + Mustache_S_Full"
+}

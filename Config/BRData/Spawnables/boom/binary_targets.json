@@ -1,0 +1,12 @@
+{
+  "_doc": "BOOM: binary exploding targets (AN / Al, ~0.9 TNT): only a high-velocity rifle impact (>= ~610 m/s at the target) sets them off; slower hits punch holes and spill powder. 'lb' = charge weight (TNT kg = lb x 0.4536 x tntFactor), or give 'tntKg'. massKg = mix + container.",
+  "spawnables": [
+    {"id": "bet_jar", "shape": {"type": "generator", "name": "bet_jar", "radiusCm": 4.6, "heightCm": 11.5}, "material": "binary_target",
+     "physics": {"mode": "simulate", "massKg": 0.52, "linearDamping": 0.05, "angularDamping": 0.3}, "destructible": false,
+     "tags": ["BRExplosive"], "behaviours": [{"type": "explosive", "lb": 1.0}]},
+    {"id": "bet_0_5lb", "extends": "bet_jar", "shape": {"radiusCm": 3.8, "heightCm": 9.5}, "physics": {"massKg": 0.29}, "behaviours": [{"type": "explosive", "lb": 0.5}]},
+    {"id": "bet_1lb", "extends": "bet_jar"},
+    {"id": "bet_2lb", "extends": "bet_jar", "shape": {"radiusCm": 5.8, "heightCm": 14.0}, "physics": {"massKg": 0.98}, "behaviours": [{"type": "explosive", "lb": 2.0}]},
+    {"id": "bet_10lb_pail", "extends": "bet_jar", "shape": {"bucket": true, "radiusCm": 14.0, "heightCm": 30.0}, "physics": {"massKg": 5.1}, "behaviours": [{"type": "explosive", "lb": 10.0}]}
+  ]
+}

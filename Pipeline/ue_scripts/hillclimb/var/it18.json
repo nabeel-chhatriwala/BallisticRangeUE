@@ -1,0 +1,6 @@
+[
+ {"tag": "it18_ref"},
+ {"tag": "it18_skylum_q", "tod_over": {"Golden hour": {"sky_luminance_factor": [1.2, 1.45, 1.95, 1.0]}}},
+ {"tag": "it18_noonsky", "tod_over": {"Noon": {"sky_luminance_factor": [0.95, 0.95, 0.95, 1.0]}}},
+ {"tag": "it18_fog2", "tod_over": {"*mul": {"fog_density": 0.67}}}
+]

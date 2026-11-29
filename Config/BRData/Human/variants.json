@@ -1,0 +1,4437 @@
+{
+ "_doc": "HUMANASSET (owner). Entries m01..m04/f01..f03 = wave-4 set (/Game/BRHuman), m01h..f03h = wave-5 LOOK set (/Game/BRHuman2, same layout, subdivided bodies + hair cards). One entry per generated (fictional, adult) human. body = leader skeletal mesh (torso section, carries the physics asset); sections = Leader Pose followers (head + 12 limb sections, each with its skin and clothing pieces; head has eyes / teeth / tongue / brows / lashes / hair cards). All meshes share /Game/BRHuman/Skeleton/SK_BRHuman (UE5 mannequin bone names + hierarchy; SK_Mannequin is a compatible skeleton, so mannequin animations play). Masks: material params WoundMask / BloodMask (textures, UV0) + Wetness on every material; ONE skin UV0 atlas and ONE clothing UV0 atlas per character, shared by all sections. positionMaps: UV0 -> reference-pose component-space position (cm, float EXR imported RGBA16F, no mips, nearest). sever: per sever point the hidden stump cap (follower, show on sever) and the severed-limb mesh (distal section with weights folded onto its root bone + limb cap). See ~/.cache/ue_destruction/wave4/humanasset/ASSETS.md.",
+ "variants": {
+  "f01": {
+   "label": "female 31, average, dark skin, casual",
+   "female": true,
+   "ageYears": 31,
+   "clothingSet": "casual",
+   "heightCm": 171.8,
+   "massKg": 60.7,
+   "bmi": 20.6,
+   "body": "/Game/BRHuman/f01/SKM_BRH_f01_torso.SKM_BRH_f01_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_head.SKM_BRH_f01_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_upperarm_l.SKM_BRH_f01_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_lowerarm_l.SKM_BRH_f01_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_hand_l.SKM_BRH_f01_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_upperarm_r.SKM_BRH_f01_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_lowerarm_r.SKM_BRH_f01_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_hand_r.SKM_BRH_f01_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_thigh_l.SKM_BRH_f01_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_calf_l.SKM_BRH_f01_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_foot_l.SKM_BRH_f01_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_thigh_r.SKM_BRH_f01_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_calf_r.SKM_BRH_f01_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_foot_r.SKM_BRH_f01_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/f01/PA_BRH_f01.PA_BRH_f01",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_joepalcrudetshirtfemale",
+     "cloth_toigowoolpants",
+     "cloth_shoes06"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/f01/Textures/T_BRH_f01_PosSkin.T_BRH_f01_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -52.36,
+      -9.75,
+      0.7
+     ],
+     "boundsMaxCm": [
+      52.36,
+      32.29,
+      171.77
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/f01/Textures/T_BRH_f01_PosCloth.T_BRH_f01_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -28.43,
+      -11.72,
+      -1.2
+     ],
+     "boundsMaxCm": [
+      28.45,
+      22.04,
+      144.43
+     ],
+     "coverage": 0.5268
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_neck.SKM_BRH_f01_cap_neck",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_head_sev.SKM_BRH_f01_head_sev",
+     "capRadiusCm": 6.31,
+     "capNormalUE": [
+      0.0,
+      0.414,
+      0.9103
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_shoulder_l.SKM_BRH_f01_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_upperarm_l_sev.SKM_BRH_f01_upperarm_l_sev",
+     "capRadiusCm": 8.36,
+     "capNormalUE": [
+      0.9815,
+      0.1912,
+      0.0115
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_elbow_l.SKM_BRH_f01_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_lowerarm_l_sev.SKM_BRH_f01_lowerarm_l_sev",
+     "capRadiusCm": 5.14,
+     "capNormalUE": [
+      0.7431,
+      0.1104,
+      -0.66
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_wrist_l.SKM_BRH_f01_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_hand_l_sev.SKM_BRH_f01_hand_l_sev",
+     "capRadiusCm": 3.11,
+     "capNormalUE": [
+      0.3527,
+      0.7895,
+      -0.5023
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_shoulder_r.SKM_BRH_f01_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_upperarm_r_sev.SKM_BRH_f01_upperarm_r_sev",
+     "capRadiusCm": 8.38,
+     "capNormalUE": [
+      -0.9805,
+      0.1961,
+      0.0147
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_elbow_r.SKM_BRH_f01_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_lowerarm_r_sev.SKM_BRH_f01_lowerarm_r_sev",
+     "capRadiusCm": 5.14,
+     "capNormalUE": [
+      -0.7431,
+      0.1104,
+      -0.66
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_wrist_r.SKM_BRH_f01_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_hand_r_sev.SKM_BRH_f01_hand_r_sev",
+     "capRadiusCm": 3.11,
+     "capNormalUE": [
+      -0.3527,
+      0.7895,
+      -0.5023
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_hip_l.SKM_BRH_f01_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_thigh_l_sev.SKM_BRH_f01_thigh_l_sev",
+     "capRadiusCm": 13.63,
+     "capNormalUE": [
+      0.5975,
+      0.1608,
+      -0.7856
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_knee_l.SKM_BRH_f01_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_calf_l_sev.SKM_BRH_f01_calf_l_sev",
+     "capRadiusCm": 6.55,
+     "capNormalUE": [
+      0.3308,
+      -0.2866,
+      -0.8991
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_ankle_l.SKM_BRH_f01_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_foot_l_sev.SKM_BRH_f01_foot_l_sev",
+     "capRadiusCm": 3.92,
+     "capNormalUE": [
+      0.0164,
+      0.1845,
+      -0.9827
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_hip_r.SKM_BRH_f01_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_thigh_r_sev.SKM_BRH_f01_thigh_r_sev",
+     "capRadiusCm": 14.2,
+     "capNormalUE": [
+      -0.5713,
+      0.1858,
+      -0.7995
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_knee_r.SKM_BRH_f01_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_calf_r_sev.SKM_BRH_f01_calf_r_sev",
+     "capRadiusCm": 6.55,
+     "capNormalUE": [
+      -0.3308,
+      -0.2866,
+      -0.8991
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/f01/Caps/SKM_BRH_f01_cap_ankle_r.SKM_BRH_f01_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/f01/Sev/SKM_BRH_f01_foot_r_sev.SKM_BRH_f01_foot_r_sev",
+     "capRadiusCm": 4.1,
+     "capNormalUE": [
+      0.3053,
+      0.1829,
+      -0.9345
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.421,
+    "spine_01": 3.15,
+    "spine_02": 5.457,
+    "spine_03": 3.438,
+    "spine_04": 4.515,
+    "spine_05": 3.216,
+    "clavicle_l": 0.825,
+    "clavicle_r": 0.825,
+    "neck_01": 1.202,
+    "head": 2.854,
+    "upperarm_l": 1.548,
+    "lowerarm_l": 0.838,
+    "hand_l": 0.34,
+    "thigh_l": 6.795,
+    "thigh_twist_02_l": 2.179,
+    "calf_l": 2.92,
+    "foot_l": 0.783,
+    "upperarm_r": 1.548,
+    "lowerarm_r": 0.838,
+    "hand_r": 0.34,
+    "thigh_r": 6.748,
+    "thigh_twist_02_r": 2.225,
+    "calf_r": 2.92,
+    "foot_r": 0.783
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/f01/SKM_BRH_f01_anatomy.SKM_BRH_f01_anatomy",
+    "primitives": "Human/Variants/f01.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "f02": {
+   "label": "female 55, average-plus, light skin, work",
+   "female": true,
+   "ageYears": 55,
+   "clothingSet": "work",
+   "heightCm": 161.4,
+   "massKg": 59.2,
+   "bmi": 22.8,
+   "body": "/Game/BRHuman/f02/SKM_BRH_f02_torso.SKM_BRH_f02_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/f02/SKM_BRH_f02_head.SKM_BRH_f02_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_upperarm_l.SKM_BRH_f02_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_lowerarm_l.SKM_BRH_f02_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_hand_l.SKM_BRH_f02_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_upperarm_r.SKM_BRH_f02_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_lowerarm_r.SKM_BRH_f02_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_hand_r.SKM_BRH_f02_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_thigh_l.SKM_BRH_f02_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_calf_l.SKM_BRH_f02_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_foot_l.SKM_BRH_f02_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_thigh_r.SKM_BRH_f02_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_calf_r.SKM_BRH_f02_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_foot_r.SKM_BRH_f02_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/f02/PA_BRH_f02.PA_BRH_f02",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_toigofishermansweater",
+     "cloth_toigowoolpants",
+     "cloth_toigoanklebootsfemale"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/f02/Textures/T_BRH_f02_PosSkin.T_BRH_f02_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -49.49,
+      -10.11,
+      -0.1
+     ],
+     "boundsMaxCm": [
+      49.49,
+      33.27,
+      161.36
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/f02/Textures/T_BRH_f02_PosCloth.T_BRH_f02_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -44.92,
+      -11.87,
+      -1.87
+     ],
+     "boundsMaxCm": [
+      44.96,
+      20.54,
+      137.97
+     ],
+     "coverage": 0.5224
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_neck.SKM_BRH_f02_cap_neck",
+     "severedLimb": "/Game/BRHuman3/f02/Sev/SKM_BRH_f02_head_sev.SKM_BRH_f02_head_sev",
+     "capRadiusCm": 7.24,
+     "capNormalUE": [
+      0.0122,
+      0.3284,
+      0.9445
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_shoulder_l.SKM_BRH_f02_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_upperarm_l_sev.SKM_BRH_f02_upperarm_l_sev",
+     "capRadiusCm": 7.95,
+     "capNormalUE": [
+      0.9744,
+      0.2068,
+      0.0885
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_elbow_l.SKM_BRH_f02_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_lowerarm_l_sev.SKM_BRH_f02_lowerarm_l_sev",
+     "capRadiusCm": 4.92,
+     "capNormalUE": [
+      0.7515,
+      0.1199,
+      -0.6488
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_wrist_l.SKM_BRH_f02_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_hand_l_sev.SKM_BRH_f02_hand_l_sev",
+     "capRadiusCm": 2.87,
+     "capNormalUE": [
+      0.3461,
+      0.7592,
+      -0.5512
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_shoulder_r.SKM_BRH_f02_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_upperarm_r_sev.SKM_BRH_f02_upperarm_r_sev",
+     "capRadiusCm": 8.03,
+     "capNormalUE": [
+      -0.9733,
+      0.2034,
+      0.1064
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_elbow_r.SKM_BRH_f02_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_lowerarm_r_sev.SKM_BRH_f02_lowerarm_r_sev",
+     "capRadiusCm": 4.92,
+     "capNormalUE": [
+      -0.7525,
+      0.1216,
+      -0.6473
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_wrist_r.SKM_BRH_f02_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_hand_r_sev.SKM_BRH_f02_hand_r_sev",
+     "capRadiusCm": 3.13,
+     "capNormalUE": [
+      -0.3275,
+      0.827,
+      -0.457
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_hip_l.SKM_BRH_f02_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_thigh_l_sev.SKM_BRH_f02_thigh_l_sev",
+     "capRadiusCm": 13.94,
+     "capNormalUE": [
+      0.5173,
+      0.2041,
+      -0.8311
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_knee_l.SKM_BRH_f02_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_calf_l_sev.SKM_BRH_f02_calf_l_sev",
+     "capRadiusCm": 6.47,
+     "capNormalUE": [
+      0.3489,
+      -0.2566,
+      -0.9013
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_ankle_l.SKM_BRH_f02_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_foot_l_sev.SKM_BRH_f02_foot_l_sev",
+     "capRadiusCm": 4.12,
+     "capNormalUE": [
+      -0.0651,
+      0.1454,
+      -0.9872
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_hip_r.SKM_BRH_f02_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_thigh_r_sev.SKM_BRH_f02_thigh_r_sev",
+     "capRadiusCm": 13.74,
+     "capNormalUE": [
+      -0.5047,
+      0.2307,
+      -0.8319
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_knee_r.SKM_BRH_f02_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_calf_r_sev.SKM_BRH_f02_calf_r_sev",
+     "capRadiusCm": 6.47,
+     "capNormalUE": [
+      -0.3489,
+      -0.2566,
+      -0.9013
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/f02/Caps/SKM_BRH_f02_cap_ankle_r.SKM_BRH_f02_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/f02/Sev/SKM_BRH_f02_foot_r_sev.SKM_BRH_f02_foot_r_sev",
+     "capRadiusCm": 4.31,
+     "capNormalUE": [
+      0.2906,
+      0.1844,
+      -0.9389
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.679,
+    "spine_01": 3.708,
+    "spine_02": 5.299,
+    "spine_03": 3.38,
+    "spine_04": 4.609,
+    "spine_05": 2.805,
+    "clavicle_l": 0.843,
+    "clavicle_r": 0.895,
+    "neck_01": 1.205,
+    "head": 2.752,
+    "upperarm_l": 1.511,
+    "lowerarm_l": 0.818,
+    "hand_l": 0.332,
+    "thigh_l": 6.757,
+    "thigh_twist_02_l": 1.999,
+    "calf_l": 2.849,
+    "foot_l": 0.764,
+    "upperarm_r": 1.511,
+    "lowerarm_r": 0.818,
+    "hand_r": 0.332,
+    "thigh_r": 6.72,
+    "thigh_twist_02_r": 2.036,
+    "calf_r": 2.849,
+    "foot_r": 0.764
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/f02/SKM_BRH_f02_anatomy.SKM_BRH_f02_anatomy",
+    "primitives": "Human/Variants/f02.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "f03": {
+   "label": "female 24, slim athletic, east-asian, tactical",
+   "female": true,
+   "ageYears": 24,
+   "clothingSet": "tactical",
+   "heightCm": 171.4,
+   "massKg": 54.2,
+   "bmi": 18.4,
+   "body": "/Game/BRHuman/f03/SKM_BRH_f03_torso.SKM_BRH_f03_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_head.SKM_BRH_f03_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_upperarm_l.SKM_BRH_f03_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_lowerarm_l.SKM_BRH_f03_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_hand_l.SKM_BRH_f03_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_upperarm_r.SKM_BRH_f03_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_lowerarm_r.SKM_BRH_f03_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_hand_r.SKM_BRH_f03_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_thigh_l.SKM_BRH_f03_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_calf_l.SKM_BRH_f03_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_foot_l.SKM_BRH_f03_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_thigh_r.SKM_BRH_f03_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_calf_r.SKM_BRH_f03_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_foot_r.SKM_BRH_f03_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/f03/PA_BRH_f03.PA_BRH_f03",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_joepalcrudetshirtfemale",
+     "cloth_cortucargopants",
+     "cloth_toigoanklebootsmale"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/f03/Textures/T_BRH_f03_PosSkin.T_BRH_f03_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -51.82,
+      -9.35,
+      0.7
+     ],
+     "boundsMaxCm": [
+      51.83,
+      31.54,
+      171.35
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/f03/Textures/T_BRH_f03_PosCloth.T_BRH_f03_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -27.91,
+      -11.0,
+      -1.65
+     ],
+     "boundsMaxCm": [
+      27.93,
+      23.1,
+      144.06
+     ],
+     "coverage": 0.508
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_neck.SKM_BRH_f03_cap_neck",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_head_sev.SKM_BRH_f03_head_sev",
+     "capRadiusCm": 5.51,
+     "capNormalUE": [
+      0.0,
+      0.5297,
+      0.8482
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_shoulder_l.SKM_BRH_f03_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_upperarm_l_sev.SKM_BRH_f03_upperarm_l_sev",
+     "capRadiusCm": 8.24,
+     "capNormalUE": [
+      0.9867,
+      0.1626,
+      0.0033
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_elbow_l.SKM_BRH_f03_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_lowerarm_l_sev.SKM_BRH_f03_lowerarm_l_sev",
+     "capRadiusCm": 4.87,
+     "capNormalUE": [
+      0.7461,
+      0.1012,
+      -0.6581
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_wrist_l.SKM_BRH_f03_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_hand_l_sev.SKM_BRH_f03_hand_l_sev",
+     "capRadiusCm": 3.01,
+     "capNormalUE": [
+      0.3544,
+      0.7916,
+      -0.4978
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_shoulder_r.SKM_BRH_f03_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_upperarm_r_sev.SKM_BRH_f03_upperarm_r_sev",
+     "capRadiusCm": 8.26,
+     "capNormalUE": [
+      -0.9857,
+      0.1682,
+      0.0065
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_elbow_r.SKM_BRH_f03_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_lowerarm_r_sev.SKM_BRH_f03_lowerarm_r_sev",
+     "capRadiusCm": 4.87,
+     "capNormalUE": [
+      -0.7461,
+      0.1012,
+      -0.6581
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_wrist_r.SKM_BRH_f03_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_hand_r_sev.SKM_BRH_f03_hand_r_sev",
+     "capRadiusCm": 3.01,
+     "capNormalUE": [
+      -0.3544,
+      0.7916,
+      -0.4978
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_hip_l.SKM_BRH_f03_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_thigh_l_sev.SKM_BRH_f03_thigh_l_sev",
+     "capRadiusCm": 11.64,
+     "capNormalUE": [
+      0.6189,
+      0.1277,
+      -0.775
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_knee_l.SKM_BRH_f03_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_calf_l_sev.SKM_BRH_f03_calf_l_sev",
+     "capRadiusCm": 6.3,
+     "capNormalUE": [
+      0.3215,
+      -0.3605,
+      -0.8756
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_ankle_l.SKM_BRH_f03_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_foot_l_sev.SKM_BRH_f03_foot_l_sev",
+     "capRadiusCm": 4.14,
+     "capNormalUE": [
+      0.0337,
+      0.2017,
+      -0.9789
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_hip_r.SKM_BRH_f03_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_thigh_r_sev.SKM_BRH_f03_thigh_r_sev",
+     "capRadiusCm": 11.76,
+     "capNormalUE": [
+      -0.5889,
+      0.1722,
+      -0.7897
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_knee_r.SKM_BRH_f03_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_calf_r_sev.SKM_BRH_f03_calf_r_sev",
+     "capRadiusCm": 6.3,
+     "capNormalUE": [
+      -0.3215,
+      -0.3605,
+      -0.8756
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/f03/Caps/SKM_BRH_f03_cap_ankle_r.SKM_BRH_f03_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/f03/Sev/SKM_BRH_f03_foot_r_sev.SKM_BRH_f03_foot_r_sev",
+     "capRadiusCm": 4.32,
+     "capNormalUE": [
+      0.2725,
+      0.2261,
+      -0.9352
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.516,
+    "spine_01": 3.237,
+    "spine_02": 4.819,
+    "spine_03": 3.114,
+    "spine_04": 3.936,
+    "spine_05": 2.974,
+    "clavicle_l": 0.717,
+    "clavicle_r": 0.739,
+    "neck_01": 1.017,
+    "head": 2.6,
+    "upperarm_l": 1.381,
+    "lowerarm_l": 0.747,
+    "hand_l": 0.303,
+    "thigh_l": 6.241,
+    "thigh_twist_02_l": 1.763,
+    "calf_l": 2.605,
+    "foot_l": 0.699,
+    "upperarm_r": 1.381,
+    "lowerarm_r": 0.747,
+    "hand_r": 0.303,
+    "thigh_r": 6.279,
+    "thigh_twist_02_r": 1.725,
+    "calf_r": 2.605,
+    "foot_r": 0.699
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/f03/SKM_BRH_f03_anatomy.SKM_BRH_f03_anatomy",
+    "primitives": "Human/Variants/f03.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m01": {
+   "label": "male 25, slim, light skin, casual",
+   "female": false,
+   "ageYears": 25,
+   "clothingSet": "casual",
+   "heightCm": 185.6,
+   "massKg": 73.8,
+   "bmi": 21.4,
+   "body": "/Game/BRHuman/m01/SKM_BRH_m01_torso.SKM_BRH_m01_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_head.SKM_BRH_m01_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_upperarm_l.SKM_BRH_m01_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_lowerarm_l.SKM_BRH_m01_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_hand_l.SKM_BRH_m01_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_upperarm_r.SKM_BRH_m01_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_lowerarm_r.SKM_BRH_m01_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_hand_r.SKM_BRH_m01_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_thigh_l.SKM_BRH_m01_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_calf_l.SKM_BRH_m01_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_foot_l.SKM_BRH_m01_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_thigh_r.SKM_BRH_m01_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_calf_r.SKM_BRH_m01_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_foot_r.SKM_BRH_m01_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/m01/PA_BRH_m01.PA_BRH_m01",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_malecasualsuit06",
+     "cloth_shoes05"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/m01/Textures/T_BRH_m01_PosSkin.T_BRH_m01_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -60.32,
+      -9.23,
+      0.7
+     ],
+     "boundsMaxCm": [
+      60.32,
+      39.88,
+      185.56
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/m01/Textures/T_BRH_m01_PosCloth.T_BRH_m01_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -34.4,
+      -11.25,
+      -1.79
+     ],
+     "boundsMaxCm": [
+      33.01,
+      23.62,
+      159.1
+     ],
+     "coverage": 0.6819
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_neck.SKM_BRH_m01_cap_neck",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_head_sev.SKM_BRH_m01_head_sev",
+     "capRadiusCm": 7.63,
+     "capNormalUE": [
+      -0.0,
+      0.423,
+      0.9061
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_shoulder_l.SKM_BRH_m01_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_upperarm_l_sev.SKM_BRH_m01_upperarm_l_sev",
+     "capRadiusCm": 10.1,
+     "capNormalUE": [
+      0.9922,
+      0.1131,
+      0.0526
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_elbow_l.SKM_BRH_m01_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_lowerarm_l_sev.SKM_BRH_m01_lowerarm_l_sev",
+     "capRadiusCm": 5.86,
+     "capNormalUE": [
+      0.7568,
+      0.1536,
+      -0.6353
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_wrist_l.SKM_BRH_m01_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_hand_l_sev.SKM_BRH_m01_hand_l_sev",
+     "capRadiusCm": 3.67,
+     "capNormalUE": [
+      0.359,
+      0.827,
+      -0.4327
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_shoulder_r.SKM_BRH_m01_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_upperarm_r_sev.SKM_BRH_m01_upperarm_r_sev",
+     "capRadiusCm": 10.11,
+     "capNormalUE": [
+      -0.9923,
+      0.1129,
+      0.0519
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_elbow_r.SKM_BRH_m01_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_lowerarm_r_sev.SKM_BRH_m01_lowerarm_r_sev",
+     "capRadiusCm": 5.86,
+     "capNormalUE": [
+      -0.7568,
+      0.1536,
+      -0.6353
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_wrist_r.SKM_BRH_m01_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_hand_r_sev.SKM_BRH_m01_hand_r_sev",
+     "capRadiusCm": 3.67,
+     "capNormalUE": [
+      -0.359,
+      0.827,
+      -0.4327
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_hip_l.SKM_BRH_m01_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_thigh_l_sev.SKM_BRH_m01_thigh_l_sev",
+     "capRadiusCm": 12.02,
+     "capNormalUE": [
+      0.5879,
+      0.1026,
+      -0.8024
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_knee_l.SKM_BRH_m01_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_calf_l_sev.SKM_BRH_m01_calf_l_sev",
+     "capRadiusCm": 6.01,
+     "capNormalUE": [
+      0.1878,
+      -0.4292,
+      -0.8835
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_ankle_l.SKM_BRH_m01_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_foot_l_sev.SKM_BRH_m01_foot_l_sev",
+     "capRadiusCm": 5.97,
+     "capNormalUE": [
+      -0.1055,
+      0.1856,
+      -0.9769
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_hip_r.SKM_BRH_m01_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_thigh_r_sev.SKM_BRH_m01_thigh_r_sev",
+     "capRadiusCm": 11.95,
+     "capNormalUE": [
+      -0.5802,
+      0.1198,
+      -0.8056
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_knee_r.SKM_BRH_m01_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_calf_r_sev.SKM_BRH_m01_calf_r_sev",
+     "capRadiusCm": 6.01,
+     "capNormalUE": [
+      -0.1878,
+      -0.4292,
+      -0.8835
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/m01/Caps/SKM_BRH_m01_cap_ankle_r.SKM_BRH_m01_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/m01/Sev/SKM_BRH_m01_foot_r_sev.SKM_BRH_m01_foot_r_sev",
+     "capRadiusCm": 6.2,
+     "capNormalUE": [
+      0.2721,
+      0.166,
+      -0.9478
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.481,
+    "spine_01": 3.757,
+    "spine_02": 5.996,
+    "spine_03": 6.047,
+    "spine_04": 6.382,
+    "spine_05": 3.324,
+    "clavicle_l": 1.059,
+    "clavicle_r": 1.006,
+    "neck_01": 1.806,
+    "head": 3.312,
+    "upperarm_l": 1.999,
+    "lowerarm_l": 1.195,
+    "hand_l": 0.45,
+    "thigh_l": 8.132,
+    "thigh_twist_02_l": 2.311,
+    "calf_l": 3.193,
+    "foot_l": 1.01,
+    "upperarm_r": 1.999,
+    "lowerarm_r": 1.195,
+    "hand_r": 0.45,
+    "thigh_r": 8.069,
+    "thigh_twist_02_r": 2.375,
+    "calf_r": 3.193,
+    "foot_r": 1.01
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/m01/SKM_BRH_m01_anatomy.SKM_BRH_m01_anatomy",
+    "primitives": "Human/Variants/m01.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m02": {
+   "label": "male 46, heavy, dark skin, work",
+   "female": false,
+   "ageYears": 46,
+   "clothingSet": "work",
+   "heightCm": 180.0,
+   "massKg": 93.7,
+   "bmi": 28.9,
+   "body": "/Game/BRHuman/m02/SKM_BRH_m02_torso.SKM_BRH_m02_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/m02/SKM_BRH_m02_head.SKM_BRH_m02_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_upperarm_l.SKM_BRH_m02_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_lowerarm_l.SKM_BRH_m02_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_hand_l.SKM_BRH_m02_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_upperarm_r.SKM_BRH_m02_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_lowerarm_r.SKM_BRH_m02_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_hand_r.SKM_BRH_m02_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_thigh_l.SKM_BRH_m02_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_calf_l.SKM_BRH_m02_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_foot_l.SKM_BRH_m02_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_thigh_r.SKM_BRH_m02_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_calf_r.SKM_BRH_m02_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_foot_r.SKM_BRH_m02_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/m02/PA_BRH_m02.PA_BRH_m02",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_malecasualsuit05",
+     "cloth_shoes03"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/m02/Textures/T_BRH_m02_PosSkin.T_BRH_m02_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -58.96,
+      -11.09,
+      0.47
+     ],
+     "boundsMaxCm": [
+      58.95,
+      39.02,
+      180.0
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/m02/Textures/T_BRH_m02_PosCloth.T_BRH_m02_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -56.59,
+      -18.5,
+      -2.59
+     ],
+     "boundsMaxCm": [
+      56.67,
+      30.4,
+      159.29
+     ],
+     "coverage": 0.5442
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_neck.SKM_BRH_m02_cap_neck",
+     "severedLimb": "/Game/BRHuman3/m02/Sev/SKM_BRH_m02_head_sev.SKM_BRH_m02_head_sev",
+     "capRadiusCm": 9.79,
+     "capNormalUE": [
+      -0.0556,
+      0.5236,
+      0.8502
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_shoulder_l.SKM_BRH_m02_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_upperarm_l_sev.SKM_BRH_m02_upperarm_l_sev",
+     "capRadiusCm": 11.04,
+     "capNormalUE": [
+      0.9903,
+      0.1143,
+      0.0795
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_elbow_l.SKM_BRH_m02_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_lowerarm_l_sev.SKM_BRH_m02_lowerarm_l_sev",
+     "capRadiusCm": 5.2,
+     "capNormalUE": [
+      0.7978,
+      0.0652,
+      -0.5994
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_wrist_l.SKM_BRH_m02_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_hand_l_sev.SKM_BRH_m02_hand_l_sev",
+     "capRadiusCm": 3.87,
+     "capNormalUE": [
+      0.3702,
+      0.8182,
+      -0.4398
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_shoulder_r.SKM_BRH_m02_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_upperarm_r_sev.SKM_BRH_m02_upperarm_r_sev",
+     "capRadiusCm": 11.04,
+     "capNormalUE": [
+      -0.9903,
+      0.1143,
+      0.0795
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_elbow_r.SKM_BRH_m02_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_lowerarm_r_sev.SKM_BRH_m02_lowerarm_r_sev",
+     "capRadiusCm": 5.2,
+     "capNormalUE": [
+      -0.7978,
+      0.0652,
+      -0.5994
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_wrist_r.SKM_BRH_m02_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_hand_r_sev.SKM_BRH_m02_hand_r_sev",
+     "capRadiusCm": 3.87,
+     "capNormalUE": [
+      -0.3702,
+      0.8182,
+      -0.4398
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_hip_l.SKM_BRH_m02_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_thigh_l_sev.SKM_BRH_m02_thigh_l_sev",
+     "capRadiusCm": 13.86,
+     "capNormalUE": [
+      0.4868,
+      0.1074,
+      -0.8669
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_knee_l.SKM_BRH_m02_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_calf_l_sev.SKM_BRH_m02_calf_l_sev",
+     "capRadiusCm": 6.57,
+     "capNormalUE": [
+      0.231,
+      -0.3741,
+      -0.8982
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_ankle_l.SKM_BRH_m02_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_foot_l_sev.SKM_BRH_m02_foot_l_sev",
+     "capRadiusCm": 5.85,
+     "capNormalUE": [
+      -0.0916,
+      0.1794,
+      -0.9795
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_hip_r.SKM_BRH_m02_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_thigh_r_sev.SKM_BRH_m02_thigh_r_sev",
+     "capRadiusCm": 13.76,
+     "capNormalUE": [
+      -0.4809,
+      0.122,
+      -0.8683
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_knee_r.SKM_BRH_m02_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_calf_r_sev.SKM_BRH_m02_calf_r_sev",
+     "capRadiusCm": 6.57,
+     "capNormalUE": [
+      -0.231,
+      -0.3741,
+      -0.8982
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/m02/Caps/SKM_BRH_m02_cap_ankle_r.SKM_BRH_m02_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/m02/Sev/SKM_BRH_m02_foot_r_sev.SKM_BRH_m02_foot_r_sev",
+     "capRadiusCm": 6.07,
+     "capNormalUE": [
+      0.2589,
+      0.1585,
+      -0.9528
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.811,
+    "spine_01": 5.651,
+    "spine_02": 7.824,
+    "spine_03": 7.471,
+    "spine_04": 8.859,
+    "spine_05": 3.713,
+    "clavicle_l": 1.094,
+    "clavicle_r": 1.283,
+    "neck_01": 2.859,
+    "head": 3.641,
+    "upperarm_l": 2.538,
+    "lowerarm_l": 1.517,
+    "hand_l": 0.571,
+    "thigh_l": 10.727,
+    "thigh_twist_02_l": 2.536,
+    "calf_l": 4.056,
+    "foot_l": 1.283,
+    "upperarm_r": 2.538,
+    "lowerarm_r": 1.517,
+    "hand_r": 0.571,
+    "thigh_r": 10.789,
+    "thigh_twist_02_r": 2.473,
+    "calf_r": 4.056,
+    "foot_r": 1.283
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/m02/SKM_BRH_m02_anatomy.SKM_BRH_m02_anatomy",
+    "primitives": "Human/Variants/m02.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m03": {
+   "label": "male 58, average, east-asian, work",
+   "female": false,
+   "ageYears": 58,
+   "clothingSet": "work",
+   "heightCm": 169.0,
+   "massKg": 61.9,
+   "bmi": 21.7,
+   "body": "/Game/BRHuman/m03/SKM_BRH_m03_torso.SKM_BRH_m03_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/m03/SKM_BRH_m03_head.SKM_BRH_m03_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_upperarm_l.SKM_BRH_m03_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_lowerarm_l.SKM_BRH_m03_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_hand_l.SKM_BRH_m03_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_upperarm_r.SKM_BRH_m03_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_lowerarm_r.SKM_BRH_m03_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_hand_r.SKM_BRH_m03_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_thigh_l.SKM_BRH_m03_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_calf_l.SKM_BRH_m03_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_foot_l.SKM_BRH_m03_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_thigh_r.SKM_BRH_m03_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_calf_r.SKM_BRH_m03_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_foot_r.SKM_BRH_m03_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/m03/PA_BRH_m03.PA_BRH_m03",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_maleworksuit01",
+     "cloth_shoes02"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/m03/Textures/T_BRH_m03_PosSkin.T_BRH_m03_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -53.21,
+      -10.13,
+      0.7
+     ],
+     "boundsMaxCm": [
+      53.21,
+      33.67,
+      169.0
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/m03/Textures/T_BRH_m03_PosCloth.T_BRH_m03_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -31.06,
+      -12.55,
+      -1.63
+     ],
+     "boundsMaxCm": [
+      30.78,
+      19.7,
+      145.98
+     ],
+     "coverage": 0.6695
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_neck.SKM_BRH_m03_cap_neck",
+     "severedLimb": "/Game/BRHuman3/m03/Sev/SKM_BRH_m03_head_sev.SKM_BRH_m03_head_sev",
+     "capRadiusCm": 7.27,
+     "capNormalUE": [
+      0.0152,
+      0.4427,
+      0.8966
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_shoulder_l.SKM_BRH_m03_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_upperarm_l_sev.SKM_BRH_m03_upperarm_l_sev",
+     "capRadiusCm": 8.66,
+     "capNormalUE": [
+      0.99,
+      0.1214,
+      0.0722
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_elbow_l.SKM_BRH_m03_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_lowerarm_l_sev.SKM_BRH_m03_lowerarm_l_sev",
+     "capRadiusCm": 5.19,
+     "capNormalUE": [
+      0.747,
+      0.161,
+      -0.6451
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_wrist_l.SKM_BRH_m03_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_hand_l_sev.SKM_BRH_m03_hand_l_sev",
+     "capRadiusCm": 3.34,
+     "capNormalUE": [
+      0.3559,
+      0.8236,
+      -0.4416
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_shoulder_r.SKM_BRH_m03_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_upperarm_r_sev.SKM_BRH_m03_upperarm_r_sev",
+     "capRadiusCm": 9.08,
+     "capNormalUE": [
+      -0.9875,
+      0.1203,
+      0.1017
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_elbow_r.SKM_BRH_m03_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_lowerarm_r_sev.SKM_BRH_m03_lowerarm_r_sev",
+     "capRadiusCm": 5.19,
+     "capNormalUE": [
+      -0.747,
+      0.161,
+      -0.6451
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_wrist_r.SKM_BRH_m03_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_hand_r_sev.SKM_BRH_m03_hand_r_sev",
+     "capRadiusCm": 3.34,
+     "capNormalUE": [
+      -0.3559,
+      0.8236,
+      -0.4416
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_hip_l.SKM_BRH_m03_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_thigh_l_sev.SKM_BRH_m03_thigh_l_sev",
+     "capRadiusCm": 11.59,
+     "capNormalUE": [
+      0.5461,
+      0.1245,
+      -0.8284
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_knee_l.SKM_BRH_m03_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_calf_l_sev.SKM_BRH_m03_calf_l_sev",
+     "capRadiusCm": 5.74,
+     "capNormalUE": [
+      0.1646,
+      -0.4233,
+      -0.8909
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_ankle_l.SKM_BRH_m03_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_foot_l_sev.SKM_BRH_m03_foot_l_sev",
+     "capRadiusCm": 5.5,
+     "capNormalUE": [
+      -0.1112,
+      0.1377,
+      -0.9842
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_hip_r.SKM_BRH_m03_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_thigh_r_sev.SKM_BRH_m03_thigh_r_sev",
+     "capRadiusCm": 11.52,
+     "capNormalUE": [
+      -0.5408,
+      0.138,
+      -0.8297
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_knee_r.SKM_BRH_m03_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_calf_r_sev.SKM_BRH_m03_calf_r_sev",
+     "capRadiusCm": 5.74,
+     "capNormalUE": [
+      -0.1646,
+      -0.4233,
+      -0.8909
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/m03/Caps/SKM_BRH_m03_cap_ankle_r.SKM_BRH_m03_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/m03/Sev/SKM_BRH_m03_foot_r_sev.SKM_BRH_m03_foot_r_sev",
+     "capRadiusCm": 5.72,
+     "capNormalUE": [
+      0.2543,
+      0.1193,
+      -0.9597
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.616,
+    "spine_01": 3.302,
+    "spine_02": 5.053,
+    "spine_03": 5.062,
+    "spine_04": 5.413,
+    "spine_05": 2.648,
+    "clavicle_l": 0.932,
+    "clavicle_r": 0.893,
+    "neck_01": 1.229,
+    "head": 3.07,
+    "upperarm_l": 1.679,
+    "lowerarm_l": 1.003,
+    "hand_l": 0.378,
+    "thigh_l": 6.411,
+    "thigh_twist_02_l": 2.36,
+    "calf_l": 2.682,
+    "foot_l": 0.849,
+    "upperarm_r": 1.679,
+    "lowerarm_r": 1.003,
+    "hand_r": 0.378,
+    "thigh_r": 6.389,
+    "thigh_twist_02_r": 2.382,
+    "calf_r": 2.682,
+    "foot_r": 0.849
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/m03/SKM_BRH_m03_anatomy.SKM_BRH_m03_anatomy",
+    "primitives": "Human/Variants/m03.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m04": {
+   "label": "male 35, muscular, medium skin, tactical",
+   "female": false,
+   "ageYears": 35,
+   "clothingSet": "tactical",
+   "heightCm": 188.7,
+   "massKg": 80.9,
+   "bmi": 22.7,
+   "body": "/Game/BRHuman/m04/SKM_BRH_m04_torso.SKM_BRH_m04_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_head.SKM_BRH_m04_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_upperarm_l.SKM_BRH_m04_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_lowerarm_l.SKM_BRH_m04_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_hand_l.SKM_BRH_m04_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_upperarm_r.SKM_BRH_m04_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_lowerarm_r.SKM_BRH_m04_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_hand_r.SKM_BRH_m04_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_thigh_l.SKM_BRH_m04_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_calf_l.SKM_BRH_m04_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_foot_l.SKM_BRH_m04_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_thigh_r.SKM_BRH_m04_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_calf_r.SKM_BRH_m04_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_foot_r.SKM_BRH_m04_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman/m04/PA_BRH_m04.PA_BRH_m04",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_namuhekammalepoloshirt",
+     "cloth_cortucargopants",
+     "cloth_shoes03"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman/m04/Textures/T_BRH_m04_PosSkin.T_BRH_m04_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -60.95,
+      -10.07,
+      -0.72
+     ],
+     "boundsMaxCm": [
+      60.94,
+      40.12,
+      188.65
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman/m04/Textures/T_BRH_m04_PosCloth.T_BRH_m04_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -37.52,
+      -12.09,
+      -2.74
+     ],
+     "boundsMaxCm": [
+      37.57,
+      23.34,
+      163.82
+     ],
+     "coverage": 0.5275
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_neck.SKM_BRH_m04_cap_neck",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_head_sev.SKM_BRH_m04_head_sev",
+     "capRadiusCm": 7.76,
+     "capNormalUE": [
+      -0.0,
+      0.4378,
+      0.8991
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_shoulder_l.SKM_BRH_m04_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_upperarm_l_sev.SKM_BRH_m04_upperarm_l_sev",
+     "capRadiusCm": 11.57,
+     "capNormalUE": [
+      0.9852,
+      0.1413,
+      0.0968
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_elbow_l.SKM_BRH_m04_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_lowerarm_l_sev.SKM_BRH_m04_lowerarm_l_sev",
+     "capRadiusCm": 5.93,
+     "capNormalUE": [
+      0.7949,
+      0.135,
+      -0.5915
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_wrist_l.SKM_BRH_m04_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_hand_l_sev.SKM_BRH_m04_hand_l_sev",
+     "capRadiusCm": 3.67,
+     "capNormalUE": [
+      0.3993,
+      0.8365,
+      -0.3753
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_shoulder_r.SKM_BRH_m04_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_upperarm_r_sev.SKM_BRH_m04_upperarm_r_sev",
+     "capRadiusCm": 10.94,
+     "capNormalUE": [
+      -0.9891,
+      0.1208,
+      0.0837
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_elbow_r.SKM_BRH_m04_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_lowerarm_r_sev.SKM_BRH_m04_lowerarm_r_sev",
+     "capRadiusCm": 5.93,
+     "capNormalUE": [
+      -0.7949,
+      0.135,
+      -0.5915
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_wrist_r.SKM_BRH_m04_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_hand_r_sev.SKM_BRH_m04_hand_r_sev",
+     "capRadiusCm": 3.67,
+     "capNormalUE": [
+      -0.3993,
+      0.8365,
+      -0.3753
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_hip_l.SKM_BRH_m04_cap_hip_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_thigh_l_sev.SKM_BRH_m04_thigh_l_sev",
+     "capRadiusCm": 12.95,
+     "capNormalUE": [
+      0.5369,
+      0.115,
+      -0.8358
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_knee_l.SKM_BRH_m04_cap_knee_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_calf_l_sev.SKM_BRH_m04_calf_l_sev",
+     "capRadiusCm": 7.37,
+     "capNormalUE": [
+      0.1937,
+      -0.3929,
+      -0.8989
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_ankle_l.SKM_BRH_m04_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_foot_l_sev.SKM_BRH_m04_foot_l_sev",
+     "capRadiusCm": 6.08,
+     "capNormalUE": [
+      -0.1016,
+      0.1764,
+      -0.9791
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_hip_r.SKM_BRH_m04_cap_hip_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_thigh_r_sev.SKM_BRH_m04_thigh_r_sev",
+     "capRadiusCm": 12.88,
+     "capNormalUE": [
+      -0.5304,
+      0.1258,
+      -0.8384
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_knee_r.SKM_BRH_m04_cap_knee_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_calf_r_sev.SKM_BRH_m04_calf_r_sev",
+     "capRadiusCm": 7.37,
+     "capNormalUE": [
+      -0.1937,
+      -0.3929,
+      -0.8989
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman/m04/Caps/SKM_BRH_m04_cap_ankle_r.SKM_BRH_m04_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman/m04/Sev/SKM_BRH_m04_foot_r_sev.SKM_BRH_m04_foot_r_sev",
+     "capRadiusCm": 6.31,
+     "capNormalUE": [
+      0.2615,
+      0.1569,
+      -0.9524
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.959,
+    "spine_01": 4.082,
+    "spine_02": 6.511,
+    "spine_03": 6.707,
+    "spine_04": 7.206,
+    "spine_05": 3.848,
+    "clavicle_l": 0.924,
+    "clavicle_r": 0.94,
+    "neck_01": 2.092,
+    "head": 3.525,
+    "upperarm_l": 2.193,
+    "lowerarm_l": 1.311,
+    "hand_l": 0.494,
+    "thigh_l": 8.867,
+    "thigh_twist_02_l": 2.594,
+    "calf_l": 3.505,
+    "foot_l": 1.109,
+    "upperarm_r": 2.193,
+    "lowerarm_r": 1.311,
+    "hand_r": 0.494,
+    "thigh_r": 8.862,
+    "thigh_twist_02_r": 2.599,
+    "calf_r": 3.505,
+    "foot_r": 1.109
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman/m04/SKM_BRH_m04_anatomy.SKM_BRH_m04_anatomy",
+    "primitives": "Human/Variants/m04.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m01h": {
+   "label": "male 25, slim, light skin, casual",
+   "female": false,
+   "ageYears": 25,
+   "clothingSet": "casual",
+   "heightCm": 185.6,
+   "massKg": 73.8,
+   "bmi": 21.4,
+   "body": "/Game/BRHuman2/m01h/SKM_BRH_m01h_torso.SKM_BRH_m01h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/m01h/SKM_BRH_m01h_head.SKM_BRH_m01h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_upperarm_l.SKM_BRH_m01h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_lowerarm_l.SKM_BRH_m01h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_hand_l.SKM_BRH_m01h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_upperarm_r.SKM_BRH_m01h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_lowerarm_r.SKM_BRH_m01h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_hand_r.SKM_BRH_m01h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_thigh_l.SKM_BRH_m01h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_calf_l.SKM_BRH_m01h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_foot_l.SKM_BRH_m01h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_thigh_r.SKM_BRH_m01h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_calf_r.SKM_BRH_m01h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_foot_r.SKM_BRH_m01h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/m01h/PA_BRH_m01h.PA_BRH_m01h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_malecasualsuit06",
+     "cloth_shoes05"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/m01h/Textures/T_BRH_m01h_PosSkin.T_BRH_m01h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -60.31,
+      -9.05,
+      0.77
+     ],
+     "boundsMaxCm": [
+      60.31,
+      39.86,
+      185.45
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/m01h/Textures/T_BRH_m01h_PosCloth.T_BRH_m01h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -34.38,
+      -11.13,
+      -1.74
+     ],
+     "boundsMaxCm": [
+      32.95,
+      23.54,
+      159.03
+     ],
+     "coverage": 0.679
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_neck.SKM_BRH_m01h_cap_neck",
+     "severedLimb": "/Game/BRHuman3/m01h/Sev/SKM_BRH_m01h_head_sev.SKM_BRH_m01h_head_sev",
+     "capRadiusCm": 7.64,
+     "capNormalUE": [
+      0.0616,
+      0.392,
+      0.9179
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_shoulder_l.SKM_BRH_m01h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_upperarm_l_sev.SKM_BRH_m01h_upperarm_l_sev",
+     "capRadiusCm": 9.82,
+     "capNormalUE": [
+      0.9894,
+      0.1398,
+      0.0388
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_elbow_l.SKM_BRH_m01h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_lowerarm_l_sev.SKM_BRH_m01h_lowerarm_l_sev",
+     "capRadiusCm": 5.68,
+     "capNormalUE": [
+      0.7441,
+      0.2119,
+      -0.6336
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_wrist_l.SKM_BRH_m01h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_hand_l_sev.SKM_BRH_m01h_hand_l_sev",
+     "capRadiusCm": 3.5,
+     "capNormalUE": [
+      0.2855,
+      0.8571,
+      -0.4288
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_shoulder_r.SKM_BRH_m01h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_upperarm_r_sev.SKM_BRH_m01h_upperarm_r_sev",
+     "capRadiusCm": 9.82,
+     "capNormalUE": [
+      -0.9894,
+      0.14,
+      0.0383
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_elbow_r.SKM_BRH_m01h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_lowerarm_r_sev.SKM_BRH_m01h_lowerarm_r_sev",
+     "capRadiusCm": 5.68,
+     "capNormalUE": [
+      -0.7441,
+      0.2119,
+      -0.6336
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_wrist_r.SKM_BRH_m01h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_hand_r_sev.SKM_BRH_m01h_hand_r_sev",
+     "capRadiusCm": 3.5,
+     "capNormalUE": [
+      -0.2855,
+      0.8571,
+      -0.4288
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_hip_l.SKM_BRH_m01h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_thigh_l_sev.SKM_BRH_m01h_thigh_l_sev",
+     "capRadiusCm": 11.91,
+     "capNormalUE": [
+      0.5925,
+      0.1482,
+      -0.7918
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_knee_l.SKM_BRH_m01h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_calf_l_sev.SKM_BRH_m01h_calf_l_sev",
+     "capRadiusCm": 5.95,
+     "capNormalUE": [
+      0.2096,
+      -0.4395,
+      -0.8734
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_ankle_l.SKM_BRH_m01h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_foot_l_sev.SKM_BRH_m01h_foot_l_sev",
+     "capRadiusCm": 5.72,
+     "capNormalUE": [
+      0.0463,
+      0.2021,
+      -0.9783
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_hip_r.SKM_BRH_m01h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_thigh_r_sev.SKM_BRH_m01h_thigh_r_sev",
+     "capRadiusCm": 11.89,
+     "capNormalUE": [
+      -0.5971,
+      0.1474,
+      -0.7885
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_knee_r.SKM_BRH_m01h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_calf_r_sev.SKM_BRH_m01h_calf_r_sev",
+     "capRadiusCm": 6.14,
+     "capNormalUE": [
+      -0.2723,
+      -0.5111,
+      -0.8153
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/m01h/Caps/SKM_BRH_m01h_cap_ankle_r.SKM_BRH_m01h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/m01h/Sev/SKM_BRH_m01h_foot_r_sev.SKM_BRH_m01h_foot_r_sev",
+     "capRadiusCm": 6.03,
+     "capNormalUE": [
+      0.0592,
+      0.195,
+      -0.979
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.401,
+    "spine_01": 3.837,
+    "spine_02": 5.942,
+    "spine_03": 6.102,
+    "spine_04": 6.294,
+    "spine_05": 3.438,
+    "clavicle_l": 1.046,
+    "clavicle_r": 0.993,
+    "neck_01": 1.805,
+    "head": 3.314,
+    "upperarm_l": 1.999,
+    "lowerarm_l": 1.195,
+    "hand_l": 0.45,
+    "thigh_l": 8.098,
+    "thigh_twist_02_l": 2.345,
+    "calf_l": 3.193,
+    "foot_l": 1.01,
+    "upperarm_r": 1.999,
+    "lowerarm_r": 1.195,
+    "hand_r": 0.45,
+    "thigh_r": 8.118,
+    "thigh_twist_02_r": 2.325,
+    "calf_r": 3.193,
+    "foot_r": 1.01
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/m01h/SKM_BRH_m01h_anatomy.SKM_BRH_m01h_anatomy",
+    "primitives": "Human/Variants/m01h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "f01h": {
+   "label": "female 31, average, dark skin, casual",
+   "female": true,
+   "ageYears": 31,
+   "clothingSet": "casual",
+   "heightCm": 171.8,
+   "massKg": 60.7,
+   "bmi": 20.6,
+   "body": "/Game/BRHuman2/f01h/SKM_BRH_f01h_torso.SKM_BRH_f01h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/f01h/SKM_BRH_f01h_head.SKM_BRH_f01h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_upperarm_l.SKM_BRH_f01h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_lowerarm_l.SKM_BRH_f01h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_hand_l.SKM_BRH_f01h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_upperarm_r.SKM_BRH_f01h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_lowerarm_r.SKM_BRH_f01h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_hand_r.SKM_BRH_f01h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_thigh_l.SKM_BRH_f01h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_calf_l.SKM_BRH_f01h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_foot_l.SKM_BRH_f01h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_thigh_r.SKM_BRH_f01h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_calf_r.SKM_BRH_f01h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_foot_r.SKM_BRH_f01h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/f01h/PA_BRH_f01h.PA_BRH_f01h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_joepalcrudetshirtfemale",
+     "cloth_toigowoolpants",
+     "cloth_shoes06"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/f01h/Textures/T_BRH_f01h_PosSkin.T_BRH_f01h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -52.35,
+      -9.6,
+      0.76
+     ],
+     "boundsMaxCm": [
+      52.35,
+      32.28,
+      171.61
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/f01h/Textures/T_BRH_f01h_PosCloth.T_BRH_f01h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -28.48,
+      -11.6,
+      -1.16
+     ],
+     "boundsMaxCm": [
+      28.5,
+      21.97,
+      144.22
+     ],
+     "coverage": 0.5235
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_neck.SKM_BRH_f01h_cap_neck",
+     "severedLimb": "/Game/BRHuman3/f01h/Sev/SKM_BRH_f01h_head_sev.SKM_BRH_f01h_head_sev",
+     "capRadiusCm": 6.13,
+     "capNormalUE": [
+      0.0,
+      0.3883,
+      0.9215
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_shoulder_l.SKM_BRH_f01h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_upperarm_l_sev.SKM_BRH_f01h_upperarm_l_sev",
+     "capRadiusCm": 8.15,
+     "capNormalUE": [
+      0.9727,
+      0.2317,
+      0.01
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_elbow_l.SKM_BRH_f01h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_lowerarm_l_sev.SKM_BRH_f01h_lowerarm_l_sev",
+     "capRadiusCm": 4.98,
+     "capNormalUE": [
+      0.7309,
+      0.1653,
+      -0.6621
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_wrist_l.SKM_BRH_f01h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_hand_l_sev.SKM_BRH_f01h_hand_l_sev",
+     "capRadiusCm": 2.97,
+     "capNormalUE": [
+      0.2803,
+      0.8192,
+      -0.5004
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_shoulder_r.SKM_BRH_f01h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_upperarm_r_sev.SKM_BRH_f01h_upperarm_r_sev",
+     "capRadiusCm": 8.16,
+     "capNormalUE": [
+      -0.9721,
+      0.2342,
+      0.012
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_elbow_r.SKM_BRH_f01h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_lowerarm_r_sev.SKM_BRH_f01h_lowerarm_r_sev",
+     "capRadiusCm": 4.98,
+     "capNormalUE": [
+      -0.7309,
+      0.1653,
+      -0.6621
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_wrist_r.SKM_BRH_f01h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_hand_r_sev.SKM_BRH_f01h_hand_r_sev",
+     "capRadiusCm": 2.97,
+     "capNormalUE": [
+      -0.2803,
+      0.8192,
+      -0.5004
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_hip_l.SKM_BRH_f01h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_thigh_l_sev.SKM_BRH_f01h_thigh_l_sev",
+     "capRadiusCm": 13.5,
+     "capNormalUE": [
+      0.588,
+      0.2194,
+      -0.7785
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_knee_l.SKM_BRH_f01h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_calf_l_sev.SKM_BRH_f01h_calf_l_sev",
+     "capRadiusCm": 6.32,
+     "capNormalUE": [
+      0.3531,
+      -0.3101,
+      -0.8827
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_ankle_l.SKM_BRH_f01h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_foot_l_sev.SKM_BRH_f01h_foot_l_sev",
+     "capRadiusCm": 3.89,
+     "capNormalUE": [
+      0.1987,
+      0.2922,
+      -0.9355
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_hip_r.SKM_BRH_f01h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_thigh_r_sev.SKM_BRH_f01h_thigh_r_sev",
+     "capRadiusCm": 12.38,
+     "capNormalUE": [
+      -0.5848,
+      0.2182,
+      -0.7813
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_knee_r.SKM_BRH_f01h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_calf_r_sev.SKM_BRH_f01h_calf_r_sev",
+     "capRadiusCm": 6.31,
+     "capNormalUE": [
+      -0.407,
+      -0.3567,
+      -0.8409
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/f01h/Caps/SKM_BRH_f01h_cap_ankle_r.SKM_BRH_f01h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/f01h/Sev/SKM_BRH_f01h_foot_r_sev.SKM_BRH_f01h_foot_r_sev",
+     "capRadiusCm": 4.1,
+     "capNormalUE": [
+      -0.0295,
+      0.2634,
+      -0.9642
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.236,
+    "spine_01": 3.335,
+    "spine_02": 5.411,
+    "spine_03": 3.484,
+    "spine_04": 4.421,
+    "spine_05": 3.301,
+    "clavicle_l": 0.829,
+    "clavicle_r": 0.829,
+    "neck_01": 1.192,
+    "head": 2.864,
+    "upperarm_l": 1.548,
+    "lowerarm_l": 0.838,
+    "hand_l": 0.34,
+    "thigh_l": 6.79,
+    "thigh_twist_02_l": 2.184,
+    "calf_l": 2.92,
+    "foot_l": 0.783,
+    "upperarm_r": 1.548,
+    "lowerarm_r": 0.838,
+    "hand_r": 0.34,
+    "thigh_r": 6.769,
+    "thigh_twist_02_r": 2.205,
+    "calf_r": 2.92,
+    "foot_r": 0.783
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/f01h/SKM_BRH_f01h_anatomy.SKM_BRH_f01h_anatomy",
+    "primitives": "Human/Variants/f01h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "f02h": {
+   "label": "female 55, average-plus, light skin, work",
+   "female": true,
+   "ageYears": 55,
+   "clothingSet": "work",
+   "heightCm": 161.4,
+   "massKg": 59.2,
+   "bmi": 22.8,
+   "body": "/Game/BRHuman2/f02h/SKM_BRH_f02h_torso.SKM_BRH_f02h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_head.SKM_BRH_f02h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_upperarm_l.SKM_BRH_f02h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_lowerarm_l.SKM_BRH_f02h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_hand_l.SKM_BRH_f02h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_upperarm_r.SKM_BRH_f02h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_lowerarm_r.SKM_BRH_f02h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_hand_r.SKM_BRH_f02h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_thigh_l.SKM_BRH_f02h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_calf_l.SKM_BRH_f02h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_foot_l.SKM_BRH_f02h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_thigh_r.SKM_BRH_f02h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_calf_r.SKM_BRH_f02h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_foot_r.SKM_BRH_f02h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/f02h/PA_BRH_f02h.PA_BRH_f02h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_toigofishermansweater",
+     "cloth_toigowoolpants",
+     "cloth_toigoanklebootsfemale"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/f02h/Textures/T_BRH_f02h_PosSkin.T_BRH_f02h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -49.48,
+      -9.93,
+      -0.04
+     ],
+     "boundsMaxCm": [
+      49.48,
+      33.25,
+      161.25
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/f02h/Textures/T_BRH_f02h_PosCloth.T_BRH_f02h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -44.84,
+      -11.72,
+      -1.86
+     ],
+     "boundsMaxCm": [
+      44.85,
+      20.47,
+      137.94
+     ],
+     "coverage": 0.5184
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_neck.SKM_BRH_f02h_cap_neck",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_head_sev.SKM_BRH_f02h_head_sev",
+     "capRadiusCm": 6.01,
+     "capNormalUE": [
+      -0.0161,
+      0.3113,
+      0.9502
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_shoulder_l.SKM_BRH_f02h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_upperarm_l_sev.SKM_BRH_f02h_upperarm_l_sev",
+     "capRadiusCm": 7.68,
+     "capNormalUE": [
+      0.9665,
+      0.2433,
+      0.0816
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_elbow_l.SKM_BRH_f02h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_lowerarm_l_sev.SKM_BRH_f02h_lowerarm_l_sev",
+     "capRadiusCm": 4.69,
+     "capNormalUE": [
+      0.7426,
+      0.1767,
+      -0.646
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_wrist_l.SKM_BRH_f02h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_hand_l_sev.SKM_BRH_f02h_hand_l_sev",
+     "capRadiusCm": 2.82,
+     "capNormalUE": [
+      0.2874,
+      0.7932,
+      -0.5369
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_shoulder_r.SKM_BRH_f02h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_upperarm_r_sev.SKM_BRH_f02h_upperarm_r_sev",
+     "capRadiusCm": 7.72,
+     "capNormalUE": [
+      -0.9666,
+      0.2389,
+      0.0931
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_elbow_r.SKM_BRH_f02h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_lowerarm_r_sev.SKM_BRH_f02h_lowerarm_r_sev",
+     "capRadiusCm": 4.69,
+     "capNormalUE": [
+      -0.743,
+      0.1787,
+      -0.645
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_wrist_r.SKM_BRH_f02h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_hand_r_sev.SKM_BRH_f02h_hand_r_sev",
+     "capRadiusCm": 3.0,
+     "capNormalUE": [
+      -0.2458,
+      0.8576,
+      -0.4517
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_hip_l.SKM_BRH_f02h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_thigh_l_sev.SKM_BRH_f02h_thigh_l_sev",
+     "capRadiusCm": 13.11,
+     "capNormalUE": [
+      0.514,
+      0.256,
+      -0.8187
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_knee_l.SKM_BRH_f02h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_calf_l_sev.SKM_BRH_f02h_calf_l_sev",
+     "capRadiusCm": 6.4,
+     "capNormalUE": [
+      0.367,
+      -0.2803,
+      -0.887
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_ankle_l.SKM_BRH_f02h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_foot_l_sev.SKM_BRH_f02h_foot_l_sev",
+     "capRadiusCm": 4.0,
+     "capNormalUE": [
+      0.0973,
+      0.2687,
+      -0.9583
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_hip_r.SKM_BRH_f02h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_thigh_r_sev.SKM_BRH_f02h_thigh_r_sev",
+     "capRadiusCm": 13.16,
+     "capNormalUE": [
+      -0.5189,
+      0.2523,
+      -0.8168
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_knee_r.SKM_BRH_f02h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_calf_r_sev.SKM_BRH_f02h_calf_r_sev",
+     "capRadiusCm": 6.4,
+     "capNormalUE": [
+      -0.4146,
+      -0.3275,
+      -0.849
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/f02h/Caps/SKM_BRH_f02h_cap_ankle_r.SKM_BRH_f02h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/f02h/Sev/SKM_BRH_f02h_foot_r_sev.SKM_BRH_f02h_foot_r_sev",
+     "capRadiusCm": 4.23,
+     "capNormalUE": [
+      0.0058,
+      0.2682,
+      -0.9633
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.704,
+    "spine_01": 3.683,
+    "spine_02": 5.302,
+    "spine_03": 3.376,
+    "spine_04": 4.647,
+    "spine_05": 2.903,
+    "clavicle_l": 0.795,
+    "clavicle_r": 0.808,
+    "neck_01": 1.272,
+    "head": 2.685,
+    "upperarm_l": 1.511,
+    "lowerarm_l": 0.818,
+    "hand_l": 0.332,
+    "thigh_l": 6.703,
+    "thigh_twist_02_l": 2.052,
+    "calf_l": 2.849,
+    "foot_l": 0.764,
+    "upperarm_r": 1.511,
+    "lowerarm_r": 0.818,
+    "hand_r": 0.332,
+    "thigh_r": 6.686,
+    "thigh_twist_02_r": 2.07,
+    "calf_r": 2.849,
+    "foot_r": 0.764
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/f02h/SKM_BRH_f02h_anatomy.SKM_BRH_f02h_anatomy",
+    "primitives": "Human/Variants/f02h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "f03h": {
+   "label": "female 24, slim athletic, east-asian, tactical",
+   "female": true,
+   "ageYears": 24,
+   "clothingSet": "tactical",
+   "heightCm": 171.4,
+   "massKg": 54.2,
+   "bmi": 18.4,
+   "body": "/Game/BRHuman2/f03h/SKM_BRH_f03h_torso.SKM_BRH_f03h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/f03h/SKM_BRH_f03h_head.SKM_BRH_f03h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_upperarm_l.SKM_BRH_f03h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_lowerarm_l.SKM_BRH_f03h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_hand_l.SKM_BRH_f03h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_upperarm_r.SKM_BRH_f03h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_lowerarm_r.SKM_BRH_f03h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_hand_r.SKM_BRH_f03h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_thigh_l.SKM_BRH_f03h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_calf_l.SKM_BRH_f03h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_foot_l.SKM_BRH_f03h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_thigh_r.SKM_BRH_f03h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_calf_r.SKM_BRH_f03h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_foot_r.SKM_BRH_f03h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/f03h/PA_BRH_f03h.PA_BRH_f03h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_joepalcrudetshirtfemale",
+     "cloth_cortucargopants",
+     "cloth_toigoanklebootsmale"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/f03h/Textures/T_BRH_f03h_PosSkin.T_BRH_f03h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -51.82,
+      -9.21,
+      0.76
+     ],
+     "boundsMaxCm": [
+      51.81,
+      31.53,
+      171.19
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/f03h/Textures/T_BRH_f03h_PosCloth.T_BRH_f03h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -27.94,
+      -9.96,
+      -1.6
+     ],
+     "boundsMaxCm": [
+      27.93,
+      22.88,
+      143.91
+     ],
+     "coverage": 0.567
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_neck.SKM_BRH_f03h_cap_neck",
+     "severedLimb": "/Game/BRHuman3/f03h/Sev/SKM_BRH_f03h_head_sev.SKM_BRH_f03h_head_sev",
+     "capRadiusCm": 5.38,
+     "capNormalUE": [
+      -0.004,
+      0.5077,
+      0.8615
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_shoulder_l.SKM_BRH_f03h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_upperarm_l_sev.SKM_BRH_f03h_upperarm_l_sev",
+     "capRadiusCm": 7.97,
+     "capNormalUE": [
+      0.9787,
+      0.2054,
+      0.0017
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_elbow_l.SKM_BRH_f03h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_lowerarm_l_sev.SKM_BRH_f03h_lowerarm_l_sev",
+     "capRadiusCm": 4.7,
+     "capNormalUE": [
+      0.7348,
+      0.1564,
+      -0.66
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_wrist_l.SKM_BRH_f03h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_hand_l_sev.SKM_BRH_f03h_hand_l_sev",
+     "capRadiusCm": 2.88,
+     "capNormalUE": [
+      0.2814,
+      0.8212,
+      -0.4964
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_shoulder_r.SKM_BRH_f03h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_upperarm_r_sev.SKM_BRH_f03h_upperarm_r_sev",
+     "capRadiusCm": 7.99,
+     "capNormalUE": [
+      -0.9781,
+      0.2083,
+      0.0037
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_elbow_r.SKM_BRH_f03h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_lowerarm_r_sev.SKM_BRH_f03h_lowerarm_r_sev",
+     "capRadiusCm": 4.7,
+     "capNormalUE": [
+      -0.7348,
+      0.1564,
+      -0.66
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_wrist_r.SKM_BRH_f03h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_hand_r_sev.SKM_BRH_f03h_hand_r_sev",
+     "capRadiusCm": 2.88,
+     "capNormalUE": [
+      -0.2814,
+      0.8212,
+      -0.4964
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_hip_l.SKM_BRH_f03h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_thigh_l_sev.SKM_BRH_f03h_thigh_l_sev",
+     "capRadiusCm": 11.39,
+     "capNormalUE": [
+      0.6121,
+      0.1887,
+      -0.7679
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_knee_l.SKM_BRH_f03h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_calf_l_sev.SKM_BRH_f03h_calf_l_sev",
+     "capRadiusCm": 6.11,
+     "capNormalUE": [
+      0.3434,
+      -0.3818,
+      -0.8581
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_ankle_l.SKM_BRH_f03h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_foot_l_sev.SKM_BRH_f03h_foot_l_sev",
+     "capRadiusCm": 4.19,
+     "capNormalUE": [
+      0.1662,
+      0.3058,
+      -0.9375
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_hip_r.SKM_BRH_f03h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_thigh_r_sev.SKM_BRH_f03h_thigh_r_sev",
+     "capRadiusCm": 11.43,
+     "capNormalUE": [
+      -0.6087,
+      0.194,
+      -0.7694
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_knee_r.SKM_BRH_f03h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_calf_r_sev.SKM_BRH_f03h_calf_r_sev",
+     "capRadiusCm": 6.15,
+     "capNormalUE": [
+      -0.4067,
+      -0.4256,
+      -0.8083
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/f03h/Caps/SKM_BRH_f03h_cap_ankle_r.SKM_BRH_f03h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/f03h/Sev/SKM_BRH_f03h_foot_r_sev.SKM_BRH_f03h_foot_r_sev",
+     "capRadiusCm": 4.32,
+     "capNormalUE": [
+      -0.0329,
+      0.2884,
+      -0.957
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.467,
+    "spine_01": 3.286,
+    "spine_02": 4.757,
+    "spine_03": 3.177,
+    "spine_04": 3.943,
+    "spine_05": 2.937,
+    "clavicle_l": 0.748,
+    "clavicle_r": 0.739,
+    "neck_01": 1.026,
+    "head": 2.591,
+    "upperarm_l": 1.381,
+    "lowerarm_l": 0.747,
+    "hand_l": 0.303,
+    "thigh_l": 6.218,
+    "thigh_twist_02_l": 1.785,
+    "calf_l": 2.605,
+    "foot_l": 0.699,
+    "upperarm_r": 1.381,
+    "lowerarm_r": 0.747,
+    "hand_r": 0.303,
+    "thigh_r": 6.23,
+    "thigh_twist_02_r": 1.774,
+    "calf_r": 2.605,
+    "foot_r": 0.699
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/f03h/SKM_BRH_f03h_anatomy.SKM_BRH_f03h_anatomy",
+    "primitives": "Human/Variants/f03h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m02h": {
+   "label": "male 46, heavy, dark skin, work",
+   "female": false,
+   "ageYears": 46,
+   "clothingSet": "work",
+   "heightCm": 180.0,
+   "massKg": 93.7,
+   "bmi": 28.9,
+   "body": "/Game/BRHuman2/m02h/SKM_BRH_m02h_torso.SKM_BRH_m02h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_head.SKM_BRH_m02h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_upperarm_l.SKM_BRH_m02h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_lowerarm_l.SKM_BRH_m02h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_hand_l.SKM_BRH_m02h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_upperarm_r.SKM_BRH_m02h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_lowerarm_r.SKM_BRH_m02h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_hand_r.SKM_BRH_m02h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_thigh_l.SKM_BRH_m02h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_calf_l.SKM_BRH_m02h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_foot_l.SKM_BRH_m02h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_thigh_r.SKM_BRH_m02h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_calf_r.SKM_BRH_m02h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_foot_r.SKM_BRH_m02h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/m02h/PA_BRH_m02h.PA_BRH_m02h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_malecasualsuit05",
+     "cloth_shoes03"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/m02h/Textures/T_BRH_m02h_PosSkin.T_BRH_m02h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -58.94,
+      -10.97,
+      0.69
+     ],
+     "boundsMaxCm": [
+      58.94,
+      39.0,
+      179.84
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/m02h/Textures/T_BRH_m02h_PosCloth.T_BRH_m02h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -56.57,
+      -18.16,
+      -2.53
+     ],
+     "boundsMaxCm": [
+      56.52,
+      29.74,
+      158.84
+     ],
+     "coverage": 0.5388
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_neck.SKM_BRH_m02h_cap_neck",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_head_sev.SKM_BRH_m02h_head_sev",
+     "capRadiusCm": 8.88,
+     "capNormalUE": [
+      -0.0243,
+      0.3799,
+      0.9247
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_shoulder_l.SKM_BRH_m02h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_upperarm_l_sev.SKM_BRH_m02h_upperarm_l_sev",
+     "capRadiusCm": 10.83,
+     "capNormalUE": [
+      0.9871,
+      0.1425,
+      0.0732
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_elbow_l.SKM_BRH_m02h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_lowerarm_l_sev.SKM_BRH_m02h_lowerarm_l_sev",
+     "capRadiusCm": 4.93,
+     "capNormalUE": [
+      0.7909,
+      0.1322,
+      -0.5975
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_wrist_l.SKM_BRH_m02h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_hand_l_sev.SKM_BRH_m02h_hand_l_sev",
+     "capRadiusCm": 3.73,
+     "capNormalUE": [
+      0.3077,
+      0.8462,
+      -0.435
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_shoulder_r.SKM_BRH_m02h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_upperarm_r_sev.SKM_BRH_m02h_upperarm_r_sev",
+     "capRadiusCm": 10.83,
+     "capNormalUE": [
+      -0.9871,
+      0.1425,
+      0.0732
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_elbow_r.SKM_BRH_m02h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_lowerarm_r_sev.SKM_BRH_m02h_lowerarm_r_sev",
+     "capRadiusCm": 4.93,
+     "capNormalUE": [
+      -0.7909,
+      0.1322,
+      -0.5975
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_wrist_r.SKM_BRH_m02h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_hand_r_sev.SKM_BRH_m02h_hand_r_sev",
+     "capRadiusCm": 3.73,
+     "capNormalUE": [
+      -0.3077,
+      0.8462,
+      -0.435
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_hip_l.SKM_BRH_m02h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_thigh_l_sev.SKM_BRH_m02h_thigh_l_sev",
+     "capRadiusCm": 13.6,
+     "capNormalUE": [
+      0.4975,
+      0.1421,
+      -0.8558
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_knee_l.SKM_BRH_m02h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_calf_l_sev.SKM_BRH_m02h_calf_l_sev",
+     "capRadiusCm": 6.15,
+     "capNormalUE": [
+      0.2437,
+      -0.3892,
+      -0.8883
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_ankle_l.SKM_BRH_m02h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_foot_l_sev.SKM_BRH_m02h_foot_l_sev",
+     "capRadiusCm": 5.65,
+     "capNormalUE": [
+      0.0635,
+      0.1902,
+      -0.9797
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_hip_r.SKM_BRH_m02h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_thigh_r_sev.SKM_BRH_m02h_thigh_r_sev",
+     "capRadiusCm": 13.58,
+     "capNormalUE": [
+      -0.5012,
+      0.1425,
+      -0.8535
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_knee_r.SKM_BRH_m02h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_calf_r_sev.SKM_BRH_m02h_calf_r_sev",
+     "capRadiusCm": 6.56,
+     "capNormalUE": [
+      -0.2953,
+      -0.4565,
+      -0.8393
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/m02h/Caps/SKM_BRH_m02h_cap_ankle_r.SKM_BRH_m02h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/m02h/Sev/SKM_BRH_m02h_foot_r_sev.SKM_BRH_m02h_foot_r_sev",
+     "capRadiusCm": 5.93,
+     "capNormalUE": [
+      0.0413,
+      0.1826,
+      -0.9823
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.623,
+    "spine_01": 5.839,
+    "spine_02": 8.05,
+    "spine_03": 7.245,
+    "spine_04": 8.831,
+    "spine_05": 3.873,
+    "clavicle_l": 1.098,
+    "clavicle_r": 1.146,
+    "neck_01": 2.833,
+    "head": 3.667,
+    "upperarm_l": 2.538,
+    "lowerarm_l": 1.517,
+    "hand_l": 0.571,
+    "thigh_l": 10.679,
+    "thigh_twist_02_l": 2.584,
+    "calf_l": 4.056,
+    "foot_l": 1.283,
+    "upperarm_r": 2.538,
+    "lowerarm_r": 1.517,
+    "hand_r": 0.571,
+    "thigh_r": 10.63,
+    "thigh_twist_02_r": 2.632,
+    "calf_r": 4.056,
+    "foot_r": 1.283
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/m02h/SKM_BRH_m02h_anatomy.SKM_BRH_m02h_anatomy",
+    "primitives": "Human/Variants/m02h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m03h": {
+   "label": "male 58, average, east-asian, work",
+   "female": false,
+   "ageYears": 58,
+   "clothingSet": "work",
+   "heightCm": 169.0,
+   "massKg": 61.9,
+   "bmi": 21.7,
+   "body": "/Game/BRHuman2/m03h/SKM_BRH_m03h_torso.SKM_BRH_m03h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_head.SKM_BRH_m03h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_upperarm_l.SKM_BRH_m03h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_lowerarm_l.SKM_BRH_m03h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_hand_l.SKM_BRH_m03h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_upperarm_r.SKM_BRH_m03h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_lowerarm_r.SKM_BRH_m03h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_hand_r.SKM_BRH_m03h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_thigh_l.SKM_BRH_m03h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_calf_l.SKM_BRH_m03h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_foot_l.SKM_BRH_m03h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_thigh_r.SKM_BRH_m03h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_calf_r.SKM_BRH_m03h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_foot_r.SKM_BRH_m03h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/m03h/PA_BRH_m03h.PA_BRH_m03h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_maleworksuit01",
+     "cloth_shoes02"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/m03h/Textures/T_BRH_m03h_PosSkin.T_BRH_m03h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -53.2,
+      -9.97,
+      0.74
+     ],
+     "boundsMaxCm": [
+      53.2,
+      33.66,
+      168.87
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/m03h/Textures/T_BRH_m03h_PosCloth.T_BRH_m03h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -30.84,
+      -12.53,
+      -1.57
+     ],
+     "boundsMaxCm": [
+      30.65,
+      19.64,
+      145.61
+     ],
+     "coverage": 0.6691
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_neck.SKM_BRH_m03h_cap_neck",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_head_sev.SKM_BRH_m03h_head_sev",
+     "capRadiusCm": 6.69,
+     "capNormalUE": [
+      0.0138,
+      0.4503,
+      0.8928
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_shoulder_l.SKM_BRH_m03h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_upperarm_l_sev.SKM_BRH_m03h_upperarm_l_sev",
+     "capRadiusCm": 8.47,
+     "capNormalUE": [
+      0.9862,
+      0.1529,
+      0.0628
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_elbow_l.SKM_BRH_m03h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_lowerarm_l_sev.SKM_BRH_m03h_lowerarm_l_sev",
+     "capRadiusCm": 5.01,
+     "capNormalUE": [
+      0.7355,
+      0.2178,
+      -0.6416
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_wrist_l.SKM_BRH_m03h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_hand_l_sev.SKM_BRH_m03h_hand_l_sev",
+     "capRadiusCm": 3.19,
+     "capNormalUE": [
+      0.2883,
+      0.8523,
+      -0.4365
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_shoulder_r.SKM_BRH_m03h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_upperarm_r_sev.SKM_BRH_m03h_upperarm_r_sev",
+     "capRadiusCm": 8.46,
+     "capNormalUE": [
+      -0.9848,
+      0.1528,
+      0.083
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_elbow_r.SKM_BRH_m03h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_lowerarm_r_sev.SKM_BRH_m03h_lowerarm_r_sev",
+     "capRadiusCm": 5.01,
+     "capNormalUE": [
+      -0.7355,
+      0.2178,
+      -0.6416
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_wrist_r.SKM_BRH_m03h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_hand_r_sev.SKM_BRH_m03h_hand_r_sev",
+     "capRadiusCm": 3.19,
+     "capNormalUE": [
+      -0.2883,
+      0.8523,
+      -0.4365
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_hip_l.SKM_BRH_m03h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_thigh_l_sev.SKM_BRH_m03h_thigh_l_sev",
+     "capRadiusCm": 11.51,
+     "capNormalUE": [
+      0.5518,
+      0.1636,
+      -0.8178
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_knee_l.SKM_BRH_m03h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_calf_l_sev.SKM_BRH_m03h_calf_l_sev",
+     "capRadiusCm": 5.64,
+     "capNormalUE": [
+      0.1864,
+      -0.4378,
+      -0.8795
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_ankle_l.SKM_BRH_m03h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_foot_l_sev.SKM_BRH_m03h_foot_l_sev",
+     "capRadiusCm": 5.24,
+     "capNormalUE": [
+      0.0379,
+      0.1378,
+      -0.9897
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_hip_r.SKM_BRH_m03h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_thigh_r_sev.SKM_BRH_m03h_thigh_r_sev",
+     "capRadiusCm": 11.48,
+     "capNormalUE": [
+      -0.5561,
+      0.1631,
+      -0.815
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_knee_r.SKM_BRH_m03h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_calf_r_sev.SKM_BRH_m03h_calf_r_sev",
+     "capRadiusCm": 5.85,
+     "capNormalUE": [
+      -0.2469,
+      -0.5068,
+      -0.826
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/m03h/Caps/SKM_BRH_m03h_cap_ankle_r.SKM_BRH_m03h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/m03h/Sev/SKM_BRH_m03h_foot_r_sev.SKM_BRH_m03h_foot_r_sev",
+     "capRadiusCm": 5.52,
+     "capNormalUE": [
+      0.0583,
+      0.134,
+      -0.9893
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 3.582,
+    "spine_01": 3.337,
+    "spine_02": 5.093,
+    "spine_03": 5.022,
+    "spine_04": 5.537,
+    "spine_05": 2.679,
+    "clavicle_l": 0.883,
+    "clavicle_r": 0.786,
+    "neck_01": 1.265,
+    "head": 3.034,
+    "upperarm_l": 1.679,
+    "lowerarm_l": 1.003,
+    "hand_l": 0.378,
+    "thigh_l": 6.416,
+    "thigh_twist_02_l": 2.355,
+    "calf_l": 2.682,
+    "foot_l": 0.849,
+    "upperarm_r": 1.679,
+    "lowerarm_r": 1.003,
+    "hand_r": 0.378,
+    "thigh_r": 6.43,
+    "thigh_twist_02_r": 2.341,
+    "calf_r": 2.682,
+    "foot_r": 0.849
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/m03h/SKM_BRH_m03h_anatomy.SKM_BRH_m03h_anatomy",
+    "primitives": "Human/Variants/m03h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  },
+  "m04h": {
+   "label": "male 35, muscular, medium skin, tactical",
+   "female": false,
+   "ageYears": 35,
+   "clothingSet": "tactical",
+   "heightCm": 188.7,
+   "massKg": 80.9,
+   "bmi": 22.7,
+   "body": "/Game/BRHuman2/m04h/SKM_BRH_m04h_torso.SKM_BRH_m04h_torso",
+   "sections": [
+    {
+     "name": "head",
+     "mesh": "/Game/BRHuman3/m04h/SKM_BRH_m04h_head.SKM_BRH_m04h_head"
+    },
+    {
+     "name": "upperarm_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_upperarm_l.SKM_BRH_m04h_upperarm_l"
+    },
+    {
+     "name": "lowerarm_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_lowerarm_l.SKM_BRH_m04h_lowerarm_l"
+    },
+    {
+     "name": "hand_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_hand_l.SKM_BRH_m04h_hand_l"
+    },
+    {
+     "name": "upperarm_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_upperarm_r.SKM_BRH_m04h_upperarm_r"
+    },
+    {
+     "name": "lowerarm_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_lowerarm_r.SKM_BRH_m04h_lowerarm_r"
+    },
+    {
+     "name": "hand_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_hand_r.SKM_BRH_m04h_hand_r"
+    },
+    {
+     "name": "thigh_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_thigh_l.SKM_BRH_m04h_thigh_l"
+    },
+    {
+     "name": "calf_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_calf_l.SKM_BRH_m04h_calf_l"
+    },
+    {
+     "name": "foot_l",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_foot_l.SKM_BRH_m04h_foot_l"
+    },
+    {
+     "name": "thigh_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_thigh_r.SKM_BRH_m04h_thigh_r"
+    },
+    {
+     "name": "calf_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_calf_r.SKM_BRH_m04h_calf_r"
+    },
+    {
+     "name": "foot_r",
+     "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_foot_r.SKM_BRH_m04h_foot_r"
+    }
+   ],
+   "physicsAsset": "/Game/BRHuman2/m04h/PA_BRH_m04h.PA_BRH_m04h",
+   "idleAnim": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+   "skeleton": "/Game/BRHuman/Skeleton/SK_BRHuman.SK_BRHuman",
+   "materialSlots": {
+    "skin": "skin (UV0 = skin mask atlas, shared by every section)",
+    "cloth": [
+     "cloth_namuhekammalepoloshirt",
+     "cloth_cortucargopants",
+     "cloth_shoes03"
+    ],
+    "other": [
+     "eyes",
+     "eyebrows",
+     "eyelashes",
+     "teeth",
+     "tongue",
+     "hair"
+    ]
+   },
+   "positionMaps": {
+    "skin": {
+     "texture": "/Game/BRHuman2/m04h/Textures/T_BRH_m04h_PosSkin.T_BRH_m04h_PosSkin",
+     "res": 1024,
+     "boundsMinCm": [
+      -60.93,
+      -9.78,
+      0.05
+     ],
+     "boundsMaxCm": [
+      60.93,
+      40.1,
+      188.57
+     ],
+     "coverage": 0.6241
+    },
+    "cloth": {
+     "texture": "/Game/BRHuman2/m04h/Textures/T_BRH_m04h_PosCloth.T_BRH_m04h_PosCloth",
+     "res": 1024,
+     "boundsMinCm": [
+      -37.48,
+      -11.78,
+      -2.67
+     ],
+     "boundsMaxCm": [
+      37.51,
+      23.22,
+      163.32
+     ],
+     "coverage": 0.5064
+    }
+   },
+   "sever": {
+    "neck": {
+     "proximal": "torso",
+     "distal": "head",
+     "bone": "neck_02",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_neck.SKM_BRH_m04h_cap_neck",
+     "severedLimb": "/Game/BRHuman3/m04h/Sev/SKM_BRH_m04h_head_sev.SKM_BRH_m04h_head_sev",
+     "capRadiusCm": 7.9,
+     "capNormalUE": [
+      0.0365,
+      0.4317,
+      0.9013
+     ]
+    },
+    "shoulder_l": {
+     "proximal": "torso",
+     "distal": "upperarm_l",
+     "bone": "upperarm_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_shoulder_l.SKM_BRH_m04h_cap_shoulder_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_upperarm_l_sev.SKM_BRH_m04h_upperarm_l_sev",
+     "capRadiusCm": 10.98,
+     "capNormalUE": [
+      0.9831,
+      0.1668,
+      0.0748
+     ]
+    },
+    "elbow_l": {
+     "proximal": "upperarm_l",
+     "distal": "lowerarm_l",
+     "bone": "lowerarm_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_elbow_l.SKM_BRH_m04h_cap_elbow_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_lowerarm_l_sev.SKM_BRH_m04h_lowerarm_l_sev",
+     "capRadiusCm": 5.71,
+     "capNormalUE": [
+      0.7795,
+      0.2012,
+      -0.5932
+     ]
+    },
+    "wrist_l": {
+     "proximal": "lowerarm_l",
+     "distal": "hand_l",
+     "bone": "hand_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_wrist_l.SKM_BRH_m04h_cap_wrist_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_hand_l_sev.SKM_BRH_m04h_hand_l_sev",
+     "capRadiusCm": 3.52,
+     "capNormalUE": [
+      0.3237,
+      0.8695,
+      -0.3731
+     ]
+    },
+    "shoulder_r": {
+     "proximal": "torso",
+     "distal": "upperarm_r",
+     "bone": "upperarm_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_shoulder_r.SKM_BRH_m04h_cap_shoulder_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_upperarm_r_sev.SKM_BRH_m04h_upperarm_r_sev",
+     "capRadiusCm": 10.82,
+     "capNormalUE": [
+      -0.9858,
+      0.1533,
+      0.068
+     ]
+    },
+    "elbow_r": {
+     "proximal": "upperarm_r",
+     "distal": "lowerarm_r",
+     "bone": "lowerarm_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_elbow_r.SKM_BRH_m04h_cap_elbow_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_lowerarm_r_sev.SKM_BRH_m04h_lowerarm_r_sev",
+     "capRadiusCm": 5.71,
+     "capNormalUE": [
+      -0.7795,
+      0.2012,
+      -0.5932
+     ]
+    },
+    "wrist_r": {
+     "proximal": "lowerarm_r",
+     "distal": "hand_r",
+     "bone": "hand_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_wrist_r.SKM_BRH_m04h_cap_wrist_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_hand_r_sev.SKM_BRH_m04h_hand_r_sev",
+     "capRadiusCm": 3.52,
+     "capNormalUE": [
+      -0.3237,
+      0.8695,
+      -0.3731
+     ]
+    },
+    "hip_l": {
+     "proximal": "torso",
+     "distal": "thigh_l",
+     "bone": "thigh_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_hip_l.SKM_BRH_m04h_cap_hip_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_thigh_l_sev.SKM_BRH_m04h_thigh_l_sev",
+     "capRadiusCm": 12.78,
+     "capNormalUE": [
+      0.5496,
+      0.154,
+      -0.8211
+     ]
+    },
+    "knee_l": {
+     "proximal": "thigh_l",
+     "distal": "calf_l",
+     "bone": "calf_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_knee_l.SKM_BRH_m04h_cap_knee_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_calf_l_sev.SKM_BRH_m04h_calf_l_sev",
+     "capRadiusCm": 6.91,
+     "capNormalUE": [
+      0.2103,
+      -0.4085,
+      -0.8882
+     ]
+    },
+    "ankle_l": {
+     "proximal": "calf_l",
+     "distal": "foot_l",
+     "bone": "foot_l",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_ankle_l.SKM_BRH_m04h_cap_ankle_l",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_foot_l_sev.SKM_BRH_m04h_foot_l_sev",
+     "capRadiusCm": 5.86,
+     "capNormalUE": [
+      0.0468,
+      0.1941,
+      -0.9799
+     ]
+    },
+    "hip_r": {
+     "proximal": "torso",
+     "distal": "thigh_r",
+     "bone": "thigh_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_hip_r.SKM_BRH_m04h_cap_hip_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_thigh_r_sev.SKM_BRH_m04h_thigh_r_sev",
+     "capRadiusCm": 12.76,
+     "capNormalUE": [
+      -0.5553,
+      0.1483,
+      -0.8183
+     ]
+    },
+    "knee_r": {
+     "proximal": "thigh_r",
+     "distal": "calf_r",
+     "bone": "calf_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_knee_r.SKM_BRH_m04h_cap_knee_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_calf_r_sev.SKM_BRH_m04h_calf_r_sev",
+     "capRadiusCm": 7.5,
+     "capNormalUE": [
+      -0.2572,
+      -0.4779,
+      -0.8399
+     ]
+    },
+    "ankle_r": {
+     "proximal": "calf_r",
+     "distal": "foot_r",
+     "bone": "foot_r",
+     "stumpCap": "/Game/BRHuman2/m04h/Caps/SKM_BRH_m04h_cap_ankle_r.SKM_BRH_m04h_cap_ankle_r",
+     "severedLimb": "/Game/BRHuman2/m04h/Sev/SKM_BRH_m04h_foot_r_sev.SKM_BRH_m04h_foot_r_sev",
+     "capRadiusCm": 6.15,
+     "capNormalUE": [
+      0.0527,
+      0.1844,
+      -0.9814
+     ]
+    }
+   },
+   "bodyMassesKg": {
+    "pelvis": 4.922,
+    "spine_01": 4.119,
+    "spine_02": 6.593,
+    "spine_03": 6.625,
+    "spine_04": 7.469,
+    "spine_05": 3.723,
+    "clavicle_l": 0.863,
+    "clavicle_r": 0.863,
+    "neck_01": 2.226,
+    "head": 3.391,
+    "upperarm_l": 2.193,
+    "lowerarm_l": 1.311,
+    "hand_l": 0.494,
+    "thigh_l": 8.766,
+    "thigh_twist_02_l": 2.695,
+    "calf_l": 3.505,
+    "foot_l": 1.109,
+    "upperarm_r": 2.193,
+    "lowerarm_r": 1.311,
+    "hand_r": 0.494,
+    "thigh_r": 8.775,
+    "thigh_twist_02_r": 2.686,
+    "calf_r": 3.505,
+    "foot_r": 1.109
+   },
+   "anatomy": {
+    "mesh": "/Game/BRHuman2/m04h/SKM_BRH_m04h_anatomy.SKM_BRH_m04h_anatomy",
+    "primitives": "Human/Variants/m04h.anatomy.json",
+    "note": "hidden skinned mesh (Leader Pose follower when wanted); primitives = ellipsoids / capsules in bone-local ref-pose cm"
+   }
+  }
+ }
+}

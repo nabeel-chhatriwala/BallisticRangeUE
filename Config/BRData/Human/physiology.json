@@ -1,0 +1,94 @@
+{
+  "_doc": "W4 WOUND physiology (UBRVitalsComponent): Pulse-style pressure-driven leak circuit + baroreflex + ATLS classes + consciousness + four-clock incapacitation. Report sections 'A pressure-driven leak model runs that clock' and 'Sampling one hit means taking the minimum of four clocks'. Acceptance: br.human.WoundTest phys (Pulse MAP curve, 250 mL/min -> class II ~4 min, sheep carotid 400 -> <100 mL/min in 5 min, heart O2 reserve 5-15 s) and br.human.MonteCarlo.",
+  "baseline": {
+    "bloodVolume": "nadler", "_bloodVolume": "nadler (Nadler 1962: BV = 0.3669 H^3 + 0.03219 W + 0.6041 male, 0.3561 H^3 + 0.03308 W + 0.1833 female, m / kg / L) | perkg (70 mL/kg male, 65 female; Wikipedia: Blood volume)",
+    "mlPerKgMale": 70, "mlPerKgFemale": 65,
+    "co0Male": 5.6, "co0Female": 4.9, "map0": 95, "hr0": 72, "cvp0": 5,
+    "_src": "Pulse standard patients: male 5,518 mL, CO 5.6 L/min, MAP 95, HR 72; female 4,197 mL, CO 4.9 L/min (Pulse cardiovascular methodology)"
+  },
+  "heart": {
+    "_doc": "filling f = clamp(1 - L / unstressedLoss)^fillExp (L = lost fraction; ACE3 uses 0.5 / 1); CO = f * pump * SV0 * HR; MAP = SVR * (CO - sum arterial leaks(MAP)) (leaks are resistors to ground in parallel with the systemic bed, Pulse severity mode)",
+    "unstressedLoss": 0.52, "fillExp": 1.25,
+    "pumpDestroyed": 0.08, "_pumpDestroyed": "(design) residual output after a perforating ventricular wound: the FBI 10-15 s O2 window then decides",
+    "tamponadeMmHg": 15, "_tamponade": "(design) pericardial pressure that stops ventricular filling"
+  },
+  "baroreflex": {
+    "_doc": "S = 1/(1+(MAP/MAPset)^nu), nu 4, saturation 0.78 (Pulse nervous methodology); HR / SVR multipliers 1 + k (S - 0.5) with first-order lags and caps; last-ditch: while MAP < ldHiMmHg the caps ramp to ld* over ldRampS; below ldLoMmHg effectiveness collapses over ldCollapseS (Pulse: raised effectiveness for MAP 40-45, rapid fall below 40); setpoint resets 35 % of the deviation after 7 min of activation (Pulse).",
+    "nu": 4, "sat": 0.78, "kHR": 9.0, "kSVR": 4.0, "hrMaxMult": 1.72, "svrMaxMult": 1.15, "hrMinMult": 0.6,
+    "tauHrS": 3, "tauSvrS": 12, "_tau": "(design) seconds for HR, 10-30 s for SVR (report)",
+    "ldHiMmHg": 45, "ldLoMmHg": 40, "ldHrMaxMult": 2.15, "ldSvrMaxMult": 1.9, "ldRampS": 20, "ldCollapseS": 8,
+    "resetAfterS": 420, "resetFrac": 0.35
+  },
+  "leaks": {
+    "_doc": "orifice law Q = Cd A c sqrt(2 dP / rho) (report: Cd ~0.3 from the sheep carotid 2.5 mm hole, 400 mL/min at ~90 mmHg vs ~1,400 Torricelli), capped at capMult x the vessel's baseline flow x (CO / CO0). Site pressures: artery = MAP + hydrostatic, vein = CVP + veinHydroFrac x hydrostatic, pulmonary = pulmonaryMmHg x CO/CO0, organ = organ presFrac x MAP, capillary = capillaryFrac x MAP; hydrostatic = rho g (heart height - opening height) (78 mmHg per m). External bleeds of open transections may exceed resting flow (downstream resistance bypassed): capTransectedExternal (report: up to ~3x).",
+    "cd": 0.30, "rho": 1060, "pulmonaryMmHg": 15, "capillaryFrac": 0.25, "veinHydroFrac": 0.5, "hydrostatic": true,
+    "capPartial": 1.0, "capTransectedExternal": 3.0, "capInternal": 1.0, "transectedBackBleed": 1.5, "stumpVeinCapFrac": 0.25, "_caps": "capTransectedExternal applies to ARTERIES only (report: up to ~3x for open complete transections of large limb arteries); veins are capped at 1x their baseline (a vein returns at most the limb inflow); a sever stump vein (no distal inflow, valves against retrograde flow) at stumpVeinCapFrac (design)",
+    "organs": {
+      "_doc": "parenchymal wounds: effective orifice = orificeMm2PerCm3 x destroyed volume (cm3), site pressure presFrac x MAP, cap capFrac x organ flow (design, bounded by the organ's baseline flow: report table)",
+      "liver":    {"orificeMm2PerCm3": 0.075, "presFrac": 0.35, "capFrac": 1.0},
+      "spleen":   {"orificeMm2PerCm3": 0.12, "presFrac": 0.5, "capFrac": 1.0},
+      "kidney":   {"orificeMm2PerCm3": 0.10, "presFrac": 0.6, "capFrac": 1.0},
+      "lung":     {"orificeMm2PerCm3": 0.05, "presFrac": 0.0, "pulmonary": true, "capFrac": 0.25, "_src": "Pulse haemothorax validation flows 0.1 / 0.5 / 1.0 mL/s (minimal / medium / massive)"},
+      "heart":    {"orificeMm2PerCm3": 0.0, "wallHole": true, "presFrac": 0.6, "capFrac": 1.0, "_src": "(design) ventricular mean pressure ~0.6 MAP; capped near cardiac output (report tier table)"},
+      "stomach":  {"orificeMm2PerCm3": 0.03, "presFrac": 0.3, "capFrac": 1.0},
+      "bowel":    {"orificeMm2PerCm3": 0.02, "presFrac": 0.3, "capFrac": 0.5},
+      "pancreas": {"orificeMm2PerCm3": 0.04, "presFrac": 0.4, "capFrac": 1.0},
+      "bladder":  {"orificeMm2PerCm3": 0.01, "presFrac": 0.2, "capFrac": 1.0},
+      "brain":    {"orificeMm2PerCm3": 0.01, "presFrac": 0.5, "capFrac": 0.3}
+    }
+  },
+  "hemostasis": {
+    "_doc": "each leak's open fraction c decays toward cMin with time constant tauS (s), faster at low pressure: k = (1 + lowPressureGain (1 - MAP/MAP0)) / tauS. partialTauS calibrated to the sheep carotid 2.5 mm side hole (400 -> <100 mL/min in 5 min, stopped ~17 min: PubMed 22166236; 185 s gives ~80 mL/min at 5 min and < 5 mL/min at ~14 min); transected medium arteries retract / spasm (Tintinalli); aorta / cavae / heart: no spontaneous haemostasis; large-artery transections: near-zero growth (report). Other taus (design).",
+    "lowPressureGain": 1.5,
+    "none":          {"partialTauS": 0,    "transectedTauS": 0,    "cMin": 1.0},
+    "great_vein":    {"partialTauS": 900,  "transectedTauS": 1800, "cMin": 0.3},
+    "large_artery":  {"partialTauS": 185,  "transectedTauS": 1200, "cMin": 0.0},
+    "medium_artery": {"partialTauS": 185,  "transectedTauS": 90,   "cMin": 0.0},
+    "small_artery":  {"partialTauS": 90,   "transectedTauS": 45,   "cMin": 0.0},
+    "vein":          {"partialTauS": 120,  "transectedTauS": 120,  "cMin": 0.0},
+    "capillary":     {"partialTauS": 90,   "transectedTauS": 90,   "cMin": 0.0},
+    "liver":         {"partialTauS": 1200, "transectedTauS": 1200, "cMin": 0.15},
+    "spleen":        {"partialTauS": 1800, "transectedTauS": 1800, "cMin": 0.3},
+    "kidney":        {"partialTauS": 600,  "transectedTauS": 600,  "cMin": 0.0},
+    "lung":          {"partialTauS": 240,  "transectedTauS": 240,  "cMin": 0.0},
+    "bowel":         {"partialTauS": 300,  "transectedTauS": 300,  "cMin": 0.0},
+    "organ_slow":    {"partialTauS": 600,  "transectedTauS": 600,  "cMin": 0.0},
+    "brain":         {"partialTauS": 300,  "transectedTauS": 300,  "cMin": 0.0}
+  },
+  "cavities": {
+    "_doc": "internal blood: back-pressure P = maxMmHg (V / capacityMl)^2 (report: P_ext = V/C, hemithorax 1.5-4 L: 'a 70-kg man's pleural cavity can hold 4 L or more', Medscape; massive haemothorax >= 1,500 mL, Merck); externalShare = fraction that drains out of the wound openings when the cavity is open to the skin (design); pericardial tamponade reduces filling; cranial pressure lowers cerebral perfusion (CPP = MAP - ICP).",
+    "thorax":      {"capacityMl": 3000, "maxMmHg": 25, "externalShare": 0.12, "breathingDegradeMl": 1000},
+    "abdomen":     {"capacityMl": 5000, "maxMmHg": 30, "externalShare": 0.05},
+    "pelvis":      {"capacityMl": 1500, "maxMmHg": 40, "externalShare": 0.03},
+    "pericardium": {"capacityMl": 250,  "maxMmHg": 30, "externalShare": 0.0},
+    "cranial":     {"capacityMl": 100,  "maxMmHg": 60, "externalShare": 0.05},
+    "tissue":      {"capacityMl": 1500, "maxMmHg": 50, "externalShare": 0.25}
+  },
+  "brain": {
+    "_doc": "cerebral hypoperfusion clock: no-flow-equivalent seconds accumulate at rate clamp((cppHi - CPP)/(cppHi - cppLo)) and recover at recoverRate; unconscious when they reach the target's O2 reserve, drawn per target from U(o2ReserveLoS, o2ReserveHiS): FBI 1989 'sufficient oxygen within the brain to support full, voluntary action for 10-15 seconds' after the heart is destroyed; Newgard ~5 s best case; Rossen 1943: consciousness lost 6 s after sudden arrest of cerebral flow. Impaired: ATLS class III or MAP < impairedMapMmHg.",
+    "cppHi": 50, "cppLo": 20, "recoverRate": 0.5, "o2ReserveLoS": 5, "o2ReserveHiS": 15, "impairedMapMmHg": 65,
+    "wakeMapMmHg": 65, "wakeAfterS": 30, "breathingRateMult": 1.5
+  },
+  "death": {
+    "_doc": "cardiac arrest = death (TDeath): circulating volume < fatalVolumeFrac of V0 (ACE3: 'lost more than 50 % blood'), or MAP < arrestMapMmHg for arrestHoldS (Pulse: no recovery once MAP falls below ~40-45); brain stem destroyed -> immediate; destroyed brain fraction >= massiveBrainFrac -> immediate (design); penetrating cerebrum: fatal with P dura-breached mortality 0.87 (PubMed 20173654), brain death after U(brainDeathLoS, brainDeathHiS) (design)",
+    "fatalVolumeFrac": 0.5, "arrestMapMmHg": 20, "arrestHoldS": 10, "massiveBrainFrac": 0.2,
+    "penetratingBrainMortality": 0.87, "brainDeathLoS": 120, "brainDeathHiS": 900,
+    "cnsArrestLoS": 60, "cnsArrestHiS": 240, "_cnsArrest": "(design) brain stem / C1-C3: apnoea -> hypoxic cardiac arrest within minutes (report: death follows via the arrest timer)",
+    "concussionWakeLoS": 20, "concussionWakeHiS": 120
+  },
+  "incap": {
+    "_doc": "four clocks, t_incap = min(t_CNS, t_O2, t_haemorrhage, t_psych) + structural give-way; multiple hits combine as independent probabilities (each hit rolls; Gaylord et al. prefer this to summing energy). CNS: brain stem / C1-C3 P 1; cerebrum P = cerebrumPLo + (cerebrumPHi - cerebrumPLo) clamp(destroyed fraction / cerebrumFullFrac) (report 0.8-0.95 'scaled by brain volume destroyed'; fullFrac 0.25 = a fragmenting rifle channel; a 9 mm channel destroys ~0.08-0.11 -> ~0.85; >= death.massiveBrainFrac is instant death); skull hit without dura breach: concussionP (design); C4-C8 tetraplegia, T1-L5 paraplegia: instant (strength zero below the lesion). Circulatory: heart / great vessel destroyed -> unconscious after the O2 reserve. Psych (FBI 1989 'probably the most important' torso factor): P = psychK x resolve x (1 - exp(-psychA E15^psychN)) - the BRL form P(I|H) = 1 - exp(-a E15^n) fitted to Gaylord Table 1 (E15 in J: a 0.00434, n 0.83 -> 0.330 at 233 J); psychK calibrated by br.human.MonteCarlo to 0.33-0.52 for 9 mm torso hits; onset U(psychDelayLoS, psychDelayHiS).",
+    "cerebrumPLo": 0.8, "cerebrumPHi": 0.95, "cerebrumFullFrac": 0.25, "concussionP": 0.2,
+    "psychA": 3.68e-5, "psychN": 1.6, "psychK": 1.0, "_psych": "BRL form refit for the RESIDUAL psychological share on top of the physical clocks (the BRL aggregate fit itself, a 0.00434 / n 0.83 in J, gives 0.330 at E15 233 J but double-counts the CNS / circulatory / structural clocks): calibrated by br.human.MonteCarlo so the TOTAL P(incap <= 30 s | torso hit) lands at ~0.42 for 9 mm FMJ (band 0.33-0.52) and > 0.8 for 5.56 / .308 inside 20 yd (report: tune the psychological base rate until the Monte Carlo lands in the bands)", "psychDelayLoS": 0.2, "psychDelayHiS": 1.5,
+    "resolveLo": 1.0, "resolveHi": 1.0,
+    "evalWindowS": 30, "_evalWindowS": "(design) Monte Carlo counts incapacitation within this window (BRL-style short-term criterion)",
+    "e15Cm": 15
+  },
+  "blast": {
+    "_doc": "primary blast (BRBlast::Peak incident overpressure / impulse): long-duration thresholds scaled up for short positive phases by (refDurationMs / t+)^durationExp (dog data: mortality ~200 psi at ~2 ms vs ~80 psi at 12 ms: exponent ~0.5). National Academies, Gulf War and Health vol. 9 (2014) table: 34.5 kPa slight chance of eardrum rupture, 103 kPa 50 % eardrum rupture, 207-276 kPa slight chance of lung damage, 552 kPa 50 % severe lung damage, 414-552 kPa potentially lethal. Lung injury -> thorax bleed (both lungs) scaled by severity; fragments: Poisson count fragmentsPerKg x TNT kg over 4 pi R^2 x presented area, each through the integrator as fragmentCartridge at fragmentSpeedMs x exp(-R / fragmentDecayM).",
+    "eardrumThresholdKPa": 34.5, "eardrum50KPa": 103, "lungThresholdKPa": 241, "lung50KPa": 552, "lethal50KPa": 552,
+    "refDurationMs": 12, "durationExp": 0.5, "lungBleedMlMinAt50": 120, "lungBleedMlMinMax": 600,
+    "blastPsychP": 0.6, "presentedAreaM2": 0.7,
+    "fragmentCartridge": "frag_jar", "fragmentsPerKg": 60, "fragmentSpeedMs": 500, "fragmentDecayM": 6, "maxFragmentHits": 8, "_fragments": "(design) the range charges are binary targets in HDPE jars (BOOM): ~1 g plastic / packing shards, ~60 per kg, ~500 m/s near the charge, decaying fast; a cased munition would use frag_steel, ~400 per kg at ~1,200 m/s"
+  }
+}

@@ -1,0 +1,1555 @@
+{
+ "species": [
+  {
+   "id": "fir_a",
+   "kind": "conifer",
+   "count": 51678,
+   "file": "veg_fir_a.f32",
+   "height_m": 19.5,
+   "within_500m": 623,
+   "within_2km": 10974
+  },
+  {
+   "id": "pine_a",
+   "kind": "conifer",
+   "count": 43954,
+   "file": "veg_pine_a.f32",
+   "height_m": 18.0,
+   "within_500m": 122,
+   "within_2km": 6678
+  },
+  {
+   "id": "fir_b",
+   "kind": "conifer",
+   "count": 31731,
+   "file": "veg_fir_b.f32",
+   "height_m": 16.5,
+   "within_500m": 368,
+   "within_2km": 6622
+  },
+  {
+   "id": "pine_b",
+   "kind": "conifer",
+   "count": 27105,
+   "file": "veg_pine_b.f32",
+   "height_m": 15.5,
+   "within_500m": 100,
+   "within_2km": 4144
+  },
+  {
+   "id": "broad_a",
+   "kind": "broadleaf",
+   "count": 11370,
+   "file": "veg_broad_a.f32",
+   "height_m": 14.0,
+   "within_500m": 281,
+   "within_2km": 3961
+  },
+  {
+   "id": "broad_b",
+   "kind": "broadleaf",
+   "count": 19517,
+   "file": "veg_broad_b.f32",
+   "height_m": 8.5,
+   "within_500m": 510,
+   "within_2km": 7105
+  },
+  {
+   "id": "shrub_a",
+   "kind": "shrub",
+   "count": 5031,
+   "file": "veg_shrub_a.f32",
+   "height_m": 2.4,
+   "within_500m": 167,
+   "within_2km": 2717
+  },
+  {
+   "id": "shrub_b",
+   "kind": "shrub",
+   "count": 5262,
+   "file": "veg_shrub_b.f32",
+   "height_m": 1.5,
+   "within_500m": 224,
+   "within_2km": 3127
+  },
+  {
+   "id": "sapling",
+   "kind": "shrub",
+   "count": 6954,
+   "file": "veg_sapling.f32",
+   "height_m": 1.7,
+   "within_500m": 291,
+   "within_2km": 4375
+  },
+  {
+   "id": "flower_buttercup",
+   "kind": "flower",
+   "count": 217,
+   "file": "veg_flower_buttercup.f32",
+   "height_m": 0.485,
+   "within_500m": 217,
+   "within_2km": 217
+  },
+  {
+   "id": "flower_clover",
+   "kind": "flower",
+   "count": 233,
+   "file": "veg_flower_clover.f32",
+   "height_m": 0.222,
+   "within_500m": 233,
+   "within_2km": 233
+  },
+  {
+   "id": "flower_daisy",
+   "kind": "flower",
+   "count": 206,
+   "file": "veg_flower_daisy.f32",
+   "height_m": 0.55,
+   "within_500m": 206,
+   "within_2km": 206
+  },
+  {
+   "id": "flower_dandelion",
+   "kind": "flower",
+   "count": 214,
+   "file": "veg_flower_dandelion.f32",
+   "height_m": 0.298,
+   "within_500m": 214,
+   "within_2km": 214
+  },
+  {
+   "id": "MM_028__MultiMeshInstance3D_332",
+   "kind": "grass",
+   "count": 8066,
+   "file": "grass_MM_028__MultiMeshInstance3D_332.f32"
+  },
+  {
+   "id": "MM_029__MultiMeshInstance3D_335",
+   "kind": "grass",
+   "count": 725,
+   "file": "grass_MM_029__MultiMeshInstance3D_335.f32"
+  },
+  {
+   "id": "MM_030__MultiMeshInstance3D_336",
+   "kind": "grass",
+   "count": 1608,
+   "file": "grass_MM_030__MultiMeshInstance3D_336.f32"
+  },
+  {
+   "id": "MM_031__MultiMeshInstance3D_339",
+   "kind": "ground",
+   "count": 4634,
+   "file": "ground_MM_031__MultiMeshInstance3D_339.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_032__MultiMeshInstance3D_340",
+   "kind": "ground",
+   "count": 27343,
+   "file": "ground_MM_032__MultiMeshInstance3D_340.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_033__MultiMeshInstance3D_342",
+   "kind": "ground",
+   "count": 7085,
+   "file": "ground_MM_033__MultiMeshInstance3D_342.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_034__MultiMeshInstance3D_343",
+   "kind": "ground",
+   "count": 9122,
+   "file": "ground_MM_034__MultiMeshInstance3D_343.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_035__MultiMeshInstance3D_345",
+   "kind": "ground",
+   "count": 6317,
+   "file": "ground_MM_035__MultiMeshInstance3D_345.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_036__MultiMeshInstance3D_364",
+   "kind": "ground",
+   "count": 551,
+   "file": "ground_MM_036__MultiMeshInstance3D_364.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_037__MultiMeshInstance3D_365",
+   "kind": "ground",
+   "count": 523,
+   "file": "ground_MM_037__MultiMeshInstance3D_365.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_038__MultiMeshInstance3D_365",
+   "kind": "ground",
+   "count": 535,
+   "file": "ground_MM_038__MultiMeshInstance3D_365.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_039__MultiMeshInstance3D_365",
+   "kind": "ground",
+   "count": 551,
+   "file": "ground_MM_039__MultiMeshInstance3D_365.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_040__MultiMeshInstance3D_365",
+   "kind": "ground",
+   "count": 551,
+   "file": "ground_MM_040__MultiMeshInstance3D_365.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_041__MultiMeshInstance3D_365",
+   "kind": "ground",
+   "count": 547,
+   "file": "ground_MM_041__MultiMeshInstance3D_365.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_042_pebbles_Pebble0",
+   "kind": "ground",
+   "count": 90,
+   "file": "ground_MM_042_pebbles_Pebble0.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_043_pebbles_Pebble1",
+   "kind": "ground",
+   "count": 87,
+   "file": "ground_MM_043_pebbles_Pebble1.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_044_pebbles_Pebble3",
+   "kind": "ground",
+   "count": 90,
+   "file": "ground_MM_044_pebbles_Pebble3.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_045_pebbles_Pebble5",
+   "kind": "ground",
+   "count": 85,
+   "file": "ground_MM_045_pebbles_Pebble5.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_046_pebbles_Pebble2",
+   "kind": "ground",
+   "count": 72,
+   "file": "ground_MM_046_pebbles_Pebble2.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_047_pebbles_Pebble4",
+   "kind": "ground",
+   "count": 77,
+   "file": "ground_MM_047_pebbles_Pebble4.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_048_spent_brass_Case556",
+   "kind": "ground",
+   "count": 248,
+   "file": "ground_MM_048_spent_brass_Case556.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_049_spent_brass_Case308",
+   "kind": "ground",
+   "count": 212,
+   "file": "ground_MM_049_spent_brass_Case308.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_050_spent_brass_Case9mm",
+   "kind": "ground",
+   "count": 156,
+   "file": "ground_MM_050_spent_brass_Case9mm.f32",
+   "vis": 0.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_051_scatter_namaqualand_ston",
+   "kind": "ground",
+   "count": 1792,
+   "file": "ground_MM_051_scatter_namaqualand_ston.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_052_scatter_namaqualand_rock",
+   "kind": "ground",
+   "count": 356,
+   "file": "ground_MM_052_scatter_namaqualand_rock.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_053_scatter_namaqualand_ston",
+   "kind": "ground",
+   "count": 1529,
+   "file": "ground_MM_053_scatter_namaqualand_ston.f32",
+   "vis": 80.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_054_scatter_namaqualand_ston",
+   "kind": "ground",
+   "count": 1777,
+   "file": "ground_MM_054_scatter_namaqualand_ston.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_055_scatter_namaqualand_ston",
+   "kind": "ground",
+   "count": 1464,
+   "file": "ground_MM_055_scatter_namaqualand_ston.f32",
+   "vis": 80.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_056_scatter_namaqualand_ston",
+   "kind": "ground",
+   "count": 1405,
+   "file": "ground_MM_056_scatter_namaqualand_ston.f32",
+   "vis": 80.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_057_scatter_rock_09_peb_r09",
+   "kind": "ground",
+   "count": 1434,
+   "file": "ground_MM_057_scatter_rock_09_peb_r09.f32",
+   "vis": 80.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_058_scatter_stone_01_peb_s01",
+   "kind": "ground",
+   "count": 1754,
+   "file": "ground_MM_058_scatter_stone_01_peb_s01.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_059_scatter_rock_07_stone_r0",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_059_scatter_rock_07_stone_r0.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_060_scatter_namaqualand_rock",
+   "kind": "ground",
+   "count": 372,
+   "file": "ground_MM_060_scatter_namaqualand_rock.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_061_scatter_namaqualand_rock",
+   "kind": "ground",
+   "count": 437,
+   "file": "ground_MM_061_scatter_namaqualand_rock.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_062_scatter_namaqualand_rock",
+   "kind": "ground",
+   "count": 373,
+   "file": "ground_MM_062_scatter_namaqualand_rock.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_063_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 43,
+   "file": "ground_MM_063_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_064_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 35,
+   "file": "ground_MM_064_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_065_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 36,
+   "file": "ground_MM_065_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_066_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 21,
+   "file": "ground_MM_066_scatter_rock_moss_set_02.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_067_scatter_boulder_01_bould",
+   "kind": "ground",
+   "count": 21,
+   "file": "ground_MM_067_scatter_boulder_01_bould.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_068_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 29,
+   "file": "ground_MM_068_scatter_rock_moss_set_02.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_069_scatter_bark_debris_01_b",
+   "kind": "ground",
+   "count": 199,
+   "file": "ground_MM_069_scatter_bark_debris_01_b.f32",
+   "vis": 56.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_070_scatter_dry_branches_med",
+   "kind": "ground",
+   "count": 453,
+   "file": "ground_MM_070_scatter_dry_branches_med.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_071_scatter_bark_debris_01_b",
+   "kind": "ground",
+   "count": 196,
+   "file": "ground_MM_071_scatter_bark_debris_01_b.f32",
+   "vis": 56.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_072_scatter_bark_debris_01_b",
+   "kind": "ground",
+   "count": 197,
+   "file": "ground_MM_072_scatter_bark_debris_01_b.f32",
+   "vis": 56.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_073_scatter_bark_debris_01_b",
+   "kind": "ground",
+   "count": 171,
+   "file": "ground_MM_073_scatter_bark_debris_01_b.f32",
+   "vis": 56.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_074_scatter_dry_branches_med",
+   "kind": "ground",
+   "count": 266,
+   "file": "ground_MM_074_scatter_dry_branches_med.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_075_scatter_dry_branches_med",
+   "kind": "ground",
+   "count": 265,
+   "file": "ground_MM_075_scatter_dry_branches_med.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_076_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 13,
+   "file": "ground_MM_076_scatter_rock_moss_set_02.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_077_scatter_tree_stump_02_st",
+   "kind": "ground",
+   "count": 9,
+   "file": "ground_MM_077_scatter_tree_stump_02_st.f32",
+   "vis": 360.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_078_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 20,
+   "file": "ground_MM_078_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_079_scatter_tree_stump_01_st",
+   "kind": "ground",
+   "count": 5,
+   "file": "ground_MM_079_scatter_tree_stump_01_st.f32",
+   "vis": 360.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_080_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 19,
+   "file": "ground_MM_080_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_081_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 11,
+   "file": "ground_MM_081_scatter_rock_moss_set_02.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_082_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 6,
+   "file": "ground_MM_082_scatter_rock_moss_set_02.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_083_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 4,
+   "file": "ground_MM_083_scatter_rock_moss_set_02.f32",
+   "vis": 200.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_084_scatter_rock_moss_set_02",
+   "kind": "ground",
+   "count": 9,
+   "file": "ground_MM_084_scatter_rock_moss_set_02.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_085_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 2,
+   "file": "ground_MM_085_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_086_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 2,
+   "file": "ground_MM_086_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_087_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 4,
+   "file": "ground_MM_087_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_088_scatter_rock_moss_set_01",
+   "kind": "ground",
+   "count": 1,
+   "file": "ground_MM_088_scatter_rock_moss_set_01.f32",
+   "vis": 570.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_089_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 30,
+   "file": "ground_MM_089_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_090_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 38,
+   "file": "ground_MM_090_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_091_scatter_root_cluster_02_",
+   "kind": "ground",
+   "count": 25,
+   "file": "ground_MM_091_scatter_root_cluster_02_.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_092_scatter_single_root_root",
+   "kind": "ground",
+   "count": 38,
+   "file": "ground_MM_092_scatter_single_root_root.f32",
+   "vis": 128.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_093_scatter_dead_tree_trunk_",
+   "kind": "ground",
+   "count": 2,
+   "file": "ground_MM_093_scatter_dead_tree_trunk_.f32",
+   "vis": 360.0,
+   "shadow": 1
+  },
+  {
+   "id": "MM_094_cover_Plane_091",
+   "kind": "ground",
+   "count": 1143,
+   "file": "ground_MM_094_cover_Plane_091.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_095_cover_Plane_092",
+   "kind": "ground",
+   "count": 1143,
+   "file": "ground_MM_095_cover_Plane_092.f32",
+   "vis": 40.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_096_cover_Plane_093",
+   "kind": "ground",
+   "count": 1143,
+   "file": "ground_MM_096_cover_Plane_093.f32",
+   "vis": 1259.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_097_cover_Plane_087",
+   "kind": "ground",
+   "count": 1237,
+   "file": "ground_MM_097_cover_Plane_087.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_098_cover_Plane_088",
+   "kind": "ground",
+   "count": 1237,
+   "file": "ground_MM_098_cover_Plane_088.f32",
+   "vis": 40.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_099_cover_Plane_089",
+   "kind": "ground",
+   "count": 1237,
+   "file": "ground_MM_099_cover_Plane_089.f32",
+   "vis": 1259.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_100_cover_Plane_148",
+   "kind": "ground",
+   "count": 684,
+   "file": "ground_MM_100_cover_Plane_148.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_101_cover_Plane_149",
+   "kind": "ground",
+   "count": 684,
+   "file": "ground_MM_101_cover_Plane_149.f32",
+   "vis": 30.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_102_cover_Plane_150",
+   "kind": "ground",
+   "count": 684,
+   "file": "ground_MM_102_cover_Plane_150.f32",
+   "vis": 94.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_103_cover_Plane_140",
+   "kind": "ground",
+   "count": 1037,
+   "file": "ground_MM_103_cover_Plane_140.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_104_cover_Plane_141",
+   "kind": "ground",
+   "count": 1037,
+   "file": "ground_MM_104_cover_Plane_141.f32",
+   "vis": 40.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_105_cover_Plane_142",
+   "kind": "ground",
+   "count": 1037,
+   "file": "ground_MM_105_cover_Plane_142.f32",
+   "vis": 1259.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_106_cover_Plane_168",
+   "kind": "ground",
+   "count": 203,
+   "file": "ground_MM_106_cover_Plane_168.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_107_cover_Plane_169",
+   "kind": "ground",
+   "count": 203,
+   "file": "ground_MM_107_cover_Plane_169.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_108_cover_Plane_170",
+   "kind": "ground",
+   "count": 203,
+   "file": "ground_MM_108_cover_Plane_170.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_109_cover_Plane_180",
+   "kind": "ground",
+   "count": 162,
+   "file": "ground_MM_109_cover_Plane_180.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_110_cover_Plane_181",
+   "kind": "ground",
+   "count": 162,
+   "file": "ground_MM_110_cover_Plane_181.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_111_cover_Plane_182",
+   "kind": "ground",
+   "count": 162,
+   "file": "ground_MM_111_cover_Plane_182.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_112_cover_Plane_176",
+   "kind": "ground",
+   "count": 154,
+   "file": "ground_MM_112_cover_Plane_176.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_113_cover_Plane_177",
+   "kind": "ground",
+   "count": 154,
+   "file": "ground_MM_113_cover_Plane_177.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_114_cover_Plane_178",
+   "kind": "ground",
+   "count": 154,
+   "file": "ground_MM_114_cover_Plane_178.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_115_cover_Plane_144",
+   "kind": "ground",
+   "count": 267,
+   "file": "ground_MM_115_cover_Plane_144.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_116_cover_Plane_145",
+   "kind": "ground",
+   "count": 267,
+   "file": "ground_MM_116_cover_Plane_145.f32",
+   "vis": 30.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_117_cover_Plane_146",
+   "kind": "ground",
+   "count": 267,
+   "file": "ground_MM_117_cover_Plane_146.f32",
+   "vis": 94.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_118_cover_Plane_172",
+   "kind": "ground",
+   "count": 192,
+   "file": "ground_MM_118_cover_Plane_172.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_119_cover_Plane_173",
+   "kind": "ground",
+   "count": 192,
+   "file": "ground_MM_119_cover_Plane_173.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_120_cover_Plane_174",
+   "kind": "ground",
+   "count": 192,
+   "file": "ground_MM_120_cover_Plane_174.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_121_cover_Plane_097",
+   "kind": "ground",
+   "count": 953,
+   "file": "ground_MM_121_cover_Plane_097.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_122_cover_Plane_098",
+   "kind": "ground",
+   "count": 953,
+   "file": "ground_MM_122_cover_Plane_098.f32",
+   "vis": 30.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_123_cover_Plane_099",
+   "kind": "ground",
+   "count": 953,
+   "file": "ground_MM_123_cover_Plane_099.f32",
+   "vis": 74.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_124_cover_Plane_320",
+   "kind": "ground",
+   "count": 1508,
+   "file": "ground_MM_124_cover_Plane_320.f32",
+   "vis": 10.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_125_cover_Plane_321",
+   "kind": "ground",
+   "count": 1508,
+   "file": "ground_MM_125_cover_Plane_321.f32",
+   "vis": 22.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_126_cover_Plane_322",
+   "kind": "ground",
+   "count": 1508,
+   "file": "ground_MM_126_cover_Plane_322.f32",
+   "vis": 43.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_127_cover_Plane_192",
+   "kind": "ground",
+   "count": 597,
+   "file": "ground_MM_127_cover_Plane_192.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_128_cover_Plane_193",
+   "kind": "ground",
+   "count": 597,
+   "file": "ground_MM_128_cover_Plane_193.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_129_cover_Plane_194",
+   "kind": "ground",
+   "count": 597,
+   "file": "ground_MM_129_cover_Plane_194.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_130_cover_Plane_118",
+   "kind": "ground",
+   "count": 1215,
+   "file": "ground_MM_130_cover_Plane_118.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_131_cover_Plane_119",
+   "kind": "ground",
+   "count": 1215,
+   "file": "ground_MM_131_cover_Plane_119.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_132_cover_Plane_120",
+   "kind": "ground",
+   "count": 1215,
+   "file": "ground_MM_132_cover_Plane_120.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_133_cover_Plane_337",
+   "kind": "ground",
+   "count": 1483,
+   "file": "ground_MM_133_cover_Plane_337.f32",
+   "vis": 10.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_134_cover_Plane_338",
+   "kind": "ground",
+   "count": 1483,
+   "file": "ground_MM_134_cover_Plane_338.f32",
+   "vis": 22.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_135_cover_Plane_339",
+   "kind": "ground",
+   "count": 1483,
+   "file": "ground_MM_135_cover_Plane_339.f32",
+   "vis": 43.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_136_cover_Plane_105",
+   "kind": "ground",
+   "count": 1217,
+   "file": "ground_MM_136_cover_Plane_105.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_137_cover_Plane_106",
+   "kind": "ground",
+   "count": 1217,
+   "file": "ground_MM_137_cover_Plane_106.f32",
+   "vis": 30.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_138_cover_Plane_107",
+   "kind": "ground",
+   "count": 1217,
+   "file": "ground_MM_138_cover_Plane_107.f32",
+   "vis": 74.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_139_cover_Plane_109",
+   "kind": "ground",
+   "count": 1171,
+   "file": "ground_MM_139_cover_Plane_109.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_140_cover_Plane_110",
+   "kind": "ground",
+   "count": 1171,
+   "file": "ground_MM_140_cover_Plane_110.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_141_cover_Plane_111",
+   "kind": "ground",
+   "count": 1171,
+   "file": "ground_MM_141_cover_Plane_111.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_142_cover_Plane_152",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_142_cover_Plane_152.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_143_cover_Plane_153",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_143_cover_Plane_153.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_144_cover_Plane_154",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_144_cover_Plane_154.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_145_cover_Plane_156",
+   "kind": "ground",
+   "count": 440,
+   "file": "ground_MM_145_cover_Plane_156.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_146_cover_Plane_157",
+   "kind": "ground",
+   "count": 440,
+   "file": "ground_MM_146_cover_Plane_157.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_147_cover_Plane_158",
+   "kind": "ground",
+   "count": 440,
+   "file": "ground_MM_147_cover_Plane_158.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_148_cover_Plane_164",
+   "kind": "ground",
+   "count": 314,
+   "file": "ground_MM_148_cover_Plane_164.f32",
+   "vis": 10.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_149_cover_Plane_165",
+   "kind": "ground",
+   "count": 314,
+   "file": "ground_MM_149_cover_Plane_165.f32",
+   "vis": 22.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_150_cover_Plane_166",
+   "kind": "ground",
+   "count": 314,
+   "file": "ground_MM_150_cover_Plane_166.f32",
+   "vis": 44.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_151_cover_Plane_114",
+   "kind": "ground",
+   "count": 1182,
+   "file": "ground_MM_151_cover_Plane_114.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_152_cover_Plane_115",
+   "kind": "ground",
+   "count": 1182,
+   "file": "ground_MM_152_cover_Plane_115.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_153_cover_Plane_116",
+   "kind": "ground",
+   "count": 1182,
+   "file": "ground_MM_153_cover_Plane_116.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_154_cover_Plane_101",
+   "kind": "ground",
+   "count": 1280,
+   "file": "ground_MM_154_cover_Plane_101.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_155_cover_Plane_102",
+   "kind": "ground",
+   "count": 1280,
+   "file": "ground_MM_155_cover_Plane_102.f32",
+   "vis": 40.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_156_cover_Plane_103",
+   "kind": "ground",
+   "count": 1280,
+   "file": "ground_MM_156_cover_Plane_103.f32",
+   "vis": 1259.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_157_cover_Plane_184",
+   "kind": "ground",
+   "count": 714,
+   "file": "ground_MM_157_cover_Plane_184.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_158_cover_Plane_185",
+   "kind": "ground",
+   "count": 714,
+   "file": "ground_MM_158_cover_Plane_185.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_159_cover_Plane_186",
+   "kind": "ground",
+   "count": 714,
+   "file": "ground_MM_159_cover_Plane_186.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_160_cover_Plane_136",
+   "kind": "ground",
+   "count": 588,
+   "file": "ground_MM_160_cover_Plane_136.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_161_cover_Plane_137",
+   "kind": "ground",
+   "count": 588,
+   "file": "ground_MM_161_cover_Plane_137.f32",
+   "vis": 30.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_162_cover_Plane_138",
+   "kind": "ground",
+   "count": 588,
+   "file": "ground_MM_162_cover_Plane_138.f32",
+   "vis": 64.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_163_cover_Plane_160",
+   "kind": "ground",
+   "count": 464,
+   "file": "ground_MM_163_cover_Plane_160.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_164_cover_Plane_161",
+   "kind": "ground",
+   "count": 464,
+   "file": "ground_MM_164_cover_Plane_161.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_165_cover_Plane_162",
+   "kind": "ground",
+   "count": 464,
+   "file": "ground_MM_165_cover_Plane_162.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_166_cover_Plane_188",
+   "kind": "ground",
+   "count": 786,
+   "file": "ground_MM_166_cover_Plane_188.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_167_cover_Plane_189",
+   "kind": "ground",
+   "count": 786,
+   "file": "ground_MM_167_cover_Plane_189.f32",
+   "vis": 26.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_168_cover_Plane_190",
+   "kind": "ground",
+   "count": 786,
+   "file": "ground_MM_168_cover_Plane_190.f32",
+   "vis": 54.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_169_cover_Plane_274",
+   "kind": "ground",
+   "count": 435,
+   "file": "ground_MM_169_cover_Plane_274.f32",
+   "vis": 9.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_170_cover_Plane_275",
+   "kind": "ground",
+   "count": 435,
+   "file": "ground_MM_170_cover_Plane_275.f32",
+   "vis": 18.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_171_cover_Plane_276",
+   "kind": "ground",
+   "count": 435,
+   "file": "ground_MM_171_cover_Plane_276.f32",
+   "vis": 35.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_172_cover_Plane_299",
+   "kind": "ground",
+   "count": 926,
+   "file": "ground_MM_172_cover_Plane_299.f32",
+   "vis": 9.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_173_cover_Plane_300",
+   "kind": "ground",
+   "count": 926,
+   "file": "ground_MM_173_cover_Plane_300.f32",
+   "vis": 18.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_174_cover_Plane_301",
+   "kind": "ground",
+   "count": 926,
+   "file": "ground_MM_174_cover_Plane_301.f32",
+   "vis": 35.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_175_cover_Plane_245",
+   "kind": "ground",
+   "count": 1034,
+   "file": "ground_MM_175_cover_Plane_245.f32",
+   "vis": 9.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_176_cover_Plane_246",
+   "kind": "ground",
+   "count": 1034,
+   "file": "ground_MM_176_cover_Plane_246.f32",
+   "vis": 18.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_177_cover_Plane_247",
+   "kind": "ground",
+   "count": 1034,
+   "file": "ground_MM_177_cover_Plane_247.f32",
+   "vis": 35.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_178_cover_tree_006",
+   "kind": "ground",
+   "count": 397,
+   "file": "ground_MM_178_cover_tree_006.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_179_cover_tree_007",
+   "kind": "ground",
+   "count": 397,
+   "file": "ground_MM_179_cover_tree_007.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_180_cover_tree_008",
+   "kind": "ground",
+   "count": 397,
+   "file": "ground_MM_180_cover_tree_008.f32",
+   "vis": 59.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_181_cover_Plane_204",
+   "kind": "ground",
+   "count": 241,
+   "file": "ground_MM_181_cover_Plane_204.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_182_cover_Plane_205",
+   "kind": "ground",
+   "count": 241,
+   "file": "ground_MM_182_cover_Plane_205.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_183_cover_Plane_206",
+   "kind": "ground",
+   "count": 241,
+   "file": "ground_MM_183_cover_Plane_206.f32",
+   "vis": 59.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_184_cover_Plane_380",
+   "kind": "ground",
+   "count": 586,
+   "file": "ground_MM_184_cover_Plane_380.f32",
+   "vis": 8.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_185_cover_Plane_381",
+   "kind": "ground",
+   "count": 586,
+   "file": "ground_MM_185_cover_Plane_381.f32",
+   "vis": 16.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_186_cover_Plane_382",
+   "kind": "ground",
+   "count": 586,
+   "file": "ground_MM_186_cover_Plane_382.f32",
+   "vis": 33.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_187_cover_Plane_200",
+   "kind": "ground",
+   "count": 107,
+   "file": "ground_MM_187_cover_Plane_200.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_188_cover_Plane_201",
+   "kind": "ground",
+   "count": 107,
+   "file": "ground_MM_188_cover_Plane_201.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_189_cover_Plane_202",
+   "kind": "ground",
+   "count": 107,
+   "file": "ground_MM_189_cover_Plane_202.f32",
+   "vis": 59.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_190_cover_Plane_216",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_190_cover_Plane_216.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_191_cover_Plane_217",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_191_cover_Plane_217.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_192_cover_Plane_218",
+   "kind": "ground",
+   "count": 376,
+   "file": "ground_MM_192_cover_Plane_218.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_193_cover_Plane_196",
+   "kind": "ground",
+   "count": 180,
+   "file": "ground_MM_193_cover_Plane_196.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_194_cover_Plane_197",
+   "kind": "ground",
+   "count": 180,
+   "file": "ground_MM_194_cover_Plane_197.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_195_cover_Plane_198",
+   "kind": "ground",
+   "count": 180,
+   "file": "ground_MM_195_cover_Plane_198.f32",
+   "vis": 59.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_196_cover_Plane_212",
+   "kind": "ground",
+   "count": 415,
+   "file": "ground_MM_196_cover_Plane_212.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_197_cover_Plane_213",
+   "kind": "ground",
+   "count": 415,
+   "file": "ground_MM_197_cover_Plane_213.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_198_cover_Plane_214",
+   "kind": "ground",
+   "count": 415,
+   "file": "ground_MM_198_cover_Plane_214.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_199_cover_Plane_208",
+   "kind": "ground",
+   "count": 368,
+   "file": "ground_MM_199_cover_Plane_208.f32",
+   "vis": 14.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_200_cover_Plane_209",
+   "kind": "ground",
+   "count": 368,
+   "file": "ground_MM_200_cover_Plane_209.f32",
+   "vis": 32.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_201_cover_Plane_210",
+   "kind": "ground",
+   "count": 368,
+   "file": "ground_MM_201_cover_Plane_210.f32",
+   "vis": 69.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_202_cover_tree_010",
+   "kind": "ground",
+   "count": 488,
+   "file": "ground_MM_202_cover_tree_010.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_203_cover_tree_011",
+   "kind": "ground",
+   "count": 488,
+   "file": "ground_MM_203_cover_tree_011.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_204_cover_tree_012",
+   "kind": "ground",
+   "count": 488,
+   "file": "ground_MM_204_cover_tree_012.f32",
+   "vis": 59.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_205_cover_tree_014",
+   "kind": "ground",
+   "count": 384,
+   "file": "ground_MM_205_cover_tree_014.f32",
+   "vis": 12.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_206_cover_tree_015",
+   "kind": "ground",
+   "count": 384,
+   "file": "ground_MM_206_cover_tree_015.f32",
+   "vis": 28.0,
+   "shadow": 0
+  },
+  {
+   "id": "MM_207_cover_tree_016",
+   "kind": "ground",
+   "count": 384,
+   "file": "ground_MM_207_cover_tree_016.f32",
+   "vis": 59.0,
+   "shadow": 0
+  }
+ ]
+}

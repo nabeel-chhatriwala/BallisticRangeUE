@@ -1,0 +1,32 @@
+{
+  "_doc": "W6 MODES: pistol / carbine drills. Add a drill by adding an entry; no code. Scoring 'hitfactor' = IPSC hit factor (points / time, A 5, C 3, D 1 minor power factor, Mike (missed required hit) -10; USPSA rulebook ch. 9 'Scoring' and 9.7 'Scoring penalties') or 'time' = Steel Challenge style (time + 3.0 s per miss, rulebook 'Scoring': each missed shot adds 3 s). Shot-timer start: 'Shooter ready' / 'Standby' / random 1-4 s / beep (USPSA 8.1 Range commands). Target rects are cm from the face centre (u right, v up) and approximate the USPSA IPSC Classic target (18 x 30 in) scoring areas: A 6 in wide body box + head, C the surrounding 10.4 in box, D the rest of the card. Verify against the current USPSA target drawing before using for match scoring.",
+  "targetTypes": {
+    "ipsc_paper": {"kind": "paper", "spawn": "mode_ipsc_paper", "w": 45.7, "h": 76.2, "bottomCm": 40,
+      "zones": [
+        {"z": "A", "head": true,  "r": [-5.1, 27.0, 5.1, 38.1]},
+        {"z": "A", "r": [-7.6, -7.0, 7.6, 20.9]},
+        {"z": "C", "r": [-13.2, -24.0, 13.2, 27.0]},
+        {"z": "D", "r": [-22.85, -38.1, 22.85, 38.1]}
+      ], "points": {"A": 5, "C": 3, "D": 1}},
+    "ipsc_steel": {"kind": "steel", "spawn": "mode_ipsc_steel", "w": 45.7, "h": 76.2, "bottomCm": 40,
+      "zones": [{"z": "A", "r": [-22.85, -38.1, 22.85, 38.1]}], "points": {"A": 5}},
+    "plate_12": {"kind": "plate", "spawn": "mode_plate_12", "d": 30.5, "centreCm": 120, "fallDeg": 80, "points": {"A": 5}}
+  },
+  "drills": [
+    {"id": "bill", "name": "Bill Drill", "scoring": "hitfactor", "rounds": 6, "timeLimitS": 20, "parS": 2.5, "startFacing": "uprange",
+     "brief": "Six rounds on one target at 7 m as fast as the hits stay in the A zone (Bill Wilson's classic cadence drill). Par 2.5 s.",
+     "targets": [{"type": "ipsc_paper", "distanceM": 7, "hits": 6}]},
+    {"id": "elpres", "name": "El Presidente", "scoring": "hitfactor", "rounds": 12, "reloadAfter": 6, "timeLimitS": 30, "parS": 10.0, "startFacing": "away",
+     "brief": "Start facing away from the targets. On the beep turn, put 2 rounds on each of 3 targets (1 m apart, 10 m), reload, then 2 more on each (Jeff Cooper's drill). Par 10 s.",
+     "targets": [{"type": "ipsc_paper", "distanceM": 10, "lateralM": -1.0, "hits": 4}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": 0.0, "hits": 4}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": 1.0, "hits": 4}]},
+    {"id": "failure", "name": "Failure to Stop (Mozambique)", "scoring": "hitfactor", "rounds": 3, "timeLimitS": 12, "parS": 2.0, "startFacing": "uprange", "needHead": 1,
+     "brief": "Two rounds to the body, one to the head, one target at 5 m (Mike Rogers' 'Mozambique' drill). A missing head hit costs 5 points. Par 2 s.",
+     "targets": [{"type": "ipsc_paper", "distanceM": 5, "hits": 3}]},
+    {"id": "onefive", "name": "1-5 Drill", "scoring": "hitfactor", "rounds": 5, "timeLimitS": 15, "parS": 4.0, "startFacing": "uprange",
+     "brief": "Five targets in a row at 10 m, one round on each, left to right. Par 4 s.",
+     "targets": [{"type": "ipsc_paper", "distanceM": 10, "lateralM": -2.0, "hits": 1}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": -1.0, "hits": 1}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": 0.0, "hits": 1}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": 1.0, "hits": 1}, {"type": "ipsc_paper", "distanceM": 10, "lateralM": 2.0, "hits": 1}]},
+    {"id": "plates", "name": "Plate Rack", "scoring": "time", "rounds": 12, "timeLimitS": 30, "parS": 5.0, "startFacing": "uprange", "penaltyS": 3.0,
+     "brief": "Six 12 in steel plates at 10 m: knock them all down. Time stops on the last plate; each missed shot adds 3 s (Steel Challenge 'Plate Rack'). Par 5 s.",
+     "targets": [{"type": "plate_12", "distanceM": 10, "lateralM": -1.25, "hits": 1}, {"type": "plate_12", "distanceM": 10, "lateralM": -0.75, "hits": 1, "dz": 0.1}, {"type": "plate_12", "distanceM": 10, "lateralM": -0.25, "hits": 1}, {"type": "plate_12", "distanceM": 10, "lateralM": 0.25, "hits": 1, "dz": 0.1}, {"type": "plate_12", "distanceM": 10, "lateralM": 0.75, "hits": 1}, {"type": "plate_12", "distanceM": 10, "lateralM": 1.25, "hits": 1, "dz": 0.1}]}
+  ]
+}

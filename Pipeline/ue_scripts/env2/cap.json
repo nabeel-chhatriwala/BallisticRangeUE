@@ -1,0 +1,3 @@
+{"shots": ["bench", "g50", "g150", "g400", "drone_mid", "fence_r", "fl_left", "fl_low", "lane25", "berm_foot", "yard", "lawn_std",
+           "veg_edge", "edge_near", "tree_close", "broadleaf", "conifers", "hills"],
+ "grass": true, "tod": null, "res": [1280, 720], "frames": 24, "tag": "_final", "grass_stats": false}

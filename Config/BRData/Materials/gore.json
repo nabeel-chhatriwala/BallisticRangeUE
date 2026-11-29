@@ -1,0 +1,40 @@
+{
+  "_doc": "W4 GORE (owner): data materials of severed body parts and cranial fragments, handed to the destruction pipeline as fragments (UBRDestructionSubsystem::RegisterFragment / SpawnFragment), so later hits cut them again (WAVE 3 infinite destruction). frag.* per material (MATS' frag.json semantics; kept here because GORE owns these ids). Densities: whole-segment densities of Dempster (1955) via Winter, Biomechanics and Motor Control of Human Movement, Table 4.1 (hand 1.16, forearm 1.13, upper arm 1.07, foot 1.10, leg 1.09, thigh 1.05, head-neck 1.11 g/cm3) -> human_flesh 1,100 kg/m3 (limb tissue incl. its bone); calvarium (design) 1,750 (cortical tables ~1.9 g/cm3 + diploe); brain ~1.04 g/cm3. Strength of the tissues (order of magnitude): skeletal muscle fails at ~0.1-0.5 MPa, skin ~5-30 MPa (Yamada 1970, Strength of Biological Materials), compact bone ~130 MPa in tension (Reilly & Burstein 1975, J Biomech 8:393); brain tissue is extremely soft (shear modulus ~1 kPa, Budday et al. 2017, Acta Biomater 48:319) - far weaker than watermelon flesh (failure ~27-37 kPa, Sadrnia et al. 2008).",
+  "_pulp": "human_flesh / human_brain use MATS' soft organic 'pulp' response (dmg.model pulp: through-wound -> split -> burst -> pulp by J deposited per kg of the PIECE). human_flesh tiers (design) follow GORE's in-body sever gate: a wrist threshold of 4.6 kJ in a 0.45 kg hand is ~10 kJ/kg, an elbow 6.5 kJ in a ~1.6 kg forearm + hand ~4 kJ/kg -> split 2.5 / burst 6 / obliterate 15 kJ/kg, so a severed forearm splits under a .50 BMG, takes only a wound channel from 9 mm - 7.62, and small chunks burst. No hydrodynamic burst below minBurstMs 700 m/s (design, between Boom's 450 m/s for melons and the report's explosive-type exits above 900 m/s). Drag: water-like medium (muscle ~1.06 g/cm3), nose-first over a neck (9 mm FMJ point-forward before it tumbles; 5.56 yaws after ~12 cm - Fackler's widely quoted neck, unverified per the report), light bullets fragment above 762 m/s (5.56 fragmentation from 2,500 fps, report). Cut faces are painted with fleshLayer (vertex colour R) -> GORE's interior M_BRH_Flesh shows muscle.",
+  "materials": {
+    "human_flesh": {
+      "archetype": "Soft", "density": 1100, "strength": 1.0, "interiorColor": [0.30, 0.035, 0.03],
+      "dmg": {"model": "pulp"},
+      "pulp": {"neckPistolCm": 15, "neckRifleCm": 12, "neckHeavyCm": 18, "cdStable": 0.3, "cdYawPistol": 0.45, "cdYawRifle": 0.9, "cdFragment": 2.0,
+               "fragmentMs": 762, "splitJkg": 2500, "burstJkg": 6000, "oblitJkg": 15000, "minBurstMs": 700, "damageCarry": 0.6,
+               "woundCalibres": 1.0, "exitRadiusK": 0.6, "rough": 0.1, "splitKineticFrac": 0.03, "burstKineticFrac": 0.05, "oblitKineticFrac": 0.08,
+               "burstChunksMin": 3, "burstChunksMax": 7, "particles": 12, "particleCm": 0.6, "fleshLayer": 0.55, "wet": 0.85},
+      "frag": {"dustCm": 1.2, "promoteCm": 2.5, "crushJPerKg": 3000, "pulverize": true, "breakJPerKg": 0},
+      "fx": {"flakes": {"density": 1100, "color": [0.32, 0.02, 0.02]}, "puff": {"opacity": 0.2, "life": 0.4, "color": [0.28, 0.02, 0.02]}, "haze": {"opacity": 0.0},
+             "sparks": {"chance": 0.0}, "debris": {"family": "clod", "restitution": 0.03, "friction": 0.95, "color": [0.3, 0.03, 0.03]}},
+      "sound": {"hit": "dest_hit_sand", "break": "dest_break_soft", "debris": "dest_deb_soft"}
+    },
+    "human_bone": {
+      "_note": "calvarium plates with their scalp (Ceramic archetype: brittle fracture into shards). breakJPerKg (design): bone is far tougher than ceramics (collagen-reinforced; compact bone ~130 MPa tensile vs porcelain ~30-50 MPa), so ~6x the ceramic default (200 J/kg) breaks a plate apart.",
+      "archetype": "Ceramic", "density": 1750, "strength": 1.5, "thicknessCm": 1.25, "interiorColor": [0.78, 0.72, 0.60],
+      "frag": {"dustCm": 0.5, "promoteCm": 1.5, "crushJPerKg": 5000, "pulverize": true, "breakJPerKg": 1200},
+      "fx": {"family": "ceramic", "shards": {"mesh": "shard", "restitution": 0.25, "friction": 0.6, "roughness": 0.5, "specular": 0.4, "life": 30, "albedoK": 1.0, "glints": 0.0},
+             "chips": {"mesh": "chip", "roughness": 0.5, "life": 25}, "sparks": {"chance": 0.0}, "puff": {"opacity": 0.15, "life": 0.3, "color": [0.3, 0.05, 0.04]}, "haze": {"opacity": 0.0},
+             "debris": {"family": "shard", "restitution": 0.1, "friction": 0.85, "life": 40, "color": [0.7, 0.62, 0.5]}},
+      "sound": {"hit": "dest_hit_wood", "break": "dest_break_soft", "debris": "dest_deb_soft"}
+    },
+    "human_brain": {
+      "_note": "brain pieces: tiers (design) far below melon flesh (55 / 120 / 350 J/kg), the tissue being ~30x softer.",
+      "archetype": "Soft", "density": 1040, "strength": 0.05, "interiorColor": [0.50, 0.32, 0.30],
+      "dmg": {"model": "pulp"},
+      "pulp": {"neckPistolCm": 15, "neckRifleCm": 12, "neckHeavyCm": 18, "cdStable": 0.3, "cdYawPistol": 0.45, "cdYawRifle": 0.9, "cdFragment": 2.0,
+               "fragmentMs": 762, "splitJkg": 15, "burstJkg": 40, "oblitJkg": 120, "minBurstMs": 300, "damageCarry": 0.8,
+               "woundCalibres": 1.2, "exitRadiusK": 1.0, "rough": 0.18, "splitKineticFrac": 0.04, "burstKineticFrac": 0.06, "oblitKineticFrac": 0.1,
+               "burstChunksMin": 3, "burstChunksMax": 6, "particles": 14, "particleCm": 0.5, "fleshLayer": 0.55, "wet": 0.9},
+      "frag": {"dustCm": 0.8, "promoteCm": 1.8, "crushJPerKg": 30, "pulverize": true, "breakJPerKg": 0},
+      "fx": {"flakes": {"density": 1040, "color": [0.45, 0.25, 0.23]}, "puff": {"opacity": 0.15, "life": 0.3, "color": [0.35, 0.08, 0.07]}, "haze": {"opacity": 0.0},
+             "sparks": {"chance": 0.0}, "debris": {"family": "clod", "restitution": 0.02, "friction": 0.98, "color": [0.45, 0.27, 0.25]}},
+      "sound": {"hit": "dest_hit_sand", "break": "dest_break_soft", "debris": "dest_deb_soft"}
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "_doc": "W7 SLICE (human cutting). Resistances are the work per cm2 of the cut SHEET the blade makes (1 kJ/m2 = 0.1 J/cm2) = fracture toughness of the tissue to a sharp edge; the wedge term is the pressure (MPa = J/cm3) the tissue pushes back with while the blade's thickness opens the slit (x blade thickness at that depth: 2 z tan(edge angle/2), capped by the spine). Cortical bone has no real 'toughness' for a wedge: it is crushed along a notch (sigma_c ~ 150 MPa x mean notch width ~ 1 mm) -> ~15 J/cm2 (design, bounded by sigma_c x kasane). Sources: Shergold & Fleck 2005 Proc R Soc A 461 (skin cutting / piercing; friction is about half of the total force); Comley & Fleck 2010 J Biomech 43 (adipose toughness 1-3 kJ/m2); Purslow 1991 / Pereira 1990 (muscle and skin cutting 1-4 kJ/m2); Knight 1975 Forensic Sci 6 and O'Callaghan 1999 J Biomech (stab energies through skin, cartilage and rib: a few J); Yamada 1970 (cortical bone strength 130-190 MPa); organ values are (design) from the same order (liver / spleen ~0.1-0.2 kJ/m2 -> low toughness, Hollenstein 2006). Katana swing energies: ~1 kg effective mass at 20-30 m/s = 200-450 J (MELEE).",
+  "fractureJcm2": {
+    "skin": 0.40, "fat": 0.15, "muscle": 0.25, "marrow": 0.35, "cancellous": 2.5, "cortical": 15.0, "rib": 8.0,
+    "lung": 0.06, "heart": 0.30, "liver": 0.12, "spleen": 0.10, "kidney": 0.18, "bowel": 0.20, "stomach": 0.30,
+    "brain": 0.08, "brainstem": 0.12, "cord": 0.15, "csf": 0.02, "artery": 0.50, "vein": 0.25, "cartilage": 1.2, "other": 0.25,
+    "gelatin": 0.2, "fabric_cotton": 0.30, "fabric_denim": 0.60, "fabric_leather": 1.0, "fabric_nylon": 0.60
+  },
+  "wedgeMPa": {
+    "skin": 0.30, "fat": 0.08, "muscle": 0.20, "marrow": 0.10, "cancellous": 0.0, "cortical": 0.0, "rib": 0.0,
+    "lung": 0.02, "heart": 0.15, "liver": 0.05, "spleen": 0.05, "kidney": 0.08, "bowel": 0.06, "stomach": 0.10,
+    "brain": 0.04, "brainstem": 0.05, "cord": 0.05, "csf": 0.0, "artery": 0.15, "vein": 0.08, "cartilage": 0.4, "other": 0.15,
+    "fabric_cotton": 0.1, "fabric_denim": 0.1, "fabric_leather": 0.2, "fabric_nylon": 0.1
+  },
+  "defaultFractureJcm2": 0.35,
+  "defaultWedgeMPa": 0.2,
+  "frictionFactor": 1.15,
+  "stabFactor": 0.75,
+  "stabWidthCm": 2.9,
+  "minAlignment": 0.18,
+  "maxDepthCm": 70.0,
+  "raySpacingCm": 1.5,
+  "maxRays": 20,
+  "organGapeCm": 0.15,
+  "stabGapeCm": 0.35,
+  "throughMarginCm": 0.6,
+  "lateralMarginCm": 1.2,
+  "cap": {
+    "maxRes": 384,
+    "texelCm": 0.1,
+    "skinCm": 0.2,
+    "survivor": true,
+    "material": "/Game/BRHuman/Materials/M_BRH_Cap.M_BRH_Cap",
+    "fleshMaterial": "/Game/BRHuman/Materials/M_BRH_Flesh.M_BRH_Flesh"
+  },
+  "clip": { "enabled": false },
+  "sever": { "broadcast": false },
+  "clipMasters": {
+    "_doc": "master asset -> clip master (duplicate with SlicePlaneA/B/C vector params + a masked opacity), built by ue_scripts/human/slice_clip_masters.py. Section MICs are re-parented to these at spawn.",
+    "/Game/BRHuman/Materials/M_BRH_Skin": "/Game/BRHuman/Slice/M_BRS_Skin",
+    "/Game/BRHuman/Materials/M_BRH_Cloth": "/Game/BRHuman/Slice/M_BRS_Cloth"
+  },
+  "gape": { "enabled": false, "_doc": "partial-cut incision insert: off until it conforms to the visible clothed surface (it floated on the jacket); partial cuts then = wound, blood and cloth mask only" },
+  "debug": { "dumpCap": false },
+  "log": true
+}

@@ -1,0 +1,49 @@
+{
+  "_doc": "W7 MELEE katana handling (Melee/BRMeleeComponent.cpp, BRMeleeSwing.cpp; hot reloaded). Geometry / mass distribution come from katana_geometry.json (Blender asset). Biomechanics: minimum-jerk paths (Flash & Hogan 1985) tracked by torque-limited joints: armMaxAccRadS2 = shoulder torque / (arm + sword inertia about the shoulder) ~ 150 N m / 0.5 kg m2, wristMaxAccRadS2 = wrist + forearm torque / sword inertia about the hands ~ 35 N m / 0.1 kg m2. Peak edge speeds of 20-30 m/s result at full power (iaido / kendo cutting tip speeds, 15-30 m/s in motion-capture studies). armEffectiveMassKg: share of the arms + upper body that moves with the hands (hand speed ~5 m/s). Hand frames are palm frames in the SWORD frame (X blade, Y flat, Z spine): back-of-hand and finger directions.",
+  "massKg": 1.2,
+  "armEffectiveMassKg": 4.0,
+  "edgeSharpness": 0.95,
+  "edgeAngleDeg": 20.0,
+  "armMaxAccRadS2": 450.0,
+  "wristMaxAccRadS2": 520.0,
+  "stamina": {
+    "windDrainPerS": 0.05,
+    "cutCost": 0.08,
+    "regenPerS": 0.12
+  },
+  "pivotCm": [
+    -5,
+    0,
+    6
+  ],
+  "tsukaRadiusCm": 1.6,
+  "handRightBack": [
+    0,
+    0.6,
+    0.8
+  ],
+  "handRightFingers": [
+    0,
+    -0.8,
+    0.6
+  ],
+  "handLeftBack": [
+    0,
+    -0.6,
+    -0.8
+  ],
+  "handLeftFingers": [
+    0,
+    0.8,
+    -0.6
+  ],
+  "stance": {
+    "rollDeg": -40,
+    "bladeYawDeg": 40,
+    "alphaDeg": 38,
+    "handsRightCm": 20,
+    "yawDeg": 6,
+    "betaDeg": -2,
+    "reachCm": 46
+  }
+}

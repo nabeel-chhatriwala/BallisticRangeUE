@@ -1,0 +1,36 @@
+{
+ "params": "look_params.json",
+ "shots": [
+  "sun",
+  "bench"
+ ],
+ "res": [
+  1280,
+  720
+ ],
+ "frames": 40,
+ "keep_sun": true,
+ "capture_mode": 1,
+ "variants": [
+  {
+   "tag": "cc_goldenhour",
+   "tod": "Golden hour",
+   "extra": {
+    "PostProcess_Range.settings": {
+     "auto_exposure_speed_up": 40.0,
+     "auto_exposure_speed_down": 40.0
+    }
+   }
+  },
+  {
+   "tag": "cc_noon",
+   "tod": "Noon",
+   "extra": {
+    "PostProcess_Range.settings": {
+     "auto_exposure_speed_up": 40.0,
+     "auto_exposure_speed_down": 40.0
+    }
+   }
+  }
+ ]
+}

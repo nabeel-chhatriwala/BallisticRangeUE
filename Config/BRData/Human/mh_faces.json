@@ -1,0 +1,852 @@
+{
+ "_doc": "W9 MHGEN (writer). MetaHuman faces per BR human variant (fictional generated adults; MetaHuman Creator parametric face fitted to OUR MakeHuman head of that variant). Readers: variants[<id>], else variants._test when useTestForAll. enabled=false = today's game (old MakeHuman heads). Frame contract: every generated face is built with SetBodyJoints = the BR skeleton of its variant, so the shared chain root..head (pelvis, spine_01..05, neck_01, neck_02, head) sits at the BR reference positions in component space (rotations = MetaHuman archetype; copy the body pose as a delta from the reference pose, never raw component transforms). alignBone: attach so that the face's alignBone reference position coincides with the body's (offset ~0 for generated faces; needed for the archetype placeholder). neck.trimZ / ring: the BR head section starts at the neck cap at neck_02; geometry of the face below the seam is removed/tucked by MHGEN (method in neck.method).",
+ "enabled": true,
+ "useTestForAll": false,
+ "variants": {
+  "m01h": {
+   "face": "/Game/BRHumanMH/m01h/MH_m01h/Face/SKM_MHC_m01h_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyebrows_M_Natural",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyebrows_M_Natural_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyelashes_S_Fine",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyelashes_S_Fine_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Hair_S_CurlyFade",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Hair_S_CurlyFade_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.5455,
+    0.2501,
+    0.1498
+   ],
+   "irisColor": "blue",
+   "ageYears": 25,
+   "sex": "male",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.083,
+    1.0,
+    0.977
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18183,
+    3828,
+    824,
+    218
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.15,
+     0
+    ],
+    "neckDeltaE76": 10.95,
+    "brNeckLinear": [
+     0.6572,
+     0.2275,
+     0.1709
+    ],
+    "bodySkinTint": [
+     1.083,
+     1.0,
+     0.977
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.704,
+     4.39,
+     162.891
+    ],
+    "ringNormal": [
+     0.0593,
+     0.394,
+     0.9172
+    ],
+    "method": "MetaHuman bust plane-cut at the robust plane of the BR head's neck-cap ring (neck_02, BR component frame); the new boundary is moved onto the BR ring (height h(theta) + radius r(theta) from the 86-vertex loop) with a 2 cm smooth falloff above, normals/tangents rebuilt; the face's chain joints sit at the BR reference positions (SetBodyJoints) so the boundary follows neck_01/neck_02 like the BR torso's open neck edge (ue_scripts/mh/seam_trim.py)"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head m01h (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18183 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Natural, Eyelashes_S_Fine, Hair_S_CurlyFade"
+  },
+  "f01h": {
+   "face": "/Game/BRHumanMH/f01h/MH_f01h/Face/SKM_MHC_f01h_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Eyebrows_M_SlightArch",
+     "binding": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Eyebrows_M_SlightArch_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Eyelashes_L_SlightCurl",
+     "binding": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Eyelashes_L_SlightCurl_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Hair_S_Coil",
+     "binding": "/Game/BRHumanMH/f01h/MH_f01h/Grooms/Hair_S_Coil_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.1089,
+    0.0413,
+    0.0216
+   ],
+   "irisColor": "brown",
+   "ageYears": 31,
+   "sex": "female",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.131,
+    1.195,
+    1.192
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18422,
+    3879,
+    841,
+    224
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.725,
+     0.925
+    ],
+    "neckDeltaE76": 2.73,
+    "brNeckLinear": [
+     0.1181,
+     0.0397,
+     0.0234
+    ],
+    "bodySkinTint": [
+     1.131,
+     1.195,
+     1.192
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     -0.0,
+     3.651,
+     149.586
+    ],
+    "ringNormal": [
+     -0.0,
+     0.3882,
+     0.9216
+    ],
+    "method": "MetaHuman bust plane-cut at the robust plane of the BR head's neck-cap ring (neck_02, BR component frame); the new boundary is moved onto the BR ring (height h(theta) + radius r(theta) from the 86-vertex loop) with a 2 cm smooth falloff above, normals/tangents rebuilt; the face's chain joints sit at the BR reference positions (SetBodyJoints) so the boundary follows neck_01/neck_02 like the BR torso's open neck edge (ue_scripts/mh/seam_trim.py)"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head f01h (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18422 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_SlightArch, Eyelashes_L_SlightCurl, Hair_S_Coil"
+  },
+  "f03h": {
+   "face": "/Game/BRHumanMH/f03h/MH_f03h/Face/SKM_MHC_f03h_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Eyebrows_M_Thin",
+     "binding": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Eyebrows_M_Thin_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Eyelashes_L_Curl",
+     "binding": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Eyelashes_L_Curl_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Hair_S_LowPonytail",
+     "binding": "/Game/BRHumanMH/f03h/MH_f03h/Grooms/Hair_S_LowPonytail_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.6064,
+    0.3118,
+    0.1925
+   ],
+   "irisColor": "brown",
+   "ageYears": 24,
+   "sex": "female",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.053,
+    1.0,
+    1.0
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18413,
+    3874,
+    841,
+    224
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.025,
+     0
+    ],
+    "neckDeltaE76": 9.69,
+    "brNeckLinear": [
+     0.7281,
+     0.2903,
+     0.1956
+    ],
+    "bodySkinTint": [
+     1.053,
+     1.0,
+     1.0
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.337,
+     4.242,
+     149.092
+    ],
+    "ringNormal": [
+     -0.0041,
+     0.5119,
+     0.8591
+    ],
+    "method": "MetaHuman bust plane-cut at the robust plane of the BR head's neck-cap ring (neck_02, BR component frame); the new boundary is moved onto the BR ring (height h(theta) + radius r(theta) from the 86-vertex loop) with a 2 cm smooth falloff above, normals/tangents rebuilt; the face's chain joints sit at the BR reference positions (SetBodyJoints) so the boundary follows neck_01/neck_02 like the BR torso's open neck edge (ue_scripts/mh/seam_trim.py)"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head f03h (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18413 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Thin, Eyelashes_L_Curl, Hair_S_LowPonytail"
+  },
+  "m04h": {
+   "face": "/Game/BRHumanMH/m04h/MH_m04h/Face/SKM_MHC_m04h_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Eyebrows_M_Thick",
+     "binding": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Eyebrows_M_Thick_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Eyelashes_S_Thin",
+     "binding": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Eyelashes_S_Thin_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Hair_S_SideSweptFringe",
+     "binding": "/Game/BRHumanMH/m04h/MH_m04h/Grooms/Hair_S_SideSweptFringe_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.459,
+    0.1972,
+    0.0983
+   ],
+   "irisColor": "hazel",
+   "ageYears": 35,
+   "sex": "male",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.088,
+    1.12,
+    1.165
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18162,
+    3825,
+    822,
+    218
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.325,
+     0
+    ],
+    "neckDeltaE76": 17.05,
+    "brNeckLinear": [
+     0.5864,
+     0.1481,
+     0.0731
+    ],
+    "bodySkinTint": [
+     1.088,
+     1.12,
+     1.165
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.072,
+     5.28,
+     165.725
+    ],
+    "ringNormal": [
+     0.033,
+     0.4331,
+     0.9007
+    ],
+    "method": "W9 NECK 2026-11-29 (replaces MHGEN's inside tuck for this variant): the face's lower neck lies 1-3.5 mm OVER the BR skin (radius table of the fixed BR torso + head sections) down to a smooth edge below every point of the torso's zig-zag open neck edge, and is skinned with the BR skin weights there (barycentric on the BR torso triangles, blended back to the face's own weights 3.5 cm above), so both meshes move together and the visible seam is the face's smooth edge (ue_scripts/neck/neck_seam.py mode outside, data ue_scripts/neck/src/m04h/). The BR torso's collar-dragged neck skin was fixed at the source (ue_scripts/human2/brh_post.py resolve_layers skin_guard).",
+    "seamMode": "outside",
+    "seamTool": "ue_scripts/neck/neck_seam.py",
+    "seamProfile": "ue_scripts/neck/src/m04h/seam.json"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head m04h (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18162 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Thick, Eyelashes_S_Thin, Hair_S_SideSweptFringe"
+  },
+  "m02": {
+   "face": "/Game/BRHumanMH/m02/MH_m02/Face/SKM_MHC_m02_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "beard",
+     "groom": "/Game/BRHumanMH/m02/MH_m02/Grooms/Beard_S_Full",
+     "binding": "/Game/BRHumanMH/m02/MH_m02/Grooms/Beard_S_Full_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/m02/MH_m02/Grooms/Eyebrows_M_Dense",
+     "binding": "/Game/BRHumanMH/m02/MH_m02/Grooms/Eyebrows_M_Dense_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/m02/MH_m02/Grooms/Eyelashes_S_Fine",
+     "binding": "/Game/BRHumanMH/m02/MH_m02/Grooms/Eyelashes_S_Fine_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/m02/MH_m02/Grooms/Hair_S_CoilBuzzCut",
+     "binding": "/Game/BRHumanMH/m02/MH_m02/Grooms/Hair_S_CoilBuzzCut_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "mustache",
+     "groom": "/Game/BRHumanMH/m02/MH_m02/Grooms/Mustache_S_Full",
+     "binding": "/Game/BRHumanMH/m02/MH_m02/Grooms/Mustache_S_Full_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.0996,
+    0.0374,
+    0.0205
+   ],
+   "irisColor": "brown",
+   "ageYears": 46,
+   "sex": "male",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    0.972,
+    0.965,
+    0.936
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18176,
+    3827,
+    822,
+    218
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.7,
+     0.525
+    ],
+    "neckDeltaE76": 2.19,
+    "brNeckLinear": [
+     0.1024,
+     0.0346,
+     0.021
+    ],
+    "bodySkinTint": [
+     0.972,
+     0.965,
+     0.936
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     1.413,
+     3.569,
+     159.562
+    ],
+    "ringNormal": [
+     -0.0952,
+     0.5287,
+     0.8434
+    ],
+    "method": "W9 NECK 2026-11-29 (replaces MHGEN's inside tuck for this variant): the face's lower neck lies 1-3.5 mm OVER the BR skin (radius table of the fixed BR torso + head sections) down to a smooth edge below every point of the torso's zig-zag open neck edge, and is skinned with the BR skin weights there (barycentric on the BR torso triangles, blended back to the face's own weights 3.5 cm above), so both meshes move together and the visible seam is the face's smooth edge (ue_scripts/neck/neck_seam.py mode outside, data ue_scripts/neck/src/m02/). The BR torso's collar-dragged neck skin was fixed at the source (ue_scripts/human/brh_post.py resolve_layers skin_guard).",
+    "seamMode": "outside",
+    "seamTool": "ue_scripts/neck/neck_seam.py",
+    "seamProfile": "ue_scripts/neck/src/m02/seam.json"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head m02 (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18176 verts, blend shapes not kept by Optimized), grooms: Beard_S_Full, Eyebrows_M_Dense, Eyelashes_S_Fine, Hair_S_CoilBuzzCut, Mustache_S_Full"
+  },
+  "f02": {
+   "face": "/Game/BRHumanMH/f02/MH_f02/Face/SKM_MHC_f02_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/f02/MH_f02/Grooms/Eyebrows_M_Fine",
+     "binding": "/Game/BRHumanMH/f02/MH_f02/Grooms/Eyebrows_M_Fine_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/f02/MH_f02/Grooms/Eyelashes_S_Sparse",
+     "binding": "/Game/BRHumanMH/f02/MH_f02/Grooms/Eyelashes_S_Sparse_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/f02/MH_f02/Grooms/Hair_M_BobStraight",
+     "binding": "/Game/BRHumanMH/f02/MH_f02/Grooms/Hair_M_BobStraight_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.6431,
+    0.3174,
+    0.2036
+   ],
+   "irisColor": "grey",
+   "ageYears": 55,
+   "sex": "female",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.241,
+    1.125,
+    1.043
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18487,
+    3893,
+    848,
+    224
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.1,
+     0.075
+    ],
+    "neckDeltaE76": 3.06,
+    "brNeckLinear": [
+     0.673,
+     0.3099,
+     0.2122
+    ],
+    "bodySkinTint": [
+     1.241,
+     1.125,
+     1.043
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.587,
+     4.577,
+     140.04
+    ],
+    "ringNormal": [
+     -0.0434,
+     0.2861,
+     0.9572
+    ],
+    "method": "W9 NECK 2026-11-29 (replaces MHGEN's inside tuck for this variant): the face's lower neck lies 1-3.5 mm OVER the BR skin (radius table of the fixed BR torso + head sections) down to a smooth edge below every point of the torso's zig-zag open neck edge, and is skinned with the BR skin weights there (barycentric on the BR torso triangles, blended back to the face's own weights 3.5 cm above), so both meshes move together and the visible seam is the face's smooth edge (ue_scripts/neck/neck_seam.py mode outside, data ue_scripts/neck/src/f02/). The BR torso's collar-dragged neck skin was fixed at the source (ue_scripts/human/brh_post.py resolve_layers skin_guard).",
+    "seamMode": "outside",
+    "seamTool": "ue_scripts/neck/neck_seam.py",
+    "seamProfile": "ue_scripts/neck/src/f02/seam.json"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head f02 (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18487 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Fine, Eyelashes_S_Sparse, Hair_M_BobStraight"
+  },
+  "m03": {
+   "face": "/Game/BRHumanMH/m03/MH_m03/Face/SKM_MHC_m03_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/m03/MH_m03/Grooms/Eyebrows_M_Messy",
+     "binding": "/Game/BRHumanMH/m03/MH_m03/Grooms/Eyebrows_M_Messy_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/m03/MH_m03/Grooms/Eyelashes_S_Sparse",
+     "binding": "/Game/BRHumanMH/m03/MH_m03/Grooms/Eyelashes_S_Sparse_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/m03/MH_m03/Grooms/Hair_S_Clean",
+     "binding": "/Game/BRHumanMH/m03/MH_m03/Grooms/Hair_S_Clean_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.5138,
+    0.2337,
+    0.1327
+   ],
+   "irisColor": "brown",
+   "ageYears": 58,
+   "sex": "male",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    0.868,
+    0.75,
+    0.783
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18484,
+    3890,
+    850,
+    224
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.225,
+     0
+    ],
+    "neckDeltaE76": 6.46,
+    "brNeckLinear": [
+     0.5764,
+     0.2191,
+     0.1388
+    ],
+    "bodySkinTint": [
+     0.868,
+     0.75,
+     0.783
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.136,
+     3.323,
+     147.128
+    ],
+    "ringNormal": [
+     0.0151,
+     0.4454,
+     0.8952
+    ],
+    "method": "MetaHuman bust plane-cut at the robust plane of the BR head's neck-cap ring (neck_02, BR component frame); the new boundary is moved onto the BR ring (height h(theta) + radius r(theta) from the 86-vertex loop) with a 2 cm smooth falloff above, normals/tangents rebuilt; the face's chain joints sit at the BR reference positions (SetBodyJoints) so the boundary follows neck_01/neck_02 like the BR torso's open neck edge (ue_scripts/mh/seam_trim.py)"
+   },
+   "notes": "fictional: MetaHuman parametric face fitted to our MakeHuman head m03 (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18484 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Messy, Eyelashes_S_Sparse, Hair_S_Clean"
+  },
+  "_test": {
+   "face": "/Game/BRHumanMH/m01h/MH_m01h/Face/SKM_MHC_m01h_FaceMesh",
+   "faceAnimBP": "",
+   "postProcessAnimBP": "/Game/BRHumanMH/Common/Face/ABP_Face_PostProcess",
+   "hair": [
+    {
+     "slot": "eyebrows",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyebrows_M_Natural",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyebrows_M_Natural_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "eyelashes",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyelashes_S_Fine",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Eyelashes_S_Fine_Binding",
+     "cardsLod": -1
+    },
+    {
+     "slot": "hair",
+     "groom": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Hair_S_CurlyFade",
+     "binding": "/Game/BRHumanMH/m01h/MH_m01h/Grooms/Hair_S_CurlyFade_Binding",
+     "cardsLod": -1
+    }
+   ],
+   "materialSlots": {
+    "skin": [
+     "head_LOD1_shader_shader",
+     "head_LOD3_shader_shader",
+     "head_LOD57_shader_shader"
+    ],
+    "eyes": [
+     "eyeLeft_shader_shader",
+     "eyeRight_shader_shader",
+     "eyeshell_shader_shader",
+     "eyeEdge_shader_shader",
+     "cartilage_shader_shader"
+    ],
+    "mouth": [
+     "teeth_shader_shader",
+     "saliva_shader_shader"
+    ],
+    "hair": [
+     "eyelashes_shader_shader",
+     "eyelashes_HiLOD_shader_shader"
+    ]
+   },
+   "skinToneLinear": [
+    0.5455,
+    0.2501,
+    0.1498
+   ],
+   "irisColor": "blue",
+   "ageYears": 25,
+   "sex": "male",
+   "alignBone": "head",
+   "refFrame": "br_body",
+   "bodyTintLinear": [
+    1.083,
+    1.0,
+    0.977
+   ],
+   "lods": 4,
+   "lodVerts": [
+    18183,
+    3828,
+    824,
+    218
+   ],
+   "skin": {
+    "mhSkinUV": [
+     0.15,
+     0
+    ],
+    "neckDeltaE76": 10.95,
+    "brNeckLinear": [
+     0.6572,
+     0.2275,
+     0.1709
+    ],
+    "bodySkinTint": [
+     1.083,
+     1.0,
+     0.977
+    ],
+    "bodyTintMethod": "rendered MH face / old BR head at the same pixels just above the neck seam (MH on/off image pairs, 3 views, median); the BR body skin is multiplied by it so it renders like the MetaHuman skin",
+    "_bodySkinTint": "multiply the BR body skin MIs' 'Tint' (linear) by this while the MetaHuman face is active so the body matches the face albedo at the seam (BR skin MIs use Tint=1)"
+   },
+   "neck": {
+    "seamBone": "neck_02",
+    "ringCenter": [
+     0.704,
+     4.39,
+     162.891
+    ],
+    "ringNormal": [
+     0.0593,
+     0.394,
+     0.9172
+    ],
+    "method": "MetaHuman bust plane-cut at the robust plane of the BR head's neck-cap ring (neck_02, BR component frame); the new boundary is moved onto the BR ring (height h(theta) + radius r(theta) from the 86-vertex loop) with a 2 cm smooth falloff above, normals/tangents rebuilt; the face's chain joints sit at the BR reference positions (SetBodyJoints) so the boundary follows neck_01/neck_02 like the BR torso's open neck edge (ue_scripts/mh/seam_trim.py)"
+   },
+   "notes": "_test = copy of m01h (generated face). fictional: MetaHuman parametric face fitted to our MakeHuman head m01h (NRICP + FitStateToTargetVertices), cloud auto-rig JointsAndBlendShapes, 4K face texture sources, Optimized/High assembly (4 LODs, LOD0 = 18183 verts, blend shapes not kept by Optimized), grooms: Eyebrows_M_Natural, Eyelashes_S_Fine, Hair_S_CurlyFade"
+  }
+ }
+}

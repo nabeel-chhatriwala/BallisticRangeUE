@@ -1,0 +1,358 @@
+{
+ "Denim": {
+  "source": "Poly Haven 'Denim Fabric 03' (denim_fabric_03), CC0",
+  "url": "https://polyhaven.com/a/denim_fabric_03",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   271.4,
+   271.0
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   27.143,
+   27.1
+  ],
+  "note": "true scale",
+  "use": "jeans, work overall (cotton 3/1 twill)",
+  "weave_peak": {
+   "cycles_xy": [
+    219,
+    108
+   ],
+   "period_mm": 1.111
+  },
+  "detail_sigma_px": 50.3,
+  "mean_albedo_lin": [
+   0.0481,
+   0.1026,
+   0.1882
+  ],
+  "mean_rough": 0.69,
+  "cloth": 0.35,
+  "fuzz": 0.55,
+  "specular": 0.5
+ },
+ "Jersey": {
+  "source": "Poly Haven 'Cotton Jersey' (cotton_jersey), CC0",
+  "url": "https://polyhaven.com/a/cotton_jersey",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   263.6,
+   263.8
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   26.36,
+   26.38
+  ],
+  "note": "true scale",
+  "use": "t-shirts, knit tops (single jersey)",
+  "weave_peak": {
+   "cycles_xy": [
+    0,
+    381
+   ],
+   "period_mm": 0.692
+  },
+  "detail_sigma_px": 32.3,
+  "mean_albedo_lin": [
+   0.5396,
+   0.4052,
+   0.3389
+  ],
+  "mean_rough": 0.802,
+  "cloth": 0.85,
+  "fuzz": 0.75,
+  "specular": 0.5
+ },
+ "Pique": {
+  "source": "Poly Haven 'Waffle Pique Cotton' (waffle_pique_cotton), CC0",
+  "url": "https://polyhaven.com/a/waffle_pique_cotton",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   280.8,
+   276.8
+  ],
+  "scale": 0.36,
+  "tile_cm": [
+   10.108,
+   9.965
+  ],
+  "note": "scaled to polo-pique gauge: cells 6.4 x 8.1 mm in the scan -> 2.3 x 2.9 mm (polo pique 2-3 mm cells)",
+  "use": "polo shirt (pique knit)",
+  "weave_peak": {
+   "cycles_xy": [
+    44,
+    0
+   ],
+   "period_mm": 2.297
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.7498,
+   0.3339,
+   0.0015
+  ],
+  "mean_rough": 0.696,
+  "cloth": 0.8,
+  "fuzz": 0.7,
+  "specular": 0.5
+ },
+ "Canvas": {
+  "source": "Poly Haven 'Book Pattern' (book_pattern), CC0",
+  "url": "https://polyhaven.com/a/book_pattern",
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "scan_dimensions_mm": [
+   300.0,
+   300.0
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   30.0,
+   30.0
+  ],
+  "note": "true scale",
+  "use": "cargo pants (cotton canvas, plain weave)",
+  "weave_peak": {
+   "cycles_xy": [
+    133,
+    147
+   ],
+   "period_mm": 1.513
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.0654,
+   0.057,
+   0.0119
+  ],
+  "mean_rough": 0.769,
+  "cloth": 0.45,
+  "fuzz": 0.55,
+  "specular": 0.5
+ },
+ "WoolRib": {
+  "source": "Poly Haven 'Knitted Fleece' (knitted_fleece), CC0",
+  "url": "https://polyhaven.com/a/knitted_fleece",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   266.4,
+   270.4
+  ],
+  "scale": 3.6,
+  "tile_cm": [
+   95.888,
+   97.344
+  ],
+  "note": "derived: knit wales 0.96 mm in the scan -> 3.5 mm (chunky wool gauge ~2.9 st/cm), 1x1 rib relief added on alternate wales",
+  "use": "fisherman sweater (wool 1x1 rib, chunky gauge)",
+  "weave_peak": {
+   "cycles_xy": [
+    278,
+    0
+   ],
+   "period_mm": 3.449
+  },
+  "detail_sigma_px": 44.2,
+  "mean_albedo_lin": [
+   0.0852,
+   0.0676,
+   0.0472
+  ],
+  "mean_rough": 0.623,
+  "cloth": 1.0,
+  "fuzz": 0.9,
+  "specular": 0.45
+ },
+ "Suiting": {
+  "source": "Poly Haven 'Poly Wool Herringbone' (poly_wool_herringbone), CC0",
+  "url": "https://polyhaven.com/a/poly_wool_herringbone",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   270.1,
+   275.7
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   27.008,
+   27.57
+  ],
+  "note": "true scale",
+  "use": "wool trousers (wool-blend herringbone)",
+  "weave_peak": {
+   "cycles_xy": [
+    112,
+    0
+   ],
+   "period_mm": 2.411
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.1951,
+   0.1824,
+   0.1674
+  ],
+  "mean_rough": 0.861,
+  "cloth": 0.6,
+  "fuzz": 0.6,
+  "specular": 0.5
+ },
+ "Leather": {
+  "source": "Poly Haven 'Brown Leather' (brown_leather), CC0",
+  "url": "https://polyhaven.com/a/brown_leather",
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "scan_dimensions_mm": [
+   400.0,
+   400.0
+  ],
+  "scale": 0.5,
+  "tile_cm": [
+   20.0,
+   20.0
+  ],
+  "note": "scaled 0.5: shoe leather grain is finer than the 40 cm upholstery hide",
+  "use": "shoes / boots (grain leather)",
+  "weave_peak": {
+   "cycles_xy": [
+    -8,
+    1
+   ],
+   "period_mm": 24.807
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.084,
+   0.0276,
+   0.0058
+  ],
+  "mean_rough": 0.662,
+  "cloth": 0.0,
+  "fuzz": 0.0,
+  "specular": 0.5
+ },
+ "LeatherWorn": {
+  "source": "Poly Haven 'Fabric Leather 02' (fabric_leather_02), CC0",
+  "url": "https://polyhaven.com/a/fabric_leather_02",
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "scan_dimensions_mm": [
+   500,
+   500.0
+  ],
+  "scale": 0.4,
+  "tile_cm": [
+   20.0,
+   20.0
+  ],
+  "note": "scaled 0.4 (boot-size creases)",
+  "use": "worn work boots (creased leather)",
+  "weave_peak": {
+   "cycles_xy": [
+    8,
+    0
+   ],
+   "period_mm": 25.0
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.2236,
+   0.08,
+   0.0121
+  ],
+  "mean_rough": 0.461,
+  "cloth": 0.0,
+  "fuzz": 0.0,
+  "specular": 0.5
+ },
+ "Suede": {
+  "source": "Poly Haven 'Scuba Suede' (scuba_suede), CC0",
+  "url": "https://polyhaven.com/a/scuba_suede",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "scan_dimensions_mm": [
+   285.2,
+   278.9
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   28.522,
+   27.89
+  ],
+  "note": "true scale",
+  "use": "ankle boots (suede nap)",
+  "weave_peak": {
+   "cycles_xy": [
+    0,
+    16
+   ],
+   "period_mm": 17.431
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.0069,
+   0.1156,
+   0.1511
+  ],
+  "mean_rough": 0.714,
+  "cloth": 0.9,
+  "fuzz": 0.8,
+  "specular": 0.35
+ },
+ "Rubber": {
+  "source": "Poly Haven 'Rubber Tiles' (rubber_tiles), CC0",
+  "url": "https://polyhaven.com/a/rubber_tiles",
+  "authors": {
+   "Amal Kumar": "All"
+  },
+  "scan_dimensions_mm": [
+   2000.0,
+   2000.0
+  ],
+  "scale": 1.0,
+  "tile_cm": [
+   19.531,
+   19.531
+  ],
+  "note": "seam-free 20 cm crop of the 2 m gym-rubber scan, made tileable",
+  "use": "shoe soles (rubber)",
+  "weave_peak": {
+   "cycles_xy": [
+    8,
+    2
+   ],
+   "period_mm": 23.685
+  },
+  "detail_sigma_px": 60.0,
+  "mean_albedo_lin": [
+   0.0144,
+   0.0152,
+   0.0181
+  ],
+  "mean_rough": 0.758,
+  "cloth": 0.0,
+  "fuzz": 0.0,
+  "specular": 0.5
+ }
+}

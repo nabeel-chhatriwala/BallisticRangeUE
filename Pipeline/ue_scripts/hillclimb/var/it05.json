@@ -1,0 +1,7 @@
+[
+ {"tag": "it05_con115", "tod_over": {"*mul": {"contrast": 1.15}}},
+ {"tag": "it05_con130", "tod_over": {"*mul": {"contrast": 1.3}}},
+ {"tag": "it05_slope11", "params": {"PostProcess_Range.settings": {"film_slope": 1.1}}},
+ {"tag": "it05_con115led16", "tod_over": {"*mul": {"contrast": 1.15}}, "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 1.6}}},
+ {"tag": "it05_led20", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.0}}}
+]

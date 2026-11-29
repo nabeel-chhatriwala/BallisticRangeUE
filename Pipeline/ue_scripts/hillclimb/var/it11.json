@@ -1,0 +1,7 @@
+[
+ {"tag": "it11_ref"},
+ {"tag": "it11_ovfix", "tod_over": {"Overcast": {"saturation": 0.85, "gain_shadows": [1.05, 1.0, 0.93, 1.0]}}},
+ {"tag": "it11_contact", "params": {"Sun.light_component": {"contact_shadow_length": 0.08}}},
+ {"tag": "it11_grain12", "params": {"PostProcess_Range.settings": {"film_grain_intensity": 0.12}}},
+ {"tag": "it11_led24", "params": {"PostProcess_Range.settings": {"local_exposure_detail_strength": 2.4}}}
+]

@@ -1,0 +1,6 @@
+[
+ {"tag": "it13_ref"},
+ {"tag": "it13_srcang1", "tod_over": {"*": {"sun_source_angle": 1.0}}},
+ {"tag": "it13_bloom45", "tod_over": {"*": {"bloom_intensity": 0.45}}},
+ {"tag": "it13_volfog", "tod_over": {"*": {"vol_fog_extinction_scale": 5.0}, "*mul": {"sun_volumetric_scattering": 1.5}}}
+]

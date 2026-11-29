@@ -1,0 +1,578 @@
+{
+ "/Game/Range/Content/MI/MI_BR_Barrel_01_Barrel_01_a115": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/Barrel_01/Barrel_01/Textures/Barrel_01_explosive_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/Barrel_01/Barrel_01/Textures/Barrel_01_explosive_metallic-Barrel_01_explosive_roughness",
+  "NormalTex": "/Game/Imported/Range/Models/props/Barrel_01/Barrel_01/Textures/Barrel_01_explosive_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_Barrel_02_Barrel_02": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/Barrel_02/Barrel_02/Textures/Barrel_02_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/Barrel_02/Barrel_02/Textures/Barrel_02_metallic-Barrel_02_roughness",
+  "NormalTex": "/Game/Imported/Range/Models/props/Barrel_02/Barrel_02/Textures/Barrel_02_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_Megaphone_01_Megaphone_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/Megaphone_01/Megaphone_01/Textures/Megaphone_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/Megaphone_01/Megaphone_01/Textures/Megaphone_01_metallic-Megaphone_01_roughness",
+  "NormalTex": "/Game/Imported/Range/Models/props/Megaphone_01/Megaphone_01/Textures/Megaphone_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_WoodenTable_03_WoodenTable_03": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/WoodenTable_03/WoodenTable_03/Textures/WoodenTable_03_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/WoodenTable_03/WoodenTable_03/Textures/WoodenTable_03_metallic-WoodenTable_03_roughness",
+  "NormalTex": "/Game/Imported/Range/Models/props/WoodenTable_03/WoodenTable_03/Textures/WoodenTable_03_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_barrel_03_barrel_03": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/barrel_03/barrel_03/Textures/barrel_03_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/barrel_03/barrel_03/Textures/barrel_03_metal-barrel_03_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/barrel_03/barrel_03/Textures/barrel_03_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_cardboard_box_01_cardboard_box_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/cardboard_box_01/cardboard_box_01/Textures/cardboard_box_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/cardboard_box_01/cardboard_box_01/Textures/cardboard_box_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/cardboard_box_01/cardboard_box_01/Textures/cardboard_box_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_cement_bag_cement_bag": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/cement_bag/cement_bag/Textures/cement_bag_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/cement_bag/cement_bag/Textures/cement_bag_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/cement_bag/cement_bag/Textures/cement_bag_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_clipboard_clipboard": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/clipboard/clipboard/Textures/clipboard_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/clipboard/clipboard/Textures/clipboard_metal-clipboard_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/clipboard/clipboard/Textures/clipboard_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_concrete_road_barrier_02_concrete_road_barrier_02": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/concrete_road_barrier_02/concrete_road_barrier_02/Textures/concrete_road_barrier_02_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/concrete_road_barrier_02/concrete_road_barrier_02/Textures/concrete_road_barrier_02_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/concrete_road_barrier_02/concrete_road_barrier_02/Textures/concrete_road_barrier_02_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_covered_car_covered_car1_a130": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_diff1",
+  "ARMTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_metal-covered_car_rough1",
+  "NormalTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_nor_gl1",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_covered_car_covered_car_a130": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_metal-covered_car_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/covered_car/covered_car/Textures/covered_car_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_flood_lights_flood_lights": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/flood_lights/flood_lights/Textures/flood_lights_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/flood_lights/flood_lights/Textures/flood_lights_metal-flood_lights_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/flood_lights/flood_lights/Textures/flood_lights_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_flood_lights_flood_lights_glass": {
+  "ARMTex": "/Game/Imported/Range/Models/props/flood_lights/flood_lights/Textures/flood_lights_glass_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/flood_lights/flood_lights/Textures/flood_lights_glass_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_folding_wooden_stool_folding_wooden_stool_a130": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/folding_wooden_stool/folding_wooden_stool/Textures/folding_wooden_stool_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/folding_wooden_stool/folding_wooden_stool/Textures/folding_wooden_stool_metal-folding_wooden_stool_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/folding_wooden_stool/folding_wooden_stool/Textures/folding_wooden_stool_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_hand_truck_hand_truck": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/hand_truck/hand_truck/Textures/hand_truck_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/hand_truck/hand_truck/Textures/hand_truck_metal-hand_truck_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/hand_truck/hand_truck/Textures/hand_truck_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_hanging_industrial_lamp_hanging_industrial_lamp": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/hanging_industrial_lamp/hanging_industrial_lamp/Textures/hanging_industrial_lamp_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/hanging_industrial_lamp/hanging_industrial_lamp/Textures/hanging_industrial_lamp_metal-hanging_industrial_lamp_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/hanging_industrial_lamp/hanging_industrial_lamp/Textures/hanging_industrial_lamp_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_hanging_industrial_lamp_hanging_industrial_lamp_glass": {
+  "NormalTex": "/Game/Imported/Range/Models/props/hanging_industrial_lamp/hanging_industrial_lamp/Textures/hanging_industrial_lamp_glass_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_korean_fire_extinguisher_01_korean_fire_extinguisher_01_body": {
+  "NormalTex": "/Game/Imported/Range/Models/props/korean_fire_extinguisher_01/korean_fire_extinguisher_01/Textures/korean_fire_extinguisher_01_body_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_korean_fire_extinguisher_01_korean_fire_extinguisher_01_glass": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/korean_fire_extinguisher_01/korean_fire_extinguisher_01/Textures/korean_fire_extinguisher_01_glass_diff",
+  "NormalTex": "/Game/Imported/Range/Models/props/korean_fire_extinguisher_01/korean_fire_extinguisher_01/Textures/korean_fire_extinguisher_01_glass_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_korean_fire_extinguisher_01_korean_fire_extinguisher_01_paper": {
+  "NormalTex": "/Game/Imported/Range/Models/props/korean_fire_extinguisher_01/korean_fire_extinguisher_01/Textures/korean_fire_extinguisher_01_paper_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_ladder_sectioned_01_ladder_sectioned_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/ladder_sectioned_01/ladder_sectioned_01/Textures/ladder_sectioned_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/ladder_sectioned_01/ladder_sectioned_01/Textures/ladder_sectioned_01_metal-ladder_sectioned_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/ladder_sectioned_01/ladder_sectioned_01/Textures/ladder_sectioned_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_medical_box_medical_box": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/medical_box/medical_box/Textures/medical_box_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/medical_box/medical_box/Textures/medical_box_metal-medical_box_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/medical_box/medical_box/Textures/medical_box_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_jerrycan_green_metal_jerrycan_green_a160": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_jerrycan_green/metal_jerrycan_green/Textures/metal_jerrycan_green_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_jerrycan_green/metal_jerrycan_green/Textures/metal_jerrycan_green_metal-metal_jerrycan_green_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_jerrycan_green/metal_jerrycan_green/Textures/metal_jerrycan_green_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_tool_chest_metal_tool_chest": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_tool_chest/metal_tool_chest/Textures/metal_tool_chest_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_tool_chest/metal_tool_chest/Textures/metal_tool_chest_metal-metal_tool_chest_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_tool_chest/metal_tool_chest/Textures/metal_tool_chest_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_toolbox_metal_toolbox": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_toolbox/metal_toolbox/Textures/metal_toolbox_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_toolbox/metal_toolbox/Textures/metal_toolbox_metal-metal_toolbox_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_toolbox/metal_toolbox/Textures/metal_toolbox_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_trash_can_metal_trash_can": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_metal-metal_trash_can_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_trash_can_metal_trash_can_rust": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_metal-metal_trash_can_rust_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_metal_trash_can_metal_trash_can_rust1": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_diff1",
+  "ARMTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_metal-metal_trash_can_rust_rough1",
+  "NormalTex": "/Game/Imported/Range/Models/props/metal_trash_can/metal_trash_can/Textures/metal_trash_can_rust_nor_gl1",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_modular_chainlink_fence_modular_chainlink_fence_posts": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/modular_chainlink_fence/modular_chainlink_fence/Textures/modular_chainlink_fence_posts_diff",
+  "NormalTex": "/Game/Imported/Range/Models/props/modular_chainlink_fence/modular_chainlink_fence/Textures/modular_chainlink_fence_posts_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_modular_electricity_poles_modular_electricity_poles_pieces": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/modular_electricity_poles/modular_electricity_poles/Textures/modular_electricity_poles_pieces_diff",
+  "NormalTex": "/Game/Imported/Range/Models/props/modular_electricity_poles/modular_electricity_poles/Textures/modular_electricity_poles_pieces_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_modular_electricity_poles_modular_electricity_poles": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/modular_electricity_poles/modular_electricity_poles/Textures/modular_electricity_poles_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/modular_electricity_poles/modular_electricity_poles/Textures/modular_electricity_poles_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/modular_electricity_poles/modular_electricity_poles/Textures/modular_electricity_poles_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_mounted_fluorescent_lights_mounted_fluorescent_lights": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/mounted_fluorescent_lights/mounted_fluorescent_lights/Textures/mounted_fluorescent_lights_diff",
+  "NormalTex": "/Game/Imported/Range/Models/props/mounted_fluorescent_lights/mounted_fluorescent_lights/Textures/mounted_fluorescent_lights_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_mounted_fluorescent_lights_mounted_fluorescent_lights_glass": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/mounted_fluorescent_lights/mounted_fluorescent_lights/Textures/mounted_fluorescent_lights_diff1",
+  "NormalTex": "/Game/Imported/Range/Models/props/mounted_fluorescent_lights/mounted_fluorescent_lights/Textures/mounted_fluorescent_lights_nor_gl1"
+ },
+ "/Game/Range/Content/MI/MI_BR_old_military_crate_military_crate_m_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/old_military_crate/old_military_crate/Textures/old_military_crate_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/old_military_crate/old_military_crate/Textures/old_military_crate_metal-old_military_crate_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/old_military_crate/old_military_crate/Textures/old_military_crate_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_old_tyre_old_tyre_a300": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/old_tyre/old_tyre/Textures/old_tyre_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/old_tyre/old_tyre/Textures/old_tyre_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/old_tyre/old_tyre/Textures/old_tyre_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_plastic_broom_plastic_broom": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/plastic_broom/plastic_broom/Textures/plastic_broom_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/plastic_broom/plastic_broom/Textures/plastic_broom_metal-plastic_broom_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/plastic_broom/plastic_broom/Textures/plastic_broom_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_plastic_broom_plastic_broom_bristles": {
+  "ARMTex": "/Game/Imported/Range/Models/props/plastic_broom/plastic_broom/Textures/plastic_broom_metal-plastic_broom_rough1",
+  "NormalTex": "/Game/Imported/Range/Models/props/plastic_broom/plastic_broom/Textures/plastic_broom_nor_gl1",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_plastic_container_plastic_container_a130": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/plastic_container/plastic_container/Textures/plastic_container_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/plastic_container/plastic_container/Textures/plastic_container_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/plastic_container/plastic_container/Textures/plastic_container_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_plastic_crate_02_plastic_crate_02": {
+  "ARMTex": "/Game/Imported/Range/Models/props/plastic_crate_02/plastic_crate_02/Textures/plastic_crate_02_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/plastic_crate_02/plastic_crate_02/Textures/plastic_crate_02_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_plastic_monobloc_chair_01_plastic_monobloc_chair_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/plastic_monobloc_chair_01/plastic_monobloc_chair_01/Textures/plastic_monobloc_chair_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/plastic_monobloc_chair_01/plastic_monobloc_chair_01/Textures/plastic_monobloc_chair_01_metal-plastic_monobloc_chair_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/plastic_monobloc_chair_01/plastic_monobloc_chair_01/Textures/plastic_monobloc_chair_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_portable_welding_cart_portable_welding_cart": {
+  "NormalTex": "/Game/Imported/Range/Models/props/portable_welding_cart/portable_welding_cart/Textures/portable_welding_cart_nor_gl"
+ },
+ "/Game/Range/Content/MI/MI_BR_portable_welding_cart_portable_welding_cart_glass": {
+  "NormalTex": "/Game/Imported/Range/Models/props/portable_welding_cart/portable_welding_cart/Textures/portable_welding_cart_nor_gl1"
+ },
+ "/Game/Range/Content/MI/MI_BR_power_box_01_power_box_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/power_box_01/power_box_01/Textures/power_box_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/power_box_01/power_box_01/Textures/power_box_01_metal-power_box_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/power_box_01/power_box_01/Textures/power_box_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_propane_tank_propane_tank": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/propane_tank/propane_tank/Textures/propane_tank_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/propane_tank/propane_tank/Textures/propane_tank_metal-propane_tank_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/propane_tank/propane_tank/Textures/propane_tank_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_security_light_security_light": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_metal-security_light_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_security_light_security_light_bulb": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_diff1",
+  "ARMTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_metal-security_light_rough1",
+  "NormalTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_nor_gl1",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_security_light_security_light_glass": {
+  "ARMTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_metal-security_light_rough2",
+  "NormalTex": "/Game/Imported/Range/Models/props/security_light/security_light/Textures/security_light_nor_gl2",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_sledgehammer_01_sledgehammer_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/sledgehammer_01/sledgehammer_01/Textures/sledgehammer_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/sledgehammer_01/sledgehammer_01/Textures/sledgehammer_01_metal-sledgehammer_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/sledgehammer_01/sledgehammer_01/Textures/sledgehammer_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_steel_frame_shelves_01_steel_frame_shelves_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/steel_frame_shelves_01/steel_frame_shelves_01/Textures/steel_frame_shelves_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/steel_frame_shelves_01/steel_frame_shelves_01/Textures/steel_frame_shelves_01_metal-steel_frame_shelves_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/steel_frame_shelves_01/steel_frame_shelves_01/Textures/steel_frame_shelves_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_trashbag_trashbag_a550": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/trashbag/trashbag/Textures/trashbag_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/trashbag/trashbag/Textures/trashbag_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/trashbag/trashbag/Textures/trashbag_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_utility_box_01_utility_box_01": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/utility_box_01/utility_box_01/Textures/utility_box_01_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/utility_box_01/utility_box_01/Textures/utility_box_01_metal-utility_box_01_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/utility_box_01/utility_box_01/Textures/utility_box_01_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_wooden_crate_02_wooden_crate_02_a200": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/wooden_crate_02/wooden_crate_02/Textures/wooden_crate_02_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/wooden_crate_02/wooden_crate_02/Textures/wooden_crate_02_metal-wooden_crate_02_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/wooden_crate_02/wooden_crate_02/Textures/wooden_crate_02_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_wooden_picnic_table_wooden_picnic_table_bottom_a220": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_bottom_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_bottom_metal-wooden_picnic_table_bottom_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_bottom_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_wooden_picnic_table_wooden_picnic_table_table_a220": {
+  "BaseColorTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_top_diff",
+  "ARMTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_top_metal-wooden_picnic_table_top_rough",
+  "NormalTex": "/Game/Imported/Range/Models/props/wooden_picnic_table/wooden_picnic_table/Textures/wooden_picnic_table_top_nor_gl",
+  "_scalars": {
+   "UseARM": 1.0,
+   "AOStrength": 1.0
+  }
+ },
+ "/Game/Range/Content/MI/MI_BR_shed_shed_concrete": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_concrete_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_concrete_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_concrete_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_shed_shed_galv": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_galv_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_galv_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_galv_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_shed_shed_steel_paint": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_role_shed_steel_paint_9": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/shed/Textures/shed_steel_paint_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_ChainlinkWire": {
+  "BaseColorTex": "/Game/Range/Content/Textures/T_BR_ChainlinkWire_D",
+  "ARMTex": "/Game/Range/Content/Textures/T_BR_ChainlinkWire_ARM"
+ },
+ "/Game/Range/Content/MI/MI_BR_bench_bench": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/bench/Textures/bench_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/bench/Textures/bench_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/bench/Textures/bench_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_sandbag_front_sandbag_front": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/sandbag_front/Textures/sandbag_front_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/sandbag_front/Textures/sandbag_front_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/sandbag_front/Textures/sandbag_front_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_sandbag_rear_sandbag_rear": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/sandbag_rear/Textures/sandbag_rear_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/sandbag_rear/Textures/sandbag_rear_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/sandbag_rear/Textures/sandbag_rear_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_gun_table_gun_table_frame": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_frame_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_frame_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_frame_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_gun_table_gun_table_top": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_top_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_top_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_top_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_gun_table_gun_table_pad": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_pad_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_pad_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/gun_table/Textures/gun_table_pad_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_rubber_mat_rubber_mat": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/rubber_mat/Textures/rubber_mat_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/rubber_mat/Textures/rubber_mat_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/rubber_mat/Textures/rubber_mat_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_ammo_can_ammo_can": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/ammo_can/Textures/ammo_can_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/ammo_can/Textures/ammo_can_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/ammo_can/Textures/ammo_can_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_barrier_jersey_barrier_jersey": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/barrier_jersey/Textures/barrier_jersey_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/barrier_jersey/Textures/barrier_jersey_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/barrier_jersey/Textures/barrier_jersey_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_sandbag_stack_sandbag_stack": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/sandbag_stack/Textures/sandbag_stack_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/sandbag_stack/Textures/sandbag_stack_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/sandbag_stack/Textures/sandbag_stack_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_barricade_wood_barricade_wood": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/barricade_wood/Textures/barricade_wood_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/barricade_wood/Textures/barricade_wood_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/barricade_wood/Textures/barricade_wood_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_stool_stool": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/stool/Textures/stool_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/stool/Textures/stool_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/stool/Textures/stool_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_trash_barrel_trash_barrel": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/trash_barrel/Textures/trash_barrel_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/trash_barrel/Textures/trash_barrel_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/trash_barrel/Textures/trash_barrel_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_timber_backstop_timber_backstop": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/timber_backstop/Textures/timber_backstop_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/timber_backstop/Textures/timber_backstop_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/timber_backstop/Textures/timber_backstop_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_target_sandbag_target_sandbag": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/target_sandbag/Textures/target_sandbag_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/target_sandbag/Textures/target_sandbag_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/target_sandbag/Textures/target_sandbag_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_marker_post_board_face": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/board_face_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/board_face_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/board_face_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_marker_post_marker_post": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/marker_post_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/marker_post_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/marker_post/Textures/marker_post_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_wind_meter_wind_meter_base": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_base_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_base_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_base_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_wind_meter_wind_meter_cups": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_cups_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_cups_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_cups_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_wind_meter_wind_meter_vane": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_vane_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_vane_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/wind_meter/Textures/wind_meter_vane_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_range_signs_range_signs": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/range_signs/Textures/range_signs_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/range_signs/Textures/range_signs_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/range_signs/Textures/range_signs_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_container_container": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/container/Textures/container_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/container/Textures/container_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/container/Textures/container_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_pallet_pallet": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/pallet/Textures/pallet_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/pallet/Textures/pallet_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/pallet/Textures/pallet_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_fence_sign_fence_sign": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/fence_sign/Textures/fence_sign_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/fence_sign/Textures/fence_sign_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/fence_sign/Textures/fence_sign_normal"
+ },
+ "/Game/Range/Content/MI/MI_BR_sleeper_wall_sleeper_wall": {
+  "BaseColorTex": "/Game/Imported/Range/Models/structures/sleeper_wall/Textures/sleeper_wall_albedo",
+  "ARMTex": "/Game/Imported/Range/Models/structures/sleeper_wall/Textures/sleeper_wall_orm",
+  "NormalTex": "/Game/Imported/Range/Models/structures/sleeper_wall/Textures/sleeper_wall_normal"
+ }
+}

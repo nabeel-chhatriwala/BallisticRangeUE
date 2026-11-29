@@ -1,0 +1,4 @@
+{"ar15": {"scalars": {"Macro": 0.5, "RoughContrast": 1.25}},
+ "m82": {"scalars": {"Macro": 0.5, "RoughContrast": 1.25}},
+ "scope_lpvo": {"scalars": {"Macro": 0.4, "RoughContrast": 1.2}},
+ "scope_lr": {"scalars": {"Macro": 0.4, "RoughContrast": 1.2}}}

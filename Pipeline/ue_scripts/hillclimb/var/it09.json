@@ -1,0 +1,10 @@
+[
+ {"tag": "it09_ref"},
+ {"tag": "it09_sky75", "tod_over": {"*mul": {"sky_light_intensity": 0.75}}},
+ {"tag": "it09_mie8", "tod_over": {"*mul": {"mie_scattering_scale": 8.0}}, "params": {"SkyAtmo.sky": {"rayleigh_scattering_scale": 0.025}}},
+ {"tag": "it09_fog3w", "tod_over": {"*mul": {"fog_density": 3.0}},
+  "params": {"HeightFog.component": {"start_distance": 2500.0, "sky_atmosphere_ambient_contribution_color_scale": [1.2, 1.0, 0.7, 1.0]}}},
+ {"tag": "it09_all", "tod_over": {"*mul": {"sky_light_intensity": 0.75, "mie_scattering_scale": 8.0, "fog_density": 3.0}},
+  "params": {"SkyAtmo.sky": {"rayleigh_scattering_scale": 0.025},
+             "HeightFog.component": {"start_distance": 2500.0, "sky_atmosphere_ambient_contribution_color_scale": [1.2, 1.0, 0.7, 1.0]}}}
+]

@@ -1,0 +1,11 @@
+{
+  "_doc": "W7 MELEE: tameshigiri (test-cutting) targets. Real sizes: tatami omote roll ~9 cm diameter x 90 cm (0.86 kg dry at 150 kg/m3; soaking is not modelled), green bamboo culm ~6 cm x 100 cm with a 0.8 cm wall, pine board 3.8 x 14 cm standing, melons as BOOM's but cuttable by the blade (no burst behaviour). Cutting resistances: Config/BRData/Melee/materials.json. Static, destructible; cut pieces become rigid bodies.",
+  "spawnables": [
+    {"id": "tameshi_stand", "shape": {"type": "mesh", "path": "/Game/Melee/Targets/SM_Tameshi_Stand.SM_Tameshi_Stand", "fill": 0.35}, "material": "boom_pine", "look": {"material": "/Game/Melee/Targets/M_Tame_Wood.M_Tame_Wood"}, "physics": {"mode": "static"}, "destructible": false, "tags": ["BRTameshi"]},
+    {"id": "tatami_roll", "shape": {"type": "mesh", "path": "/Game/Melee/Targets/SM_Tameshi_Tatami.SM_Tameshi_Tatami", "fill": 0.97}, "material": "tatami_omote", "look": {"material": "/Game/Melee/Targets/M_Tame_Tatami.M_Tame_Tatami"}, "physics": {"mode": "static"}, "tags": ["BRTameshi", "BRTatami"]},
+    {"id": "bamboo_culm", "shape": {"type": "mesh", "path": "/Game/Melee/Targets/SM_Tameshi_Bamboo.SM_Tameshi_Bamboo", "fill": 0.97}, "material": "bamboo_green", "look": {"material": "/Game/Melee/Targets/M_Tame_Bamboo.M_Tame_Bamboo"}, "hollow": {"wallCm": 0.8}, "physics": {"mode": "static"}, "tags": ["BRTameshi", "BRBamboo"]},
+    {"id": "pine_board", "shape": {"type": "box", "sizeCm": [3.8, 14, 70]}, "material": "pine", "physics": {"mode": "static"}, "tags": ["BRTameshi"]},
+    {"id": "tameshi_melon", "shape": {"type": "generator", "name": "watermelon", "lengthCm": [27.8, 28.2], "widthCm": [22.1, 22.3], "heightRatio": [0.98, 0.98]}, "material": "watermelon", "physics": {"mode": "static"}, "tags": ["BRTameshi"]},
+    {"id": "tameshi_bottle", "extends": "glass_bottle", "physics": {"mode": "static"}, "tags": ["BRTameshi"]}
+  ]
+}

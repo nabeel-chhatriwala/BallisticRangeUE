@@ -1,0 +1,7 @@
+[
+ {"tag": "it14_ref"},
+ {"tag": "it14_sat_m", "tod_over": {"*mul": {"saturation": 0.93}}},
+ {"tag": "it14_sat_p", "tod_over": {"*mul": {"saturation": 1.07}}},
+ {"tag": "it14_gam_m", "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.06, 1.06, 1.06, 1.0]}}},
+ {"tag": "it14_gam_p", "params": {"PostProcess_Range.settings": {"color_gamma_shadows": [1.18, 1.18, 1.18, 1.0]}}}
+]

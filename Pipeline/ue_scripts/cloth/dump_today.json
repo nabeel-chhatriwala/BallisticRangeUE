@@ -1,0 +1,678 @@
+{
+ "cvars": {
+  "r.Substrate": 0,
+  "r.VirtualTextures": 1,
+  "r.Streaming.PoolSize": -1,
+  "r.VirtualTexturedLightmaps": 0
+ },
+ "variants": {
+  "m01h": {
+   "cloth_malecasualsuit06": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "upperarm_r",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/m01h/Materials/MI_BRH_m01h_cloth_malecasualsuit06.MI_BRH_m01h_cloth_malecasualsuit06",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_male_casualsuit06_D.T_male_casualsuit06_D",
+      "NormalTex": "/Game/BRHuman2/Textures/Shared/T_male_casualsuit06_N.T_male_casualsuit06_N",
+      "AOTex": "/Game/BRHuman2/Textures/Shared/T_male_casualsuit06_AO.T_male_casualsuit06_AO",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_N.T_BRH2_FabricWeave_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_M.T_BRH2_FabricWeave_M"
+     }
+    }
+   },
+   "cloth_shoes05": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/m01h/Materials/MI_BRH_m01h_cloth_shoes05.MI_BRH_m01h_cloth_shoes05",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 22.0,
+      "FabricStrength": 0.5
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_shoes05_D.T_shoes05_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_N.T_BRH2_FabricLeather_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_M.T_BRH2_FabricLeather_M"
+     }
+    }
+   }
+  },
+  "f01h": {
+   "cloth_joepalcrudetshirtfemale": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "upperarm_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f01h/Materials/MI_BRH_f01h_cloth_joepalcrudetshirtfemale.MI_BRH_f01h_cloth_joepalcrudetshirtfemale",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_joepal_crude_t_shirt_female_D.T_joepal_crude_t_shirt_female_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_N.T_BRH2_FabricKnit_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_M.T_BRH2_FabricKnit_M"
+     }
+    }
+   },
+   "cloth_toigowoolpants": {
+    "sections": [
+     "torso",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f01h/Materials/MI_BRH_f01h_cloth_toigowoolpants.MI_BRH_f01h_cloth_toigowoolpants",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_toigo_wool_pants_D.T_toigo_wool_pants_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_N.T_BRH2_FabricWeave_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_M.T_BRH2_FabricWeave_M"
+     }
+    }
+   },
+   "cloth_shoes06": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f01h/Materials/MI_BRH_f01h_cloth_shoes06.MI_BRH_f01h_cloth_shoes06",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 22.0,
+      "FabricStrength": 0.5
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_shoes06_D.T_shoes06_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_N.T_BRH2_FabricLeather_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_M.T_BRH2_FabricLeather_M"
+     }
+    }
+   }
+  },
+  "f03h": {
+   "cloth_joepalcrudetshirtfemale": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "upperarm_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f03h/Materials/MI_BRH_f03h_cloth_joepalcrudetshirtfemale.MI_BRH_f03h_cloth_joepalcrudetshirtfemale",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 1.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       0.3199999928474426,
+       0.33000001311302185,
+       0.23999999463558197,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_joepal_crude_t_shirt_female_D.T_joepal_crude_t_shirt_female_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_N.T_BRH2_FabricKnit_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_M.T_BRH2_FabricKnit_M"
+     }
+    }
+   },
+   "cloth_cortucargopants": {
+    "sections": [
+     "torso",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f03h/Materials/MI_BRH_f03h_cloth_cortucargopants.MI_BRH_f03h_cloth_cortucargopants",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_cortu_cargo_pants_D.T_cortu_cargo_pants_D",
+      "NormalTex": "/Game/BRHuman2/Textures/Shared/T_cortu_cargo_pants_N.T_cortu_cargo_pants_N",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_N.T_BRH2_FabricWeave_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_M.T_BRH2_FabricWeave_M"
+     }
+    }
+   },
+   "cloth_toigoanklebootsmale": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/f03h/Materials/MI_BRH_f03h_cloth_toigoanklebootsmale.MI_BRH_f03h_cloth_toigoanklebootsmale",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0,
+      "FabricTiling": 22.0,
+      "FabricStrength": 0.5
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_toigo_ankle_boots_male_D.T_toigo_ankle_boots_male_D",
+      "NormalTex": "/Game/BRHuman2/Textures/Shared/T_toigo_ankle_boots_male_N.T_toigo_ankle_boots_male_N",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_N.T_BRH2_FabricLeather_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_M.T_BRH2_FabricLeather_M"
+     }
+    }
+   }
+  },
+  "m04h": {
+   "cloth_namuhekammalepoloshirt": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "upperarm_r",
+     "thigh_l",
+     "thigh_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/m04h/Materials/MI_BRH_m04h_cloth_namuhekammalepoloshirt.MI_BRH_m04h_cloth_namuhekammalepoloshirt",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 1.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       0.44999998807907104,
+       0.3799999952316284,
+       0.27000001072883606,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_namuhekam_male_polo_shirt_D.T_namuhekam_male_polo_shirt_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_N.T_BRH2_FabricKnit_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricKnit_M.T_BRH2_FabricKnit_M"
+     }
+    }
+   },
+   "cloth_cortucargopants": {
+    "sections": [
+     "torso",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/m04h/Materials/MI_BRH_m04h_cloth_cortucargopants.MI_BRH_m04h_cloth_cortucargopants",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0,
+      "FabricTiling": 45.0,
+      "FabricStrength": 0.550000011920929
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_cortu_cargo_pants_D.T_cortu_cargo_pants_D",
+      "NormalTex": "/Game/BRHuman2/Textures/Shared/T_cortu_cargo_pants_N.T_cortu_cargo_pants_N",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_N.T_BRH2_FabricWeave_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricWeave_M.T_BRH2_FabricWeave_M"
+     }
+    }
+   },
+   "cloth_shoes03": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman2/m04h/Materials/MI_BRH_m04h_cloth_shoes03.MI_BRH_m04h_cloth_shoes03",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0,
+      "FabricTiling": 22.0,
+      "FabricStrength": 0.5
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman2/Textures/Shared/T_shoes03_D.T_shoes03_D",
+      "FabricNormalTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_N.T_BRH2_FabricLeather_N",
+      "FabricMaskTex": "/Game/BRHuman2/Textures/Shared/T_BRH2_FabricLeather_M.T_BRH2_FabricLeather_M"
+     }
+    }
+   }
+  },
+  "m02": {
+   "cloth_malecasualsuit05": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "lowerarm_l",
+     "upperarm_r",
+     "lowerarm_r",
+     "thigh_l",
+     "calf_l",
+     "thigh_r",
+     "calf_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/m02/Materials/MI_BRH_m02_cloth_malecasualsuit05.MI_BRH_m02_cloth_malecasualsuit05",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_male_casualsuit05_D.T_male_casualsuit05_D",
+      "NormalTex": "/Game/BRHuman/Textures/Shared/T_male_casualsuit05_N.T_male_casualsuit05_N",
+      "AOTex": "/Game/BRHuman/Textures/Shared/T_male_casualsuit05_AO.T_male_casualsuit05_AO"
+     }
+    }
+   },
+   "cloth_shoes03": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/m02/Materials/MI_BRH_m02_cloth_shoes03.MI_BRH_m02_cloth_shoes03",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_shoes03_D.T_shoes03_D"
+     }
+    }
+   }
+  },
+  "f02": {
+   "cloth_toigowoolpants": {
+    "sections": [
+     "torso",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/f02/Materials/MI_BRH_f02_cloth_toigowoolpants.MI_BRH_f02_cloth_toigowoolpants",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_toigo_wool_pants_D.T_toigo_wool_pants_D"
+     }
+    }
+   },
+   "cloth_toigofishermansweater": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "lowerarm_l",
+     "upperarm_r",
+     "lowerarm_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/f02/Materials/MI_BRH_f02_cloth_toigofishermansweater.MI_BRH_f02_cloth_toigofishermansweater",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_toigo_fisherman_sweater_D.T_toigo_fisherman_sweater_D"
+     }
+    }
+   },
+   "cloth_toigoanklebootsfemale": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/f02/Materials/MI_BRH_f02_cloth_toigoanklebootsfemale.MI_BRH_f02_cloth_toigoanklebootsfemale",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_toigo_ankle_boots_female_D.T_toigo_ankle_boots_female_D",
+      "NormalTex": "/Game/BRHuman/Textures/Shared/T_toigo_ankle_boots_female_N.T_toigo_ankle_boots_female_N"
+     }
+    }
+   }
+  },
+  "m03": {
+   "cloth_maleworksuit01": {
+    "sections": [
+     "torso",
+     "upperarm_l",
+     "upperarm_r",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/m03/Materials/MI_BRH_m03_cloth_maleworksuit01.MI_BRH_m03_cloth_maleworksuit01",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 1.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_male_worksuit01_D.T_male_worksuit01_D",
+      "NormalTex": "/Game/BRHuman/Textures/Shared/T_male_worksuit01_N.T_male_worksuit01_N",
+      "AOTex": "/Game/BRHuman/Textures/Shared/T_male_worksuit01_AO.T_male_worksuit01_AO"
+     }
+    }
+   },
+   "cloth_shoes02": {
+    "sections": [
+     "calf_l",
+     "foot_l",
+     "calf_r",
+     "foot_r"
+    ],
+    "mi": {
+     "path": "/Game/BRHuman/m03/Materials/MI_BRH_m03_cloth_shoes02.MI_BRH_m03_cloth_shoes02",
+     "class": "MaterialInstanceConstant",
+     "base": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "parent": "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth",
+     "scalars": {
+      "Recolor": 0.0,
+      "NormalStrength": 0.0
+     },
+     "vectors": {
+      "Tint": [
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "textures": {
+      "BaseColorTex": "/Game/BRHuman/Textures/Shared/T_shoes02_D.T_shoes02_D"
+     }
+    }
+   }
+  }
+ },
+ "masters": {
+  "/Game/BRHuman/Materials/M_BRH_Cloth.M_BRH_Cloth": {
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "blend_mode": "<BlendMode.BLEND_MASKED: 1>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "used_with_morph_targets": "False",
+   "tangent_space_normal": "True",
+   "opacity_mask_clip_value": "0.33329999446868896",
+   "stats": {
+    "num_pixel_shader_instructions": "0",
+    "num_vertex_shader_instructions": "0",
+    "num_pixel_texture_samples": "0",
+    "num_vertex_texture_samples": "0",
+    "num_virtual_texture_samples": "0",
+    "num_uv_scalars": "0",
+    "num_interpolator_scalars": "0"
+   }
+  },
+  "/Game/BRHuman2/Materials/M_BRH_Cloth.M_BRH_Cloth": {
+   "shading_model": "<MaterialShadingModel.MSM_DEFAULT_LIT: 1>",
+   "blend_mode": "<BlendMode.BLEND_MASKED: 1>",
+   "two_sided": "True",
+   "used_with_skeletal_mesh": "True",
+   "used_with_morph_targets": "False",
+   "tangent_space_normal": "True",
+   "opacity_mask_clip_value": "0.33329999446868896",
+   "stats": {
+    "num_pixel_shader_instructions": "0",
+    "num_vertex_shader_instructions": "0",
+    "num_pixel_texture_samples": "0",
+    "num_vertex_texture_samples": "0",
+    "num_virtual_texture_samples": "0",
+    "num_uv_scalars": "0",
+    "num_interpolator_scalars": "0"
+   }
+  }
+ },
+ "mf": {
+  "/Game/BRHuman/Blood/MF_BRB_ClothLayers": {
+   "inputs": null
+  },
+  "/Game/BRHuman/Blood/MF_BRB_SkinLayers": {
+   "inputs": null
+  }
+ },
+ "exists_/Game/BRHuman/Slice/M_BRS_Cloth": true,
+ "exists_/Game/BRHuman2/Materials/M_BRH_Cloth": true,
+ "exists_/Game/BRHuman/Materials/M_BRH_Cloth": true,
+ "exists_/Game/BRHuman2/Materials/M_BRH_Skin": true,
+ "exists_/Game/BRHuman/Materials/M_BRH_Skin": true
+}

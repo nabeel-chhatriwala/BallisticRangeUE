@@ -1,0 +1,17 @@
+{
+  "_doc": "WAVE 4 human targets (LEAD). components: area component classes ABRHumanTarget creates (missing classes are skipped). Each area keeps its own Human/<area>*.json; the shared research-derived tables are tissues / anatomy / cartridges / physiology / reactions / blood / gore.json (see CONTRACT.md WAVE 4).",
+  "components": [
+    "BRWoundComponent",
+    "BRVitalsComponent",
+    "BRBodyPhysComponent",
+    "BRHumanBrainComponent",
+    "BRSliceComponent",
+    "BRBloodComponent",
+    "BRGoreComponent",
+  "BRMHFaceComponent",
+    "BRFaceComponent",
+    "BRVoiceComponent"
+  ],
+  "goreLevel": 3,
+  "_goreLevel": "0 blood only, 1 + wounds, 2 + dismemberment, 3 + everything (user chose full)"
+}

@@ -1,0 +1,4 @@
+{
+  "_doc": "W6 MODES: human target placement moved under the range-mode system (Game/BRModeSubsystem, Config/BRData/Modes/humans_default.json); this layout file is intentionally empty so UBRModeSubsystem can add, move and remove humans per mode. The former 6 placements are in Modes/humans_default.json (Free Range spawns them at start).",
+  "place": []
+}

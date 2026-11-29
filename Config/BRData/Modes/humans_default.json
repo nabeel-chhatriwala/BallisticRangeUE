@@ -1,0 +1,11 @@
+{
+  "_doc": "LEAD 2026-11-28 (moved here by W6 MODES): Free Range's default human targets (fictional generated adults). World cm, X downrange, Y right of the bench; they face the bench (yaw = 180 + atan2(Y, X)). They stand right of the melon lines and are staggered so no human, melon, BET or steel/paper target hides another from the bench: 7 m, a row at 15 m, and a row at 30 m in that row's gaps.",
+  "place": [
+    {"id": "human_m01", "pos": [700, 630, 150], "yaw": 222.0},
+    {"id": "human_f01", "pos": [1500, 675, 150], "yaw": 204.2},
+    {"id": "human_m02", "pos": [1500, 900, 150], "yaw": 211.0},
+    {"id": "human_f02", "pos": [1500, 1125, 150], "yaw": 216.9},
+    {"id": "human_m03", "pos": [3000, 1575, 150], "yaw": 207.7},
+    {"id": "human_f03", "pos": [3000, 2025, 150], "yaw": 214.0}
+  ]
+}

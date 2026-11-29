@@ -1,0 +1,85 @@
+{
+ "_doc": "W9 MHCLOTH: in-game variant -> garment slot -> baked garment (bake_garment.py G) + MI overrides (build_cloth.py make_mi)",
+ "variants": {
+  "m01h": {
+   "cloth_malecasualsuit06": {
+    "garment": "casualsuit06"
+   },
+   "cloth_shoes05": {
+    "garment": "shoes05",
+    "overrides": {
+     "roughScaleA": 0.85
+    }
+   }
+  },
+  "f01h": {
+   "cloth_joepalcrudetshirtfemale": {
+    "garment": "tshirt_f"
+   },
+   "cloth_toigowoolpants": {
+    "garment": "woolpants"
+   },
+   "cloth_shoes06": {
+    "garment": "shoes06",
+    "overrides": {
+     "roughScaleA": 0.85
+    }
+   }
+  },
+  "f03h": {
+   "cloth_joepalcrudetshirtfemale": {
+    "garment": "tshirt_f"
+   },
+   "cloth_cortucargopants": {
+    "garment": "cargo"
+   },
+   "cloth_toigoanklebootsmale": {
+    "garment": "bootsm"
+   }
+  },
+  "m04h": {
+   "cloth_namuhekammalepoloshirt": {
+    "garment": "polo"
+   },
+   "cloth_cortucargopants": {
+    "garment": "cargo"
+   },
+   "cloth_shoes03": {
+    "garment": "shoes03",
+    "overrides": {
+     "roughScaleA": 0.55
+    }
+   }
+  },
+  "m02": {
+   "cloth_malecasualsuit05": {
+    "garment": "casualsuit05"
+   },
+   "cloth_shoes03": {
+    "garment": "shoes03",
+    "overrides": {
+     "roughScaleA": 0.55
+    }
+   }
+  },
+  "f02": {
+   "cloth_toigofishermansweater": {
+    "garment": "sweater"
+   },
+   "cloth_toigowoolpants": {
+    "garment": "woolpants"
+   },
+   "cloth_toigoanklebootsfemale": {
+    "garment": "bootsf"
+   }
+  },
+  "m03": {
+   "cloth_maleworksuit01": {
+    "garment": "worksuit01"
+   },
+   "cloth_shoes02": {
+    "garment": "shoes02"
+   }
+  }
+ }
+}
