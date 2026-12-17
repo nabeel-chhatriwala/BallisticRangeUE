@@ -56,6 +56,7 @@ public:
 		double T = 0.0;
 		float FrameMs = 0.f, GtMs = 0.f, RtMs = 0.f, GpuMs = 0.f;
 		bool bExcluded = false;   // shader compiling / loading / settle frame: not used for decisions
+		float RhiMs = 0.f;        // W11 STUTTER: RHI thread alone (v2: RtMs = render thread alone; v1: RtMs = max(RT, RHI))
 	};
 	/** A governor change (level timeline). */
 	struct FEvent
@@ -164,6 +165,26 @@ private:
 		float TailUpWindowS = 20.f;
 		int32 TailMinFrames = 200;        // fewer usable frames in the window: no tail decision (the worst 1 % of 200 = 2 frames)
 		bool bTailQuality = true;         // budget at its minimum and the tail still over: step the costly bundle down
+		// ─── W11 STUTTER: policy v2 (perf.json "policy": "v2"; "v1" = the wave-3 behaviour above, unchanged) ──────────
+		// The user's session 11-29: Cinematic -> Medium in ~2 min, mostly through game-thread spikes right after shots that the
+		// GPU groups cannot fix, each costly switch a 1-2 s render-thread stall. v2: game-thread-bound -> destruction budget
+		// only; render-thread-bound -> the cheap draw-call groups (renderThreadGroups) only; GPU-bound -> TSR dynamic
+		// resolution first (dynamicRes), then the cheap GPU groups, the costly bundle last. A down step needs the frame p90
+		// over budget for down.sustainS as well as down.windowS; automatic levels never climb above autoMaxLevel.
+		bool bV2 = true;
+		int32 AutoMaxLevel = 3;            // automatic top (Epic); br.perf.force / the settings menu can still pin 4
+		float SustainS = 5.f;
+		TArray<FString> RtGroups;          // render-thread-bound steps (draw calls): view distance, foliage, landscape
+		bool bDynRes = true;
+		float DynResBudgetMs = 22.2f;      // GPU frame budget of the engine's dynamic resolution (45 fps)
+		float DynResMinPct = 67.f;
+		float DynResMaxPct = 100.f;
+		float DynResMinFrac = 0.70f;       // GPU-bound quality steps wait until dynamic resolution is below this fraction
+		float UpGpuFracMin = 0.97f;        // GPU groups / the costly bundle come back only with dynamic resolution at >= this
+		bool bExcludePause = true;         // frames that span a pause (menus / chat) are not samples or hitches
+		bool bHideScreenMessages = true;   // no engine debug text on screen (VSM overflow etc.; still logged)
+		float CostlyDownSeverity = 1.35f;  // v2: the costly bundle steps down only at frame p90 >= this x down.ms (both windows)
+		float CostlyUpHoldV2S = 300.f;     // v2: and comes back no sooner than this after the last costly change / step down
 	};
 	struct FGroup
 	{
@@ -267,4 +288,18 @@ private:
 	double LastTailT = -1e9;          // last tail-triggered step down
 	int32 TailSteps = 0;
 	float LastTail = -1.f;            // last evaluated tail value (status)
+	// ─── W11 STUTTER (policy v2) ───────────────────────────────────────────────────────────────────────────────────────
+	bool StepDownV2(EBottleneck B, const FString& Why, float Severity);
+	bool StepUpV2(const FString& Why, float GtP90, float RtP90, float GpuP90);
+	/** Engine dynamic resolution on (SetByCode r.DynamicRes.*) per Cfg; off restores what it replaced. */
+	void ApplyDynRes(bool bOn);
+	/** Current primary resolution fraction of the engine's dynamic resolution (1 = native, -1 = off / unknown). */
+	float DynResFraction() const;
+	int32 AutoTop() const { return Cfg.bV2 ? FMath::Clamp(FMath::Min(TopLevel, Cfg.AutoMaxLevel), Cfg.FloorLevel, 4) : TopLevel; }
+	TMap<FString, FString> DynResSaved;
+	bool bDynResOn = false;
+	double LastPauseRealT = -1.0;     // world real - unpaused time at the last tick (pause detection)
+	int32 PauseFrames = 0;
+	bool bScreenMsgsHidden = false;
+	float LastDownGpuP90 = -1.f;      // W12 STUTTER: GPU p90 of the last v2 down decision
 };

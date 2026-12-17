@@ -1,0 +1,39 @@
+# Range_Main, -BRLab -BRNoMenu -BRScriptWorld. Start from a fresh game.
+# A shot through the paper leaves the frame standing. Group hits on one upright.
+2 br.Fire p17 2250 -368 140 2500 -368 140
+2.6 br.cov.FireLeg p17 paper_frame paper_frame_0602_48 all 0 62 -0.8 1.8
+3.0 br.cov.FireLeg p17 paper_frame paper_frame_0602_48 all 0 62 0.8 1.8
+5.5 br.dest.Pieces 12 10
+# The old position must no longer score. A nearby spare has independent supports.
+5.7 br.Fire p17 2250 -360 140 2500 -360 140
+6.2 br.cov.FireLeg p17 paper_frame paper_frame_100_266 all 0 62 -0.8 1.8
+6.6 br.cov.FireLeg p17 paper_frame paper_frame_100_266 all 0 62 0.8 1.8
+7.8 br.cov.FireLeg p17 paper_frame paper_frame_060_269 all 0 62 0 1.8
+8.5 br.cov.Struct
+9 br.Reset
+# A weak wave should leave the frame standing. A strong wave should carry the sheet off.
+10.4 br.Blast 1990 -368 65 0.02
+11.0 br.Fire p17 2250 -368 140 2500 -368 140
+11.5 br.Blast 2500 -368 60 1
+13 br.Blast 10000 -177 60 1
+15 br.dest.Pieces 20 15
+16 br.Reset
+# Test more than one instance and both fixed and free-standing supports.
+17.3 br.Blast -10 -900 44 0.25
+18.5 br.Blast -160 -1650 48 0.25
+19.7 br.Blast 190 -1250 50 0.25
+20.9 br.Blast -698 -460 52 0.25
+22.6 br.dest.Pieces 18 10
+23 br.Reset
+# Tip the shooting table. After it lands send the next shot through the same hole.
+24.6 br.Blast -240 155 40 0.12
+25.6 br.Blast -240 -155 40 0.12
+28.6 br.Fire p17 -351 40 220 -351 40 0
+29.3 br.Fire p17 -351 40 220 -351 40 0
+30 br.Blast -350 0 55 0.4
+31.5 br.cov.Struct
+32 br.Reset
+33.6 br.cov.Struct
+34.2 br.Fire p17 2250 -368 140 2500 -368 140
+34.7 br.Fire p17 9800 -177 150 10000 -177 150
+35.5 quit

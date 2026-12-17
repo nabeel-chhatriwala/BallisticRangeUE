@@ -112,6 +112,8 @@ struct FBRJob
 	int32 TriCap = 0;
 	double DecimateTarget = 0.7;          // CORE wave 3: over TriCap -> BRMeshOps::Decimate to this fraction of the cap
 	double DecimateLockCm = 6.0;          // vertices this close to a hit of this job keep their detail
+	int32 DecimateFlags = 6;              // W12 DEST: BRMeshOps::DecimateWith flags (destruction.json damage.decimateFlags)
+	double DecimateMaxErrorCm = 0.0;      // W12 DEST: shape envelope of flag 256 (damage.decimateMaxErrorCm)
 	int32 TreeMinTris = 3000;
 	bool bWantHull = false, bHullIfPieces = false;
 	int32 HullMaxPts = 32;
@@ -158,6 +160,10 @@ struct FBRJob
 	double PiecesVolCm3 = 0.0;            // volume that left as pieces / chips (fallback for open meshes)
 	FBox BoundsOut = FBox(ForceInit);
 	int32 NumDecimated = 0, TrisBeforeDecimate = 0;
+	FString ShapeLog;                     // W12 DEST diagnostic: stages that grew the mesh bounds by > 2 cm (logged on the game thread)
+	FBox HullBox = FBox(ForceInit);       // W12 DEST: the loose prop's current hull (local), for the shrink test below
+	double HullShrinkCm = 0.0;            // W12 DEST: > 0: a hull face this far outside the edited mesh rebuilds the hull
+	bool bHullShrunk = false;             // W12 DEST: the hull was rebuilt because the mesh shrank away from it
 	bool bPlasticReset = false;           // decimation renumbered the vertices: the lattice is dropped (rebuilt at the next hit)
 	int32 NumCapped = 0, TrisOut = 0, NumTears = 0;
 	double WorkerMs = 0, ConvMs = 0, OpsMs = 0, RenderMs = 0, QueryMs = 0, HullMs = 0, StressMs = 0, PlasticMs = 0;

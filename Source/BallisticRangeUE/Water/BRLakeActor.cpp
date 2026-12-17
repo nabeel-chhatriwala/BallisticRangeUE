@@ -13,6 +13,29 @@
 #include "MeshDescription.h"
 #include "StaticMeshAttributes.h"
 #include "Rendering/Texture2DResource.h"
+#include "HAL/IConsoleManager.h"   // W12 STUTTER
+
+// W12 STUTTER: memory growth (SWEEP, headless sweeps: 7 -> 16.5 GB, not freed by obj gc). UploadSim / UploadRipples allocate the
+// pixel array + region with new and free them in the UpdateTextureRegions cleanup callback, but UTexture2D::UpdateTextureRegions
+// only enqueues (and so only ever calls the cleanup) when the texture HAS a render resource; without one (-nullrhi, or a texture
+// whose resource is not created yet) both allocations leaked: the 752 x 328 FFloat16 sim = 493 KB per frame = ~45 MB/s from the
+// first splash on (LLM EngineMisc +5.5 GB in 2.5 min). Now nothing is allocated unless the upload can happen.
+// br.water.UploadNeedsResource 0 = old behaviour.
+static TAutoConsoleVariable<int32> CVarWaterUploadNeedsResource(TEXT("br.water.UploadNeedsResource"), 1,
+	TEXT("W12 STUTTER: 1 = lake texture uploads are skipped (nothing allocated) while the texture has no render resource (else every upload leaked its pixel copy, ~45 MB/s headless); 0 = old."));
+
+static bool BRLakeCanUpload(UTexture2D* T)
+{
+	if (!T)
+	{
+		return false;
+	}
+	if (CVarWaterUploadNeedsResource.GetValueOnGameThread() == 0)
+	{
+		return true;
+	}
+	return !T->IsCurrentlyVirtualTextured() && T->GetResource() && T->GetResource()->GetTexture2DResource();
+}
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRLake, Log, All);
 
@@ -224,10 +247,13 @@ bool ABRLakeActor::Build(const FBRLakeLayout& L)
 		{
 			Px[I] = FFloat16((L.LevelCm - L.GroundCm[I]) / 100.0f);   // depth in metres (negative = dry, height above water)
 		}
+		if (BRLakeCanUpload(InfoTex))   // W12 STUTTER (see BRLakeCanUpload)
+		{
 		FUpdateTextureRegion2D* R = new FUpdateTextureRegion2D(0, 0, 0, 0, L.NX, L.NY);
 		TArray<FFloat16>* Keep = new TArray<FFloat16>(MoveTemp(Px));
 		InfoTex->UpdateTextureRegions(0, 1, R, L.NX * sizeof(FFloat16), sizeof(FFloat16), (uint8*)Keep->GetData(),
 			[Keep](uint8*, const FUpdateTextureRegion2D* Reg) { delete Keep; delete Reg; });
+		}
 	}
 	TArray<float> Zero;
 	Zero.SetNumZeroed(SimW * SimH);
@@ -316,7 +342,7 @@ void ABRLakeActor::ApplyParams(const TMap<FName, float>& Scalars, const TMap<FNa
 
 void ABRLakeActor::UploadSim(const TArray<float>& HeightsM, const FIntRect& RectIn)
 {
-	if (!SimTex || HeightsM.Num() != SimW * SimH)
+	if (!SimTex || HeightsM.Num() != SimW * SimH || !BRLakeCanUpload(SimTex))   // W12 STUTTER: no resource = no allocation
 	{
 		return;
 	}
@@ -345,7 +371,7 @@ void ABRLakeActor::UploadSim(const TArray<float>& HeightsM, const FIntRect& Rect
 
 void ABRLakeActor::UploadRipples(const TArray<FVector4f>& Ripples)
 {
-	if (!RipTex)
+	if (!RipTex || !BRLakeCanUpload(RipTex))   // W12 STUTTER: no resource = no allocation
 	{
 		return;
 	}

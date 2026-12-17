@@ -33,6 +33,13 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRBodyPhys, Log, All);
 
+// W11 MOTION (integration fix, test switch): sleep entry of a settling body. -1 = data (settle.keepDampingUntilAsleep,
+// settle.wakeHoldS, both under br.human.W11Motion); 0 = old (controls off at once); bit 1 = keep the passive damping
+// until every body is asleep; bit 2 = put bodies found awake right after the sleep back to sleep (>= 0.3 s)
+static TAutoConsoleVariable<int32> CVarBRSettleFix(TEXT("br.human.SettleFix"), -1,
+	TEXT("W11 MOTION sleep entry: -1 data, 0 old, 1 keep passive damping until asleep, 2 re-sleep awake bodies, 3 both"));
+static int32 BRSettleFix() { return CVarBRSettleFix.GetValueOnGameThread(); }
+
 namespace
 {
 	float Smooth01(float X)
@@ -49,6 +56,7 @@ namespace
 
 	// global substepping while any human body is awake (reactions.json solver.*); restored when the last one sleeps
 	int32 GAwake = 0;
+	int32 GSubWant = 0;   // W12 MOTION: awake bodies that need the substeps (not lying passive in Down unless solver.substepDown)
 	int32 GSubOverride = -1;
 	bool GSubApplied = false;
 	bool GOrigSub = false;
@@ -63,7 +71,7 @@ namespace
 		{
 			return;
 		}
-		const bool bWant = GAwake > 0 && (GSubOverride == 1 || (GSubOverride == -1 && Cf.bGlobalSubstep));
+		const bool bWant = GSubWant > 0 && (GSubOverride == 1 || (GSubOverride == -1 && Cf.bGlobalSubstep));
 		if (bWant)
 		{
 			if (!GSubApplied)
@@ -196,7 +204,7 @@ void UBRBodyPhysComponent::AcquireAwake()
 	{
 		bAwake = true;
 		++GAwake;
-		ApplySubstepping();
+		UpdateSubWant();
 	}
 }
 
@@ -206,8 +214,23 @@ void UBRBodyPhysComponent::ReleaseAwake()
 	{
 		bAwake = false;
 		GAwake = FMath::Max(0, GAwake - 1);
-		ApplySubstepping();
+		UpdateSubWant();
 	}
+}
+
+// W12 MOTION: physics substepping (60 Hz x 2, global: every physics object in the scene steps twice per 45-fps frame) was
+// on while ANY human body was awake: 43 % of the user soak, physics wait 3.0-3.8 ms of the 17-18 ms game-thread p90 (W12
+// STUTTER). An unconscious body lying passive in Down (joint damping only, no drives to keep stable, until it settles) does
+// not need it: falling / powered / standing / conscious bodies keep it on. reactions.json solver.substepDown true = old.
+void UBRBodyPhysComponent::UpdateSubWant()
+{
+	const bool bWant = bAwake && (Mode != EBRBodyMode::Down || C().bSubstepDown || Conscious(CurVitals()));
+	if (bWant != bSubWant)
+	{
+		bSubWant = bWant;
+		GSubWant = FMath::Max(0, GSubWant + (bWant ? 1 : -1));
+	}
+	ApplySubstepping();
 }
 
 FVector UBRBodyPhysComponent::CompAxis(int32 Which) const
@@ -889,7 +912,10 @@ void UBRBodyPhysComponent::BuildControls()
 
 void UBRBodyPhysComponent::EnterMode(EBRBodyMode M, double Now, const TCHAR* Why)
 {
-	if (M == Mode)
+	// A grounded hit can wake the solver but must never turn the pelvis
+	// support back on, replay the standing fall or restart its fade.
+	if (M == Mode || ((Mode == EBRBodyMode::Down || Mode == EBRBodyMode::Settled) &&
+	    (M == EBRBodyMode::Flaccid || M == EBRBodyMode::Collapse)))
 	{
 		return;
 	}
@@ -938,12 +964,14 @@ void UBRBodyPhysComponent::EnterMode(EBRBodyMode M, double Now, const TCHAR* Why
 	{
 		KneelLieT0 = Now + Cf.KneelS + Cf.KneelHoldS;
 	}
-	if (M == EBRBodyMode::Flaccid)
+	if (M == EBRBodyMode::Flaccid || M == EBRBodyMode::Settled)
 	{
+		ReactAt = -1.0;
 		Startle.T0 = -1.0;
 		ProtectT0 = -1.0;
 		Reach[0].bOn = Reach[1].bOn = false;
 	}
+	UpdateSubWant();   // W12 MOTION
 	UE_LOG(LogBRBodyPhys, Log, TEXT("BRBODYPHYS %s mode %s -> %s (%s) t=%.3f"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"), BRBodyModeName(Old),
 	       BRBodyModeName(M), Why, Now);
 }
@@ -993,14 +1021,11 @@ void UBRBodyPhysComponent::HandleWound(const FBRWoundEvent& W)
 	const FVector Dir = P.IsNearlyZero() ? W.DirWorld.GetSafeNormal() : P.GetSafeNormal();
 	if (Mode != EBRBodyMode::Off && Pm > 0.f)
 	{
-		if (bJustSwitched)
+		if (bJustSwitched || !PendingImpacts.IsEmpty())
 		{
 			// the bodies became dynamic in this frame: an impulse on a body the solver still treats as kinematic is lost
 			// (measured: dv 0.000 for 9 mm / 5.56), so it goes in at the next tick (16 ms later, inside the startle latency)
-			bPendingImpulse = true;
-			PendImpulse = Dir * Pm * 100.f;
-			PendAt = W.EntryWorld;
-			PendBone = HitBone;
+			PendingImpacts.Add(FPendingImpact{ Dir * Pm * 100.f, W.EntryWorld, HitBone });
 		}
 		else
 		{
@@ -1129,18 +1154,47 @@ void UBRBodyPhysComponent::HandleWound(const FBRWoundEvent& W)
 	{
 		const double Onset = Now + Rng.FRandRange(Cf.StartleOnMin, Cf.StartleOnMax);
 		const bool bRecent = Startle.T0 > 0.0 && Now - Startle.T0 < 1.0;
-		Startle.T0 = Onset;
-		Startle.Dur = Rng.FRandRange(Cf.StartleDurMin, Cf.StartleDurMax);
-		Startle.Amp = bRecent ? 0.7f : 1.f;   // (design) habituation to a second report within 1 s
-		Probe.StartleT = Onset;
-		Probe.StartleEndT = Onset + Startle.Dur;
+		// Preserve an ongoing flinch across bursts. Resetting the onset
+		// for each hit kept postponing the reaction until shooting stopped.
+		if (Startle.T0 < 0.0 || Now >= Startle.T0 + Startle.Dur)
+		{
+			Startle.T0 = Onset;
+			Startle.Dur = Rng.FRandRange(Cf.StartleDurMin, Cf.StartleDurMax);
+			Startle.Amp = bRecent ? 0.7f : 1.f;
+		}
+		Probe.StartleT = Startle.T0;
+		Probe.StartleEndT = Startle.T0 + Startle.Dur;
+		if (!BRMotionFrozen() && Mode != EBRBodyMode::Down)
+		{
+			// Project the contact and travel into the character's anatomical
+			// frame. The moment distinguishes a square hit from a glancing one.
+			const FVector Fw = CompAxis(0), Rt = CompAxis(2);
+			const FVector Offset = W.EntryWorld - B->GetBoneLocation(PelvisBone);
+			const int32* Index = CtlOfBone.Find(HitBone);
+			FWithdrawal& A = Withdrawal[NextWithdrawal];
+			NextWithdrawal = (NextWithdrawal + 1) % UE_ARRAY_COUNT(Withdrawal);
+			A.Onset = FMath::Max(Now, FMath::Min(Startle.T0, Onset));
+			A.Group = Index ? Ctls[*Index].Group : EBRBodyGroup::Spine;
+			A.Forward = static_cast<float>(Dir.Dot(Fw));
+			A.Right = static_cast<float>(Dir.Dot(Rt));
+			A.Side = FMath::Clamp(static_cast<float>(Offset.Dot(Rt) / 15.0), -1.f, 1.f);
+			A.Twist = FMath::Clamp(static_cast<float>((Offset.Dot(Fw) * A.Right - Offset.Dot(Rt) * A.Forward) / 20.0), -1.f, 1.f);
+			const float Strength = FMath::Sqrt(FMath::Clamp(W.DepositedJ / FMath::Max(1.f, Cf.ReactAmpFullJ), 0.f, 1.f));
+			A.Gain = FMath::Lerp(0.32f, 1.f, Strength) * (bRecent ? 0.72f : 1.f);
+			UE_LOG(LogBRBodyPhys, Log, TEXT("BRBODYPHYS %s withdrawal %s group %d forward %.2f right %.2f twist %.2f gain %.2f"),
+			       *T->GetName(), *HitBone.ToString(), static_cast<int32>(A.Group), A.Forward, A.Right, A.Twist, A.Gain);
+		}
 	}
 	else
 	{
 		Probe.StartleT = -1.0;
 	}
 
-	ScheduleReact(W, bReactive);
+	// One clip per reflex. Additional contacts still drive individual joints.
+	if (bReactive && Mode != EBRBodyMode::Down && Startle.T0 > Now && ReactAt < 0.0)
+	{
+		ScheduleReact(W, true);
+	}
 
 	// 5) protective response from ~200 ms while conscious: hand(s) to the wound, hunch toward it
 	if (bReactive)
@@ -1185,7 +1239,7 @@ void UBRBodyPhysComponent::HandleWound(const FBRWoundEvent& W)
 	UE_LOG(LogBRBodyPhys, Log, TEXT("BRBODYPHYS %s hit #%d %s bone %s p=%.2f N*s (dv %.3f m/s over %.1f kg) cns %d cord %s struct %d (%s) psych %d startle %s mode %s"),
 	       *T->GetName(), W.Id, *W.Weapon.ToString(), *HitBone.ToString(), Pm, CachedMassKg > 0.f ? Pm / CachedMassKg : 0.f, CachedMassKg,
 	       W.bCNS ? 1 : 0, *W.CordLevel.ToString(), W.bStructural ? 1 : 0, *W.StructuralBone.ToString(), W.bPsychStop ? 1 : 0,
-	       bReactive ? *FString::Printf(TEXT("+%.0f ms"), (Startle.T0 - Now) * 1000.0) : TEXT("none"), BRBodyModeName(Mode));
+	       bReactive ? *FString::Printf(TEXT("+%.0f ms"), FMath::Max(0.0, Startle.T0 - Now) * 1000.0) : TEXT("none"), BRBodyModeName(Mode));
 }
 
 void UBRBodyPhysComponent::HandleIncap(FName Cause, bool bInstant)
@@ -1368,7 +1422,20 @@ bool UBRBodyPhysComponent::DetachSubtree(FName RootBone)
 		{
 			BI->SetInstanceSimulatePhysics(false);
 			BI->PhysicsBlendWeight = 0.f;
-			BI->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			// W11 MOTION: NOT FBodyInstance::SetCollisionEnabled: a physics on/off change there calls
+			// UPrimitiveComponent::RecreateInstanceBody = RecreatePhysicsState() of the WHOLE skeletal mesh (every body back
+			// to kinematic + blend 0, the controls' bodies rebuilt): the falling body snapped back to the standing animation
+			// and stayed there like a statue (W11 probe: f03h leg cut, pelvis 64 -> 86 cm in one frame). Per-shape collision
+			// off only updates the filter data.
+			if (const UBodySetup* Bs = BI->GetBodySetup())
+			{
+				const int32 Ns = Bs->AggGeom.GetElementCount();
+				for (int32 Si = 0; Si < Ns; ++Si)
+				{
+					BI->SetShapeCollisionEnabled(Si, ECollisionEnabled::NoCollision, false);
+				}
+				BI->UpdatePhysicsFilterData();
+			}
 		}
 	}
 	BodyBones.RemoveAll([this](const FName& X) { return SeveredBones.Contains(X); });
@@ -1385,11 +1452,21 @@ bool UBRBodyPhysComponent::DetachSubtree(FName RootBone)
 
 void UBRBodyPhysComponent::HandleSever(FName Joint, USkeletalMeshComponent* Part)
 {
+	SeverImpl(Joint, Part, false);
+}
+
+bool UBRBodyPhysComponent::HandleSliceSever(FName Joint)
+{
+	return SeverImpl(Joint, nullptr, true);
+}
+
+bool UBRBodyPhysComponent::SeverImpl(FName Joint, USkeletalMeshComponent* Part, bool bForceDetach)
+{
 	UWorld* World = GetWorld();
 	USkeletalMeshComponent* B = Body.Get();
 	if (!World || !B || !PC || Mode == EBRBodyMode::Off)
 	{
-		return;
+		return false;
 	}
 	const FBRBodyPhysCfg& Cf = C();
 	const double Now = World->GetTimeSeconds();
@@ -1397,7 +1474,7 @@ void UBRBodyPhysComponent::HandleSever(FName Joint, USkeletalMeshComponent* Part
 	CollectSubtree(Joint, Cut, Tops);
 	if (Cut.Num() == 0 || Tops.Num() == 0 || Cut.Contains(PelvisBone))
 	{
-		return;
+		return false;
 	}
 	const FName Root = Tops[0];
 	const int32* Ri = CtlOfBone.Find(Root);
@@ -1407,7 +1484,7 @@ void UBRBodyPhysComponent::HandleSever(FName Joint, USkeletalMeshComponent* Part
 	{
 		Wake(Now);
 	}
-	if (Cf.SeverMode == TEXT("detach"))
+	if (bForceDetach || Cf.SeverMode == TEXT("detach"))
 	{
 		DetachSubtree(Joint);
 	}
@@ -1457,8 +1534,9 @@ void UBRBodyPhysComponent::HandleSever(FName Joint, USkeletalMeshComponent* Part
 		bArmUnusable[G == EBRBodyGroup::ArmL ? 0 : 1] = true;
 	}
 	UE_LOG(LogBRBodyPhys, Log, TEXT("BRBODYPHYS %s sever %s at %s (%d bodies off, %s, part %s): remaining mass %.1f kg, mode %s"),
-	       GetOwner() ? *GetOwner()->GetName() : TEXT("?"), What, *Joint.ToString(), Cut.Num(), *Cf.SeverMode, Part ? *Part->GetName() : TEXT("none"), CachedMassKg,
+	       GetOwner() ? *GetOwner()->GetName() : TEXT("?"), What, *Joint.ToString(), Cut.Num(), bForceDetach ? TEXT("slice detach") : *Cf.SeverMode, Part ? *Part->GetName() : TEXT("none"), CachedMassKg,
 	       BRBodyModeName(Mode));
+	return true;
 }
 
 void UBRBodyPhysComponent::OnBodyHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -1546,6 +1624,7 @@ void UBRBodyPhysComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 	if (Mode == EBRBodyMode::Settled)
 	{
+		SettledWatch(Now);   // W11 MOTION: controls off once asleep, after-sleep log
 		// re-sleep a settled body that contacts / limits keep waking (no controls act on it any more)
 		if (Now - SleepCheckT > 0.5)
 		{
@@ -1559,10 +1638,18 @@ void UBRBodyPhysComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 			}
 			FVector Vel;
 			GetCom(&Vel);
-			if (NAwake > 0 && Vel.Size() < C().SettleSpeedCmS * 2.f && B)
+			// W11 MOTION: a settled body that woke up (support moved / removed, a pushed piece) is put back to sleep only after
+			// ResleepChecks slow checks in a row and with every body slow: the old single COM check re-froze a body in the
+			// instant it started to fall (COM speed ~0) = floating / frozen mid-motion (settle.resleepChecks 1 = old behaviour)
+			const FBRBodyPhysCfg& Cf = C();
+			const bool bFix = BRW11Motion(Cf.ResleepChecks > 1);
+			const bool bSlow = NAwake > 0 && Vel.Size() < Cf.SettleSpeedCmS * 2.f && (!bFix || MaxBodySpeed() < Cf.ResleepMaxCmS);
+			SlowAwakeChecks = bSlow ? SlowAwakeChecks + 1 : 0;
+			if (bSlow && SlowAwakeChecks >= (bFix ? FMath::Max(2, Cf.ResleepChecks) : 1) && B)
 			{
 				B->PutAllRigidBodiesToSleep();
 				++ReSleeps;
+				SlowAwakeChecks = 0;
 			}
 		}
 		RecordProbe(Now);
@@ -1572,11 +1659,14 @@ void UBRBodyPhysComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	{
 		return;
 	}
-	if (bPendingImpulse)
+	for (const FPendingImpact& Contact : PendingImpacts)
 	{
-		bPendingImpulse = false;
-		Body->AddImpulseAtLocation(PendImpulse, PendAt, PendBone);
+		if (!SeveredBones.Contains(Contact.Bone) && Body->IsSimulatingPhysics(Contact.Bone))
+		{
+			Body->AddImpulseAtLocation(Contact.Impulse, Contact.Point, Contact.Bone);
+		}
 	}
+	PendingImpacts.Reset();
 	const FBRVitals V = CurVitals();
 	{
 		// Vitals.Tone is a target (WOUND: "BODYPHYS ramps it inside the measured fall window"): falls with tau 0.25 s,
@@ -1587,7 +1677,7 @@ void UBRBodyPhysComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	if (ReactAt >= 0.0 && Now >= ReactAt)
 	{
 		ReactAt = -1.0;
-		if (Anim.IsValid() && ReactClip.IsValid())
+		if (Anim.IsValid() && ReactClip.IsValid() && Conscious(V) && Mode != EBRBodyMode::Down)
 		{
 			Anim->PlayReact(ReactClip.Get(), ReactAmp, ReactRate);
 		}
@@ -1640,7 +1730,13 @@ void UBRBodyPhysComponent::GuardDivergence(double Now)
 	FVector Vel;
 	const FVector Com = GetCom(&Vel);
 	const double Dist = FVector::Dist(Com, SpawnLoc);
-	const bool bSane = Vel.Size() < 1500.0 && Dist < 1500.0 && !Com.ContainsNaN();
+	// W11 MOTION: the guard is for solver explosions only (NaN / absurd speed / absurd distance): the old 15 m / 25 m/s
+	// limits snapped a body thrown by a blast or a .50 BMG back to an old pose and, after 3 trips, froze it mid-air
+	const FBRBodyPhysCfg& Gc = C();
+	const bool bGuardFix = BRW11Motion(true);
+	const double MaxV = bGuardFix ? FMath::Max(1500.0, static_cast<double>(Gc.GuardMaxSpeedCmS)) : 2500.0;
+	const double MaxD = bGuardFix ? FMath::Max(1500.0, static_cast<double>(Gc.GuardMaxDistCm)) : 1500.0;
+	const bool bSane = Vel.Size() < 1500.0 && Dist < MaxD && !Com.ContainsNaN();
 	if (bSane)
 	{
 		if (GuardSnapT < 0.0 || Now - GuardSnapT > 0.2)
@@ -1655,9 +1751,9 @@ void UBRBodyPhysComponent::GuardDivergence(double Now)
 		}
 		return;
 	}
-	if (Vel.Size() < 2500.0 && Dist < 1500.0 && !Com.ContainsNaN())
+	if (Vel.Size() < MaxV && Dist < MaxD && !Com.ContainsNaN())
 	{
-		return;   // fast but not diverged (falls, .50 BMG limbs): neither snapshot nor restore
+		return;   // fast but not diverged (falls, .50 BMG limbs, blasts): neither snapshot nor restore
 	}
 	UE_LOG(LogBRBodyPhys, Warning, TEXT("BRBODYPHYS %s diverged: com %s v %.0f cm/s dist %.0f cm mode %s -> restore snapshot of t=%.2f"),
 	       GetOwner() ? *GetOwner()->GetName() : TEXT("?"), *Com.ToCompactString(), Vel.Size(), Dist, BRBodyModeName(Mode), GuardSnapT);
@@ -1677,8 +1773,20 @@ void UBRBodyPhysComponent::GuardDivergence(double Now)
 	GuardRestores.RemoveAll([Now](double T) { return Now - T > 2.0; });
 	if (GuardRestores.Num() >= 3)
 	{
-		UE_LOG(LogBRBodyPhys, Warning, TEXT("BRBODYPHYS %s: 3 divergences in 2 s -> frozen (check the physics asset)"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
-		Sleep(Now);
+		if (Gc.bGuardSleepOnRepeat || !bGuardFix)
+		{
+			UE_LOG(LogBRBodyPhys, Warning, TEXT("BRBODYPHYS %s: 3 divergences in 2 s -> frozen (check the physics asset)"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
+			Sleep(Now);
+		}
+		else
+		{
+			// W11 MOTION: never freeze where it is (possibly mid-air): a passive, heavily damped ragdoll from the restored pose
+			UE_LOG(LogBRBodyPhys, Warning, TEXT("BRBODYPHYS %s: 3 divergences in 2 s -> passive ragdoll from the last good pose (check the physics asset)"), GetOwner() ? *GetOwner()->GetName() : TEXT("?"));
+			GuardRestores.Reset();
+			bCNS = true;
+			SetBodyDamping(C().DownLinDamp, C().DownAngDamp);
+			if (Mode != EBRBodyMode::Flaccid && Mode != EBRBodyMode::Down) EnterMode(EBRBodyMode::Flaccid, Now, TEXT("divergence"));
+		}
 	}
 }
 
@@ -1953,7 +2061,8 @@ FQuat UBRBodyPhysComponent::PoseOffset(const FCtl& Ct, double Now, const FBRVita
 	{
 		Ecurl = RampUp(Now, ModeT0 + Cf.CurlDelayS, Cf.CurlRampS) * FMath::Clamp(ToneS, 0.f, 1.f);
 	}
-	if (Es <= 0.f && Eh <= 0.f && Ek <= 0.f && Ew <= 0.f && Est <= 0.f && Ebk <= 0.f && Egw <= 0.f && Elf <= 0.f && Ecat <= 0.f && Ecurl <= 0.f)
+	const bool bWithdraw = Conscious(V) && Mode != EBRBodyMode::Down && LastHitT >= 0.0 && Now - LastHitT < 0.7;
+	if (!bWithdraw && Es <= 0.f && Eh <= 0.f && Ek <= 0.f && Ew <= 0.f && Est <= 0.f && Ebk <= 0.f && Egw <= 0.f && Elf <= 0.f && Ecat <= 0.f && Ecurl <= 0.f)
 	{
 		return FQuat::Identity;
 	}
@@ -2000,6 +2109,44 @@ FQuat UBRBodyPhysComponent::PoseOffset(const FCtl& Ct, double Now, const FBRVita
 	Apply(Cf.BucklePose, Ebk, 0.f);
 	Apply(Cf.GiveWayPose, Egw, static_cast<float>(GiveWaySide));
 	Apply(Cf.StartlePose, Es, 0.f);
+	if (bWithdraw)
+	{
+		// Delayed proximal response, followed by the head and the protective
+		// curl. These are angular motor targets, so contact and joint limits
+		// still govern motion and the original projectile impulse is unchanged.
+		FVector Angles = FVector::ZeroVector; // flex, lateral bend, axial twist
+		for (const FWithdrawal& A : Withdrawal)
+		{
+			const bool bHead = Ct.Group == EBRBodyGroup::Head;
+			const float t = static_cast<float>(Now - A.Onset) - (bHead && A.Group != Ct.Group ? 0.04f : 0.f);
+			if (A.Onset < 0.0 || t <= 0.f || t >= 0.48f) continue;
+			const float Snap = A.Gain * Smooth01(t / 0.085f) * (1.f - Smooth01((t - 0.085f) / 0.24f));
+			const float Guard = A.Gain * Smooth01((t - 0.10f) / 0.14f) * (1.f - Smooth01((t - 0.24f) / 0.24f));
+			const bool bLeg = A.Group == EBRBodyGroup::LegL || A.Group == EBRBodyGroup::LegR;
+			if (Ct.Type == TEXT("spine"))
+			{
+				const float Impact = bLeg ? 0.45f : 1.f;
+				Angles += FVector(9.f * A.Forward * Snap + 6.f * Guard, 9.f * A.Right * Snap + 4.f * A.Side * Guard, 13.f * A.Twist * Snap) * Impact;
+			}
+			else if (bHead && Ct.Type == TEXT("neck"))
+			{
+				Angles += FVector(5.f * A.Forward * Snap + 4.f * Guard, 6.f * A.Right * Snap, 7.f * A.Twist * Snap);
+			}
+			else if (A.Group == Ct.Group && GroupLock[static_cast<int32>(Ct.Group)] > 0.5f)
+			{
+				if (Ct.Type == TEXT("upperarm")) Angles += FVector(11.f * A.Forward * Snap + 10.f * Guard, 8.f * A.Right * Snap, 0.f);
+				if (Ct.Type == TEXT("lowerarm")) Angles.X += 19.f * Snap + 12.f * Guard;
+				if (Ct.Type == TEXT("thigh")) Angles.X += 8.f * Snap;
+				if (Ct.Type == TEXT("calf")) Angles.X += 14.f * Snap;
+				if (Ct.Type == TEXT("foot")) Angles.X += 6.f * Snap;
+			}
+		}
+		if (!Angles.IsNearlyZero())
+		{
+			Angles = Angles.GetClampedToMaxSize(24.0) * (UE_DOUBLE_PI / 180.0 / (bChain ? Ct.ChainCount : 1));
+			Q = FQuat(U, Angles.Z) * FQuat(F, -Angles.Y) * FQuat(Rt, FlexSign * Angles.X) * Q;
+		}
+	}
 	float WoundSide = 0.f;
 	for (int32 s = 0; s < 2; ++s) if (Reach[s].bOn) WoundSide += (s == 0 ? -1.f : 1.f) * Reach[s].Weight;
 	Apply(Cf.HunchPose, Eh, FMath::Sign(WoundSide));
@@ -2216,6 +2363,22 @@ void UBRBodyPhysComponent::ApplyAll(double Now, float Dt, const FBRVitals& V)
 			Lin = Ct.BaseLinHz * S;
 		}
 		const float Damp = Ct.Kind == 0 ? PassiveMul : 0.f;
+		// W11 MOTION: Physics Control damping drives the joint toward the ANIMATION's joint velocity (target velocity
+		// multiplier 1). On a lying body without tone the passive damping therefore pumped the idle loop's sway / breathing
+		// and the death clip's motion into the ragdoll: corpses kept twitching at 5-15 cm/s for 30+ s and never slept
+		// (W11 probe). Passive tissue damping is joint friction: on the ground, once a joint has (almost) no tone, its
+		// damping no longer follows the animation (multiplier 0; reactions.json motors.passiveVelocityFollow false = old).
+		if (Ct.Kind == 0)
+		{
+			const bool bLying = Mode == EBRBodyMode::Down || Mode == EBRBodyMode::Settled || DampState == 2;
+			const float ToneFrac = Ct.BaseAngHz > 0.f ? Ang / Ct.BaseAngHz : 0.f;
+			const float VelMul = (bLying && ToneFrac < 0.2f && BRW11Motion(!Cf.bPassiveVelocityFollow)) ? 0.f : Cf.VelMul;
+			if (FMath::Abs(VelMul - Ct.AppVelMul) > 0.01f)
+			{
+				PC->SetControlUseSkeletalAnimation(Ct.Name, true, VelMul, VelMul, true, false);
+				Ct.AppVelMul = VelMul;
+			}
+		}
 		if (FMath::Abs(Ang - Ct.AppAng) > 0.02f || FMath::Abs(Lin - Ct.AppLin) > 0.02f || FMath::Abs(Damp - Ct.AppDamp) > 0.01f)
 		{
 			FPhysicsControlMultiplier M;
@@ -2306,15 +2469,103 @@ void UBRBodyPhysComponent::UpdateSettle(double Now, float Dt, const FBRVitals& V
 	if (!bPassive || !bFallen || Now - ModeT0 < (Mode == EBRBodyMode::Down ? 0.0 : Cf.SettleMinS))
 	{
 		SettleTimer = 0.f;
+		CalmTimer = 0.f;
 		return;
 	}
 	const FBodyInstance* BI = B->GetBodyInstance(PelvisBone);
 	const float Sp = BI ? static_cast<float>(BI->GetUnrealWorldVelocity().Size()) : 0.f;
 	SettleTimer = Sp < Cf.SettleSpeedCmS ? SettleTimer + Dt : 0.f;
+	if (BRW11Motion(Cf.bSettleAllBodies))
+	{
+		// W11 MOTION: the pelvis alone was the test: an arm / leg still swinging (a body draped over an edge, a limb that
+		// fell last) froze in mid-motion, while a body whose pelvis jolted now and then (contacts / a slumped, propped
+		// pose) never slept and twitched for minutes (W11 probe: f02 slumped 40 s, head 12 cm kicks). Now: (1) the pelvis
+		// slow for holdS AND every body slow -> sleep; (2) every body's NET motion over windowS below netCm (netLongCm
+		// once the body has been down longS) while none is fast -> sleep: jitter that goes nowhere stops, a limb that
+		// really swings / slides is never frozen mid-motion.
+		if (SettleTimer >= Cf.SettleHoldS && AllBodiesStill(Now, Dt))
+		{
+			Sleep(Now);
+			return;
+		}
+		// W11 MOTION (integration fix): a slumped / propped corpse (often after a katana neck cut: sitting, upper body
+		// propped on the arms) rocks in place: shoulders, arms and neck at 25-80 cm/s, the pelvis jolting too, so neither
+		// the pelvis test nor the net-motion window passed for 7-14 s (LEAD integration run: m04h, p90 7.5 cm/s, settled
+		// after 13 s). Its centre of mass goes nowhere: once the body has been down settle.calmAfterS, a COM slower than
+		// calmComCmS for calmHoldS with no body faster than calmMaxCmS (nothing falls or swings) puts it to sleep.
+		// calmAfterS 0 = off.
+		if (Cf.SettleCalmAfterS > 0.f && Mode == EBRBodyMode::Down)
+		{
+			FVector ComV;
+			GetCom(&ComV);
+			CalmTimer = ComV.Size() < Cf.SettleCalmComCmS ? CalmTimer + Dt : 0.f;
+			if (Now - ModeT0 >= Cf.SettleCalmAfterS && CalmTimer >= Cf.SettleCalmHoldS && MaxBodySpeed() < Cf.SettleCalmMaxCmS)
+			{
+				Sleep(Now);
+				return;
+			}
+		}
+		if (StillRefT < 0.0 || StillRef.Num() != BodyBones.Num())
+		{
+			StillRef.SetNum(BodyBones.Num());
+			for (int32 i = 0; i < BodyBones.Num(); ++i)
+			{
+				const FBodyInstance* Bi = B->GetBodyInstance(BodyBones[i]);
+				StillRef[i] = Bi ? Bi->GetUnrealWorldTransform().GetLocation() : FVector::ZeroVector;
+			}
+			StillRefT = Now;
+			return;
+		}
+		if (Now - StillRefT >= Cf.SettleWindowS)
+		{
+			double MaxNet = 0.0;
+			for (int32 i = 0; i < BodyBones.Num(); ++i)
+			{
+				const FBodyInstance* Bi = B->GetBodyInstance(BodyBones[i]);
+				if (Bi) MaxNet = FMath::Max(MaxNet, FVector::Dist(Bi->GetUnrealWorldTransform().GetLocation(), StillRef[i]));
+			}
+			const float Lim = Now - ModeT0 > Cf.SettleLongS ? Cf.SettleNetLongCm : Cf.SettleNetCm;
+			StillRefT = -1.0;
+			if (MaxNet < Lim && MaxBodySpeed() < Cf.SettleJitterMaxCmS)
+			{
+				Sleep(Now);
+			}
+		}
+		return;
+	}
 	if (SettleTimer >= Cf.SettleHoldS)
 	{
 		Sleep(Now);
 	}
+}
+
+float UBRBodyPhysComponent::MaxBodySpeed(float* OutAngRadS) const
+{
+	const USkeletalMeshComponent* B = Body.Get();
+	float MaxV = 0.f, MaxW = 0.f;
+	if (B)
+	{
+		for (const FName& Bone : BodyBones)
+		{
+			const FBodyInstance* BI = B->GetBodyInstance(Bone);
+			if (!BI || !BI->IsValidBodyInstance() || !BI->IsInstanceSimulatingPhysics())
+			{
+				continue;
+			}
+			MaxV = FMath::Max(MaxV, static_cast<float>(BI->GetUnrealWorldVelocity().Size()));
+			MaxW = FMath::Max(MaxW, static_cast<float>(BI->GetUnrealWorldAngularVelocityInRadians().Size()));
+		}
+	}
+	if (OutAngRadS) *OutAngRadS = MaxW;
+	return MaxV;
+}
+
+bool UBRBodyPhysComponent::AllBodiesStill(double Now, float Dt)
+{
+	const FBRBodyPhysCfg& Cf = C();
+	float W = 0.f;
+	const float V = MaxBodySpeed(&W);
+	return V < Cf.SettleLimbSpeedCmS && W < Cf.SettleLimbAngRadS;
 }
 
 void UBRBodyPhysComponent::SetSleepMultiplier(float Mul)
@@ -2346,13 +2597,20 @@ void UBRBodyPhysComponent::Sleep(double Now)
 	{
 		return;
 	}
-	for (FCtl& Ct : Ctls)
+	// W11 MOTION (integration fix): the bodies do not stop at PutAllRigidBodiesToSleep: they stay awake until Chaos' own
+	// sleep counter runs out (~0.35 s), and with the controls off they had no joint damping in that time: a propped neck /
+	// arm that the passive damping held dropped 12-45 deg right after 'settled' (LEAD: m04h neck 17 -> 62 deg, head
+	// 33 -> 65 cm/s at down -> settled). The controls (passive damping only on a passive body) now stay on until every
+	// body is asleep (SettledWatch); settle.keepDampingUntilAsleep false = old.
+	const int32 Fix = BRSettleFix();
+	SleepT0 = Now;
+	SleepTicks = SleepAwakeTicks = SleepReSleeps = 0;
+	SleepFirstAsleep = -1;
+	bCtlOffPending = (Fix < 0 ? (BRW11Motion(true) && C().bSettleKeepDamping) : (Fix & 1) != 0);
+	if (!bCtlOffPending)
 	{
-		if (Ct.bSevered) continue;
-		PC->SetControlEnabled(Ct.Name, false, true, false);
-		Ct.AppAng = Ct.AppLin = Ct.AppDamp = -1.f;
+		ControlsOff();
 	}
-	PC->UpdateControls(0.f);   // zero the drives now so nothing re-wakes the bodies
 	// a body lying across uneven ground / at its joint limits micro-jitters forever under the default thresholds
 	// (round 2: 216 of 240 settled m01 bodies kept syncing): settled bodies get a higher sleep threshold
 	SetSleepMultiplier(C().SettleSleepMul);
@@ -2368,6 +2626,72 @@ void UBRBodyPhysComponent::Sleep(double Now)
 	EnterMode(EBRBodyMode::Settled, Now, TEXT("settled"));
 }
 
+void UBRBodyPhysComponent::ControlsOff()
+{
+	if (!PC)
+	{
+		return;
+	}
+	for (FCtl& Ct : Ctls)
+	{
+		if (Ct.bSevered) continue;
+		PC->SetControlEnabled(Ct.Name, false, true, false);
+		Ct.AppAng = Ct.AppLin = Ct.AppDamp = -1.f;
+	}
+	PC->UpdateControls(0.f);   // zero the drives now so nothing re-wakes the bodies
+	bCtlOffPending = false;
+}
+
+// W11 MOTION (integration fix): the first ticks after Sleep(): the controls (passive damping) go off once every body is
+// asleep (or after settle.keepDampingMaxS); with settle.wakeHoldS > 0 a body found awake in that time is put back to sleep.
+// One log line per sleep says what happened (awake ticks, first all-asleep tick, re-sleeps).
+void UBRBodyPhysComponent::SettledWatch(double Now)
+{
+	USkeletalMeshComponent* B = Body.Get();
+	if (SleepT0 < 0.0 || !B)
+	{
+		return;
+	}
+	const FBRBodyPhysCfg& Cf = C();
+	int32 NAwake = 0;
+	for (const FName& Bone : BodyBones)
+	{
+		const FBodyInstance* BI = B->GetBodyInstance(Bone);
+		NAwake += (BI && BI->IsInstanceAwake()) ? 1 : 0;
+	}
+	++SleepTicks;
+	SleepAwakeTicks += NAwake > 0 ? 1 : 0;
+	if (NAwake == 0 && SleepFirstAsleep < 0)
+	{
+		SleepFirstAsleep = SleepTicks;
+	}
+	const int32 Fix = BRSettleFix();
+	const float HoldS = Fix < 0 ? (BRW11Motion(true) ? Cf.SettleWakeHoldS : 0.f) : ((Fix & 2) ? FMath::Max(0.3f, Cf.SettleWakeHoldS) : 0.f);
+	if (NAwake > 0 && Now - SleepT0 < HoldS)
+	{
+		for (const FName& Bone : BodyBones)
+		{
+			if (FBodyInstance* BI = B->GetBodyInstance(Bone); BI && BI->IsInstanceAwake())
+			{
+				BI->SetLinearVelocity(FVector::ZeroVector, false, false);
+				BI->SetAngularVelocityInRadians(FVector::ZeroVector, false, false);
+			}
+		}
+		B->PutAllRigidBodiesToSleep();
+		++SleepReSleeps;
+	}
+	if (bCtlOffPending && (NAwake == 0 || Now - SleepT0 >= Cf.SettleKeepDampingMaxS))
+	{
+		ControlsOff();
+	}
+	if (!bCtlOffPending && Now - SleepT0 >= FMath::Max(1.0f, HoldS))
+	{
+		UE_LOG(LogBRBodyPhys, Log, TEXT("BRBODYPHYS %s after sleep: awake in %d of %d ticks, all asleep from tick %d, re-sleeps %d, fix %d"),
+		       GetOwner() ? *GetOwner()->GetName() : TEXT("?"), SleepAwakeTicks, SleepTicks, SleepFirstAsleep, SleepReSleeps, Fix);
+		SleepT0 = -1.0;
+	}
+}
+
 void UBRBodyPhysComponent::Wake(double Now)
 {
 	USkeletalMeshComponent* B = Body.Get();
@@ -2375,6 +2699,8 @@ void UBRBodyPhysComponent::Wake(double Now)
 	{
 		return;
 	}
+	SleepT0 = -1.0;
+	bCtlOffPending = false;
 	B->bPauseAnims = false;
 	SetSleepMultiplier(-1.f);   // back to the asset's thresholds
 	for (FCtl& Ct : Ctls)
@@ -2555,6 +2881,10 @@ void UBRBodyPhysComponent::ScheduleReact(const FBRWoundEvent& W, bool bReactive)
 	}
 	ReactClip = A;
 	ReactAmp = FMath::Lerp(Cf.ReactAmpMin, Cf.ReactAmpMax, FMath::Clamp(J / FMath::Max(1.f, Cf.ReactAmpFullJ), 0.f, 1.f));
+	// The available clips are body-wide, front/back reactions. Let the
+	// joint layer carry more of a side hit or an extremity hit.
+	const EBRBodyGroup G = Withdrawal[(NextWithdrawal + UE_ARRAY_COUNT(Withdrawal) - 1) % UE_ARRAY_COUNT(Withdrawal)].Group;
+	ReactAmp *= (G == EBRBodyGroup::Spine ? 0.93f : 0.60f) * FMath::Lerp(0.45f, 1.f, FMath::Abs(Fr));
 	ReactRate = Rng.FRandRange(Cf.ReactRateMin, Cf.ReactRateMax);
 	ReactAt = Startle.T0 > 0.0 ? Startle.T0 : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
 	SetProgram(J >= Cf.ReactHvyJ ? TEXT("stagger") : TEXT("flinch"));

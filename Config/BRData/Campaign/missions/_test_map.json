@@ -1,0 +1,24 @@
+{
+ "_doc": "W14 CORE test mission: runs on Campaign_Test (map travel, loading screen, hold), post B frame (x/y, dist/bearing and 'bench' measured from the post), env lighting night + dress a. Option phase=f fails (MissionFailed / Retry). Not a chapter.",
+ "id": "_test_map",
+ "title": "Test Map Travel",
+ "act": 1,
+ "map": "Campaign_Test",
+ "post": "B",
+ "env": {"lighting": "night", "dress": ["a"], "wind": 2, "windFrom": 90},
+ "briefing": {"summary": "W14 CORE: map travel test on the CORE Test Field."},
+ "start": {"at": "bench", "yaw": 0},
+ "actors": {
+  "plate1": {"spawn": "mode_plate_8", "at": {"dist": 15, "bearing": 0}, "label": "Plate, 15 m"},
+  "box1": {"spawn": "box", "at": {"x": 5, "y": -3}, "face": 0},
+  "civ1": {"spawn": "human_m01", "at": {"x": 12, "y": 4}, "role": "civilian", "label": "Man (test)"},
+  "civ2": {"spawn": "human_f02", "at": {"x": 14, "y": -4}, "role": "civilian", "label": "Woman (test)"}
+ },
+ "phases": [
+  {"id": "a", "do": [{"log": "MAPTEST phase a"}, {"wait": 1.0}, {"teleport": {"x": 3, "y": 1}, "yaw": 0}, {"log": "MAPTEST teleported"}, {"wait": 1.5}],
+   "next": [{"when": "do_done && flag:maptest_fail", "go": "f"}, {"when": "do_done", "go": "b"}]},
+  {"id": "b", "do": [{"log": "MAPTEST phase b"}, {"wait": 1.0}, {"end": "success"}]},
+  {"id": "f", "do": [{"log": "MAPTEST phase f"}, {"wait": 1.5}, {"end": "fail", "reason": "Test failure (W14 CORE)."}]}
+ ],
+ "next": "_test_map_home"
+}

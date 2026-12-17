@@ -1,4 +1,5 @@
 #include "Weapon/BRShotSubsystem.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"   // W12 STUTTER
 
 #include "BallisticsSubsystem.h"
 #include "BRAmmo.h"
@@ -28,6 +29,30 @@
 #include "Human/BRBloodSubsystem.h"
 #include "Human/BRHumanTarget.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"   // W13 CORE
+
+// W13 CORE (LEAD 2026-12-06 item 6): a spawned mission target (the campaign's course / spotter targets carry the actor tag
+// "BRTargetLabel=<label>") that stopped or was perforated by the bullet is a HIT on the shot card, not "MISS - stopped by Cube".
+static TAutoConsoleVariable<int32> CVarBRShotTaggedTargets(TEXT("br.shot.TaggedTargets"), 1,
+	TEXT("W13 CORE: 1 = actors tagged BRTargetLabel=<label> count as target hits on the shot card; 0 = MISS as before."));
+
+static bool BRShotTargetLabel(const AActor* A, FString& Out)
+{
+	if (!A)
+	{
+		return false;
+	}
+	for (const FName& T : A->Tags)
+	{
+		const FString S = T.ToString();
+		if (S.StartsWith(TEXT("BRTargetLabel=")))
+		{
+			Out = S.Mid(14);
+			return true;
+		}
+	}
+	return false;
+}
 #include "HAL/IConsoleManager.h"
 #include "UnrealClient.h"
 #include "Misc/FileHelper.h"
@@ -616,6 +641,18 @@ bool UBRShotSubsystem::HandleImpact(FBullet& B, const FHitResult& Hit)
 		if (R.bHandled)
 		{
 			const bool bHuman = BRIsHuman(Hit.GetActor());
+			if (bHuman && DistShooter < 36.f)
+			{
+				// A grazing hit should sound lighter than a stopped round. The
+				// projectile has already flown here, only sound travel remains.
+				const float ExitJ = R.bPerforated ? 0.5f * DH.MassKg * FMath::Square(R.ExitSpeedMs) : 0.f;
+				const float Weight = FMath::Sqrt(FMath::Clamp((DH.EnergyJ - ExitJ) / 950.f, 0.f, 1.f));
+				if (UBRFxSubsystem* Fx = World->GetSubsystem<UBRFxSubsystem>())
+				{
+					Fx->Play3D(TEXT("body_impact"), End, 0.28f + Weight * 0.58f,
+					           FMath::FRandRange(1.06f, 1.17f) - Weight * 0.27f, SoundDelay, true);
+				}
+			}
 			if (bHuman && B.HumanHit.IsEmpty())
 			{
 				B.HumanHit = BRHumanPart(Hit.BoneName);
@@ -814,7 +851,50 @@ void UBRShotSubsystem::Finish(FBullet& B, const FHitResult* Hit, bool bImmediate
 				}
 			}
 			const float Downrange = (End.X - B.Req.MuzzleCm.X) / 100.0f;
-			if (!B.HumanHit.IsEmpty())
+			// W13 CORE: a tagged mission target hit on the way (perforated paper) or where the bullet stopped (steel)
+			FString TagLbl;
+			const AActor* Tagged = nullptr;
+			bool bTaggedStop = false;
+			if (CVarBRShotTaggedTargets.GetValueOnGameThread() != 0 && B.HumanHit.IsEmpty())
+			{
+				for (const TWeakObjectPtr<AActor>& Ta : B.ThroughActors)
+				{
+					if (BRShotTargetLabel(Ta.Get(), TagLbl)) { Tagged = Ta.Get(); break; }
+				}
+				if (!Tagged && Hit && BRShotTargetLabel(Hit->GetActor(), TagLbl))
+				{
+					Tagged = Hit->GetActor();
+					bTaggedStop = true;
+				}
+			}
+			if (Tagged)
+			{
+				FVector C, Ext;
+				Tagged->GetActorBounds(true, C, Ext);
+				FVector Fw = C - B.Req.MuzzleCm;
+				Fw.Z = 0.0;
+				Fw = Fw.GetSafeNormal();
+				const FVector Rt = FVector::CrossProduct(FVector::UpVector, Fw).GetSafeNormal();
+				FVector P = End;
+				if (!bTaggedStop)
+				{
+					// perforated: where the bore line crosses the target's plane, less the drop over that flight time
+					const double Sd = FMath::Max(1.0, FVector::DotProduct(C - B.Req.MuzzleCm, Fw) / FMath::Max(0.05, FVector::DotProduct(B.Req.Dir, Fw)));
+					P = B.Req.MuzzleCm + B.Req.Dir * Sd;
+					P.Z -= 0.5 * 980.665 * FMath::Square(Sd / FMath::Max(5000.0, static_cast<double>(Card.MvMs) * 100.0));
+				}
+				const float Uc = static_cast<float>(FVector::DotProduct(P - C, Rt));
+				const float Vc = static_cast<float>(P.Z - C.Z);
+				const FBRMaterialDef* Md = UBRSpawnSubsystem::MaterialOf(Tagged);
+				const FString MatId = Md ? Md->Id.ToString() : FString();
+				const bool bSteel = MatId.Contains(TEXT("steel")) || MatId.Contains(TEXT("ar500"));
+				Card.bHitTarget = true;
+				Card.HitUCm = Uc;
+				Card.HitVCm = Vc;
+				Card.Result = FString::Printf(TEXT("%sHIT %s (%.1f cm %s, %.1f cm %s)"), bSteel ? TEXT("DING! ") : TEXT(""), *TagLbl, FMath::Abs(Uc), Uc >= 0 ? TEXT("R") : TEXT("L"),
+				                              FMath::Abs(Vc), Vc >= 0 ? TEXT("up") : TEXT("down"));
+			}
+			else if (!B.HumanHit.IsEmpty())
 			{
 				// LEAD wave 8: a person is not a range target, but hitting one is not a miss
 				Card.Result = FString::Printf(TEXT("HIT - person, %s at %d m"), *B.HumanHit, FMath::RoundToInt(B.HumanHitM));
@@ -960,34 +1040,53 @@ void UBRShotSubsystem::ClearMarks()
 	}
 }
 
+// W11 FLOAT: key H respawned (and snapped to the ground) the spawned objects BEFORE the melon pieces / stand stubs and the
+// craters were removed: a respawned static target / stand / human snapped onto a melon piece that vanished a moment later
+// (left hanging) or into a crater that was filled (left sunk). The respawn now comes after those resets.
+static TAutoConsoleVariable<int32> CVarBRResetSpawnLast(TEXT("br.ResetSpawnLast"), 1, TEXT("W11 FLOAT: 1 (default) = key H respawns spawned objects after the BOOM / terrain / blood resets; 0 = old order."));
+
 void UBRShotSubsystem::ResetRange()
 {
-	ClearMarks();
+	TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Range);   // W12 STUTTER: scopes for Insights attribution of the key-H frame (no behaviour change)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Marks);
+		ClearMarks();
+	}
 	if (UWorld* W = GetWorld())
 	{
 		if (UBRDestructionSubsystem* D = W->GetSubsystem<UBRDestructionSubsystem>())
 		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Destruction);
 			D->ResetAll();
 		}
-		if (UBRSpawnSubsystem* Sp = W->GetSubsystem<UBRSpawnSubsystem>())
+		const bool bSpawnLast = CVarBRResetSpawnLast.GetValueOnGameThread() != 0;
+		if (UBRSpawnSubsystem* Sp = bSpawnLast ? nullptr : W->GetSubsystem<UBRSpawnSubsystem>())
 		{
 			Sp->ResetAll();   // spawned objects respawn, level behaviours OnReset
 		}
 		if (UBRBoomSubsystem* Bm = W->GetSubsystem<UBRBoomSubsystem>())
 		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Boom);
 			Bm->Reset();
 		}
 		if (UBRWaterSubsystem* Wa = W->GetSubsystem<UBRWaterSubsystem>())
 		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Water);
 			Wa->Reset();
 		}
 		if (UBRTerrainDigSubsystem* Td = W->GetSubsystem<UBRTerrainDigSubsystem>())
 		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_TerrainDig);
 			Td->ResetAll();   // TERRAIN (wave 3): patches go, landscape collision / hole mask restored
 		}
 		if (UBRBloodSubsystem* Bl = W->GetSubsystem<UBRBloodSubsystem>())
 		{
+			TRACE_CPUPROFILER_EVENT_SCOPE(BRReset_Blood);
 			Bl->ClearAll();   // W4 BLOOD (LEAD applied H1): stains, pools, world blood render targets, drops in flight
+		}
+		if (UBRSpawnSubsystem* Sp = bSpawnLast ? W->GetSubsystem<UBRSpawnSubsystem>() : nullptr)
+		{
+			Sp->ResetAll();   // W11 FLOAT: last, on the restored ground (spawned objects respawn, level behaviours OnReset)
 		}
 	}
 }
@@ -1001,7 +1100,9 @@ void UBRShotSubsystem::Tick(float DeltaTime)
 	{
 		bScriptLoaded = true;
 		FString Path;
-		if (FParse::Value(FCommandLine::Get(), TEXT("BRScript="), Path))
+		// W14 CORE: the session runner (UBRCampaignTravel, survives map travel, "@map" segments) runs -BRScript; this per-world
+		// runner only with -BRScriptWorld (rollback)
+		if (FParse::Param(FCommandLine::Get(), TEXT("BRScriptWorld")) && FParse::Value(FCommandLine::Get(), TEXT("BRScript="), Path))
 		{
 			TArray<FString> Lines;
 			if (FFileHelper::LoadFileToStringArray(Lines, *Path))

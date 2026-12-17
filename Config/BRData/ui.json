@@ -16,9 +16,24 @@
     "fov": 52
   },
   "hud": {
-    "modePanel": { "top": 118, "right": 40, "width": 300 },
+    "modePanel": {
+      "top": 118,
+      "right": 40,
+      "width": 300
+    },
     "promptY": 0.24,
     "toastTop": 54,
-    "fps": { "left": 40, "top": 20 }
+    "fps": {
+      "left": 40,
+      "top": 20
+    }
+  },
+  "campaign": {
+    "_comment": "W13 UI: campaign screens + HUD. delays = the banner between the mission end and the Debrief / MissionFailed screen; commandHintMissions = missions that show the 'MMB / Y Verbal command' hint even without combat. The voice volume is applied by VOICE (UBRCampaignDialogue).",
+    "successDelayS": 1.8,
+    "failDelayS": 2.8,
+    "commandHintMissions": [
+      "m1_qualification"
+    ]
   }
 }

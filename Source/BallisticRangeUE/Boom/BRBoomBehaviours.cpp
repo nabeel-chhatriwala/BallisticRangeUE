@@ -419,8 +419,8 @@ void UBRExplosiveBehaviour::Detonate()
 	UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(A->GetRootComponent());
 	const FVector Vel = Body && Body->IsSimulatingPhysics() ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
 	A->SetActorHiddenInGame(true);
+	if (Body) Body->SetSimulatePhysics(false);   // W11 FLOAT: physics off before collision off ("Invalid Simulate Options")
 	A->SetActorEnableCollision(false);
-	if (Body) Body->SetSimulatePhysics(false);
 	Bm->ChargeFragments(Pos, TntKg, RadiusCm, bBucket, Vel, P);
 	Bm->Explode(Pos, TntKg);
 	A->Destroy();

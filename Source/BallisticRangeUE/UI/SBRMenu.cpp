@@ -7,6 +7,8 @@
 #include "GameFramework/GameUserSettings.h"
 #include "Game/BRLoadoutSubsystem.h"
 #include "Game/BRModeSubsystem.h"
+#include "Campaign/BRCampaignSubsystem.h"
+#include "UI/BRCampaignUi.h"
 #include "GenericPlatform/GenericApplication.h"
 #include "InputCoreTypes.h"
 #include "Styling/StyleDefaults.h"
@@ -357,6 +359,7 @@ void SBRMenu::ClearNav()
 	Detail.Reset();
 	ListScroll.Reset();
 	HelpText.Reset();
+	ScrollTargets.Reset();   // W13 UI
 }
 
 int32 SBRMenu::ColCount() const
@@ -400,6 +403,16 @@ void SBRMenu::SetFocus(int32 Idx, bool)
 		for (const FNavItem& N : Nav) { if (N.Col == 0) { N.Row->SetSelected(N.Tag == Slot); } }
 		RefreshDetail(false);
 	}
+	else if ((Screen == EBRScreen::Campaign || Screen == EBRScreen::Codex) && It.Col == 0 && It.Tag >= 0 && It.Tag < 100)   // W13 UI
+	{
+		int32& Sel = Screen == EBRScreen::Campaign ? SelChapter : SelCodex;
+		if (It.Tag != Sel)
+		{
+			Sel = It.Tag;
+			for (const FNavItem& N : Nav) { if (N.Col == 0 && N.Tag >= 0 && N.Tag < 100) { N.Row->SetSelected(N.Tag == Sel); } }
+			RefreshDetail(false);
+		}
+	}
 	else if (Screen == EBRScreen::Humans && It.Tag >= 0)
 	{
 		const TArray<FBRModeOption>& H = HumanOpts();
@@ -431,7 +444,8 @@ void SBRMenu::Column(int32 Dir)
 	{
 		if (Nav[I].Col != Target || !Nav[I].Row->IsRowEnabled()) { continue; }
 		if (Pick == INDEX_NONE) { Pick = I; }
-		if (Target == 0 && ((Screen == EBRScreen::Modes && Nav[I].Tag == SelMode) || (Screen == EBRScreen::Loadout && Nav[I].Tag == Slot))) { Pick = I; break; }
+		if (Target == 0 && ((Screen == EBRScreen::Modes && Nav[I].Tag == SelMode) || (Screen == EBRScreen::Loadout && Nav[I].Tag == Slot) ||
+		                    (Screen == EBRScreen::Campaign && Nav[I].Tag == SelChapter) || (Screen == EBRScreen::Codex && Nav[I].Tag == SelCodex))) { Pick = I; break; }
 	}
 	if (Pick != INDEX_NONE)
 	{
@@ -442,6 +456,7 @@ void SBRMenu::Column(int32 Dir)
 
 bool SBRMenu::HandleKey(const FKey& K)
 {
+	if (HandleCampaignKey(K)) { return true; }   // W13 UI: confirm dialog, voiced-line skip, campaign Esc routes
 	if (K == EKeys::Escape || K == EKeys::Gamepad_Special_Right || K == EKeys::Gamepad_FaceButton_Right)
 	{
 		if (UBRGameFlowSubsystem* F = Owner.Get()) { F->Back(); }
@@ -476,6 +491,15 @@ bool SBRMenu::ClickRow(int32 Index)
 	return true;
 }
 
+TSharedPtr<SBRRow> SBRMenu::FindRow(const FString& Sub) const
+{
+	for (const FNavItem& N : Nav)
+	{
+		if (N.Row.IsValid() && N.Row->DebugText().Contains(Sub, ESearchCase::IgnoreCase)) { return N.Row; }
+	}
+	return nullptr;
+}
+
 FString SBRMenu::Dump() const
 {
 	FString S = FString::Printf(TEXT("screen=%d focus=%d rows=%d\n"), static_cast<int32>(Screen), Focus, Nav.Num());
@@ -505,7 +529,17 @@ void SBRMenu::ShowScreen(EBRScreen S, bool bAnimate)
 	Screen = S;
 	bBuilding = true;
 	ClearNav();
-	switch (S)
+	// W13 UI: leaving a screen stops the voiced lines IT started (never the mission's own lines), closes its views / dialog
+	if (Prev != S)
+	{
+		CampView = ECampView::Normal;
+		if (S == EBRScreen::Campaign) { SelChapter = -1; }   // a fresh visit lands on the mission to continue
+		if (Conf.On != S) { Conf.bOpen = false; }
+		StopScreenLines();
+	}
+	WantFocus = INDEX_NONE;
+	if (Conf.bOpen && Conf.On == S) { BuildConfirm(); }
+	else switch (S)
 	{
 	case EBRScreen::Main: BuildMain(); break;
 	case EBRScreen::Modes: BuildModes(); break;
@@ -515,18 +549,30 @@ void SBRMenu::ShowScreen(EBRScreen S, bool bAnimate)
 	case EBRScreen::Controls: BuildControls(); break;
 	case EBRScreen::Pause: BuildPause(); break;
 	case EBRScreen::Results: BuildResults(); break;
+	case EBRScreen::Campaign: BuildCampaign(); break;
+	case EBRScreen::Briefing: BuildBriefing(); break;
+	case EBRScreen::Debrief: BuildDebrief(); break;
+	case EBRScreen::MissionFailed: BuildMissionFailed(); break;
+	case EBRScreen::Codex: BuildCodex(); break;
+	case EBRScreen::Ending: BuildEnding(); break;
 	default: break;
 	}
 	bBuilding = false;
 	Col0Count = CountCol(0);
 	// first focus: the selected row of a list screen, else the first enabled row
 	int32 First = INDEX_NONE;
-	for (int32 I = 0; I < Nav.Num(); ++I)
+	if (Nav.IsValidIndex(WantFocus) && Nav[WantFocus].Row->IsRowEnabled()) { First = WantFocus; }   // W13 UI
+	for (int32 I = 0; First == INDEX_NONE && I < Nav.Num(); ++I)
 	{
 		if (!Nav[I].Row->IsRowEnabled()) { continue; }
-		const bool bSel = (S == EBRScreen::Modes && Nav[I].Col == 0 && Nav[I].Tag == SelMode) || (S == EBRScreen::Loadout && Nav[I].Col == 0 && Nav[I].Tag == Slot);
+		const bool bSel = (S == EBRScreen::Modes && Nav[I].Col == 0 && Nav[I].Tag == SelMode) || (S == EBRScreen::Loadout && Nav[I].Col == 0 && Nav[I].Tag == Slot) ||
+		                  (S == EBRScreen::Codex && Nav[I].Col == 0 && Nav[I].Tag == SelCodex);
 		if (First == INDEX_NONE || bSel) { First = I; }
-		if (bSel || (S != EBRScreen::Modes && S != EBRScreen::Loadout)) { break; }
+		if (bSel || (S != EBRScreen::Modes && S != EBRScreen::Loadout && S != EBRScreen::Codex)) { break; }
+	}
+	for (int32 I = First + 1; S == EBRScreen::Codex && I < Nav.Num(); ++I)
+	{
+		if (Nav[I].Col == 0 && Nav[I].Tag == SelCodex && Nav[I].Row->IsRowEnabled()) { First = I; break; }
 	}
 	Focus = -1;
 	if (First != INDEX_NONE)
@@ -564,6 +610,8 @@ void SBRMenu::RefreshDetail(bool bKeepFocus)
 	bBuilding = true;
 	if (Screen == EBRScreen::Modes) { BuildModesDetail(); }
 	else if (Screen == EBRScreen::Loadout) { BuildLoadoutDetail(); }
+	else if (Screen == EBRScreen::Campaign) { BuildCampaignDetail(); }   // W13 UI
+	else if (Screen == EBRScreen::Codex) { BuildCodexDetail(); }
 	bBuilding = false;
 	if (bOnDetail && bKeepFocus)
 	{
@@ -587,7 +635,27 @@ void SBRMenu::BuildMain()
 	Col->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)[SNew(SBox).WidthOverride(96.f).HeightOverride(3.f)[SNew(SImage).Image(BRUI::White()).ColorAndOpacity(Th.Accent)]];
 	Col->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 46.f)[TextW(T(Th.Subtitle), 14, Th.Dim, TEXT("Regular"), 260)];
 
-	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 6.f)[Button(0, T(TEXT("Play")), Go(EBRScreen::Modes), true)];
+	// W13 UI: the MANDATE campaign comes first; "Continue campaign" once there is progress (it opens the next briefing)
+	UBRCampaignUi* Cu = Camp();
+	const bool bProgress = Cu && Cu->HasProgress();
+	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 6.f)[Button(0, T(TEXT("Campaign")), [this]() { if (UBRCampaignUi* C = Camp()) { C->bCampaignRoot = false; } if (UBRGameFlowSubsystem* Fl = Owner.Get()) { Fl->Push(EBRScreen::Campaign); } }, true)];
+	if (bProgress)
+	{
+		const FName Next = Cu->ContinueMission();
+		const FText Sub = Next.IsNone() ? FText::GetEmpty() : Cu->MissionTitle(Next);
+		WantFocus = Nav.Num();
+		Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 6.f)[NewRow(0, SBRRow::EKind::Button, T(TEXT("Continue campaign")), Sub, [this, Next]()
+		{
+			UBRCampaignUi* C = Camp();
+			UBRGameFlowSubsystem* Fl = Owner.Get();
+			if (!C || !Fl) { return; }
+			C->bCampaignRoot = false;
+			C->bPrologueShown = true;
+			Fl->Push(EBRScreen::Campaign);
+			OpenBriefing(Next.IsNone() ? C->ContinueMission() : Next, true);
+		}, nullptr, false, false, TAttribute<bool>(!Next.IsNone()))];
+	}
+	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 0.f)[Button(0, T(TEXT("Range modes")), Go(EBRScreen::Modes))];
 	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 0.f)[Button(0, T(TEXT("Loadout")), Go(EBRScreen::Loadout))];
 	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 0.f)[Button(0, T(TEXT("Humans")), Go(EBRScreen::Humans))];
 	Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 340.f, 0.f)[Button(0, T(TEXT("Settings")), Go(EBRScreen::Settings))];
@@ -995,6 +1063,10 @@ void SBRMenu::BuildSettings()
 		[this, Commit](int32 D) { WorkSettings.MasterVolume = FMath::Clamp(FMath::RoundToFloat((WorkSettings.MasterVolume + D * 0.05f) * 20.f) / 20.f, 0.f, 1.f); Commit(); });
 	Row(TEXT("Effects volume"), TAttribute<FText>::CreateLambda([this, Pct]() { return Pct(WorkSettings.EffectsVolume); }),
 		[this, Commit](int32 D) { WorkSettings.EffectsVolume = FMath::Clamp(FMath::RoundToFloat((WorkSettings.EffectsVolume + D * 0.05f) * 20.f) / 20.f, 0.f, 1.f); Commit(); });
+	// W13 UI: campaign dialogue / radio volume (applied through the dialogue sound class, ui.json campaign.voiceClass) and subtitles
+	Row(TEXT("Voice and radio volume"), TAttribute<FText>::CreateLambda([this, Pct]() { return Pct(WorkSettings.VoiceVolume); }),
+		[this, Commit](int32 D) { WorkSettings.VoiceVolume = FMath::Clamp(FMath::RoundToFloat((WorkSettings.VoiceVolume + D * 0.05f) * 20.f) / 20.f, 0.f, 1.f); Commit(); });
+	Row(TEXT("Subtitles"), TAttribute<FText>::CreateLambda([this, OnOff]() { return OnOff(WorkSettings.bSubtitles); }), [this, Commit](int32) { WorkSettings.bSubtitles = !WorkSettings.bSubtitles; Commit(); });
 
 	Head(TEXT("Content"));
 	Row(TEXT("Blood and gore"), TAttribute<FText>::CreateLambda([this]()
@@ -1045,7 +1117,8 @@ void SBRMenu::BuildControls()
 		{TEXT("Left Mouse"), TEXT("Fire")},
 		{TEXT("Right Mouse"), TEXT("Aim down sights (hold)")},
 		{TEXT("R"), TEXT("Reload")},
-		{TEXT("1 2 3 4"), TEXT("Switch weapon: gun in loadout slot 1 to 4 (default 1 pistol, 2 AR-15, 3 M700, 4 M82)")},
+		{TEXT("Middle Mouse / Y"), TEXT("Verbal command (campaign): \"Protective Service! Drop the weapon!\" Again within 2 s: hands up, get down")},   // W13 UI
+		{TEXT("1 2 3 4"), TEXT("Switch weapon: gun in loadout slot 1 to 4 (default 1 pistol, 2 M700, 3 AR-15, 4 M82)")},   // W12 SWEEP: was "2 AR-15, 3 M700" (the stock loadout is p17, m700, ar15, m82)
 		{TEXT("5"), TEXT("Katana (draw / sheathe)")},
 		{TEXT("Wheel"), TEXT("Previous / next gun (zooms the scope while aiming)")},
 		{TEXT("+ / -"), TEXT("Scope zoom (also PgUp / PgDn)")},
@@ -1076,7 +1149,9 @@ void SBRMenu::BuildControls()
 		{TEXT("Right Mouse"), TEXT("Guard / parry (hold); frees a stuck blade")},
 		{TEXT("S"), TEXT("Free a blade stuck in wood or bone (or pull the mouse back)")},
 	};
-	TSharedRef<SWidget> L = Table(TEXT("Move, aim and shoot"), Left);
+	TSharedRef<SVerticalBox> LV = SNew(SVerticalBox);   // W13 UI: the Assistant panel moved under this column (the right one overflowed at 1600x900)
+	LV->AddSlot().AutoHeight()[Table(TEXT("Move, aim and shoot"), Left)];
+	TSharedRef<SWidget> L = LV;
 	TArray<FKeyRef> Right2 = Right;
 	TSharedRef<SVerticalBox> RV = SNew(SVerticalBox);
 	RV->AddSlot().AutoHeight()[Table(TEXT("Optics, ballistics and range"), Right2)];
@@ -1088,9 +1163,9 @@ void SBRMenu::BuildControls()
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(236.f)[Chips(ChatSpec)]]
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Wrapped(T(TEXT("Ask Claude chat (Esc closes it)")), 14, Th.Text)]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Wrapped(T(TEXT("Range assistant (F6 changes model, Esc closes)")), 14, Th.Text)]
 		];
-		RV->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)[Panel(C, 28.f, 22.f)];
+		LV->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)[Panel(C, 28.f, 22.f)];
 	}
 	TSharedRef<SWidget> Body = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f)[L]
@@ -1106,6 +1181,11 @@ void SBRMenu::BuildPause()
 	const FName Act = Ms ? Ms->GetActiveMode() : NAME_None;
 	const bool bActive = !Act.IsNone();
 	auto Go = [F](EBRScreen S) { return [F, S]() { if (F) { F->Push(S); } }; };
+	if (UBRCampaignUi* Cu = Camp(); Cu && (Cu->IsCampaignActive() || Act == FName(TEXT("campaign"))))   // W13 UI: the campaign's own pause menu
+	{
+		BuildCampaignPause();
+		return;
+	}
 
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	V->AddSlot().AutoHeight()[Caption(T(TEXT("Paused")), true)];

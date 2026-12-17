@@ -1,0 +1,19 @@
+{
+  "_doc": "W14 CORE test map (/Game/Maps/Campaign/_Test, built by ue_scripts/maps/_test/build_test_map.py). Exercises every profile field; missions/_test_map.json runs on it. Not a player-facing map.",
+  "map": "/Game/Maps/Campaign/_Test/Campaign_Test",
+  "title": "CORE Test Field",
+  "menuMap": false,
+  "freeRange": false,
+  "posts": {"A": [0, 0, 0], "B": [30, 20, 0]},
+  "groundWindowM": [20, 30],
+  "targets": {"plate": [40, 0, 1.2]},
+  "layout": [],
+  "freeHumans": null,
+  "lake": null,
+  "terrain": {"dig": true, "farCenterM": [0, 0]},
+  "levels": {"prepare": ["_Test_Terrain", "_Test_Dress_a"], "clutter": [], "veg": [], "labDrop": []},
+  "lighting": {"default": "day", "presets": ["day", "night"]},
+  "dress": ["a"],
+  "flyby": {"centerCm": 1500, "radiusCm": 1400, "heightCm": 500, "lookCm": 3500},
+  "timeOfDay": false
+}

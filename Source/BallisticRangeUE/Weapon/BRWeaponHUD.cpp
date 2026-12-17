@@ -27,6 +27,9 @@ static TAutoConsoleVariable<float> CVarScopeSat(TEXT("br.scope.Sat"), 1.08f, TEX
 static TAutoConsoleVariable<float> CVarScopeGlare(TEXT("br.scope.Glare"), 1.0f, TEXT("Scope sun glare / flare gain."));
 static TAutoConsoleVariable<float> CVarScopeMirage(TEXT("br.scope.Mirage"), 1.0f, TEXT("Heat shimmer gain in the scope (high power, daylight)."));
 static TAutoConsoleVariable<int32> CVarCrosshair(TEXT("br.hud.Crosshair"), 1, TEXT("Hip crosshair (small, hip only): 1 on, 0 off."));
+// W12 SWEEP: rollback switch of the HUD text-overlap fixes (shot line between the panels without internal object names, measured
+// dope rows, no gun dope panel while the katana is drawn)
+static TAutoConsoleVariable<int32> CVarHudFit(TEXT("br.hud.Fit"), 1, TEXT("W12 SWEEP: 1 (default) = HUD texts fit their slots (shot line between the panels, measured DROP / ammo rows, no gun dope with the katana); 0 = old layout."));
 static TAutoConsoleVariable<float> CVarScopeParallax(TEXT("br.scope.Parallax"), 0.12f, TEXT("Image shift vs. the reticle per eyebox offset (lens radii)."));
 
 namespace
@@ -388,6 +391,15 @@ void ABRWeaponHUD::DrawWeaponPanel(ABRWeaponCharacter* C)
 
 void ABRWeaponHUD::DrawDopePanel(ABRWeaponCharacter* C)
 {
+	const bool bFit = CVarHudFit.GetValueOnGameThread() != 0;
+	if (bFit)
+	{
+		// W12 SWEEP: the holstered gun's ballistic dope (ELEV / WIND / DROP) stayed on screen while the katana was drawn
+		if (const UBRMeleeComponent* Mc = C->FindComponentByClass<UBRMeleeComponent>(); Mc && Mc->IsHudActive())
+		{
+			return;
+		}
+	}
 	const FBRGunDef* G = C->GetGun();
 	FBallisticGunInfo Info;
 	UBRShotSubsystem* S = C->GetShots();
@@ -424,8 +436,29 @@ void ABRWeaponHUD::DrawDopePanel(ABRWeaponCharacter* C)
 		TextR(TEXT("MV"), Lx, Y0 + 40.0f * Sc, 11.0f, Lab, 0, TEXT("Bold"), 160);
 		TextR(FString::Printf(TEXT("%.0f m/s"), BRAmmo::MuzzleVelocity(G->Id, Ammo)), Lx + 64.0f * Sc, Y0 + 38.0f * Sc, 13.0f, Val, 0, TEXT("Regular"));
 	}
-	TextR(FString::Printf(TEXT("ZERO %d m"), ZeroM), Lx, Y0 + 68.0f * Sc, 11.0f, Lab, 0, TEXT("Bold"), 100);
-	TextR(Am ? Am->ShortName : TEXT("-"), Lx + 96.0f * Sc, Y0 + 67.0f * Sc, 12.0f, Val, 0, TEXT("Regular"));
+	const FString ZeroTxt = FString::Printf(TEXT("ZERO %d m"), ZeroM);
+	TextR(ZeroTxt, Lx, Y0 + 68.0f * Sc, 11.0f, Lab, 0, TEXT("Bold"), 100);
+	// wind gauge position (drawn below): its speed / CALM text shares this row
+	const float Gx = X0 + Pw - 38.0f * Sc, Gy = Y0 + 34.0f * Sc, Gr = 20.0f * Sc;
+	const FString AmmoName = Am ? Am->ShortName : TEXT("-");
+	if (bFit)
+	{
+		// W12 SWEEP: "A-MAX 750 gr" ran into the wind speed ("4.0 m/s") on this row: start after the ZERO label, end before
+		// the wind text, smaller type only when it still does not fit
+		const FString WindTxt = S->Env.bWind ? FString::Printf(TEXT("%.1f m/s"), S->WindSpeedMs) : FString(TEXT("CALM"));
+		const float WindL = Gx - 0.5f * MeasureR(WindTxt, 11.0f, S->Env.bWind ? TEXT("Regular") : TEXT("Bold"), S->Env.bWind ? 0 : 120) - 8.0f * Sc;
+		const float Ax = FMath::Min(Lx + 96.0f * Sc, Lx + MeasureR(ZeroTxt, 11.0f, TEXT("Bold"), 100) * 1.1f + 8.0f * Sc);
+		float Px = 12.0f;
+		while (Px > 9.0f && Ax + MeasureR(AmmoName, Px) * 1.15f > WindL)
+		{
+			Px -= 0.5f;
+		}
+		TextR(AmmoName, Ax, Y0 + 67.0f * Sc + (12.0f - Px) * 0.5f * Sc, Px, Val, 0, TEXT("Regular"));
+	}
+	else
+	{
+		TextR(AmmoName, Lx + 96.0f * Sc, Y0 + 67.0f * Sc, 12.0f, Val, 0, TEXT("Regular"));
+	}
 	// drop table for this ammunition and zero (the dope the hold-over needs): mil below the line of sight at three ranges
 	if (DopeKey != FString::Printf(TEXT("%s|%s|%d|%.3f"), *G->Id.ToString(), *Ammo.ToString(), ZeroM, C->GetSightHeightM()))
 	{
@@ -455,14 +488,48 @@ void ABRWeaponHUD::DrawDopePanel(ABRWeaponCharacter* C)
 	}
 	TextR(TEXT("DROP"), Lx, Y0 + 92.0f * Sc, 11.0f, Lab, 0, TEXT("Bold"), 160);
 	float Xd = Lx + 50.0f * Sc;
-	for (int32 I = 0; I < DopeRanges.Num(); ++I)
+	if (bFit)
 	{
-		TextR(FString::Printf(TEXT("%dm %+.1f"), DopeRanges[I], DopeDrop[I]), Xd, Y0 + 91.0f * Sc, 12.0f, Val, 0, TEXT("Regular"));
-		Xd += 58.0f * Sc;
+		// W12 SWEEP: fixed 58 px columns ran the rifle rows together ("100m +0.0200m +0.7300m +1.0") and past the panel: measured
+		// columns with a gap, smaller type only when the row still does not fit the panel
+		TArray<FString> Cells;
+		for (int32 I = 0; I < DopeRanges.Num(); ++I)
+		{
+			Cells.Add(FString::Printf(TEXT("%dm %+.1f"), DopeRanges[I], DopeDrop[I]));
+		}
+		// MeasureR reads the legacy font metrics, ~15 % under what Slate draws: fit on 1.15 x the estimate, advance by the
+		// drawn width, never closer than the old 58 px columns
+		const float Gap = 9.0f * Sc, Right = X0 + Pw - 4.0f * Sc, Col = 56.0f * Sc;
+		float Px = 12.0f, Tot = 0.0f;
+		for (;;)
+		{
+			Tot = 0.0f;
+			for (const FString& Cs : Cells)
+			{
+				Tot += FMath::Max(Col * Px / 12.0f, MeasureR(Cs, Px) * 1.15f + Gap);
+			}
+			if (Px <= 9.0f || Xd + Tot - Gap <= Right)
+			{
+				break;
+			}
+			Px -= 0.5f;
+		}
+		for (const FString& Cs : Cells)
+		{
+			const float Drawn = TextR(Cs, Xd, Y0 + 91.0f * Sc + (12.0f - Px) * 0.5f * Sc, Px, Val, 0, TEXT("Regular"));
+			Xd += FMath::Max(Col * Px / 12.0f, (Drawn > 0.0f ? Drawn : MeasureR(Cs, Px) * 1.15f) + Gap);
+		}
+	}
+	else
+	{
+		for (int32 I = 0; I < DopeRanges.Num(); ++I)
+		{
+			TextR(FString::Printf(TEXT("%dm %+.1f"), DopeRanges[I], DopeDrop[I]), Xd, Y0 + 91.0f * Sc, 12.0f, Val, 0, TEXT("Regular"));
+			Xd += 58.0f * Sc;
+		}
 	}
 	TextR(TEXT("mil below the line of sight; + = hold over"), Lx, Y0 + 110.0f * Sc, 9.5f, Lab, 0, TEXT("Regular"));
-	// wind gauge: arrow = where the wind blows, relative to the view (up = where you look)
-	const float Gx = X0 + Pw - 38.0f * Sc, Gy = Y0 + 34.0f * Sc, Gr = 20.0f * Sc;
+	// wind gauge: arrow = where the wind blows, relative to the view (up = where you look); Gx / Gy / Gr above
 	Circle(Gx, Gy, Gr, FLinearColor(1.0f, 1.0f, 1.0f, 0.28f * A), FMath::Max(1.0f, Sc), 40);
 	DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.5f * A), Gx - 1.0f, Gy - Gr - 3.0f * Sc, 2.0f, 5.0f * Sc);   // "12 o'clock" tick
 	if (S->Env.bWind)
@@ -567,13 +634,71 @@ void ABRWeaponHUD::DrawShotLine(ABRWeaponCharacter* C)
 		R.ReplaceInline(TEXT("impact at "), TEXT(""));
 		Body = FString::Printf(TEXT("%s     %.2f s"), *R, K.TofS);
 	}
-	const float Hw = MeasureR(Head, 14.0f, TEXT("Bold"), 220);
-	const float Bw = MeasureR(Body, 14.0f, TEXT("Regular"), 20);
+	float Px = 14.0f;
+	if (CVarHudFit.GetValueOnGameThread() != 0)
+	{
+		// W12 SWEEP: a miss / pass-through line ran across the whole screen, over both corner panels, and spelled out internal
+		// object names ("through 2 objects: Actor1/SM_Tameshi_Tatami (...), timber_backstop2_41_timber_backstop/... | stopped by
+		// BRTerrainPatch_0 (soil)"). Keep the impact part, say what stopped it by material, and fit the gap between the panels.
+		FString Tail;
+		TArray<FString> Parts;
+		Body.ParseIntoArray(Parts, TEXT(" | "), true);
+		if (Parts.Num() > 1)
+		{
+			FString Last = Parts.Last();
+			FString Tof;
+			if (Last.Split(TEXT("     "), &Last, &Tof, ESearchCase::CaseSensitive, ESearchDir::FromEnd))
+			{
+				Tail = TEXT("     ") + Tof;   // "     0.05 s"
+			}
+			FString Mid;
+			for (int32 I = 1; I < Parts.Num(); ++I)
+			{
+				FString P = I == Parts.Num() - 1 ? Last : Parts[I];
+				if (P.StartsWith(TEXT("through ")))
+				{
+					int32 C = INDEX_NONE;
+					if (P.FindChar(TEXT(':'), C))
+					{
+						P = P.Left(C);   // "through 2 objects"
+					}
+				}
+				else if (P.StartsWith(TEXT("stopped by ")))
+				{
+					const int32 Op = P.Find(TEXT("("), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+					const int32 Cp = P.Find(TEXT(")"), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+					P = Op != INDEX_NONE && Cp > Op ? TEXT("stopped in ") + P.Mid(Op + 1, Cp - Op - 1) : FString(TEXT("stopped"));
+				}
+				else
+				{
+					continue;
+				}
+				Mid += TEXT("  |  ") + P;
+			}
+			Body = Parts[0] + Mid + Tail;
+		}
+		const float Avail = W - 2.0f * (44.0f + 232.0f + 20.0f) * Sc - 28.0f * Sc;
+		auto Width = [&](float P) { return 1.15f * (MeasureR(Head, P, TEXT("Bold"), 220) + MeasureR(Body, P, TEXT("Regular"), 20)) + 18.0f * Sc; };   // MeasureR reads ~15 % short
+		while (Px > 11.0f && Width(Px) > Avail)
+		{
+			Px -= 0.5f;
+		}
+		if (Width(Px) > Avail && Parts.Num() > 1)
+		{
+			Body = Parts[0] + Tail;   // the impact part alone
+		}
+		while (Width(Px) > Avail && Body.Len() > 8)
+		{
+			Body = Body.LeftChop(4).TrimEnd() + TEXT("...");   // last resort: cut the end
+		}
+	}
+	const float Hw = MeasureR(Head, Px, TEXT("Bold"), 220);
+	const float Bw = MeasureR(Body, Px, TEXT("Regular"), 20);
 	const float Tot = Hw + 18.0f * Sc + Bw;
 	const float X0 = W * 0.5f - Tot * 0.5f;
 	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.25f * A), X0 - 14.0f * Sc, Y - 6.0f * Sc, Tot + 28.0f * Sc, 30.0f * Sc);
-	TextR(Head, X0, Y, 14.0f, (K.bHitTarget ? GGold : FLinearColor(0.9f, 0.9f, 0.88f, 1.0f)) * FLinearColor(1, 1, 1, A), 0, TEXT("Bold"), 220);
-	TextR(Body, X0 + Hw + 18.0f * Sc, Y, 14.0f, FLinearColor(0.92f, 0.93f, 0.9f, 0.9f * A), 0, TEXT("Regular"), 20);
+	TextR(Head, X0, Y + (14.0f - Px) * 0.5f * Sc, Px, (K.bHitTarget ? GGold : FLinearColor(0.9f, 0.9f, 0.88f, 1.0f)) * FLinearColor(1, 1, 1, A), 0, TEXT("Bold"), 220);
+	TextR(Body, X0 + Hw + 18.0f * Sc, Y + (14.0f - Px) * 0.5f * Sc, Px, FLinearColor(0.92f, 0.93f, 0.9f, 0.9f * A), 0, TEXT("Regular"), 20);
 }
 
 void ABRWeaponHUD::DrawBreath(ABRWeaponCharacter* C)

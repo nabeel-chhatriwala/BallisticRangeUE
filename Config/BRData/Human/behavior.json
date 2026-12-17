@@ -47,7 +47,7 @@
   "move": {
     "_doc": "kinematic mover while the body is animation-driven (BODYPHYS mode 'animated'): walkMs / backMs / fleeMs / hurtMs / limpMs (m/s; sources: gait), accelerations m/s^2, turn rates deg/s. Avoidance: a capsule (radiusCm, halfHeightCm, bottom above maxStepCm) swept lookaheadS ahead every probeS, 11 candidate headings; personal distance avoidHumansCm. Ground: trace down within maxStepCm up / maxDropCm down, slopes steeper than ~35 deg and lake water deeper than lakeDepthCm are not walkable. The range area: boundsMin / boundsMax (world cm, X downrange) and maxFromHomeM. Surrendering people step back backStepMin..MaxM if the gun is closer than backWhenCloserM.",
     "walkMs": 1.35, "fleeMs": 3.6, "backMs": 0.55, "hurtMs": 0.75, "limpMs": 0.55,
-    "accel": 2.5, "decel": 4.0, "runAccel": 4.0, "turnDegS": 220, "faceDegS": 140,
+    "accel": 2.5, "decel": 4.0, "runAccel": 4.0, "turnDegS": 220, "faceDegS": 140, "turnAccDegS2": 900, "faceAccDegS2": 600, "_turnAcc": "W12 MOTION: angular acceleration of the turn (deg/s^2, x1.5 fleeing): the rate ramps up and brakes to arrive (was full rate from the first frame, 4000-13000 deg/s^2 = turntable look); 0 = old",
     "radiusCm": 30, "halfHeightCm": 70, "lookaheadS": 0.9, "probeS": 0.15, "maxStepCm": 45, "maxDropCm": 70, "avoidHumansCm": 110, "lakeDepthCm": 15,
     "boundsMin": [250, -6000, 0], "boundsMax": [25000, 9000, 0], "maxFromHomeM": 70,
     "backStepMinM": 0.8, "backStepMaxM": 2.2, "backWhenCloserM": 8, "homeReturnS": 12, "homeTolM": 0.6, "hurtAwayM": 6,
@@ -56,7 +56,7 @@
   "idle": {
     "_doc": "(design) calm life, per-person timers (no two in sync): small wanders within wanderRadiusM every wanderMin..MaxS, gestures (hands on hips, hands clasped, hand to the face, checking the wrist) every gestureMin..MaxS held gestureHoldMin..MaxS, weight shifts every weightShiftMin..MaxS, look-around every lookMin..MaxS (lookPlayerP: a glance at the armed player). weaponFocusP: share of glances that go to the gun while it is pointed at them.",
     "wander": true, "wanderRadiusM": 2.5, "wanderMinS": 18, "wanderMaxS": 50,
-    "gestureMinS": 5, "gestureMaxS": 14, "gestureHoldMinS": 2.5, "gestureHoldMaxS": 7,
+    "gestureStillS": 1.5, "_gestureStillS": "W11 MOTION: an idle gesture starts only after the person has stood still (speed < 0.1 m/s, not turning) this long; at the end of a flee / cower a gesture used to start and cancel within 0.1 s (hands flicking); 0 = old", "gestureMinS": 5, "gestureMaxS": 14, "gestureHoldMinS": 2.5, "gestureHoldMaxS": 7,
     "lookMinS": 1.5, "lookMaxS": 5, "lookPlayerP": 0.25, "weightShiftMinS": 5, "weightShiftMaxS": 12, "weaponFocusP": 0.35
   },
   "voice": {

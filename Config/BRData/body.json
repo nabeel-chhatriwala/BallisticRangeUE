@@ -1,7 +1,8 @@
 {
  "extensions": [
   "BRMeleeComponent",
-  "BRThirdPersonComponent"
+  "BRThirdPersonComponent",
+  "BRPlayerAgentComponent"
  ],
  "_doc": "W2 BODY (Weapon/BRWeaponTypes.cpp ApplyBodyOverrides, Weapon/BRBody.cpp). Hot-reloaded. 'body' = full-body shadow caster knobs; 'guns'.<id> = overrides of the C++ gun table: hand anchors gripR / supportL / supportAds / magL / chargeL / boltKnob {pos mm, fingers, back (Godot gun space), offset mm, rot [deg about fingers, back, side]}, shoulderR/L + poleR/L (Godot camera m), frameSupportRoll/Fwd/Up (hip CoD framing), gripPose/triggerPose/supportPose/supportPoseAds, body {hipPos, hipRot, sprintPos, sprintRot (Godot camera m / deg, offsets pivot about the grip), animSet}. 'fingers'.'<gun>/<pose>' or '<pose>' = 5 rows (thumb, index, middle, ring, pinky) x 5 deg, null row = keep.",
  "body": {

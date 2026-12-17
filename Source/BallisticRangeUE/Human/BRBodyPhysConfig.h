@@ -38,6 +38,7 @@ struct FBRBodyPhysCfg
 	bool bGlobalSubstep = true;
 	float SubstepHz = 120.f;
 	int32 MaxSubsteps = 4;
+	bool bSubstepDown = false;                    // W12 MOTION solver.substepDown: lying passive bodies (Down) keep the substeps on (true = old)
 	int32 PosIters = 0, VelIters = 0, ProjIters = 0;   // 0 = keep the solver default
 	float SleepMul = 1.f;
 	int32 LimitResponse = 1;                      // drive targets vs joint limits: -1 keep asset, 0 none, 1 clamp linear, 2 clamp exact, 3 widen
@@ -144,6 +145,44 @@ struct FBRBodyPhysCfg
 	float StanceRampS = 0.5f;                     // the relaxed-stance knee flex ramps in over this after the animation hands over (no sudden sag)
 	float LandHeightCm = 30.f;                    // a falling pelvis this close to the ground counts as landed: ground damping at once
 	float MaxDepenetrationCmS = 60.f;             // cap of the solver's push-out speed (no pop / bounce off the ground after a fast fall); <= 0 = solver default
+
+	// ---- W11 MOTION: glitch fixes (each one switchable from the data) ----
+	bool bMeshRetarget = true;                    // anim.meshRetarget: per-mesh retarget correction of the clips (BRHumanAnim.cpp step 3b)
+	bool bIntentSpring = true;                    // anim.intentSpring: pose channels follow their targets with a critically damped spring (no first-frame jump)
+	bool bGestureArm = true;                      // anim.gestureArm: idle gestures blend per arm (no hand swap pop)
+	bool bLookFade = true;                        // anim.lookFade: the look-at fades out behind the body (no shoulder-to-shoulder flip)
+	float LookRateDegS = 240.f;                   // anim.lookRateDegS: max angular speed of the look-at (head turns ~100-350 deg/s)
+	bool bLegIkStable = true;                     // anim.legIkStable: stable knee pole for the stance leg IK (no knee flip)
+	float SpeedTauS = 0.03f;                      // W12 MOTION anim.speedTauS: lag of the locomotion speed behind the body (0.12 = old)
+	float TurnStepTauS = 0.15f;                   // W12 MOTION anim.turnStepTauS: in-place stepping blend time constant (0 = old)
+	float DirRateDegS = 200.f;                    // W12 MOTION anim.dirRateDegS: max turn rate of the locomotion direction blend (0 = old lerp)
+	bool bPlantFallback = true;                   // W12 MOTION anim.plantFallback: wider stance band for clips without a left plant
+	float PoleRateDegS = 540.f;                   // W12 MOTION anim.poleRateDegS: arm IK elbow side turn rate (0 = old instant)
+	float ArmRelaxW = 1.f, ArmRelaxAbdDeg = 5.f, ArmRelaxMaxDeg = 12.f, ArmRelaxElbowDeg = 8.f, ArmRelaxSwingDeg = 1.5f;   // W12 MOTION anim.armRelax.* (weight 0 = off)
+	bool bPassiveVelocityFollow = false;          // motors.passiveVelocityFollow: true = old (lying passive joints' damping follows the animation velocity)
+	bool bSliceDetach = true;                     // sever.sliceDetach: a katana (SLICE) sever takes the cut bodies out of the ragdoll (DetachSubtree)
+	bool bPhaseAlign = true;                      // anim.stride.phaseAlign: directional walk / jog clips aligned on the left mid-stance
+	bool bStride = true;                          // anim.stride.enabled: natural cadence + stride warping (no slow-motion long strides)
+	float CadWalkA = 1.0f, CadWalkB = 0.62f;      // anim.stride.walkA / walkB: walking cadence (steps/s) = a + b * speed (m/s)
+	float CadRunA = 2.2f, CadRunB = 0.15f;        // anim.stride.runA / runB: running cadence
+	float CadRunFromMs = 2.2f;                    // anim.stride.runFromMs: speed where the running relation takes over
+	float StrideMinScale = 0.35f, StrideMaxScale = 1.15f;   // anim.stride.minScale / maxScale
+	bool bSettleAllBodies = true;                 // settle.allBodies: a lying body sleeps only when EVERY body is still (not just the pelvis)
+	float SettleLimbSpeedCmS = 10.f;              // settle.limbSpeedCmS: max linear speed of any body to count as still
+	float SettleLimbAngRadS = 1.0f;               // settle.limbAngRadS: max angular speed of any body to count as still
+	float SettleCalmAfterS = 3.0f, SettleCalmComCmS = 15.f, SettleCalmHoldS = 0.5f, SettleCalmMaxCmS = 60.f;   // settle.calm*: W11 MOTION calm-COM sleep (calmAfterS 0 = off)
+	bool bSettleKeepDamping = true;               // settle.keepDampingUntilAsleep: W11 MOTION, controls off only once the bodies sleep
+	float SettleKeepDampingMaxS = 1.5f;           // settle.keepDampingMaxS: ... or after this long
+	float SettleWakeHoldS = 0.f;                  // settle.wakeHoldS: W11 MOTION, re-sleep bodies found awake this long after the sleep (0 = off)
+	float SettleWindowS = 1.0f;                   // settle.windowS: net-motion window of the lying-body sleep test
+	float SettleNetCm = 2.5f;                     // settle.netCm: every body moved less than this over the window -> sleep (jitter in place)
+	float SettleLongS = 6.f, SettleNetLongCm = 6.f;   // settle.longS / netLongCm: after this long down, a looser net-motion limit
+	float SettleJitterMaxCmS = 40.f;              // ... while no body is faster than this (micro-jitter, not a swinging limb)
+	int32 ResleepChecks = 2;                      // settle.resleepChecks: a settled body that woke up is put back to sleep only after this many slow 0.5 s checks in a row (a falling one is not)
+	float ResleepMaxCmS = 15.f;                   // settle.resleepMaxCmS: ... and only if no body is faster than this
+	float GuardMaxSpeedCmS = 8000.f;              // guard.maxSpeedCmS: the divergence guard restores only a solver explosion (NaN / faster than this) ...
+	float GuardMaxDistCm = 6000.f;                // guard.maxDistCm: ... or a body this far from where its physics started (a blast may throw a body 15 m)
+	bool bGuardSleepOnRepeat = false;             // guard.sleepOnRepeat: old behaviour, 3 trips in 2 s froze the body where it was (could be mid-air)
 
 	// test cartridges: id -> (bullet mass kg, impact speed m/s)
 	TMap<FName, FVector2D> TestCalibres;

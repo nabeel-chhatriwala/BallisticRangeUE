@@ -87,6 +87,10 @@ public:
 	void HandleDeath();
 	/** GORE: a limb / the head came off at Joint (bone whose parent joint is the sever point). */
 	void HandleSever(FName Joint, USkeletalMeshComponent* Part);
+	/** W11 MOTION: SLICE (katana) sever: the cut bodies leave the ragdoll (DetachSubtree: their bones stay attached with the
+	 *  animated pose under SLICE's clipped / hidden sections) + the same reaction as a GORE sever (leg -> give-way, head ->
+	 *  flaccid, arm -> unusable). Returns true if bodies were detached. */
+	bool HandleSliceSever(FName Joint);
 
 	/** Tests: use these vitals instead of the target's (WOUND's physiology may not exist yet). */
 	void SetVitalsOverride(const FBRVitals& V) { VitalsOverride = V; bVitalsOverride = true; }
@@ -151,6 +155,7 @@ private:
 		float WrPeriod = 2.f, WrPhase = 0.f;
 		// applied (to skip redundant updates)
 		float AppAng = -1.f, AppLin = -1.f, AppDamp = -1.f;
+		float AppVelMul = -1.f;     // W11 MOTION: applied animation target-velocity multiplier of the damping
 		FQuat AppQ = FQuat::Identity; FVector AppPos = FVector::ZeroVector; bool bAppTarget = false;
 	};
 	struct FReach
@@ -166,6 +171,7 @@ private:
 		double T0 = -1.0; float Dur = 0.2f; float Amp = 1.f;
 	};
 
+	bool SeverImpl(FName Joint, USkeletalMeshComponent* Part, bool bForceDetach);
 	void TrySetup();
 	void BuildControls();
 	void ApplyMasses();
@@ -227,6 +233,8 @@ private:
 	bool bCNS = false, bDead = false, bIncap = false;
 	FName IncapCause;
 	bool bAwake = false;
+	bool bSubWant = false;   // W12 MOTION: counted in the substepping demand
+	void UpdateSubWant();
 	bool bGroundNotify = false;
 	float SettleTimer = 0.f;
 	float ToneS = 1.f;                     // Vitals.Tone ramped by BODYPHYS (WOUND publishes a step target)
@@ -241,6 +249,21 @@ private:
 	double GuardSnapT = -1.0;
 	TArray<double> GuardRestores;
 	void GuardDivergence(double Now);
+	// ---- W11 MOTION: settle / sleep of every body (not only the pelvis) ----
+	/** Max linear (cm/s) and angular (rad/s) speed over the simulated bodies. */
+	float MaxBodySpeed(float* OutAngRadS = nullptr) const;
+	/** True when every body is still (or only vibrates in place) for the settle hold time. */
+	bool AllBodiesStill(double Now, float Dt);
+	TArray<FVector> StillRef;              // body positions at the start of the still window
+	double StillRefT = -1.0;
+	int32 SlowAwakeChecks = 0;             // settled: consecutive 0.5 s checks that found an awake but slow body
+	// W11 MOTION (integration fix): calm COM test of a slumped / rocking corpse; sleep entry without the joint-damping drop
+	float CalmTimer = 0.f;                 // down + passive: time the COM has been slower than settle.calmComCmS
+	double SleepT0 = -1.0;                 // when Sleep() ran (after-sleep watch)
+	bool bCtlOffPending = false;           // controls (passive damping) stay on until the bodies are asleep
+	int32 SleepTicks = 0, SleepAwakeTicks = 0, SleepFirstAsleep = -1, SleepReSleeps = 0;
+	void SettledWatch(double Now);
+	void ControlsOff();
 
 	// ---- WAVE 8 BEHAVIOR ----
 	void EnterAnimated(double Now, const TCHAR* Why);
@@ -259,9 +282,22 @@ private:
 	double KneelLieT0 = -1.0;              // psych / weakening kneel: when the lie-down starts
 	int32 DampState = -1;                  // 0 stand, 1 fall, 2 down (applied body damping)
 	double PhysT0 = -1.0;                  // when the powered ragdoll last took over from the animation (-1: always physics)
-	bool bPendingImpulse = false;          // a hit in the frame the bodies became dynamic: the impulse is applied next tick
-	FVector PendImpulse = FVector::ZeroVector, PendAt = FVector::ZeroVector;
-	FName PendBone;
+	// Preserve each contact point when several hits arrive on the first simulated frame.
+	struct FPendingImpact
+	{
+		FVector Impulse, Point;
+		FName Bone;
+	};
+	TArray<FPendingImpact> PendingImpacts;
+	// Brief voluntary withdrawal and recovery layered on the powered joints.
+	struct FWithdrawal
+	{
+		double Onset = -1.0;
+		EBRBodyGroup Group = EBRBodyGroup::Spine;
+		float Forward = 0.f, Right = 0.f, Twist = 0.f, Side = 0.f, Gain = 0.f;
+	};
+	FWithdrawal Withdrawal[3];
+	int32 NextWithdrawal = 0;
 
 	// ---- WAVE 5 MOTION ----
 	UPROPERTY(Transient)

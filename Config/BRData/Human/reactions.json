@@ -98,6 +98,8 @@
   "solver": {
     "_doc": "Report: 'physics at >= 120 Hz (substepping or async tick)' (inference). MEASURED (BODYPHYS round 2, m01 suite): 60 Hz physics without substeps behaves like 120 Hz (feet 0.7-1.2 cm, same collapse times, no divergence), 30 Hz frames degrade (feet 3-10 cm, unsettled bodies, CNS fall < 0.5 s). So the human needs >= 60 Hz, not 120: substepping at 60 Hz, max 2 substeps = no extra cost at >= 60 fps, a second step only on 30 fps frames. Applied to UPhysicsSettings at runtime while any human body is awake, restored when the last one sleeps (console br.human.Substep -1|0|1). Iterations 0 = solver default.",
     "globalSubstepping": true,
+    "substepDown": true,
+    "_substepDown": "W12 MOTION (available, default OFF = true): false = an unconscious body lying passive in Down (joint damping only, until it settles) no longer keeps the global 60 Hz x 2 substepping on (it doubled every physics step of the scene on 43 % of the user soak; physics wait 3-3.8 ms). Kept true (old) for now: one rendered motion.txt run with false showed a lying body bursting at 64-239 cm/s while the substeps switched on for another body; needs STUTTER soak A/B + more lying checks before turning it on.",
     "substepHz": 60,
     "maxSubsteps": 2,
     "positionIterations": 0,
@@ -135,6 +137,8 @@
     },
     "_passiveTypeMultiplier": "(design) passive damping per joint (keyed by the child bone type: thigh = hip, calf = knee, foot = ankle): the trunk and hips are more viscous than knees / ankles (larger muscle and ligament mass), so a body without tone folds at the knees and drops as a unit instead of jackknifing at the hips",
     "targetVelocityMultiplier": 1,
+    "passiveVelocityFollow": false,
+    "_passiveVelocityFollow": "W11 MOTION: Physics Control damping drives a joint toward the ANIMATION's joint velocity (targetVelocityMultiplier). On a lying body without tone that pumped the idle loop / breathing / death clip into the ragdoll (corpses moved 5-15 cm/s for 30+ s and never slept). false = once down, a joint below 20 % tone gets multiplier 0 (its damping is joint friction); true = the old behaviour.",
     "stancePose": [["thigh", "flex", 6],
       ["calf", "flex", 18],
       ["foot", "flex", 12]
@@ -258,6 +262,8 @@
     "_doc": "GORE OnSever(Joint, Part): the cut subtree (bodies at / below Joint) leaves this body: its controls are destroyed first, then Body->TermBodiesBelow (termBodies) so mass, centre of mass and contacts are the remaining body's; leg -> that leg has nothing to stand on (immediate give-way toward the stump side), arm -> no protective use, head -> flaccid in the same frame. GORE owns the visible part (Part) and the stump.",
     "termBodies": true,
     "mode": "term",
+    "sliceDetach": true,
+    "_sliceDetach": "W11 MOTION: a katana (SLICE) sever never reached the ragdoll (slice.json sever.broadcast false): the cut limb / head stayed simulated and colliding, invisible, and could prop the body up. true = SLICE calls HandleSliceSever: the cut bodies leave the simulation (DetachSubtree, bones stay attached with the animated pose) + the GORE reaction (leg -> give-way to the stump side, head -> flaccid, arm -> unusable).",
     "_mode": "W8: 'term' = TermBodiesBelow (GORE's severed part is its own mesh), 'detach' = DetachSubtree (bodies leave the simulation, bones stay attached with the animated pose: no 'rod'); SLICE calls UBRBodyPhysComponent::DetachSubtree directly"
   },
   "cns": {
@@ -312,12 +318,55 @@
     "sleep": true,
     "groundHitEvents": true,
     "sleepThresholdMultiplier": 20,
+    "allBodies": true,
+    "limbSpeedCmS": 10,
+    "limbAngRadS": 1.0,
+    "calmAfterS": 3.0,
+    "calmComCmS": 15,
+    "calmHoldS": 0.5,
+    "calmMaxCmS": 60,
+    "keepDampingUntilAsleep": true,
+    "keepDampingMaxS": 1.5,
+    "wakeHoldS": 0,
+    "_w11b": "W11 MOTION (integration fix, LEAD regression m04h after the katana neck cut). calm*: once a passive body has been down calmAfterS, a centre of mass slower than calmComCmS for calmHoldS with no body faster than calmMaxCmS puts it to sleep: a slumped / propped corpse rocks in place (shoulders, arms, neck 25-80 cm/s, the pelvis jolting) and the pelvis / net-motion tests let it twitch for 7-14 s; calmAfterS 0 = off. keepDampingUntilAsleep: the bodies stay awake ~0.35 s after the sleep call (Chaos sleep counter); the controls (passive joint damping) now stay on until every body is asleep (or keepDampingMaxS), else a propped neck / arm dropped 12-45 deg right at 'settled'; false = old. wakeHoldS > 0: bodies found awake that long after the sleep are put back to sleep (test option, off). Test switch: br.human.SettleFix (-1 data, 0 old, 1 keep damping, 2 re-sleep, 3 both).",
+    "windowS": 1.0,
+    "netCm": 2.5,
+    "longS": 6,
+    "netLongCm": 6,
+    "jitterMaxCmS": 40,
+    "resleepChecks": 2,
+    "resleepMaxCmS": 15,
+    "_w11": "W11 MOTION: allBodies = a lying passive body sleeps when (1) the pelvis is slow for holdS AND every body is below limbSpeedCmS / limbAngRadS, or (2) every body's NET motion over windowS is below netCm (netLongCm after longS down) while none is faster than jitterMaxCmS. Before, the pelvis alone decided: a swinging arm / leg froze mid-motion, and a slumped body whose pelvis jolted now and then never slept (twitched for minutes). resleepChecks = a settled body that woke (its support moved or went, W11 FLOAT wakes it) is put back to sleep only after this many slow 0.5 s checks in a row with no body faster than resleepMaxCmS (1 = old: re-frozen in the instant it started to fall).",
     "_sleepThresholdMultiplier": "(design) settled bodies get a 20x sleep threshold and are re-put to sleep every 0.5 s while their COM is still: bodies lying across uneven ground / at joint limits otherwise micro-jitter awake forever (round 2: 216 of 240 settled bodies kept syncing)"
   },
   "anim": {
     "_doc": "WAVE 5 MOTION: animation layers (Human/BRHumanAnim.h) the powered ragdoll tracks. The UE5 mannequin clips play directly on SK_BRHuman (exact mannequin bone set = compatible skeleton, HUMANASSET). idle = MM_Idle (a static stagger stance: the life comes from anim.life, per-body random start offset + play rate). hitReact = the mannequin Rifle/HitReact set (LOCAL_SPACE_BASE additives: only the reaction MOTION is added on top of the idle, not the rifle stance), picked by bullet direction and deposited energy (medJ / hvyJ thresholds; 9 mm FMJ ~500 J -> light, 5.56 ~1-2 kJ -> medium, .308 / .50 BMG -> heavy), delta scaled ampMin..ampMax by energy (a .50 BMG deposits ~10x a 9 mm: bigger stagger from the real momentum + muscle reaction, never flight). death = the mannequin Death set: a full-pose tracking target for the limbs / spine while tone fades (root + pelvis of the idle are kept: the physics lays the body down); front / back / left / right = where the bullet came from.",
     "enabled": true,
     "idle": "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle.MM_Idle",
+    "_w11": "W11 MOTION glitch fixes (each switchable here; br.human.W11Motion 0|1 forces all off / on for A/B): meshRetarget = the clips are moved onto each body's own reference pose (UE's compatible-skeleton remap uses SK_BRHuman's = m01's: every other body's spine / neck was bent toward m01's shape, m02 neck 17-20 deg, women spine_05 15-20 deg); gestureArm = idle gestures blend per arm (a hand jumped 25-36 cm in one frame when a one-hand gesture ended); lookFade = the look-at fades out between 95 and 140 deg behind the body (the clamp flipped +80 -> -80 deg in one frame) and turns at most lookRateDegS (head turns: ~100-350 deg/s; a jumping look target swept the neck ~90 deg in one frame); legIkStable = the stance-leg IK keeps the clip's own knee side (knees snapped 13-26 cm when the weight shift / crouch IK switched on or off); stride = natural cadence + stride warping (the 2.8 m/s walk clip played at ~0.5x gave 1.4-1.8 steps/s with 1.0-1.2 m steps).",
+    "meshRetarget": true,
+    "gestureArm": true,
+    "intentSpring": true,
+    "dirRateDegS": 200, "plantFallback": true, "turnStepTauS": 0.15, "speedTauS": 0.12, "_speedTauS": "W12 MOTION (tried, OFF): lag of the locomotion speed behind the body speed. 0.03 cut the start / stop slide from ~20 to 11-17 cm/s but added 1-4 foot pops per motion.txt run (walk / jog and idle / walk crossfades) -> kept at the old 0.12; < 0.11 = the fast phase speed with the 0.12 s blend speed", "_dirRateDegS": "W12 MOTION: dirRateDegS = max turn rate of the locomotion direction (which direction clips blend); the old 8/s vector lerp flipped through zero on reversals and swept 2 sectors in 0.1 s on fast steers = feet swapping places in ~3 frames (toe pops); 0 = old. plantFallback: clips whose left plant was not found with the 1.5 cm band (Jog_Bwd_Left / Jog_Bwd_Right / Jog_Right) get it from a 3 / 5 / 8 cm band so they are phase-aligned in blends; false = old. turnStepTauS: time constant of the in-place stepping blend (it came in at ~0.1 per frame at the end of a U-turn = hand pops); 0 = old.",
+    "poleRateDegS": 540, "_poleRateDegS": "W12 MOTION: the arm IK elbow side (pole perpendicular to the shoulder -> goal axis) turns at most this fast: the weight-averaged pole of two fading goals (gesture -> surrender) flipped the elbow in one frame (11-15 cm pops); 0 = old",
+    "armRelax": { "weight": 1.0, "abductionDeg": 8, "maxAdductDeg": 12, "elbowDeg": 8, "swingDeg": 1.5,
+      "_doc": "W12 MOTION: relaxed idle arms. MM_Idle holds the arms ~15 deg out from the body, straight and still (stiff A-stance through a scope at 7-30 m): idle arms without another goal are brought in to abductionDeg (at most maxAdductDeg of change), the elbow elbowDeg softer, and swing +-swingDeg slowly; fades with walking / stepping round, gestures, hands-up / cower, a limp arm. weight 0 = off." },
+    "_intentSpring": "W11 MOTION (integration fix): the pose channels (surrender / plead / cower / gestures / hold / limp ...) follow their targets with a critically damped spring instead of a first-order lag whose speed jumps to its maximum in the first frame (a gesture starting while a cower pose faded moved a hand ~15-30 cm in one frame). false = the old lag.",
+    "lookFade": true,
+    "lookRateDegS": 240,
+    "legIkStable": true,
+    "stride": {
+      "_doc": "W11 MOTION: cadence (steps/s) = walkA + walkB * speed below runFromMs (Grieve & Gear 1966 / Kirtley 1985 normative walking: 0.8 m/s 1.5, 1.35 m/s 1.84, 1.8 m/s 2.1 steps/s), runA + runB * speed above (Cavanagh & Kram 1989: 3.6 m/s ~2.7 steps/s). The clip plays at that cadence; the feet's offsets from the pelvis along the motion are scaled (leg IK) so the planted foot still moves with the ground. minScale / maxScale clamp that scale. phaseAlign: every directional walk / jog clip is phase-shifted so its left mid-stance lands on the forward walk's (sync-marker style), so the 8-direction blend never mixes a planted left foot with a swinging one.",
+      "enabled": true,
+      "phaseAlign": true,
+      "walkA": 1.0,
+      "walkB": 0.62,
+      "runA": 2.2,
+      "runB": 0.15,
+      "runFromMs": 2.2,
+      "minScale": 0.35,
+      "maxScale": 1.15
+    },
     "idleRateJitter": 0.06,
     "life": {
       "_doc": "(design) quiet-standing life on top of the idle pose: breathing 12-18 /min (0.2-0.3 Hz) as chest flexion + shoulder-girdle motion, slow postural sway (6-12 s: standing sway is ~0.1-0.5 Hz, 0.5-1 deg at the trunk) and head drift; weakness (Vitals.Tone < 1) enlarges the sway.",
@@ -371,6 +420,12 @@
     "catchPose": [["upperarm", "flex", 70],
       ["lowerarm", "flex", 8]
     ]
+  },
+  "guard": {
+    "_doc": "W11 MOTION: the divergence guard (snapshot restore) is for solver explosions only: NaN, a centre of mass faster than maxSpeedCmS or farther than maxDistCm from where its physics started. Before: 25 m/s / 15 m, so a body thrown by a blast or a .50 BMG was snapped back to a 0.2 s old pose and, after 3 trips in 2 s, frozen where it was (possibly mid-air). sleepOnRepeat true = that old freeze; false = a passive, damped ragdoll from the last good pose.",
+    "maxSpeedCmS": 8000,
+    "maxDistCm": 6000,
+    "sleepOnRepeat": false
   },
   "test": {
     "_doc": "br.human.TestHit / PhysSuite fabricated hits until WOUND's FBRWoundEvents exist: published cartridge rows (m * v = the report's momenta).",

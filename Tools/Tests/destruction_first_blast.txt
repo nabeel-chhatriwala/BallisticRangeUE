@@ -1,0 +1,8 @@
+# Set preconvert.enabled=false in the test copy. Requires -BRScriptWorld.
+# With no shots beforehand, this wave needs uncached meshes under the 25 m stand.
+2 Log LogBRDestBlast Verbose
+2.3 br.Blast 2500 -368 50 1
+5 br.dest.Pieces 15 5
+6 br.Reset
+7.2 br.cov.Struct
+8 quit

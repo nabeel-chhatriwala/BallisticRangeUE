@@ -37,6 +37,10 @@
   "breath_wet":     {"priority": 0.12, "cooldownS": 0.0, "attenuation": "breath", "states": ["alert", "impaired"]},
   "cough_wet":      {"priority": 0.3,  "cooldownS": 4.0, "attenuation": "grunt",  "states": ["alert", "impaired"]},
   "dying":          {"priority": 0.3,  "cooldownS": 3.0, "attenuation": "weak",   "states": ["alert", "impaired"]},
+  "comply": {"priority": 0.65, "cooldownS": 2.5, "attenuation": "shout", "states": ["alert", "impaired"]},
+  "panic_gun": {"priority": 0.65, "cooldownS": 3.0, "attenuation": "shout", "states": ["alert"]},
+  "standoff": {"priority": 0.6, "cooldownS": 3.0, "attenuation": "shout", "states": ["alert", "impaired"]},
+  "hostile_shout": {"priority": 0.55, "cooldownS": 2.0, "attenuation": "shout", "states": ["alert"]},
   "agonal":         {"priority": 0.2,  "cooldownS": 3.0, "attenuation": "breath", "states": ["impaired", "unconscious"]}
  },
  "wound": {

@@ -44,6 +44,8 @@ public:
 		FVector2D LookDelta = FVector2D::ZeroVector;    // rad this frame: x = turn right, y = look up
 		bool bHoldBreath = false;
 		bool bTriggerHeld = false;
+		bool bEmpty = false;
+		bool bHandsBusy = false;
 		FVector OwnerVelocityCmS = FVector::ZeroVector; // world, for the brass
 	};
 
@@ -60,7 +62,7 @@ public:
 	void Fire(float Strength = 1.0f);
 
 	/** Starts a reload sequence. */
-	void StartReload(float Rate = 1.0f);
+	void StartReload(float Rate = 1.0f, bool bEmpty = true);
 	bool IsReloading() const { return ReloadT >= 0.0f; }
 	bool IsCycling() const { return BoltT >= 0.0f; }
 	/** True for one call after a reload completed. */
@@ -221,6 +223,9 @@ private:
 	float ReloadT = -1.0f;
 	float ReloadRate = 1.0f;   // W6 ARMORY: reload animation speed (tactical reloads run faster)
 	bool bReloadDone = false;
+	bool bReloadEmpty = true;
+	bool bReloadQueued = false;
+	bool bHoldOpen = false;
 	uint64 ActionEvents = 0;  // bit flags of events already fired in the current action
 	float FireAge = 10.0f;    // s since the last shot (trigger finger / pose)
 	bool bTriggerHeld = false;

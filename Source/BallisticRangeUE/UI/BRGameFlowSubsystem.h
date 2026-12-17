@@ -22,6 +22,13 @@ enum class EBRScreen : uint8
 	Controls,      // key reference
 	Pause,
 	Results,
+	// LEAD wave 13 CAMPAIGN (ADD-only; owner of the screens: W13 UI)
+	Campaign,      // chapter select, difficulty, continue / new campaign, intel
+	Briefing,      // mission dossier, objectives, voiced briefing, Begin
+	Debrief,       // after-action report: grade, rulings, story, unlocked intel, next mission
+	MissionFailed, // fail reason, Retry / Briefing / Campaign
+	Codex,         // intel files
+	Ending,        // the campaign epilogue
 };
 
 class SBRMenu;

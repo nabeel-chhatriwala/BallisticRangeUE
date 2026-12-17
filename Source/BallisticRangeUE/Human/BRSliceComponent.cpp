@@ -1,5 +1,6 @@
 // W7 SLICE: see BRSliceComponent.h.
 #include "Human/BRSliceComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "Human/BRGoreMH.h"
 #include "Human/BRMHFaceComponent.h"
 
@@ -21,6 +22,9 @@
 #include "HAL/PlatformTime.h"
 #include "Human/BRGoreComponent.h"
 #include "Human/BRHumanTarget.h"
+#include "Human/BRBodyPhysComponent.h"   // W11 MOTION: DetachSubtree on a katana sever
+#include "Human/BRBodyPhysConfig.h"
+#include "Human/BRHumanAnim.h"
 #include "Human/BRSliceGeom.h"
 #include "Human/BRVitalsComponent.h"
 #include "Human/BRWoundComponent.h"
@@ -34,6 +38,11 @@
 #include <atomic>
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRSlice, Log, All);
+static TAutoConsoleVariable<int32> CVarBRSlicePartHead(TEXT("br.slice.PartHead"), 1, TEXT("W11 FLOAT: 1 (default) = a MetaHuman skull / face cut that keeps the head bone also takes the far-side eyes and the scalp hair; 0 = old behaviour (they hang in the air)."));
+static TAutoConsoleVariable<int32> CVarBRSliceCutFrame(TEXT("br.slice.CutFrame"), 1, TEXT("W11 FLOAT: 1 (default) = the stump cap and the clip planes use the bone's frame at the cut; 0 = old (the frame a few frames later: cap off the stump)."));
+static TAutoConsoleVariable<int32> CVarBRSlicePieceCapOut(TEXT("br.slice.PieceCapOut"), 1, TEXT("W11 FLOAT: 1 (default) = a katana-severed piece's own cut cap faces out of the piece (it was wound inward and back-face culled: hollow severed heads, open limb sleeves); 0 = old."));
+static TAutoConsoleVariable<int32> CVarBRSliceStumpCapOut(TEXT("br.slice.StumpCapOut"), 1, TEXT("W11 FLOAT: 1 (default) = the katana stump cap faces out of the stump (it was wound inward and back-face culled: open neck / limb on the body); 0 = old."));
+static TAutoConsoleVariable<int32> CVarBRSlicePieceNow(TEXT("br.slice.PieceNow"), 1, TEXT("W11 FLOAT: 1 (default) = a katana-severed piece spawns where its root bone is now (not where the limb was at the cut); 0 = old behaviour."));
 
 using UE::Geometry::FDynamicMesh3;
 
@@ -60,6 +69,11 @@ struct UBRSliceComponent::FJob
 	bool bCapBoneXf0 = false;
 	FTransform MHHeadRel = FTransform::Identity;    // W9 MHGORE: the MetaHuman head bone ref -> pose at the cut (hair cards)
 	bool bMHHeadRel = false;
+	FName PieceBone;                                 // W11 FLOAT: the first severed root bone and its pose at the cut: the piece
+	FTransform PieceBoneXf0 = FTransform::Identity;  // spawns where that bone is NOW (the body moved / fell during the worker)
+	bool bMHBrowsFar = false;                        // W11 FLOAT: the brows (just above the eyes) on the far side
+	bool bMHEyesFar = false, bMHScalpFar = false;    // W11 FLOAT: a cut through the head above the head bone (the head stays on
+	                                                 // the body): the eyes / the scalp on the far side leave with the piece
 };
 
 namespace BRSliceLocal
@@ -529,7 +543,12 @@ bool UBRSliceComponent::StartVisual(const FBRBladeCut& Cut, const BRSlice::FBlad
 		}
 		S.bStraddle = S.Smin < -0.3 && S.Smax > 0.3;
 		// the sheet must cover the section completely: its whole width along the edge and all of its depth along the travel
-		S.bCuttable = S.bStraddle && SlabN >= 3 && SlabZmax <= An.DepthCm + 2.0 && SlabLmin >= An.L0 - 1.5 && SlabLmax <= An.L1 + 1.5;
+		// W11 FLOAT: the MetaHuman face, now posed correctly (BRGoreMH::PoseMatrices), measures its neck slab with the jaw / ear
+		// flare in it: 1-3 cm deeper than the anatomical neck the blade went THROUGH; with the old stale pose it collapsed and
+		// passed by accident. A through cut of the face section gets the extra margin.
+		static IConsoleVariable* FullPoseVar = IConsoleManager::Get().FindConsoleVariable(TEXT("br.mhgore.FullPose"));   // rollback with it
+		const double DepthTol = (C == MHFace && An.bThrough && (!FullPoseVar || FullPoseVar->GetInt() != 0)) ? 6.0 : 2.0;
+		S.bCuttable = S.bStraddle && SlabN >= 3 && SlabZmax <= An.DepthCm + DepthTol && SlabLmin >= An.L0 - 1.5 && SlabLmax <= An.L1 + 1.5;
 		Secs.Add(S);
 	}
 	// primary: the cuttable section with the shallowest root bone
@@ -644,6 +663,8 @@ bool UBRSliceComponent::StartVisual(const FBRBladeCut& Cut, const BRSlice::FBlad
 	J->In.PlaneP = FVector3d(Xf.InverseTransformPosition(P0));
 	J->In.FarN = FVector3d(Xf.InverseTransformVectorNoScale(FarN)).GetSafeNormal();
 	J->In.CapSlot = J->CapSlot;
+	J->In.bPieceCapOut = CVarBRSlicePieceCapOut.GetValueOnGameThread() != 0;   // W11 FLOAT
+	J->In.bStumpCapOut = CVarBRSliceStumpCapOut.GetValueOnGameThread() != 0;   // W11 FLOAT
 	J->In.LeaderToWorld = Xf;
 	J->In.TexelCm = Cfg.CapTexelCm;
 	J->In.SkinCm = Cfg.SkinCm;
@@ -661,6 +682,26 @@ bool UBRSliceComponent::StartVisual(const FBRBladeCut& Cut, const BRSlice::FBlad
 	if (MHFace)
 	{
 		J->bMHHeadRel = BRGoreMH::HeadRel(MHFace, B, J->MHHeadRel);   // W9 MHGORE
+		// W11 FLOAT: which head features are on the far side of the blade (eyes: both eye joints; scalp: the crown, 12 cm
+		// beyond the head joint along neck -> head). Used when the cut keeps the head bone on the body (skull / face cuts).
+		const int32 El = MHFace->GetBoneIndex(TEXT("FACIAL_L_Eye")), Er = MHFace->GetBoneIndex(TEXT("FACIAL_R_Eye"));
+		if (El != INDEX_NONE && Er != INDEX_NONE)
+		{
+			const FVector Em = 0.5 * (MHFace->GetBoneLocation(MHFace->GetBoneName(El)) + MHFace->GetBoneLocation(MHFace->GetBoneName(Er)));
+			J->bMHEyesFar = FVector::DotProduct(Em - P0, FarN) > -0.5;
+		}
+		if (B->GetBoneIndex(TEXT("head")) != INDEX_NONE && B->GetBoneIndex(TEXT("neck_02")) != INDEX_NONE)
+		{
+			const FVector Hd = B->GetBoneLocation(TEXT("head")), Nk = B->GetBoneLocation(TEXT("neck_02"));
+			const FVector Up = (Hd - Nk).GetSafeNormal();
+			const FVector Crown = Hd + Up * 12.0;
+			J->bMHScalpFar = FVector::DotProduct(Crown - P0, FarN) > 0.0;
+			if (El != INDEX_NONE && Er != INDEX_NONE)
+			{
+				const FVector Brow = 0.5 * (MHFace->GetBoneLocation(MHFace->GetBoneName(El)) + MHFace->GetBoneLocation(MHFace->GetBoneName(Er))) + Up * 2.5;
+				J->bMHBrowsFar = FVector::DotProduct(Brow - P0, FarN) > 0.0;
+			}
+		}
 	}
 	if (B->GetBoneIndex(J->CapBone) != INDEX_NONE)
 	{
@@ -694,6 +735,11 @@ bool UBRSliceComponent::StartVisual(const FBRBladeCut& Cut, const BRSlice::FBlad
 				break;
 			}
 		}
+	}
+	if (J->SeverRoots.Num() > 0 && B->GetBoneIndex(J->SeverRoots[0]) != INDEX_NONE)
+	{
+		J->PieceBone = J->SeverRoots[0];   // W11 FLOAT
+		J->PieceBoneXf0 = B->GetBoneTransform(B->GetBoneIndex(J->PieceBone));
 	}
 	Jobs.Add(J);
 	UE::Tasks::Launch(UE_SOURCE_LOCATION, [J]()
@@ -812,7 +858,16 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 	T->GetBodyCenterOfMass(&Vel, nullptr);
 	Vel += J.MomentumNs / FMath::Max(1.f, MassKg) * 100.f * 0.35f;
 	FDynamicMesh3 Copy = *O.Severed;
-	const FTransform Xf(J.LeaderXf.GetRotation(), J.LeaderXf.GetLocation());
+	FTransform Xf(J.LeaderXf.GetRotation(), J.LeaderXf.GetLocation());
+	if (CVarBRSlicePieceNow.GetValueOnGameThread() != 0 && !J.PieceBone.IsNone() && B && B->GetBoneIndex(J.PieceBone) != INDEX_NONE)
+	{
+		// W11 FLOAT: the piece's mesh is posed at the cut; the body kept moving (falling) for the frames the worker took:
+		// move it rigidly with its root bone (cut pose -> now) instead of popping it in the air where the limb was
+		FTransform Delta = J.PieceBoneXf0.Inverse() * B->GetBoneTransform(B->GetBoneIndex(J.PieceBone));
+		Delta.SetScale3D(FVector::OneVector);
+		Xf = Xf * Delta;
+		Xf.SetScale3D(FVector::OneVector);
+	}
 	UDynamicMeshComponent* Piece = D->SpawnFragment(MoveTemp(Copy), Xf, Vel, FVector::ZeroVector, Desc, true);
 	DbgPiece = Piece;
 	J.bPiece = Piece != nullptr;
@@ -831,10 +886,22 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 		{
 			bHeadGone |= Rt == FName(TEXT("head")) || BRSliceLocal::IsDescendant(B, TEXT("head"), Rt);
 		}
-		if (MHFace && J.Straddlers.Contains(MHFace) && bHeadGone)
+		const bool bPartHead = CVarBRSlicePartHead.GetValueOnGameThread() != 0 && !bHeadGone && J.bMHScalpFar;   // W11 FLOAT
+		if (MHFace && J.Straddlers.Contains(MHFace) && (bHeadGone || bPartHead))
 		{
-			const int32 Nh = J.bMHHeadRel ? BRGoreMH::AttachHairCards(T, MHFace, Piece, J.MHHeadRel * Xf) : 0;   // cards' world transform at the cut
-			UE_LOG(LogBRSlice, Log, TEXT("BRSLICE   MetaHuman head severed: %d hair card meshes follow the piece"), Nh);
+			// W11 FLOAT: a skull cut takes the scalp hair (and the brows / lashes when they are on the far side); a decapitation
+			// takes everything (hair, brows, lashes, beard, mustache)
+			TArray<FName> Slots = {FName(TEXT("hair")), FName(TEXT("fuzz"))};
+			if (J.bMHBrowsFar || J.bMHEyesFar)
+			{
+				Slots.Add(FName(TEXT("eyebrows")));
+			}
+			if (J.bMHEyesFar)
+			{
+				Slots.Add(FName(TEXT("eyelashes")));
+			}
+			const int32 Nh = J.bMHHeadRel ? BRGoreMH::AttachHairCards(T, MHFace, Piece, J.MHHeadRel * Xf, bHeadGone ? nullptr : &Slots) : 0;   // cards' world transform at the cut
+			UE_LOG(LogBRSlice, Log, TEXT("BRSLICE   MetaHuman head %s: %d hair grooms / card meshes follow the piece"), bHeadGone ? TEXT("severed") : TEXT("skull cut (scalp on the piece, W11 FLOAT)"), Nh);
 		}
 	}
 	}
@@ -846,6 +913,13 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 	{
 		FDynamicMesh3 Cap = *O.SurvivorCap;
 		FTransform BoneCS = B->GetComponentSpaceTransforms()[Bi];
+		if (J.bCapBoneXf0 && CVarBRSliceCutFrame.GetValueOnGameThread() != 0)
+		{
+			// W11 FLOAT: the cap's vertices are in the body's component space AT THE CUT; the body kept moving (falling) for the
+			// frames the worker took, so the bone's frame NOW put the cap tens of cm off the stump (floating beside the neck /
+			// buried in the ground): use the bone's frame at the cut
+			BoneCS = J.CapBoneXf0 * J.LeaderXf.Inverse();
+		}
 		BoneCS.SetScale3D(FVector::OneVector);   // the socket attach ignores scale: the local coordinates must not carry it
 		for (int32 V : Cap.VertexIndicesItr())
 		{
@@ -885,7 +959,9 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 			{
 				bHeadGone |= Rt == FName(TEXT("head")) || BRSliceLocal::IsDescendant(B, TEXT("head"), Rt);
 			}
-			BRGoreMH::PrepareClip(S, bHeadGone, this);
+			// W11 FLOAT: a skull / face cut that keeps the head bone: the eyes (and lashes, teeth) on the far side went with the
+			// piece too -- else they hang in the air over the clipped face
+			BRGoreMH::PrepareClip(S, bHeadGone || (CVarBRSlicePartHead.GetValueOnGameThread() != 0 && J.bMHEyesFar), this);
 			UBRMHFaceComponent* Mc = T->FindComponentByClass<UBRMHFaceComponent>();
 			USkeletalMeshComponent* Old = Mc ? Mc->GetReplacedHead() : nullptr;
 			if (Old && bHeadGone)
@@ -941,7 +1017,9 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 		{
 			continue;
 		}
-		const FTransform BX = B->GetBoneTransform(Cb);
+		// W11 FLOAT: every clip plane in the cap bone's frame AT THE CUT (the MetaHuman face already did): the current frame put
+		// the plane off by the body's motion since the cut and left a strip of the severed limb on the invisible bones
+		const FTransform BX = J.bCapBoneXf0 && CVarBRSliceCutFrame.GetValueOnGameThread() != 0 ? J.CapBoneXf0 : B->GetBoneTransform(Cb);
 		C.PBone = BX.InverseTransformPosition(J.PointW);
 		C.NBone = BX.InverseTransformVectorNoScale(-J.FarN);
 		if (J.bCapBoneXf0 && (BRGoreMH::IsFace(T, S) || S->ComponentHasTag(TEXT("BRMHTestFace"))))
@@ -992,6 +1070,17 @@ void UBRSliceComponent::FinishVisual(FJob& J)
 		else
 		{
 			UE_LOG(LogBRSlice, Log, TEXT("BRSLICE sever broadcast for %s skipped (slice.json sever.broadcast = false)"), *Root.ToString());
+			// W11 MOTION: the cut-off limb / head used to stay in the ragdoll (simulated, colliding, invisible): the body could
+			// stand or lie propped on it. Its bodies now leave the simulation; its bones stay attached with the animated pose
+			// (no "rod"). Rollback: reactions.json sever.sliceDetach false (or br.human.W11Motion 0).
+			if (UBRBodyPhysComponent* Bp = T->FindComponentByClass<UBRBodyPhysComponent>())
+			{
+				if (BRW11Motion(BRBodyPhysCfg().bSliceDetach))
+				{
+					const bool bOk = Bp->HandleSliceSever(Root);
+					UE_LOG(LogBRSlice, Log, TEXT("BRSLICE %s: ragdoll bodies of %s detached (%s)"), *T->GetName(), *Root.ToString(), bOk ? TEXT("ok") : TEXT("none / not set up"));
+				}
+			}
 		}
 	}
 	// intestines / organs spill from an opened abdomen

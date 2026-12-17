@@ -1,0 +1,13 @@
+# Range_Main with freeHumans=null in the lab copy and -BRNoMenu -BRScriptWorld.
+# A live target, a real projectile and a sequence of timed sampling points.
+1 br.Spawn human_m01h at=740,0,0 yaw=180
+3 br.LookAt 445 -130 160 740 0 90
+4 br.blood.Stats
+4.25 br.human.ShootBone m700 near=740,0 spine_04 from=340,0,142
+5.7 br.blood.Stats
+8 br.blood.Stats
+11 br.blood.Stats
+12 br.Despawn human_m01h
+12.4 br.blood.Clear
+12.9 br.blood.Stats
+13.2 quit

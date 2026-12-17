@@ -57,6 +57,14 @@ public:
 	/** Game-thread cost counters (all voice components): Say calls, ticks, seconds spent. */
 	static void GetCostStats(int64& OutSays, int64& OutTicks, double& OutSayS, double& OutTickS, int32& OutActive);
 
+	// ── W13 VOICE additions (ADD-only, 2026-12-05): campaign dialogue through this person's own voice (lip sync) ────
+	/** Plays an external line (UBRCampaignDialogue "world" / radio lip sync) from this person's head, so FACE / MH face
+	 *  lip-sync from Info (visemes, loudness) exactly as for the person's own lines (OnVoiceLine fires). Sound may be null:
+	 *  the face still talks for Info.DurationS (the audio plays elsewhere: a 2D PA relay or the radio). No pitch change (the
+	 *  campaign waves are baked at this voice's in-game pitch), no cool-down. Refused when dead, CNS-silenced, unconscious
+	 *  or already speaking at >= Priority. Attenuation = a voice.json profile ("speech", "shout"; None = "speech"). */
+	bool PlayExternalLine(USoundBase* Sound, const FBRVoiceLineInfo& Info, float Priority = 0.8f, float VolumeScale = 1.f, FName Attenuation = NAME_None);
+
 protected:
 	bool bSpeaking = false;
 

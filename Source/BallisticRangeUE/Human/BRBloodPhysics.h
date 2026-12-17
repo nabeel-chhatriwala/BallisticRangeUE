@@ -166,7 +166,7 @@ struct FDrop
 
 /** Advances one drop by Dt with adaptive semi-implicit substeps (stable for 10 um mist and 4 mm drops alike);
  *  aerodynamic breakup above BreakupWeAir halves the drop volume into OutSplit (if non-null). Returns substeps used. */
-BALLISTICRANGEUE_API int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDrop* OutSplit = nullptr, bool* bOutSplit = nullptr);
+BALLISTICRANGEUE_API int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDrop* OutSplit = nullptr, bool* bOutSplit = nullptr, int32 MaxSteps = 48);
 
 /** Samples Count drops of a population into Out (P / V / D / Delay / cloud set; Origin = Origin). Axis: unit direction
  *  of the cone (reversed shot axis for back-spatter, shot axis for forward). SpeedScale scales the peak speed. */
@@ -195,6 +195,8 @@ struct FPoolState
 	double AgeS = 0.0;
 	double AddedMl = 0.0;         // everything that ever arrived
 };
+/** A thin wet fringe spreads out from fresh landings. This does not change liquid volume or evaporation. */
+BALLISTICRANGEUE_API float WetRadiusCm(const FPoolState& P, float FilmMm, float MaxFringeCm);
 /** Volume arrives (AddMl), the pool spreads toward V / h_eq (Laan: 15-30 min), soil absorbs, water evaporates. */
 BALLISTICRANGEUE_API void StepPool(const FConfig& C, const FSurface& S, FPoolState& P, double AddMl, double Dt);
 /** Laan stage of a pool / stain of thickness h at age t: 0 wet .. 1 dry (time to dry scales with thickness). */

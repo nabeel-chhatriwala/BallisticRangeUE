@@ -31,11 +31,16 @@
     "carveMaxAngleDeg": 35,
     "_carve": "a hole whose job is in flight: bullets within carveRadiusFactor x its radius and carveMaxAngleDeg of its axis pass through it (rapid fire)",
     "logHits": true,
-    "logFrames": true
+    "logFrames": false,
+    "_logFrames": "W12 DEST: the per-frame BRPIPE frame line was 72 % of the user's play.log (SWEEP); off in play, on in bench runs (-BRDestTest) / -BRPipeFrames. true = the old every-frame line."
   },
   "collision": {
     "_doc": "static replacements cook their complex collision asynchronously, one cook in flight per object, at most maxCooksPerFrame requests per frame and one per minIntervalS (immediately when pieces separated). Bullets never wait for it (current geometry + pending holes).",
     "minIntervalS": 1.5,
+    "hullShrinkCm": 3.0,
+    "_hullShrinkCm": "W12 DEST: a loose prop (simulating) rebuilds its convex hull when a hull face is this far outside its edited mesh (a steel drum that lost its lower third without a separated piece slept 33 cm up on its whole-drum hull). 0 = old (hull only rebuilt when pieces separate).",
+    "adoptedMeshPhysics": true,
+    "_adoptedMeshPhysics": "W12 DEST: an adopted spawned static (melon table, stands, posts) keeps the spawner's simple boxes as its physics shape until it loses a part (stress failure / piece); from then on its physics is its edited mesh (complex as simple, recooked with its query collision). FLOAT: a released table top slept 85 cm up on the original box. false = old.",
     "maxCooksPerFrame": 1,
     "cookTimeoutS": 3.0,
     "pieceWaitFrames": 0,
@@ -196,6 +201,9 @@
     "decimate": true,
     "decimateTarget": 0.7,
     "decimateLockCm": 6.0,
+    "decimateFlags": 294,
+    "decimateMaxErrorCm": 0.3,
+    "_decimateFlags": "W12 DEST: BRMeshOps::DecimateWith flags of the over-cap decimation: 294 = 4|2|32|256 (attribute quadrics, retained memory, collapse onto an EXISTING vertex, and below the cap no collapse may move the surface more than decimateMaxErrorCm: with 38 alone the drum rim still became a pentagon). The old 6 placed collapsed vertices at near-singular quadric optima on smooth rims / seams: the steel drum became an 18 cm wedge after its 3rd hit (BRDEST shape grew decimate). 6 = rollback.",
     "_decimate": "CORE wave 3: no 'mesh unchanged' cap -- a job whose mesh is over the triangle budget first simplifies it (BRMeshOps::Decimate, MATS) to decimateTarget x the cap, vertices within decimateLockCm of the job's hits locked; the cap x 1.5 stays as a safety net only.",
     "w3Cap": {
       "_doc": "with decimation on, an object's cap is also <= max(min, factor x its converted triangles) (a 3k-tri drum stopped at 12k, not 20k)",
@@ -314,6 +322,10 @@
     "maxActive": 6
   },
   "fragments": {
+    "groundPatches": true,
+    "_groundPatches": "W12 DEST: terrain-dig patches (dug craters) count as the ground for the piece spawn lift and the underground check (pieces that tunnelled through a crater patch fell forever: a laminated-glass piece reached z -343 m still simulating). false = landscape only (old).",
+    "lostBelowZ": -50000,
+    "_lostBelowZ": "W12 DEST: a piece below this world z (cm) is lost (dust) whatever is above it. 0 = off.",
     "_doc": "CORE wave 3 (infinite destruction): every piece is a destructible object. A hit / blast on a piece >= frag.promoteCm (Materials/frag.json, MATS) promotes it to a full damage record (its mesh is copied by its first job on a worker); smaller pieces are crushed to dust (frag.crushJPerKg x mass deposited, or perforated; frag.pulverize false: pushed). Idle promoted records hibernate back to lightweight debris after hibernateS.",
     "enabled": true,
     "hibernateS": 3.0,
@@ -410,5 +422,13 @@
       "distanceWeight": 0.6,
       "outOfViewWeight": 1.0
     }
+  },
+  "preload": {
+    "skipPrefixes": ["M_BRS_Wrap_", "MI_BRS_WrapDef"],
+    "_skipPrefixes": "W12 DEST: /Game/BRDestruction/Surface materials NOT preloaded at the first tick: the superseded v1 damage wraps (surface.json maps every wrap to the v2 M_BRS_Wrap2_* set); loading them only made them fail to compile on SM6 (16 LogMaterial warnings per rendered run). [] = old (load all)."
+  },
+  "classify": {
+    "pieceMaterials": true,
+    "_pieceMaterials": "W12 DEST (SWEEP d, user play.log 11:19): HitMaterial (melee FX / sounds, shot log) asks this subsystem first for the material of its own pieces / replacements / registered fragments (a katana-cut sandbag piece was 'unclassified -> sheet metal' and got steel sparks + sound). false = old (names only)."
   }
 }

@@ -1,0 +1,611 @@
+{
+ "_doc": "W13 MISSIONS-A (owner): props of Act I (m1 qualification course, m2 open day, m3 counterwatch). Spawned by the mission runtime from missions/m1-m3 actor specs; all static. Generator: ~/.cache/ue_destruction/wave13/missa/tools/gen_act1_spawnables.py",
+ "spawnables": [
+  {
+   "id": "a1_q_post",
+   "_doc": "m1: 3x3 cm pine post behind an IPSC card (card bottom 40 cm, as Modes/drills.json)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     3,
+     3,
+     80
+    ]
+   },
+   "material": "pine",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "tags": [
+    "BRModeProp",
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_q_card",
+   "_doc": "m1 qualification card: the IPSC card of Modes (same size / zones, mode_ipsc_paper) with the printed A/C/D zones (MI_A1_IPSC)",
+   "extends": "mode_ipsc_paper",
+   "look": {
+    "material": "/Game/BRCampaign/Set/Act1/MI_A1_IPSC2.MI_A1_IPSC2"
+   },
+   "tags": [
+    "BRModeProp",
+    "BRModeTarget",
+    "BRQualPaper",
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_rack_plate",
+   "_doc": "m1 plate rack: 8 in (20.3 cm) square AR500 face, painted. Square because actor specs only carry a yaw (round mode_plate_8 would lie flat).",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     1.0,
+     20.3,
+     20.3
+    ]
+   },
+   "material": "steel_ar500",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.62,
+     0.07,
+     0.04
+    ],
+    "roughness": 0.6
+   },
+   "tags": [
+    "BRModeProp",
+    "BRModeTarget",
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_rack_beam",
+   "_doc": "m1 plate rack cross-member (the plates sit on it)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     6,
+     170,
+     6
+    ]
+   },
+   "material": "mild_steel",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.08,
+     0.09,
+     0.08
+    ],
+    "roughness": 0.7
+   },
+   "tags": [
+    "BRModeProp",
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_rack_leg",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     6,
+     6,
+     100
+    ]
+   },
+   "material": "mild_steel",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.08,
+     0.09,
+     0.08
+    ],
+    "roughness": 0.7
+   },
+   "tags": [
+    "BRModeProp",
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_stanchion",
+   "_doc": "m2 rope-line stanchion (brass-finish post)",
+   "shape": {
+    "type": "cylinder",
+    "radiusCm": 2.5,
+    "heightCm": 95
+   },
+   "material": "mild_steel",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.78,
+     0.62,
+     0.32
+    ],
+    "metallic": 1.0,
+    "roughness": 0.3
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_stanchion_base",
+   "shape": {
+    "type": "cylinder",
+    "radiusCm": 16,
+    "heightCm": 3
+   },
+   "material": "mild_steel",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.7,
+     0.56,
+     0.3
+    ],
+    "metallic": 1.0,
+    "roughness": 0.35
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_rope",
+   "_doc": "m2 velvet rope segment, spawned with z = 0.85 and face = the segment yaw; overrides shape.sizeCm[0] = segment length",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     180,
+     3.5,
+     3.5
+    ]
+   },
+   "material": "fabric",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.32,
+     0.02,
+     0.04
+    ],
+    "roughness": 0.95
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_podium",
+   "_doc": "m2 lectern",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     48,
+     62,
+     112
+    ]
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.05,
+     0.07,
+     0.16
+    ],
+    "roughness": 0.55
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_podium_top",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     52,
+     70,
+     4
+    ]
+   },
+   "material": "hardwood",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.22,
+     0.12,
+     0.06
+    ],
+    "roughness": 0.4
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_banner",
+   "_doc": "m2 backdrop banner panel behind the podium (MI_A1_Banner: 'Ridgeline Federal Training Range - Veterans' Open Day')",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     2,
+     320,
+     110
+    ]
+   },
+   "material": "fabric",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "material": "/Game/BRCampaign/Set/Act1/MI_A1_Banner2.MI_A1_Banner2"
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_placard",
+   "_doc": "m2 lectern placard (MI_A1_Placard: fictional 'Civic Renewal / Varga')",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     1,
+     50,
+     30
+    ]
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "material": "/Game/BRCampaign/Set/Act1/MI_A1_Placard2.MI_A1_Placard2"
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_banner_stripe",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     2.2,
+     320,
+     14
+    ]
+   },
+   "material": "fabric",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.85,
+     0.62,
+     0.2
+    ],
+    "roughness": 0.85
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_pole",
+   "shape": {
+    "type": "cylinder",
+    "radiusCm": 3,
+    "heightCm": 250
+   },
+   "material": "aluminium",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.6,
+     0.6,
+     0.6
+    ],
+    "metallic": 1.0,
+    "roughness": 0.4
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_table",
+   "_doc": "m2 open-day table (white plastic top on a pedestal)",
+   "shape": {
+    "type": "generator",
+    "name": "post_stand",
+    "heightCm": 74,
+    "topCm": [
+     180,
+     75
+    ],
+    "topThickCm": 4,
+    "postCm": 10
+   },
+   "material": "hdpe",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.85,
+     0.85,
+     0.82
+    ],
+    "roughness": 0.6
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_grill",
+   "_doc": "m2 barbecue (steel drum grill)",
+   "extends": "steel_drum",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.03,
+     0.03,
+     0.03
+    ],
+    "roughness": 0.7
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_cooler",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     55,
+     36,
+     38
+    ]
+   },
+   "material": "hdpe",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.1,
+     0.3,
+     0.7
+    ],
+    "roughness": 0.5
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_canopy_post",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     5,
+     5,
+     235
+    ]
+   },
+   "material": "aluminium",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "metallic": 1.0,
+    "roughness": 0.4
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_canopy_roof",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     300,
+     300,
+     6
+    ]
+   },
+   "material": "fabric",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.9,
+     0.9,
+     0.88
+    ],
+    "roughness": 0.9
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_cover",
+   "_doc": "m2 player's cover-and-observe post: a jersey barrier",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/structures/barrier_jersey/StaticMeshes/barrier_jersey.barrier_jersey"
+   },
+   "material": "concrete",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_ukd_plate",
+   "_doc": "m3 unknown-distance plate: 50 cm square AR500, white paint (no distance board). Destructible like ar500_plate: sparks, marks, ring.",
+   "extends": "ar500_plate",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     1.2,
+     50,
+     50
+    ]
+   },
+   "look": {
+    "color": [
+     0.82,
+     0.82,
+     0.78
+    ],
+    "roughness": 0.7
+   },
+   "tags": [
+    "BRCampaignProp",
+    "BRCampaignSteel"
+   ]
+  },
+  {
+   "id": "a1_glint_plate",
+   "_doc": "m3 glint fan plate: same 50 cm AR500 painted dark olive, so the bright tab on ONE of them reads as a glint (a white tab on a white plate does not)",
+   "extends": "ar500_plate",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     1.2,
+     50,
+     50
+    ]
+   },
+   "look": {
+    "color": [
+     0.1,
+     0.11,
+     0.07
+    ],
+    "roughness": 0.85
+   },
+   "tags": [
+    "BRCampaignProp",
+    "BRCampaignSteel"
+   ]
+  },
+  {
+   "id": "a1_ukd_post",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     10,
+     10,
+     100
+    ]
+   },
+   "material": "hardwood",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "color": [
+     0.2,
+     0.15,
+     0.1
+    ],
+    "roughness": 0.8
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  },
+  {
+   "id": "a1_glint_tab",
+   "_doc": "m3 glint drill: polished tab on ONE plate; M_A1_Glint = unlit emissive with a slow twinkle (a mirror finish read as a grey speck at 600 m in scout_t2c)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     0.4,
+     16,
+     8
+    ]
+   },
+   "material": "aluminium",
+   "physics": {
+    "mode": "static"
+   },
+   "destructible": false,
+   "look": {
+    "material": "/Game/BRCampaign/Set/Act1/M_A1_Glint2.M_A1_Glint2",
+    "params": {
+     "Glow": 80000
+    }
+   },
+   "tags": [
+    "BRCampaignProp"
+   ]
+  }
+ ]
+}

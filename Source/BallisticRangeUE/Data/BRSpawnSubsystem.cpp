@@ -1,4 +1,5 @@
 #include "Data/BRSpawnSubsystem.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -23,6 +24,7 @@
 #include "Misc/Paths.h"
 #include "Misc/StringOutputDevice.h"
 #include "PhysicsEngine/AggregateGeom.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Water/BRWaterSubsystem.h"
 
 namespace
@@ -254,6 +256,7 @@ AActor* UBRSpawnSubsystem::SpawnClassActor(FName Id, const FTransform& Xf, const
 
 AActor* UBRSpawnSubsystem::SpawnInternal(FName Id, const FTransform& Xf, const TSharedPtr<FJsonObject>& Overrides, bool bSnap, FString* OutInfo)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(BRSpawn_SpawnInternal);   // W12 STUTTER (Insights attribution only)
 	UWorld* World = GetWorld();
 	const FBRSpawnDef* Def = BRData::FindSpawnable(Id);
 	if (!World || !Def)
@@ -513,8 +516,16 @@ void UBRSpawnSubsystem::SpawnLayout()
 		}
 	}
 	int32 N = 0;
+	// W14 CORE: the map profile's "layout" (file names under Layout/; no key = every file, today's Range_Main behaviour)
+	const FBRMapProfile& Prof = BRMap::Profile(GetWorld());
+	int32 NSkipped = 0;
 	for (const BRData::FPlacement& Pl : BRData::Layout())
 	{
+		if (!Prof.bLayoutAll && !Prof.LayoutFiles.ContainsByPredicate([&Pl](const FString& F) { return FPaths::GetCleanFilename(Pl.SourceFile).Equals(F, ESearchCase::IgnoreCase); }))
+		{
+			++NSkipped;
+			continue;
+		}
 		FString Info;
 		if (Spawn(Pl.Id, FTransform(FRotator(0.0, Pl.YawDeg, 0.0), Pl.PosCm), Pl.Overrides, Pl.bSnapGround, true, &Info))
 		{
@@ -525,17 +536,95 @@ void UBRSpawnSubsystem::SpawnLayout()
 			UE_LOG(LogBRData, Warning, TEXT("layout %s: %s"), *Pl.SourceFile, *Info);
 		}
 	}
-	UE_LOG(LogBRData, Log, TEXT("layout: %d / %d objects spawned"), N, BRData::Layout().Num());
+	UE_LOG(LogBRData, Log, TEXT("layout: %d / %d objects spawned"), N, BRData::Layout().Num() - NSkipped);
+	if (NSkipped > 0)
+	{
+		UE_LOG(LogBRData, Log, TEXT("layout: W14 CORE map %s: %d placements of files not in the profile's layout list [%s] skipped"), *Prof.ShortName, NSkipped,
+		       *FString::Join(Prof.LayoutFiles, TEXT(",")));
+	}
 }
+
+// W11 STUTTER: key H respawned the 7 humans in ONE frame: 40-84 ms of actor construction each (sections, MetaHuman face
+// rig init, vitals / wound / blood components) = 415 ms + the destroys, an 806 ms frame (Insights, wave 11 baseline). The
+// humans now come back one per frame over the next ~7 frames (everything else still respawns at once).
+// br.spawn.StaggerHumans 0 = all in the same frame (old behaviour).
+static TAutoConsoleVariable<int32> CVarSpawnStaggerHumans(TEXT("br.spawn.StaggerHumans"), 1,
+	TEXT("W11 STUTTER: 1 = ResetAll (key H) respawns human records one per frame (spreads a ~0.4-0.8 s hitch); 0 = all at once (old)."));
+static TAutoConsoleVariable<float> CVarSpawnStaggerBudgetMs(TEXT("br.spawn.StaggerBudgetMs"), 12.f,
+	TEXT("W11 STUTTER: game-thread budget per frame for staggered human respawns (at least one per frame)."));
+
+// W12 STUTTER: the reset frame was still 160 ms (w12_p1 Insights): the 25 respawned dynamic-mesh objects cook their collision
+// in it (57 Create Physics Meshes = 57 ms: trimesh + convex per object, ~6 ms each) plus their mesh build / spawn, next to the
+// destruction / coverage / boom / water / dig / blood resets. With br.spawn.StaggerAll 1 every record comes back from the next
+// frame on, br.spawn.StaggerBudgetMs per frame (at least one): the objects first in record order (a melon after its table,
+// as before), then the humans (W11 order: they stand on respawned objects), never a human in an object frame.
+// br.spawn.StaggerAll 0 = the objects respawn in the reset frame (W11).
+static TAutoConsoleVariable<int32> CVarSpawnStaggerAll(TEXT("br.spawn.StaggerAll"), 1,
+	TEXT("W12 STUTTER: 1 = ResetAll (key H) respawns the non-human records from the next frame on too (br.spawn.StaggerBudgetMs per frame, objects before humans); 0 = objects in the reset frame (W11). Needs br.spawn.StaggerHumans 1."));
+
+extern bool GBRHumanSplitSpawn;   // W12 STUTTER (Human/BRHumanTarget.cpp): the next human builds over two frames
+extern int32 GBRHumanBuildsInFlight;   // W12 STUTTER (Human/BRHumanTarget.cpp): staggered humans still building their components
+extern uint64 GBRHumanBuildLastStepFrame;
+static uint64 GBRSpawnResetFrame = 0;   // W12 STUTTER: frame of the last ResetAll (nothing respawns in that frame)
+static uint64 GBRSpawnLastSplitFrame = 0;   // W12 STUTTER: frame of the last split human spawn (its second half runs next frame)
+
+static bool BRSpawnIsHumanRecord(FName Id, const AActor* A)
+{
+	return Id.ToString().StartsWith(TEXT("human"), ESearchCase::IgnoreCase) || (A && A->ActorHasTag(TEXT("BRHuman")));
+}
+
+// W11 FLOAT: the reset destroyed and respawned record by record, and each respawn snaps to the ground with a Visibility
+// trace: a melon_table respawned onto its OWN old watermelon (the next record, still there) and stood 1.1 m in the air
+// from the start of every session (the mode start runs this reset right after the layout spawn). Every old actor goes first.
+static TAutoConsoleVariable<int32> CVarBRSpawnResetDestroyFirst(TEXT("br.spawn.ResetDestroyFirst"), 1, TEXT("W11 FLOAT: 1 (default) = a spawn reset destroys every record's actor before respawning (the ground snap cannot land on an old object); 0 = record by record (old)."));
 
 void UBRSpawnSubsystem::ResetAll()
 {
-	for (FRecord& R : Records)
+	TRACE_CPUPROFILER_EVENT_SCOPE(BRSpawn_ResetAll);   // W12 STUTTER (Insights attribution only)
+	const bool bStagger = CVarSpawnStaggerHumans.GetValueOnGameThread() != 0;
+	const bool bStaggerAll = bStagger && CVarSpawnStaggerAll.GetValueOnGameThread() != 0;   // W12 STUTTER
+	GBRSpawnResetFrame = GFrameCounter;   // W12 STUTTER: the first human comes back in the next frame
+	TArray<bool> HumanRec;   // W11 STUTTER: decided before the actors go (the tag check needs them)
+	HumanRec.SetNumZeroed(Records.Num());
+	for (int32 I = 0; I < Records.Num(); ++I)
 	{
+		HumanRec[I] = bStagger && BRSpawnIsHumanRecord(Records[I].Id, Records[I].Actor.Get());
+	}
+	const bool bDestroyFirst = CVarBRSpawnResetDestroyFirst.GetValueOnGameThread() != 0;
+	if (bDestroyFirst)
+	{
+		for (FRecord& R : Records)
+		{
+			if (AActor* A = R.Actor.Get())
+			{
+				A->Destroy();
+			}
+			R.Actor.Reset();
+		}
+	}
+	for (int32 I = 0; I < Records.Num(); ++I)
+	{
+		FRecord& R = Records[I];
 		if (AActor* A = R.Actor.Get())
 		{
 			A->Destroy();
 		}
+		if (HumanRec[I] || bStaggerAll)
+		{
+			R.Actor = nullptr;
+			R.bPendingRespawn = true;   // W11 STUTTER: PumpPendingRespawns (Tick) brings it back
+			R.bPendingHuman = HumanRec[I];   // W12 STUTTER: objects (bStaggerAll) come back before the humans
+			bAnyPendingRespawn = true;
+			if (GEngine)
+			{
+				// no GC before the humans are back: it would free their meshes / MetaHuman faces / grooms (only the old actors
+				// referenced them) and every staggered respawn would load them again synchronously (~0.55 s each, measured)
+				GEngine->DelayGarbageCollection();
+			}
+			continue;
+		}
+		R.bPendingRespawn = false;
+		R.bPendingHuman = false;
 		R.Actor = SpawnInternal(R.Id, R.Xf, R.Overrides, R.bSnap, nullptr);
 	}
 	for (const TWeakObjectPtr<AActor>& W : Attached)
@@ -546,6 +635,79 @@ void UBRSpawnSubsystem::ResetAll()
 		{
 			B->OnReset();
 		}
+	}
+}
+
+void UBRSpawnSubsystem::PumpPendingRespawns()
+{
+	TRACE_CPUPROFILER_EVENT_SCOPE(BRSpawn_PumpPendingRespawns);   // W12 STUTTER (Insights attribution only)
+	// W12 STUTTER: not in the reset frame itself (it already carries the destroys and the destruction / coverage / boom / water /
+	// dig / blood resets), objects before humans (see br.spawn.StaggerAll), and with split spawns a human at most every other
+	// frame (the previous human's second half runs in the frame after it)
+	const IConsoleVariable* SplitVar = IConsoleManager::Get().FindConsoleVariable(TEXT("br.human.SplitSpawn"));
+	const bool bSplit = SplitVar && SplitVar->GetInt() != 0;
+	if (GFrameCounter == GBRSpawnResetFrame)
+	{
+		if (GEngine)
+		{
+			GEngine->DelayGarbageCollection();
+		}
+		return;
+	}
+	bool bObjectsPending = false;
+	for (const FRecord& R : Records)
+	{
+		if (R.bPendingRespawn && !R.bPendingHuman)
+		{
+			bObjectsPending = true;
+			break;
+		}
+	}
+	const double T0 = FPlatformTime::Seconds();
+	const double BudgetS = FMath::Max(0.0, static_cast<double>(CVarSpawnStaggerBudgetMs.GetValueOnGameThread())) / 1000.0;
+	int32 N = 0;
+	for (FRecord& R : Records)
+	{
+		if (!R.bPendingRespawn || (bObjectsPending && R.bPendingHuman))
+		{
+			continue;
+		}
+		if (N > 0 && (R.bPendingHuman || FPlatformTime::Seconds() - T0 >= BudgetS))
+		{
+			break;   // the next frame takes the rest (a human never shares a frame with another respawn)
+		}
+		if (R.bPendingHuman && bSplit && (GFrameCounter - GBRSpawnLastSplitFrame < 2 || (GBRHumanBuildsInFlight > 0 && GFrameCounter - GBRHumanBuildLastStepFrame < 60)))
+		{
+			break;   // the previous human's second half runs in this frame / its components are still being built (W12 STUTTER)
+		}
+		const bool bHuman = R.bPendingHuman;
+		R.bPendingRespawn = false;
+		R.bPendingHuman = false;
+		if (!R.Actor.IsValid())
+		{
+			GBRHumanSplitSpawn = bSplit && bHuman;   // W12 STUTTER: consumed by ABRHumanTarget::BeginPlay
+			R.Actor = SpawnInternal(R.Id, R.Xf, R.Overrides, R.bSnap, nullptr);
+			GBRHumanSplitSpawn = false;
+			if (bSplit && bHuman)
+			{
+				GBRSpawnLastSplitFrame = GFrameCounter;
+			}
+		}
+		++N;
+		if (bHuman)
+		{
+			break;   // one human per frame
+		}
+	}
+	bool bLeft = false;
+	for (const FRecord& R : Records)
+	{
+		bLeft |= R.bPendingRespawn;
+	}
+	bAnyPendingRespawn = bLeft;
+	if (bLeft && GEngine)
+	{
+		GEngine->DelayGarbageCollection();   // still records to come back: keep their assets (see ResetAll)
 	}
 }
 
@@ -754,6 +916,10 @@ void UBRSpawnSubsystem::Tick(float DeltaTime)
 			SpawnLayout();
 			bReady = true;
 		}
+	}
+	if (bAnyPendingRespawn)
+	{
+		PumpPendingRespawns();   // W11 STUTTER
 	}
 	PollT += DeltaTime;
 	if (PollT > 1.0f)

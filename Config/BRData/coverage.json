@@ -245,7 +245,7 @@
     "_pristine": "key H: kicked / pulverised items get their level-load transform back; one frame later every level-clutter instanced component (<= pristineMaxInstances) is compared with its level-load snapshot and anything still hidden / moved by a later reset in the chain (terrain) is put back"
   },
   "structures": {
-    "_doc": "Assemblies (BRCoverageStruct.cpp): one BRStress graph spans every member of an assembly instance (members = level actors whose label contains <group prefix><member match>; instance = the prefix). wallCm > 0: hollow section (ballistics: two walls; stress: shell wall). anchor: fixed = set in the ground / bolted to the slab at its lowest point, rest = sits on it (compression + friction), none = carried by the other members (contact bonds with fastener capacity, stress.json joint*).",
+    "_doc": "Assemblies (BRCoverageStruct.cpp). An exact mesh name registers each prop separately. footBandCm controls how far above the feet a support can start. baseCm separates low feet and sockets from the falling frame. A match groups actors by the label prefix preceding that keyword. wallCm gives the wall thickness of a hollow section in cm. Fixed anchors are bolted or buried. Rest anchors sit on the ground. Members with no anchor rely on their neighbours and the joint settings in stress.json.",
     "enabled": true,
     "stepHz": 30,
     "iterations": 12,
@@ -264,6 +264,30 @@
     "_graphWithLegs": "false: structures on tracked legs (shed, gun table, marker posts) are decided by the member model only; the voxel stress graph released whole members (a post with its buried foot) on its own"
   },
   "assemblies": [
+    {
+      "id": "paper_frame",
+      "_": "Each mesh is one stand. The uprights start 7 cm above the feet, inside 35 cm sleeves. The printed sheet travels with its backing.",
+      "members": [
+        {"mesh": "paper_frame_060", "material": "pine", "anchor": "rest", "baseCm": 35, "footBandCm": 10},
+        {"mesh": "paper_frame_100", "material": "pine", "anchor": "rest", "baseCm": 35, "footBandCm": 10}
+      ]
+    },
+    {
+      "id": "bench",
+      "members": [{"mesh": "bench", "material": "pine", "anchor": "rest"}]
+    },
+    {
+      "id": "rules_sign",
+      "members": [{"mesh": "rules_sign", "material": "plywood", "anchor": "fixed"}]
+    },
+    {
+      "id": "notice_board",
+      "members": [{"mesh": "notice_board", "material": "plywood", "anchor": "fixed"}]
+    },
+    {
+      "id": "barricade",
+      "members": [{"mesh": "barricade_wood", "material": "pine", "anchor": "rest"}]
+    },
     {
       "id": "shed",
       "_": "steel shed: SHS posts set in the slab, rafters + purlins carrying the corrugated roof",

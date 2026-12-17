@@ -14,6 +14,7 @@
 //  - budget: terrain.json budget.maxPatches tiles; the least significant (small, old, far) tile is evicted when full.
 //  - ResetAll (key H): everything restored (landscape collision, mask, tiles, grass).
 #include "TerrainDig/BRTerrainDigSubsystem.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 #include "TerrainDig/BRTerrainDigInternal.h"
 #include "TerrainDig/BRTerrainCrater.h"
 
@@ -308,7 +309,13 @@ void UBRTerrainDigSubsystem::EnsureScanned()
 			{
 				// far: centred on the firing lanes (terrain.json mask.farCenterCm, default 1.1 km downrange)
 				const TSharedPtr<FJsonObject> J = BRData::LoadJsonFile(BRData::Root() / TEXT("terrain.json"));
-				const FVector Fc = BRData::Vec(J, TEXT("mask.farCenterCm"), FVector(110000.0, 0.0, 0.0));
+				FVector Fc = BRData::Vec(J, TEXT("mask.farCenterCm"), FVector(110000.0, 0.0, 0.0));
+				// W14 CORE: the map profile's terrain.farCenterM (metres) wins
+				const FBRMapProfile& Prof = BRMap::Profile(GetWorld());
+				if (Prof.bFarCenter)
+				{
+					Fc = FVector(Prof.FarCenterM.X * 100.0, Prof.FarCenterM.Y * 100.0, 0.0);
+				}
 				L.MaskOrigin = FIntPoint(FMath::FloorToInt((Fc.X - L.Origin.X) / L.QuadCm) - L.MaskSize.X / 2,
 				                         FMath::FloorToInt((Fc.Y - L.Origin.Y) / L.QuadCm) - L.MaskSize.Y / 2);
 			}
@@ -331,7 +338,18 @@ void UBRTerrainDigSubsystem::EnsureScanned()
 		UE_LOG(LogBRTerrain, Display, TEXT("BRTERRAIN land %s slot %d: tiles of %d quads (%.0f cm) at %.1f cm, mask %dx%d origin quad (%d,%d), material %s"),
 		       *L.Label, L.Slot, L.TileQuads, L.TileCm(), L.StepCm(), L.MaskSize.X, L.MaskSize.Y, L.MaskOrigin.X, L.MaskOrigin.Y, LM ? *LM->GetName() : TEXT("none"));
 	}
-	Z.PatchMat = LoadObject<UMaterialInterface>(nullptr, *C.PatchMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	Z.PatchMat = nullptr;
+	// W14 CORE: the map profile's terrain.patchMaterial (a campaign map's own soil / sett look), else terrain.json's
+	const FString& ProfPatch = BRMap::Profile(GetWorld()).PatchMaterial;
+	if (!ProfPatch.IsEmpty())
+	{
+		Z.PatchMat = LoadObject<UMaterialInterface>(nullptr, *ProfPatch, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UE_CLOG(!Z.PatchMat, LogBRTerrain, Error, TEXT("BRTERRAIN map profile terrain.patchMaterial %s did not load (using terrain.json's)"), *ProfPatch);
+	}
+	if (!Z.PatchMat)
+	{
+		Z.PatchMat = LoadObject<UMaterialInterface>(nullptr, *C.PatchMaterial, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	if (!Z.PatchMat)
 	{
 		Z.PatchMat = LoadObject<UMaterialInterface>(nullptr, *C.PatchMaterialFallback, nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -367,6 +385,11 @@ bool UBRTerrainDigSubsystem::Enabled(FString* OutWhy)
 	if (CVarTerrainEnable.GetValueOnGameThread() == 0 || !DigCfg().bEnable)
 	{
 		if (OutWhy) *OutWhy = TEXT("disabled");
+		return false;
+	}
+	if (!BRMap::Profile(GetWorld()).bDig)
+	{
+		if (OutWhy) *OutWhy = TEXT("disabled by the map profile (terrain.dig false)");   // W14 CORE
 		return false;
 	}
 	EnsureScanned();
@@ -1117,6 +1140,26 @@ void UBRTerrainDigSubsystem::EvictTile(const FIntVector& Key)
 		Z.TileOfComp.Remove(FObjectKey(C));
 		C->DestroyComponent();
 	}
+	// W11 FLOAT: the ground of this tile is the original landscape again: the small level instances that followed the dug
+	// ground (raised on a rim / sunk / hidden in the crater) go back to their original transforms (they hung over or sank
+	// into the restored ground until key H). Their records stay (a later dig moves them from the original again).
+	{
+		const FBox2d Tb(T->Origin, T->Origin + FVector2d((T->N - 1) * T->Step, (T->N - 1) * T->Step));
+		TSet<UInstancedStaticMeshComponent*> Dirty;
+		for (const FBRTerrainState::FMovedInst& M : Z.MovedInst)
+		{
+			UInstancedStaticMeshComponent* Ic = M.C.Get();
+			if (Ic && Tb.IsInside(FVector2d(M.Orig.GetLocation().X, M.Orig.GetLocation().Y)))
+			{
+				Ic->UpdateInstanceTransform(M.Idx, M.Orig, true, false, true);
+				Dirty.Add(Ic);
+			}
+		}
+		for (UInstancedStaticMeshComponent* Ic : Dirty)
+		{
+			Ic->MarkRenderStateDirty();
+		}
+	}
 }
 
 void UBRTerrainDigSubsystem::WakeBodies(const FBox& Box)
@@ -1212,7 +1255,11 @@ void UBRTerrainDigSubsystem::SettleInstances(const FBox2d& Box)
 				continue;
 			}
 			const FString Lvl = C->GetComponentLevel() ? C->GetComponentLevel()->GetOutermost()->GetName() : FString();
-			if (!(Lvl.Contains(TEXT("Range_Veg")) || Lvl.Contains(TEXT("Range_Detail")) || Lvl.Contains(TEXT("Range_Clutter"))))
+			// W14 CORE: the map profile's levels.clutter + levels.veg (Range_Main: Range_Veg / Range_Detail / Range_Clutter)
+			const FBRMapProfile& Prof = BRMap::Profile(W);
+			const bool bListed = Prof.bHasClutter || Prof.bHasVeg ? (BRMap::LevelIn(Lvl, Prof.ClutterLevels) || BRMap::LevelIn(Lvl, Prof.VegLevels))
+			                                                      : (Lvl.Contains(TEXT("Range_Veg")) || Lvl.Contains(TEXT("Range_Detail")) || Lvl.Contains(TEXT("Range_Clutter")));
+			if (!bListed)
 			{
 				continue;
 			}

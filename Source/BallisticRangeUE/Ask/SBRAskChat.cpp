@@ -1,8 +1,12 @@
 #include "Ask/SBRAskChat.h"
 
 #include "Framework/Application/SlateApplication.h"
+#include "Ask/BRAskSubsystem.h"   // W12 SWEEP
+#include "HAL/IConsoleManager.h"   // W12 SWEEP
+#include "UI/BRGameFlowSubsystem.h"   // W12 SWEEP
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SEditableTextBox.h"
+#include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -16,7 +20,7 @@ namespace
 		switch (R)
 		{
 		case EBRChatRole::You: return FLinearColor(1.f, 1.f, 1.f, 1.f);
-		case EBRChatRole::Claude: return FLinearColor(0.62f, 0.85f, 1.f, 1.f);
+		case EBRChatRole::Assistant: return FLinearColor(0.62f, 0.85f, 1.f, 1.f);
 		case EBRChatRole::Tool: return FLinearColor(0.62f, 0.62f, 0.66f, 1.f);
 		case EBRChatRole::Error: return FLinearColor(1.f, 0.42f, 0.38f, 1.f);
 		case EBRChatRole::Script: return FLinearColor(1.f, 0.86f, 0.45f, 1.f);
@@ -29,7 +33,7 @@ namespace
 		switch (R)
 		{
 		case EBRChatRole::You: return TEXT("you  ");
-		case EBRChatRole::Claude: return TEXT("claude  ");
+		case EBRChatRole::Assistant: return TEXT("assistant  ");
 		case EBRChatRole::Tool: return TEXT("   · ");
 		case EBRChatRole::Error: return TEXT("! ");
 		case EBRChatRole::Script: return TEXT("script  ");
@@ -75,7 +79,12 @@ void SBRAskChat::Construct(const FArguments& InArgs, UBRAskSubsystem* InOwner, c
 					SNew(STextBlock)
 					.Font(Small)
 					.ColorAndOpacity(FLinearColor(0.55f, 0.6f, 0.65f, 1.f))
-					.Text(FText::FromString(FString::Printf(TEXT("CLAUDE  ·  %s: ask  ·  Esc: close  ·  /cancel  /new  /lua <code>  /help"), *KeyName)))
+					.Text(FText::FromString(FString::Printf(TEXT("RANGE ASSISTANT    %s    ·    F6  model    ·    Esc  close    ·    /help"), *KeyName)))
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 5.f)
+				[
+					SAssignNew(ModelRow, SHorizontalBox)
+					.Visibility(EVisibility::Collapsed)
 				]
 				+ SVerticalBox::Slot().MaxHeight(Cfg.MaxHeight)
 				[
@@ -100,7 +109,7 @@ void SBRAskChat::Construct(const FArguments& InArgs, UBRAskSubsystem* InOwner, c
 					[
 						SAssignNew(Input, SEditableTextBox)
 						.Font(Font)
-						.HintText(FText::FromString(TEXT("Ask Claude to change the game (e.g. \"make a pyramid of steel drums 30 m out\")")))
+						.HintText(FText::FromString(TEXT("Ask about the range or change the game. Type /model for choices.")))
 						.ClearKeyboardFocusOnCommit(false)
 						.RevertTextOnEscape(true)
 						.OnTextCommitted(this, &SBRAskChat::OnCommitted)
@@ -110,6 +119,29 @@ void SBRAskChat::Construct(const FArguments& InArgs, UBRAskSubsystem* InOwner, c
 			]
 		]
 	];
+	for (int32 I = 0; I < static_cast<int32>(UE_ARRAY_COUNT(BRChatModels)); ++I)
+	{
+		const FBRChatModel& M = BRChatModels[I];
+		ModelRow->AddSlot().AutoWidth().Padding(0.f, 0.f, 5.f, 0.f)
+		[
+			SNew(SButton)
+			.IsFocusable(false)
+			.ContentPadding(FMargin(8.f, 4.f))
+			.ButtonColorAndOpacity_Lambda([Weak = Owner, I]() -> FSlateColor
+			{
+				return FSlateColor(Weak.IsValid() && Weak->ModelIndex() == I ?
+				    FLinearColor(0.16f, 0.49f, 0.69f, 1.f) : FLinearColor(0.09f, 0.115f, 0.15f, 1.f));
+			})
+			.OnClicked_Lambda([Weak = Owner, I]()
+			{
+				if (Weak.IsValid()) Weak->SelectModel(I);
+				return FReply::Handled();
+			})
+			[
+				SNew(STextBlock).Font(Small).ColorAndOpacity(FLinearColor::White).Text(FText::FromString(M.Label))
+			]
+		];
+	}
 }
 
 void SBRAskChat::AddLine(EBRChatRole Role, const FString& Text)
@@ -152,6 +184,7 @@ void SBRAskChat::SetStatus(const FString& Text)
 void SBRAskChat::SetOpen(bool bInOpen)
 {
 	bOpen = bInOpen;
+	ModelRow->SetVisibility(bOpen ? EVisibility::Visible : EVisibility::Collapsed);
 	InputRow->SetVisibility(bOpen ? EVisibility::Visible : EVisibility::Collapsed);
 	if (bOpen)
 	{
@@ -187,7 +220,8 @@ bool SBRAskChat::InputHasFocus() const
 
 bool SBRAskChat::IsOverInput(const FVector2D& ScreenPos) const
 {
-	return bOpen && Input.IsValid() && Input->GetTickSpaceGeometry().IsUnderLocation(ScreenPos);
+	return bOpen && ((Input.IsValid() && Input->GetTickSpaceGeometry().IsUnderLocation(ScreenPos)) ||
+	                 (ModelRow.IsValid() && ModelRow->GetTickSpaceGeometry().IsUnderLocation(ScreenPos)));
 }
 
 FReply SBRAskChat::OnInputKeyChar(const FGeometry&, const FCharacterEvent& E)
@@ -214,13 +248,17 @@ void SBRAskChat::OnCommitted(const FText& Text, ETextCommit::Type Type)
 	Input->SetText(FText::GetEmpty());
 	if (UBRAskSubsystem* O = Owner.Get())
 	{
-		O->CloseChat();
+		if (!S.StartsWith(TEXT("/model"), ESearchCase::IgnoreCase)) O->CloseChat();
 		if (!S.IsEmpty())
 		{
 			O->Submit(S);
 		}
 	}
 }
+
+// W12 SWEEP: rollback switch (1 = the passive chat feed hides while a game menu is open)
+static TAutoConsoleVariable<int32> CVarAskFeedUnderMenu(TEXT("br.ask.HideFeedUnderMenu"), 1,
+	TEXT("W12 SWEEP: 1 (default) = the passive chat feed (bridge status, recent answers) is hidden while a game menu is open (it showed through the menu panels); 0 = old."));
 
 void SBRAskChat::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
@@ -238,7 +276,16 @@ void SBRAskChat::Tick(const FGeometry& AllottedGeometry, const double InCurrentT
 	}
 	const float Target = (bOpen || bBusy || Now - LastActivity < Cfg.FadeS) ? 1.f : 0.f;
 	Alpha = FMath::FInterpConstantTo(Alpha, Target, InDeltaTime, Target > Alpha ? 6.f : 0.8f);
-	const bool bShow = bOpen || (Alpha > 0.01f && Rows.Num() + (StatusText.IsEmpty() ? 0 : 1) > 0);
+	bool bShow = bOpen || (Alpha > 0.01f && Rows.Num() + (StatusText.IsEmpty() ? 0 : 1) > 0);
+	if (bShow && !bOpen && O && CVarAskFeedUnderMenu.GetValueOnGameThread() != 0)
+	{
+		// W12 SWEEP: "starting the Claude bridge ... Claude connected: MAX plan login ..." drew under the translucent menu panels
+		// (Humans / Loadout / Settings / Controls: half-covered lines). The feed waits until the menu closes.
+		if (const UBRGameFlowSubsystem* Flow = UBRGameFlowSubsystem::Get(O); Flow && Flow->IsMenuOpen())
+		{
+			bShow = false;
+		}
+	}
 	Panel->SetVisibility(bShow ? (bOpen ? EVisibility::Visible : EVisibility::HitTestInvisible) : EVisibility::Collapsed);
 	Panel->SetRenderOpacity(bOpen ? 1.f : Alpha);
 	if (bOpen && !InputHasFocus())

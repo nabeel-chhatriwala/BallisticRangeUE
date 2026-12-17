@@ -13,6 +13,8 @@ A single-player, first-person shooting range built in C++ on Unreal Engine 5.8.4
 
 | Path | What |
 |---|---|
+| [`Tools/Ask/`](Tools/Ask/) | Shift+C assistant, model selection and WSL bridge installation |
+| `Tools/Tests/` | Scripted range scenarios and log checks |
 | `Source/` | All C++ game code (module `BallisticRangeUE`, plus `BallisticCore`) |
 | `Config/` | Engine config and `Config/BRData/**`, the data-driven tuning: weapons, materials, destruction, humans, faces, clothing and more, hot-reloaded at runtime |
 | `BallisticRangeUE.uproject` | Project file (plugins: MetaHumanCharacter, RigLogic, HairStrands, PhysicsControl, PCG, Water, ...) |

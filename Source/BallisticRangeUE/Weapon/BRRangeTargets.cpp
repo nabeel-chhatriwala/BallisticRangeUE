@@ -12,6 +12,7 @@
 #include "Components/DynamicMeshComponent.h"
 #include "Destruction/BRMeshOps.h"
 #include "Data/BRGameData.h"
+#include "Data/BRMapProfile.h"   // W14 CORE: the map profile's "targets"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRTargets, Log, All);
 
@@ -96,6 +97,35 @@ void UBRTargetSubsystem::EnsureTable()
 	{
 		return;
 	}
+	// W14 CORE: the map profile decides: "range" = Range_Main's table below (today), "none" = no range targets on this map,
+	// {"id": [x, y, z] m} = named target points (no plate is bound: positions for missions, "target" / TargetPoint).
+	const FBRMapProfile& Prof = BRMap::Profile(GetWorld());
+	if (Prof.Targets == FBRMapProfile::ETargets::None)
+	{
+		static TWeakObjectPtr<UWorld> GLogged;
+		if (GLogged.Get() != GetWorld())
+		{
+			GLogged = GetWorld();
+			UE_LOG(LogBRTargets, Log, TEXT("W14 CORE map %s: no range targets (profile targets none)"), *Prof.ShortName);
+		}
+		return;
+	}
+	if (Prof.Targets == FBRMapProfile::ETargets::Inline)
+	{
+		for (const TPair<FString, FVector>& KV : Prof.InlineTargetsM)
+		{
+			FTarget T;
+			T.Id = KV.Key;
+			T.bSteel = true;
+			T.CenterCm = KV.Value * 100.0;
+			T.W = T.H = 0.5f;
+			T.Normal = FVector(-1.0, 0.0, 0.0);
+			Targets.Add(T);
+		}
+		bBound = true;   // points only: BindTargets never searches plates for them
+		UE_LOG(LogBRTargets, Log, TEXT("W14 CORE map %s: %d inline target points (profile)"), *Prof.ShortName, Targets.Num());
+		return;
+	}
 	for (const FTargetRow& Row : GTargetRows)
 	{
 		FTarget T;
@@ -151,6 +181,10 @@ int32 UBRTargetSubsystem::BindTargets()
 	if (bAllValid)
 	{
 		return Targets.Num();
+	}
+	if (BRMap::Profile(World).Targets != FBRMapProfile::ETargets::Range)
+	{
+		return Targets.Num();   // W14 CORE: "none" / inline target points: no proc_Targets plates to bind on this map
 	}
 	TArray<UStaticMeshComponent*> Candidates;
 	for (TActorIterator<AStaticMeshActor> It(World); It; ++It)

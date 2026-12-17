@@ -22,6 +22,35 @@
 
 class ABRHumanTarget;
 class UBRBodyPhysComponent;
+struct FBRPoseIntent;
+
+/** W13 HOSTILE (ADD): external control of a brain by a mission person's UBRHostileComponent (armed people, scripted moves,
+ *  held items). Ordinary humans have no driver: every hook below is skipped and the brain behaves exactly as before. */
+class IBRBrainDriver
+{
+public:
+	virtual ~IBRBrainDriver() {}
+	/** true: no fear response (no afraid / surrender / plead / flee / cower decisions; the state stays calm / alert / hurt):
+	 *  an armed person whose choices the driver makes. A ForceState still wins (the driver's scripted surrender). */
+	virtual bool BrainNoFear() const = 0;
+	/** false: no idle wander / home return / turning back to the home facing (mission placements stay where they are). */
+	virtual bool BrainIdleMoves() const = 0;
+	/** Scripted movement goal (world cm) and speed (m/s); false = none. Bypasses the mode's move switch and the home radius. */
+	virtual bool BrainMoveGoal(FVector& OutGoal, float& OutSpeedMs) const = 0;
+	/** The scripted goal was reached (bArrived) or given up (blocked for a while). */
+	virtual void BrainMoveDone(bool bArrived) = 0;
+	/** Facing override (world yaw of the facing, deg) while not walking; false = none. */
+	virtual bool BrainFaceYaw(float& OutYawDeg) const = 0;
+	/** Look-at override (world point); false = none. */
+	virtual bool BrainLook(FVector& OutWorld) const = 0;
+	/** Last word on the face / voice drivers (an attacker is not afraid, a suspect is nervous). */
+	virtual void BrainAffect(FBRHumanAffect& InOut) const = 0;
+	/** Last word on the pose intent before it goes to the anim (held item, weapon, stance channels). */
+	virtual void BrainPose(FBRPoseIntent& InOut) const = 0;
+	/** true: the person trusts the player and the agents (the protectee, a friendly agent): their aim / presence / gunfire is
+	 *  no threat (a startle at a loud shot stays). Default false. */
+	virtual bool BrainTrustsPlayer() const { return false; }
+};
 class UBRVoiceComponent;
 class UBRHumanAnimInstance;
 class UBRShotSubsystem;
@@ -63,6 +92,22 @@ public:
 	/** All live brains of a world. */
 	static void AllBrains(const UWorld* W, TArray<UBRHumanBrainComponent*>& Out);
 
+	// ---- W13 HOSTILE (ADD) ----
+	/** Sets / clears (null) the external driver (see IBRBrainDriver). DriverObj owns the interface (lifetime check). */
+	void SetDriver(UObject* DriverObj, IBRBrainDriver* InDriver);
+	bool HasDriver() const { return Driver != nullptr && DriverObject.IsValid(); }
+	/** New home spot + facing (after a scripted move: the person stays there instead of walking back). */
+	void SetHome(const FVector& Loc, float FacingYawDeg);
+	/** World yaw (deg) the person faces now. */
+	float GetFacingYaw() const { return YawDeg; }
+	/** A gunshot from someone other than the player (a mission hostile): heard like the player's shots (loudness, near miss). */
+	void HearShot(const FVector& MuzzleCm, const FVector& Dir, FName GunId, AActor* Shooter, bool bFriendlyShooter = false);
+	/** W13 HOSTILE: a one-line account of why the current scripted move does / does not advance (frames since the last call:
+	 *  cannot locomote / no steering direction / ground not walkable / slowed by turning); resets the counters. */
+	FString DescribeScriptMove() const;
+	/** Ends a ForceState hold now. */
+	void ClearForcedState() { ForcedUntil = -1.0; }
+
 protected:
 	EBRHumanState State = EBRHumanState::Calm;
 	FBRHumanAffect Affect;
@@ -75,6 +120,7 @@ private:
 		FVector From = FVector::ZeroVector;
 		float Db = 0.f;
 		float DirFactor = 1.f;      // 1 = fired toward me
+		bool bFriendly = false;     // W13 HOSTILE: fired by someone this person trusts (startle only, no fear)
 	};
 	struct FShotRec
 	{
@@ -118,6 +164,8 @@ private:
 	bool SeesPoint(const FVector& P, float HalfFovDeg) const;
 	bool Walkable(const FVector& From, const FVector& To, float& OutZ) const;
 	FVector Steer(const FVector& Want, float Speed) const;
+	/** W13 HOSTILE: Walkable, or (scripted moves) a step over / onto a low prop: the next step and the ground 35 cm beyond within maxStepCm of the feet */
+	bool ScriptWalkable(const FVector& From, const FVector& To, float& OutZ) const;
 	bool MoveAllowed() const;
 	FVector ClampToArea(const FVector& P) const;
 	float Rand(float Lo, float Hi) { return Rng.FRandRange(Lo, FMath::Max(Lo, Hi)); }
@@ -177,11 +225,13 @@ private:
 	FVector Vel = FVector::ZeroVector;
 	FVector SteerDir = FVector::ZeroVector;
 	float YawDeg = 0.f, YawRate = 0.f, WantYaw = 0.f;
+	float YawVel = 0.f;   // W12 MOTION: turn rate state (deg/s, acceleration-limited)
 	bool bWantYaw = false;
 	double NextProbe = 0.0, NextWander = 0.0, CalmSince = 0.0;
 
 	// idle life
 	double NextGesture = 0.0, GestureEnd = 0.0, NextLook = 0.0, NextShift = 0.0;
+	double StillSince = -1.0;   // W11 MOTION: when the person last became still (speed < 0.1 m/s and not turning)
 	int32 Gesture = -1;
 	int8 GestureSide = 1;
 	FVector AmbientLook = FVector::ZeroVector;
@@ -190,4 +240,24 @@ private:
 	// voice
 	TMap<FName, double> LastSaid, LastTry;
 	double LastAnySaid = -100.0;
+
+	// W13 HOSTILE (ADD): external driver + scripted movement bookkeeping
+	IBRBrainDriver* Driver = nullptr;
+	TWeakObjectPtr<UObject> DriverObject;
+	IBRBrainDriver* GetDriver() const { return (Driver && DriverObject.IsValid()) ? Driver : nullptr; }
+	double ScriptBlockedT = -1.0;
+	bool bScriptMove = false;
+	mutable int8 ScriptSteerSide = 0;   // W13 HOSTILE: the side a scripted move steers round an obstacle (kept until the line is free)
+	bool bHearFriendly = false;         // W13 HOSTILE: HearShot from an agent's gun (a trusting listener only startles)
+	float ScriptGoalDistCm = 0.f;       // W13 HOSTILE: distance left on the scripted move (the steering probes stop at the goal)
+	/** W13 HOSTILE: why a scripted move does not advance (counted per frame since the last DescribeScriptMove) */
+	struct FScriptDiag
+	{
+		int32 Frames = 0, NoLoco = 0, NoProbeDir = 0, GroundFail = 0, Clamped = 0, Slow = 0;
+		FVector LastSteer = FVector::ZeroVector;
+		float LastSpeed = 0.f, LastAlign = 1.f;
+		FString LastGround;
+		double LastGroundLogT = -100.0;
+	};
+	mutable FScriptDiag SDiag;
 };

@@ -1,12 +1,14 @@
 // COVERAGE (WAVE 3): subsystem, data access, survey tool, reset. Policies: BRCoverageTrees.cpp, BRCoverageWire.cpp,
 // BRCoverageClutter.cpp, BRCoverageTargets.cpp, BRCoverageAssembly.cpp.
 #include "Destruction/BRCoverage.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "Destruction/BRCoverageImpl.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Engine/LevelStreaming.h"
 #include "HAL/LowLevelMemTracker.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "UObject/Package.h"
 #include "HAL/FileManager.h"
 #include "PhysicsEngine/PhysicsConstraintComponent.h"
@@ -136,11 +138,8 @@ void UBRCoverageSubsystem::Tick(float DeltaTime)
 	if (!bLevelsReady && LevelCheckT > 1.0)
 	{
 		LevelCheckT = 0.0;
-		bool bAll = W->GetStreamingLevels().Num() > 0;
-		for (const ULevelStreaming* S : W->GetStreamingLevels())
-		{
-			bAll &= S && S->IsLevelLoaded() && S->IsLevelVisible();
-		}
+		// W14 CORE: BRMap::StreamingSettled (unloaded light / dress presets and maps without sublevels pass)
+		const bool bAll = BRMap::StreamingSettled(W);
 		if (bAll)
 		{
 			bLevelsReady = true;
@@ -152,13 +151,46 @@ void UBRCoverageSubsystem::Tick(float DeltaTime)
 #endif
 		}
 	}
-	TickTrees(DeltaTime);
-	TickTreeProxies(DeltaTime);
-	TickClutter();
+	// W12 DEST (STUTTER request): named trace scopes -- the key-H frames showed 18-29 + 35-40 ms exclusive in this Tick;
+	// a slow tick (> 8 ms) also logs its split ("BRCOV slow tick")
+	double Tk[5] = {0, 0, 0, 0, 0};
+	double Tq = FPlatformTime::Seconds();
+	auto Lap = [&Tq](double& Slot)
+	{
+		const double N = FPlatformTime::Seconds();
+		Slot = (N - Tq) * 1000.0;
+		Tq = N;
+	};
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_TickTrees);
+		TickTrees(DeltaTime);
+	}
+	Lap(Tk[0]);
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_TickTreeProxies);
+		TickTreeProxies(DeltaTime);
+	}
+	Lap(Tk[1]);
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_TickClutter);
+		TickClutter();
+	}
+	Lap(Tk[2]);
 #if BRCOV_WIP
-	TickCards();
-	TickStructures();
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_TickCards);
+		TickCards();
+	}
+	Lap(Tk[3]);
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_TickStructures);
+		TickStructures();
+	}
+	Lap(Tk[4]);
 #endif
+	const double TkSum = Tk[0] + Tk[1] + Tk[2] + Tk[3] + Tk[4];
+	UE_CLOG(TkSum > 8.0, LogTemp, Log, TEXT("BRCOV slow tick %.1f ms: trees %.1f, tree proxies %.1f, clutter %.1f, cards %.1f, structures %.1f (near scans %d)"), TkSum, Tk[0], Tk[1], Tk[2], Tk[3],
+	        Tk[4], NearScans);
 }
 
 bool UBRCoverageSubsystem::HandleBulletHit(const FHitResult& Hit, const FBRDestHit& Bullet, float DistM, bool bReplay, FBRHitResponse& Out)

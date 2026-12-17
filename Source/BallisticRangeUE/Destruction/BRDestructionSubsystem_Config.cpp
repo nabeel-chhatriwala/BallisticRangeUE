@@ -4,6 +4,8 @@
 #include "Data/BRGameData.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRDestCfg, Log, All);
 
@@ -168,6 +170,10 @@ void Load(FCfg& C)
 		C.bProxyNow = BRData::Bool(J, TEXT("pipeline.proxyInSlice"), C.bProxyNow);
 		C.bLogPipe = BRData::Bool(J, TEXT("pipeline.logHits"), C.bLogPipe);
 		C.bLogFrames = BRData::Bool(J, TEXT("pipeline.logFrames"), C.bLogFrames);
+		// W12 DEST: the per-frame line is off in play (72 % of the user's play.log) but the destruction bench reads it
+		// (bench_report.py pipe_frame_gt): its runs (-BRDestTest) and -BRPipeFrames keep it
+		static const bool bBenchFrames = FParse::Param(FCommandLine::Get(), TEXT("BRDestTest")) || FParse::Param(FCommandLine::Get(), TEXT("BRPipeFrames"));
+		C.bLogFrames |= bBenchFrames;
 		C.ApplyBudgetMs = N(TEXT("pipeline.applyBudgetMs"), C.ApplyBudgetMs);
 		C.MaxAppliesPerFrame = FMath::Max(1, static_cast<int32>(N(TEXT("pipeline.maxAppliesPerFrame"), C.MaxAppliesPerFrame)));
 		C.CoalesceMax = FMath::Max(1, static_cast<int32>(N(TEXT("pipeline.coalesceMax"), C.CoalesceMax)));
@@ -293,6 +299,14 @@ void Load(FCfg& C)
 		C.bDecimate = BRData::Bool(J, TEXT("damage.decimate"), C.bDecimate);
 		C.DecimateTarget = FMath::Clamp(N(TEXT("damage.decimateTarget"), C.DecimateTarget), 0.2f, 0.95f);
 		C.DecimateLockCm = N(TEXT("damage.decimateLockCm"), C.DecimateLockCm);
+		C.DecimateFlags = static_cast<int32>(N(TEXT("damage.decimateFlags"), static_cast<float>(C.DecimateFlags)));   // W12 DEST
+		C.DecimateMaxErrorCm = N(TEXT("damage.decimateMaxErrorCm"), C.DecimateMaxErrorCm);   // W12 DEST
+		C.bAdoptedMeshPhysics = BRData::Bool(J, TEXT("collision.adoptedMeshPhysics"), C.bAdoptedMeshPhysics);   // W12 DEST
+		C.HullShrinkCm = N(TEXT("collision.hullShrinkCm"), C.HullShrinkCm);   // W12 DEST
+		Strings(J, TEXT("preload.skipPrefixes"), C.PreloadSkip, false);   // W12 DEST
+		C.bPieceHitMaterial = BRData::Bool(J, TEXT("classify.pieceMaterials"), C.bPieceHitMaterial);   // W12 DEST
+		C.bGroundPatches = BRData::Bool(J, TEXT("fragments.groundPatches"), C.bGroundPatches);   // W12 DEST
+		C.LostBelowZ = N(TEXT("fragments.lostBelowZ"), C.LostBelowZ);   // W12 DEST
 	}
 	else
 	{

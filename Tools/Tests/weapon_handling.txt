@@ -1,0 +1,27 @@
+# Range_Main free range. Use -BRNoMenu -BRScriptWorld.
+1 br.audio.Log 1
+1.2 br.input.Key One
+1.6 br.player.Ads 1
+2 br.player.Fire
+2.02 br.input.Key R
+2.4 br.input.Key R
+4 br.player.Fire
+4.5 br.player.Ads 0
+4.6 br.player.Reload empty
+7.2 br.input.Key Two
+7.8 br.player.Fire
+8 br.input.Key R
+12 br.player.Reload empty
+15.9 br.input.Key Three
+16.3 br.player.Fire
+16.5 br.input.Key R
+19 br.player.Reload empty
+22.2 br.input.Key Four
+23 br.player.Fire
+23.2 br.input.Key R
+26.5 br.player.Reload empty
+30.4 br.player.Fire
+30.7 br.input.Key R
+31.5 br.input.Key One
+33.5 br.player.Fire
+34 quit

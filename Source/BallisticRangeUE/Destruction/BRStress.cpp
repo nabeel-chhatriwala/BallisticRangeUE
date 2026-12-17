@@ -711,12 +711,66 @@ static void MakeNodes(FGraph& G)
 	const int32 Target = FMath::Clamp(FMath::Max((int32)Knob(G, TEXT("targetNodes"), 90), (int32)Knob(G, TEXT("nodesPerPart"), 12) * Structural), 4,
 	                                  FMath::Max(8, (int32)Knob(G, TEXT("maxNodes"), 240)));
 	const int32 NP = FMath::Max(1, G.Parts.Num());
+	// W12 DEST: per-part cell alignment. The coarse cells that cluster voxels into nodes were one grid for the whole graph:
+	// a member thinner than a cell (a 5 cm table leg in 14 cm cells) was split lengthwise into two parallel half-columns
+	// whenever a cell boundary fell inside it. One bullet hole then severed a half-column bond -> a BREAK failure whose
+	// plane cut the WHOLE leg (ApplyFailure -> SplitAtPlane) while the model still carried it on the other half
+	// (BR.Stress.Table: "leg breaks at the first 9 mm"). Each part now shifts its cells per axis (0..K-1 voxels) to the
+	// offset whose cell boundaries cross the fewest same-part voxel faces; ties keep offset 0 (= the old grid).
+	// Knob alignCells (stress.json defaults; 0 = the old single grid).
+	const bool bAlignCells = Knob(G, TEXT("alignCells"), 1.0) > 0.0;
+	TArray<uint8> FaceNb;   // bit a: the +axis-a neighbour voxel exists and belongs to the same part
+	if (bAlignCells)
+	{
+		FaceNb.SetNumZeroed(G.Vox.Num());
+		for (int32 i = 0; i < G.Vox.Num(); ++i)
+		{
+			const FVox& V = G.Vox[i];
+			for (int32 a = 0; a < 3; ++a)
+			{
+				const int32 j = FindVox(G, V.X + (a == 0), V.Y + (a == 1), V.Z + (a == 2));
+				if (j >= 0 && G.Vox[j].Part == V.Part) FaceNb[i] |= uint8(1u << a);
+			}
+		}
+	}
+	TArray<FIntVector> Off;
+	auto Align = [&](int32 K)
+	{
+		Off.Init(FIntVector::ZeroValue, NP);
+		if (!bAlignCells || K <= 1) return;
+		TArray<int32> Hist;
+		Hist.SetNumZeroed(NP * 3 * K);
+		for (int32 i = 0; i < G.Vox.Num(); ++i)
+		{
+			const FVox& V = G.Vox[i];
+			for (int32 a = 0; a < 3; ++a)
+				if (FaceNb[i] & (1u << a))
+				{
+					// the face between V and its +a neighbour lies on a cell boundary when (c + 1 + offset) % K == 0
+					const int32 C1 = (a == 0 ? V.X : a == 1 ? V.Y : V.Z) + 1;
+					++Hist[(V.Part * 3 + a) * K + C1 % K];
+				}
+		}
+		for (int32 p = 0; p < NP; ++p)
+			for (int32 a = 0; a < 3; ++a)
+			{
+				const int32* Hp = &Hist[(p * 3 + a) * K];
+				int32 BestR = 0;
+				for (int32 r = 1; r < K; ++r) if (Hp[r] < Hp[BestR]) BestR = r;
+				Off[p][a] = (K - BestR) % K;   // boundaries at c = r (mod K): (r + offset) % K == 0
+			}
+	};
 	auto Count = [&](int32 K)
 	{
+		Align(K);
 		TSet<int64> Set;
 		Set.Reserve(G.Vox.Num() / 8 + 16);
-		const int64 CX = G.Dim.X / K + 1, CY = G.Dim.Y / K + 1;
-		for (const FVox& V : G.Vox) Set.Add(((V.X / K) + CX * ((V.Y / K) + CY * (int64)(V.Z / K))) * NP + V.Part);
+		const int64 CX = (G.Dim.X + K) / K + 1, CY = (G.Dim.Y + K) / K + 1;
+		for (const FVox& V : G.Vox)
+		{
+			const FIntVector& O = Off[V.Part];
+			Set.Add((((V.X + O.X) / K) + CX * (((V.Y + O.Y) / K) + CY * (int64)((V.Z + O.Z) / K))) * NP + V.Part);
+		}
 		return Set.Num();
 	};
 	double C = FMath::Max(Knob(G, TEXT("segmentMinCm"), 10), 2 * H);
@@ -727,17 +781,20 @@ static void MakeNodes(FGraph& G)
 	// segments grow up to segmentMaxCm to meet the node budget; beyond that only as far as the hard cap requires
 	while (Cnt > Target && (K * H < Cmax || Cnt > Hard) && K < 4096) { K = FMath::Max(K + 1, FMath::RoundToInt(K * 1.2)); Cnt = Count(K); }
 	G.Cseg = K * H;
+	Align(K);   // W12 DEST: the final K's per-part offsets (Count left the last tried K's)
 	// clusters: same part, same coarse cell, connected
 	FUF U;
 	U.Init(G.Vox.Num());
 	for (int32 i = 0; i < G.Vox.Num(); ++i)
 	{
 		const FVox& V = G.Vox[i];
+		const FIntVector& Ov = Off[V.Part];
 		const int32 NOff = V.ShellT > 0 ? 13 : 3;
 		for (int32 o = 0; o < NOff; ++o)
 		{
 			const FIntVector Q(V.X + GFwd[o].X, V.Y + GFwd[o].Y, V.Z + GFwd[o].Z);
-			if (Q.X / K != V.X / K || Q.Y / K != V.Y / K || Q.Z / K != V.Z / K || Q.Y < 0 || Q.Z < 0) continue;
+			if (Q.Y < 0 || Q.Z < 0) continue;
+			if ((Q.X + Ov.X) / K != (V.X + Ov.X) / K || (Q.Y + Ov.Y) / K != (V.Y + Ov.Y) / K || (Q.Z + Ov.Z) / K != (V.Z + Ov.Z) / K) continue;
 			const int32 j = FindVox(G, Q.X, Q.Y, Q.Z);
 			if (j >= 0 && G.Vox[j].Part == V.Part) U.Union(i, j);
 		}

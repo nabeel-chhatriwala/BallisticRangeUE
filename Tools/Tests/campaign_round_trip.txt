@@ -1,0 +1,60 @@
+# Destructive to progress in the running game. Use only a disposable copy with its own Saved folder.
+# On Range_Main use -BRMenu=Main -BRMenuNoPause -UseFixedTimeStep -FPS=60.
+# Complete two test missions, abort the third, then force failure, retry and go back to Main.
+0 br.ui.Quit 300
+3 br.campaign.Reset
+3.2 br.campaign.Unlock _test_map
+3.4 br.campaign.Unlock _test_map_home
+5 br.Shot @OUT@/a01_main_menu.png
+6 br.campaign.Start _test_map
+6 br.ui.RealShot @OUT@/a02_leaving_overlay.png 0.01
+@map Campaign_Test
+@load
+0.4 br.Shot @OUT@/b01_arrival_overlay.png
+0.6 br.travel.Info
+@ready
+0.3 br.Shot @OUT@/b02_released.png
+0.4 br.ui.Status
+0.5 br.travel.Info
+2.2 br.Shot @OUT@/b03_teleported.png
+9 br.Shot @OUT@/b04_debrief.png
+9.5 br.ui.Status
+10 br.ui.ClickText Next mission
+@map Range_Main
+@load
+0.5 br.Shot @OUT@/c01_return_overlay.png
+@ready
+0.5 br.ui.Status
+1 br.Shot @OUT@/c02_briefing_home.png
+2 br.ui.ClickText Begin mission
+3 br.travel.Info
+9 br.Shot @OUT@/c03_debrief_home.png
+10 br.ui.ClickText Next mission
+11.5 br.Shot @OUT@/c04_briefing_map.png
+12.5 br.ui.ClickText Begin mission
+@map Campaign_Test
+0.4 br.Shot @OUT@/d01_mission2.png
+0.7 br.ui.Press Escape
+1.1 br.Shot @OUT@/d02_pause.png
+1.3 br.ui.ClickText Abort mission
+1.6 br.Shot @OUT@/d03_abort_confirm.png
+1.9 br.ui.ClickText Abort mission
+@map Range_Main
+1 br.ui.Status
+1.2 br.Shot @OUT@/e01_campaign_after_abort.png
+2 br.campaign.Start _test_map phase=f
+@map Campaign_Test
+6.5 br.Shot @OUT@/f01_failed.png
+6.8 br.ui.Status
+7 br.ui.ClickText Retry
+7.2 br.travel.Info
+14 br.Shot @OUT@/f02_failed_again.png
+14.5 br.ui.ClickText Campaign
+@map Range_Main
+1 br.ui.Status
+1.2 br.Shot @OUT@/g01_campaign_after_fail.png
+2 br.ui.Press Escape
+3 br.Shot @OUT@/g02_main_menu.png
+3.5 br.ui.Status
+4 br.campaign.State
+5 quit

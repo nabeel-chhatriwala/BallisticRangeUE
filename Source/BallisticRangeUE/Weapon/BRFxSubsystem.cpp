@@ -1,4 +1,5 @@
 #include "Weapon/BRFxSubsystem.h"
+#include "Perf/BRPerfLoad.h"   // W11 STUTTER: no FlushAsyncLoading for assets that do not exist
 
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
@@ -10,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "LandscapeProxy.h"
+#include "Materials/Material.h"   // W12 SWEEP
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Sound/SoundAttenuation.h"
@@ -21,6 +23,16 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRFx, Log, All);
 static TAutoConsoleVariable<int32> CVarAudioLog(TEXT("br.audio.Log"), 0, TEXT("Log every weapons sound event (name, volume, delay, distance)."));
+// W11 FLOAT: a resting case is re-checked ~4 times a second: what it lay on (a table, a piece, a body, the ground before a
+// crater) can break, fall, move or be dug out, and the case must then fall again instead of hanging in the air.
+// W12 SWEEP: the AR-15 / M700 / M82 case materials are Interchange glTF instances whose engine base material lacks the
+// InstancedStaticMeshes / Nanite usage, which -game cannot add: "missing usage flag ... Default Material will be used in game"
+// (user play.log 11:19:26 + 11:21:45) = grey cases. Such slots get a dynamic instance of the project copy of that base material
+// (the one LEAD's usage_fix.py gave the 9x19 case on 11-26) with the case's own parameter values.
+static TAutoConsoleVariable<int32> CVarBrassPrewarm(TEXT("br.fx.BrassPrewarm"), 1, TEXT("W12 DEST: 1 = every gun's brass ISM (and its usage-safe material) is made at world start, not at the first shot (which recreated the level trees' render state: a 190 ms distance-field frame); 0 = old."));
+static TAutoConsoleVariable<int32> CVarBrassDistanceField(TEXT("br.fx.BrassDistanceField"), 0, TEXT("W12 DEST: 1 = spent casings are distance-field objects (old; their first use re-ran the DF object buffers), 0 = excluded like every other FX instance."));
+static TAutoConsoleVariable<int32> CVarBrassMatFix(TEXT("br.fx.BrassMatFix"), 1, TEXT("W12 SWEEP: 1 (default) = case material slots without instanced / Nanite usage are drawn with a usage-safe copy of their base material; 0 = old (engine default material)."));
+static TAutoConsoleVariable<int32> CVarBrassRecheck(TEXT("br.fx.BrassRecheck"), 1, TEXT("W11 FLOAT: 1 (default) = resting brass falls again when its support goes; 0 = old behaviour (rests forever)."));
 
 namespace
 {
@@ -68,7 +80,7 @@ USoundBase* LoadDestVariant(const FString& Prefix)
 			USoundBase* S = FindObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/BRDestruction/Audio/%s.%s"), *N, *N));
 			if (!S)
 			{
-				S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/BRDestruction/Audio/%s.%s"), *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet);
+				S = BRPerfLoad::LoadIfExists<USoundBase>(FString::Printf(TEXT("/Game/BRDestruction/Audio/%s.%s"), *N, *N));   // W11 STUTTER
 			}
 			if (!S)
 			{
@@ -881,6 +893,34 @@ void UBRFxSubsystem::EjectCase(const FBRGunDef& G, const FVector& Pos, const FQu
 		C->SetCastShadow(true);
 		C->bCastDynamicShadow = true;
 		C->SetCanEverAffectNavigation(false);
+		// W12 DEST (first-shot hitch): flying casings as Movable distance-field objects (every other FX ISM is excluded);
+		// br.fx.BrassDistanceField 1 = old
+		C->bAffectDistanceFieldLighting = CVarBrassDistanceField.GetValueOnGameThread() != 0;
+		if (CVarBrassMatFix.GetValueOnGameThread() != 0)
+		{
+			UMaterialInterface* SafeBase = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Range/Materials/EngineCopies/M_Default_Project.M_Default_Project"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			int32 NFixed = 0;
+			for (int32 Si = 0; Si < C->GetNumMaterials(); ++Si)
+			{
+				UMaterialInterface* Mi = C->GetMaterial(Si);
+				const UMaterial* Base = Mi ? Mi->GetMaterial() : nullptr;
+				if (!Base || !SafeBase || Base == SafeBase->GetMaterial() || (Base->GetUsageByFlag(MATUSAGE_InstancedStaticMeshes) && Base->GetUsageByFlag(MATUSAGE_Nanite)))
+				{
+					continue;
+				}
+				UMaterialInstanceDynamic* Dm = UMaterialInstanceDynamic::Create(SafeBase, C);
+				if (UMaterialInstance* Inst = Cast<UMaterialInstance>(Mi))
+				{
+					Dm->CopyParameterOverrides(Inst);   // same parameter names: the copy is the same graph as the engine base
+				}
+				C->SetMaterial(Si, Dm);
+				++NFixed;
+			}
+			if (NFixed > 0)
+			{
+				UE_LOG(LogBRFx, Log, TEXT("W12 SWEEP case mesh %s: %d material slot(s) drawn with the usage-safe base"), *Mesh->GetName(), NFixed);
+			}
+		}
 		C->RegisterComponent();
 		M = BrassMeshPaths.Add(G.CaseMesh);
 		BrassMeshes.Add(Mesh);
@@ -935,7 +975,21 @@ void UBRFxSubsystem::UpdateBrass(float Dt)
 		}
 		if (B.bRest)
 		{
-			continue;
+			// W11 FLOAT: support re-check (each case every 0.25 s, staggered by its age)
+			if (CVarBrassRecheck.GetValueOnGameThread() != 0 && FMath::FloorToInt32(B.Age * 4.0f) != FMath::FloorToInt32((B.Age - Dt) * 4.0f))
+			{
+				const float Rad = BrassMeshes.IsValidIndex(B.Mesh) && BrassMeshes[B.Mesh] ? BrassMeshes[B.Mesh]->GetBounds().BoxExtent.X : 0.5f;
+				FHitResult Under;
+				if (!W->LineTraceSingleByChannel(Under, B.P + FVector(0.0f, 0.0f, 0.5f), B.P - FVector(0.0f, 0.0f, Rad * 1.5f + 2.5f), ECC_Visibility, Q))
+				{
+					B.bRest = false;   // nothing under it any more: falls (and rolls / rests again) through the normal step below
+					B.V = FVector::ZeroVector;
+				}
+			}
+			if (B.bRest)
+			{
+				continue;
+			}
 		}
 		bool bContact = false;
 		FHitResult LastHit;
@@ -1367,11 +1421,71 @@ USoundAttenuation* UBRFxSubsystem::Attenuation(bool bNear)
 	return A;
 }
 
+namespace
+{
+	// Add a short pressure pulse under the recorded muzzle crack. The impact
+	// voice has two shorter, noisy transients and is spatialized at contact.
+	void BRPlayTransient(UWorld* World, float Gain, float Hz, const FVector* Point = nullptr, USoundAttenuation* Att = nullptr)
+	{
+		if (!World || !World->AllowAudioPlayback() || Gain < 0.001f) return;
+		const bool bHit = Point != nullptr;
+		constexpr int32 Rate = 24000;
+		const int32 Count = bHit ? 3240 : 4560;
+		const float Duration = float(Count) / Rate;
+		TArray<int16> Samples;
+		Samples.SetNumUninitialized(Count);
+		FRandomStream Noise(FMath::Rand());
+		float Phase = 0.f, Body = 0.f, Skin = 0.f;
+		for (int32 I = 0; I < Count; ++I)
+		{
+			const float T = float(I) / Rate;
+			const float N = Noise.FRandRange(-1.f, 1.f);
+			Body += 0.062f * (N - Body);
+			Skin += 0.51f * (N - Skin);
+			const float Attack = FMath::Min(1.f, 1200.f * T);
+			Phase += (2.f * PI / Rate) * Hz * (1.f + 1.18f * FMath::Exp(-82.f * T));
+			const float Snap = FMath::Exp(-140.f * T);
+			const float BodyEnv = FMath::Exp(-(bHit ? 38.f : 23.f) * T);
+			const float Second = bHit ? FMath::Exp(-170.f * FMath::Abs(T - 0.023f)) : 0.f;
+			const float V = (0.52f * FMath::Sin(Phase) + Body * 1.5f) * BodyEnv +
+			                (Skin - Body) * (Snap + Second * 0.62f) + 0.25f * Second * Body;
+			Samples[I] = static_cast<int16>(32767.f * FMath::Clamp(V * Attack, -1.f, 1.f));
+		}
+		USoundWaveProcedural* Wave = NewObject<USoundWaveProcedural>(World);
+		Wave->SetSampleRate(Rate);
+		Wave->NumChannels = 1;
+		Wave->Duration = Duration;
+		Wave->bLooping = false;
+		Wave->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Count * sizeof(int16));
+		UAudioComponent* Voice = bHit
+		    ? UGameplayStatics::SpawnSoundAtLocation(World, Wave, *Point, FRotator::ZeroRotator, Gain, 1.f, 0.f, Att)
+		    : UGameplayStatics::SpawnSound2D(World, Wave, Gain);
+		// Procedural voices can keep asking for samples after the FIFO empties.
+		if (Voice) Voice->FadeOut(Duration, 0.f);
+	}
+}
+
 void UBRFxSubsystem::Play3D(const FString& Prefix, const FVector& Pos, float Volume, float Pitch, float DelayS, bool bNear)
 {
 	UWorld* W = GetWorld();
 	if (!W || !W->IsGameWorld())
 	{
+		return;
+	}
+	if (Prefix == TEXT("body_impact"))
+	{
+		UE_CLOG(CVarAudioLog.GetValueOnGameThread() > 0, LogBRFx, Display, TEXT("BRAUDIO 3D body impact vol %.2f delay %.3f"), Volume, DelayS);
+		if (!W->AllowAudioPlayback()) return;
+		auto Play = FTimerDelegate::CreateWeakLambda(this, [this, Pos, Volume, Pitch]()
+		{
+			BRPlayTransient(GetWorld(), Volume, 106.f * Pitch, &Pos, Attenuation(true));
+		});
+		if (DelayS > 0.001f)
+		{
+			FTimerHandle Handle;
+			W->GetTimerManager().SetTimer(Handle, Play, DelayS, false);
+		}
+		else Play.ExecuteIfBound();
 		return;
 	}
 	USoundBase* S = Prefix.StartsWith(TEXT("dest_")) ? LoadDestVariant(Prefix) : BRWeapon::LoadVariant(Prefix);
@@ -1416,24 +1530,27 @@ void UBRFxSubsystem::Gunshot(const FBRGunDef& G, const FVector& Eye, const FVect
 		const float Loud = G.MuzzleDevice == "brake" ? 1.0f : (G.Caliber == TEXT("9x19") ? 0.5f : (G.Caliber == TEXT("308") ? 0.4f : 0.3f));
 		DuckDepth = FMath::Max(DuckDepth * FMath::Exp(-DuckT / 1.2f), 0.5f + 0.4f * Loud);
 		DuckT = 0.0f;
-		Ears = FMath::Min(1.0f, Ears + Loud * 0.7f);
-		if (Ears > 0.62f && W->GetTimeSeconds() - LastTinnitus > 5.0)
+		Ears = FMath::Min(1.0f, Ears + Loud * 0.46f);
+		if (Ears > 0.86f && W->GetTimeSeconds() - LastTinnitus > 10.0)
 		{
 			Tinnitus(Ears);
 		}
 	}
 	if (CVarAudioLog.GetValueOnGameThread() > 0)
 	{
-		UE_LOG(LogBRFx, Display, TEXT("BRAUDIO t=%.3f 2D report shot_%s gain %.2f + tail | ambience duck %.2f, ears %.2f"), W->GetTimeSeconds(), *G.Caliber, 0.9f * G.ReportGain, DuckDepth, Ears);
+		UE_LOG(LogBRFx, Display, TEXT("BRAUDIO t=%.3f 2D report shot_%s gain %.2f + tail | ambience duck %.2f, ears %.2f"), W->GetTimeSeconds(), *G.Caliber, 0.82f * G.ReportGain, DuckDepth, Ears);
 	}
-	// close layers: the report and the gun's own body (2D: it is at the listener)
+	// The heavier receivers have a lower resonance. Reserve mix headroom
+	// for the action and impacts by reducing the diffuse tail and echoes.
+	const float BodyHz = G.Id == "p17" ? 93.f : G.Id == "ar15" ? 78.f : G.Id == "m700" ? 65.f : 56.f;
+	BRPlayTransient(W, 0.38f * G.ReportGain, BodyHz * Rng.FRandRange(0.97f, 1.03f));
 	if (USoundBase* S = BRWeapon::LoadVariant(FString::Printf(TEXT("shot_%s"), *G.Caliber)))
 	{
-		UGameplayStatics::PlaySound2D(W, S, 0.9f * G.ReportGain, FMath::FRandRange(0.97f, 1.03f));
+		UGameplayStatics::PlaySound2D(W, S, 0.82f * G.ReportGain, FMath::FRandRange(0.97f, 1.03f));
 	}
 	if (USoundBase* S = BRWeapon::LoadVariant(FString::Printf(TEXT("tail_%s"), *G.Caliber)))
 	{
-		UGameplayStatics::PlaySound2D(W, S, 0.45f, FMath::FRandRange(0.98f, 1.02f));
+		UGameplayStatics::PlaySound2D(W, S, 0.31f, FMath::FRandRange(0.98f, 1.02f));
 	}
 	if (G.MuzzleDevice == "brake")
 	{
@@ -1483,8 +1600,8 @@ void UBRFxSubsystem::Gunshot(const FBRGunDef& G, const FVector& Eye, const FVect
 			continue;
 		}
 		Delays.Add(Delay);
-		Play3D(FString::Printf(TEXT("tail_%s"), *G.Caliber), R.P, 1.6f * R.Gain * G.ReportGain, FMath::FRandRange(0.94f, 1.0f), Delay, false);
-		if (++Used >= 5)
+		Play3D(FString::Printf(TEXT("tail_%s"), *G.Caliber), R.P, 0.78f * R.Gain * G.ReportGain, FMath::FRandRange(0.94f, 1.0f), Delay, false);
+		if (++Used >= 3)
 		{
 			break;
 		}
@@ -1515,6 +1632,26 @@ void UBRFxSubsystem::Preload()
 {
 	EnsureHost();   // FX materials + ISMs created (and their shaders requested) before the first shot
 	EnsureDebrisHost();   // W2 VFX: debris meshes / ISMs / dust variants (first impact cost 300 ms without it)
+	// W12 DEST (first-shot / "first dig" hitch, STUTTER us1: one 180-266 ms frame, render thread PrepareDistanceFieldScene
+	// 194 ms): the FIRST spent case of a session created its brass ISM with the usage-safe M_Default_Project material
+	// (W12 SWEEP) -- in the editor build that (re)compiles the base material for the instanced vertex factory and
+	// recreates the render state of every primitive on it: the level tree HISMs (bark = M_Default_Project), 344k
+	// distance-field instances re-added in one frame (w12d_dig3: r.GlobalDistanceField.Debug.LogModifiedPrimitives).
+	// Every gun's brass ISM is made now, at world start, with one case 950 m under the world for a few frames.
+	// br.fx.BrassPrewarm 0 = old (made at the first shot).
+	if (CVarBrassPrewarm.GetValueOnGameThread() != 0)
+	{
+		int32 NPre = 0;
+		for (const FBRGunDef& G : BRWeapon::GunDefs())
+		{
+			if (!G.CaseMesh.IsEmpty() && !BrassMeshPaths.Contains(G.CaseMesh))
+			{
+				EjectCase(G, FVector(0.0, 0.0, -95000.0), FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector, 1.0f, false);
+				++NPre;
+			}
+		}
+		UE_LOG(LogBRFx, Log, TEXT("W12 DEST brass prewarm: %d case ISM(s) made at world start"), NPre);
+	}
 	for (const TCHAR* P : {TEXT("/Game/BRDestruction/VFX/M_BRV_FogBlob.M_BRV_FogBlob"), TEXT("/Game/BRDestruction/VFX/MI_BRV_PuffVol.MI_BRV_PuffVol"),
 	                       TEXT("/Game/BRDestruction/VFX/MI_BRV_HazeVol.MI_BRV_HazeVol"), TEXT("/Engine/BasicShapes/Sphere.Sphere")})
 	{
@@ -1552,7 +1689,7 @@ void UBRFxSubsystem::Preload()
 		for (int32 I = 1; I <= 8; ++I)
 		{
 			const FString N = FString::Printf(TEXT("SW_%s_%d"), B, I);
-			if (USoundBase* S = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/BRDestruction/Audio/%s.%s"), *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet))
+			if (USoundBase* S = BRPerfLoad::LoadIfExists<USoundBase>(FString::Printf(TEXT("/Game/BRDestruction/Audio/%s.%s"), *N, *N)))   // W11 STUTTER
 			{
 				Preloaded.Add(S);
 			}
@@ -1700,7 +1837,7 @@ void UBRFxSubsystem::Tinnitus(float Strength)
 	{
 		TinnitusComp->Stop();
 	}
-	TinnitusComp = UGameplayStatics::SpawnSound2D(W, Wave, FMath::Clamp(Strength, 0.3f, 1.0f) * 0.35f);
+	TinnitusComp = UGameplayStatics::SpawnSound2D(W, Wave, FMath::Clamp(Strength, 0.3f, 1.0f) * 0.19f);
 	UE_LOG(LogBRFx, Log, TEXT("tinnitus %.2f (%.0f Hz)"), Strength, F1);
 }
 

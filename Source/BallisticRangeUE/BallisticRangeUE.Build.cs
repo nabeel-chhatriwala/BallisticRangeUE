@@ -30,6 +30,7 @@ public class BallisticRangeUE : ModuleRules
 		PrivateDependencyModuleNames.Add("Chaos"); // LEAD wave 3: TERRAIN (TerrainDig/: landscape collision heightfield swap)
 		PrivateDependencyModuleNames.Add("PhysicsControl"); // LEAD wave 4: BODYPHYS (Human/: powered ragdoll, Physics Control component)
 		PrivateDependencyModuleNames.AddRange(new string[] { "SlateCore", "ApplicationCore" }); // ASK: in-game chat (Ask/SBRAskChat, input preprocessor); Lua is compiled by Script/BRLuaCore.c
+		PrivateDependencyModuleNames.Add("MoviePlayer"); // LEAD wave 14: CORE campaign travel loading screen (GetMoviePlayer()->SetupLoadingScreen)
 
 		PublicIncludePaths.AddRange(new string[] {
 			"BallisticRangeUE",

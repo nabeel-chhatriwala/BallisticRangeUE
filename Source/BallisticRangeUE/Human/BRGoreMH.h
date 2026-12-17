@@ -58,7 +58,10 @@ namespace BRGoreMH
 	 *  are attached to the piece, posed like the head was at the cut (HeadRel = the cards' world transform at the cut: the
 	 *  face head bone's ref -> posed transform in the body frame, times the body frame at the cut). Returns the number of card
 	 *  meshes attached. */
-	BALLISTICRANGEUE_API int32 AttachHairCards(const AActor* Human, const USkeletalMeshComponent* Face, class USceneComponent* Piece, const FTransform& HeadRel);
+	BALLISTICRANGEUE_API int32 AttachHairCards(const AActor* Human, const USkeletalMeshComponent* Face, class USceneComponent* Piece, const FTransform& HeadRel,
+	                                           const TArray<FName>* OnlySlots = nullptr);   // W11 FLOAT (ADD): only these hair slots (hair, eyebrows, eyelashes, beard, mustache, fuzz) leave with the piece; null = all
+	/** W11 FLOAT: the hair slot of one of the face's hair components (its "MHGroom_<slot>" / "MHCards_<slot>" name), NAME_None if none. */
+	BALLISTICRANGEUE_API FName HairSlotOf(const class UPrimitiveComponent* HairComp);
 	/** Face head bone: reference -> current pose, expressed in the body component frame (for AttachHairCards). */
 	BALLISTICRANGEUE_API bool HeadRel(const USkeletalMeshComponent* Face, const USkeletalMeshComponent* Body, FTransform& Out);
 }

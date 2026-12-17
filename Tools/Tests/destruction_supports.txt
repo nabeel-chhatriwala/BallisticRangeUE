@@ -1,0 +1,42 @@
+# Range_Main, -BRLab. First cut high on the marker, then shoot the stump lower.
+2 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 133 -1.8 1.8
+2.3 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 132 1.8 1.8
+2.6 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 131 0 1.8
+3.7 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 63 -1.8 1.8
+4 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 62 1.8 1.8
+4.3 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 61 0 1.8
+5 br.dest.Pieces 12 8
+# Spread a few hits up the 50 m pole, then group them at a single height.
+5.3 br.Fire p17 4800 2450 210 5000 2450 210
+5.5 br.Fire p17 4800 2450 165 5000 2450 165
+5.7 br.Fire p17 4800 2450 120 5000 2450 120
+6 br.Fire p17 4800 2448 88 5000 2448 88
+6.2 br.Fire p17 4800 2450 88 5000 2450 88
+6.4 br.Fire p17 4800 2452 88 5000 2452 88
+6.6 br.Fire p17 4800 2448 90 5000 2448 90
+6.8 br.Fire p17 4800 2450 90 5000 2450 90
+7 br.Fire p17 4800 2452 90 5000 2452 90
+7.2 br.Fire p17 4800 2449 87 5000 2449 87
+7.4 br.Fire p17 4800 2451 87 5000 2451 87
+7.6 br.Fire p17 4800 2449 91 5000 2449 91
+7.8 br.Fire p17 4800 2451 91 5000 2451 91
+8 br.Fire p17 5000 2250 89 5000 2450 89
+8.2 br.Fire p17 4998 2250 89 4998 2450 89
+8.4 br.Fire p17 5002 2250 89 5002 2450 89
+9 br.dest.Pieces 10 10
+11 br.dest.Pieces 10 10
+11.3 br.Fire p17 4800 2450 53 5000 2450 53
+12 br.Reset
+# Weak, distant blast should leave the restored pole standing.
+13.3 br.Blast 4300 2450 50 0.05
+14 br.Fire p17 4800 2450 165 5000 2450 165
+14.3 br.cov.FireLeg p17 marker marker_post_276_marker_post all 0 132 0 1.8
+15 br.Blast 4960 2450 50 1
+17 br.dest.Pieces 10 10
+# A nearby blast should release the table and topple a freshly restored sign.
+18 br.Blast -334 0 40 2
+19.5 br.Blast 4920 1560 87 1
+21 br.dest.Pieces 12 10
+22 br.Reset
+24 br.cov.Struct
+25 quit

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Campaign/BRCampaignTypes.h"
 #include "Game/BRGameTypes.h"
 #include "UI/BRGameFlowSubsystem.h"
 #include "UI/SBRUITheme.h"
@@ -12,6 +13,7 @@
 class SBorder;
 class SBox;
 class SScrollBox;
+class UBRCampaignUi;
 
 class SBRMenu : public SCompoundWidget
 {
@@ -28,6 +30,9 @@ public:
 	FString Dump() const;
 	/** Test hook: click the row at index (br.ui.Click). */
 	bool ClickRow(int32 Index);
+	/** W13 UI test hook (br.ui.ClickText): the first row whose label / value contains Sub (case-insensitive), or null. */
+	TSharedPtr<SBRRow> FindRow(const FString& Sub) const;
+	EBRScreen GetShownScreen() const { return Screen; }
 	virtual void Tick(const FGeometry& G, const double Now, const float Dt) override;
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 
@@ -73,6 +78,55 @@ private:
 	void BuildControls();
 	void BuildPause();
 	void BuildResults();
+
+	// ── W13 UI: campaign screens (UI/SBRCampaignScreens.cpp) ─────────────────────────────────────────────────────────
+	void BuildCampaign();
+	void BuildCampaignDetail();
+	void BuildPrologue();
+	void BuildBriefing();
+	void BuildDebrief();
+	void BuildMissionFailed();
+	void BuildCodex();
+	void BuildCodexDetail();
+	void BuildEnding();
+	void BuildCredits();
+	void BuildCampaignPause();
+	void BuildConfirm();
+	/** Campaign-screen keys (confirm dialog, Enter = skip a voiced line, Esc routes); true = consumed. */
+	bool HandleCampaignKey(const FKey& Key);
+	/** Modal confirmation over the current screen (Esc / Cancel closes it). */
+	void Confirm(const FText& Title, const FText& Body, const FText& OkLabel, TFunction<void()> OnOk, bool bDanger = true);
+	/** Plays a screen's voiced lines once per Key (a rebuild of the same screen does not restart them). */
+	void StartScreenLines(const FString& Key, const TArray<FName>& Lines);
+	void StopScreenLines();
+	/** Current voiced line strip (speaker in the character colour + text + progress), polled every frame. */
+	TSharedRef<SWidget> Transcript(bool bLarge = false, bool bNoNews = false);
+	UBRCampaignUi* Camp() const;
+	/** W13 UI overflow fix: wraps a scroll box with a visible scroll cue (top / bottom fade, "MORE" tag, thin bar). bTarget = PgUp /
+	 *  PgDn (and the right stick) scroll it; targets are tried in the order they were added. */
+	TSharedRef<SWidget> Scrolled(TSharedRef<SScrollBox> S, bool bTarget = true);
+	/** PgUp / PgDn: scrolls the first target that can still move that way. false = no target on this screen. */
+	bool ScrollTargetsBy(int32 Dir);
+	TArray<TWeakPtr<SScrollBox>> ScrollTargets;
+	void OpenBriefing(FName MissionId, bool bPush = true);
+	void OpenCampaignRoot();
+	TArray<FBRCampaignChapterInfo> CampChapters;
+	TArray<FBRCodexEntry> CodexList;
+	int32 SelChapter = 0;
+	int32 SelCodex = 0;
+	int32 WantFocus = INDEX_NONE;     // a builder may name the row that takes the first focus
+	enum class ECampView : uint8 { Normal, Prologue, Credits };
+	ECampView CampView = ECampView::Normal;
+	struct FConfirmState
+	{
+		bool bOpen = false;
+		FText Title, Body, Ok;
+		TFunction<void()> OnOk;
+		bool bDanger = true;
+		EBRScreen On = EBRScreen::None;
+	};
+	FConfirmState Conf;
+	FString LinesKey;
 
 	// data (real subsystems; demo data when -BRMenuTest and the real list is empty)
 	const TArray<FBRModeInfo>& Modes() const;

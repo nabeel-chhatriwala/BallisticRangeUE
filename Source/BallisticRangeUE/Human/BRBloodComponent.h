@@ -44,7 +44,7 @@ public:
 	 *  head); the stump edge gets a torn / bruised, fresh-blood ring in the masks; drips / rivulets avoid the lost limb. */
 	void HandleSever(FName Joint, USkeletalMeshComponent* Part);
 	/** Blood that landed on this target (spatter / spurts from itself or a neighbour): spatter dots in the BloodMask. */
-	void AddSurfaceBlood(const FVector& WorldPos, FName Bone, float Ml);
+	void AddSurfaceBlood(const FVector& WorldPos, FName Bone, float Ml, const FVector& VelCms = FVector::ZeroVector, const FVector& NormalWorld = FVector::ZeroVector);
 	FString Describe() const;
 	int32 GetLedger() const { return LedgerId; }
 
@@ -129,6 +129,8 @@ private:
 		float Weight = 1.f;
 		float Phase = 0.f;
 		double JetAcc = 0.0, VisAcc = 0.0, DripAcc = 0.0;
+		double RunoffMl = 0.0;    // finite initial spill carried with this opening as the pose changes
+		double NextDrip = 0.0;
 		int32 Cover = -1;           // mask set of the covering clothing (-1 = bare skin)
 		int32 FlowSet = 0;          // set the rivulet / drip walk runs on
 		double ClothMl = 0.0, FilmMl = 0.0, FilmCap = 0.0;
@@ -141,6 +143,13 @@ private:
 		bool bDripFromMask = false;
 		bool bStump = false;        // re-homed to a sever stump (GORE): the opening sits at the joint, inside the limb
 		double NextWalk = 0.0;
+		// W11 BLOOD: skin runs grow from the wound at a finite front speed (bleeding.venous.growCmS) instead of appearing
+		// whole; cloth paints no thin rivulet, only a broad run while the fabric overflows (bleeding.clothing.run*)
+		float RunLenCm = 0.f;       // length of the skin run front along Path (cm)
+		float RunDrawnCm = 0.f;     // how much of it is painted
+		float ClothRunMlS = 0.f;    // overflow running over the outside of the fabric (EMA, mL/s)
+		int32 PathMain = 0;         // Path points on FlowSet (the rest: MetaHuman face -> body continuation on set 0)
+		FVector3f WalkG = FVector3f::ZeroVector;   // gravity (reference space, at the site's bone) of the last walk
 		int32 WoundId = -1, BleedIndex = -1;   // FBRVitals::Leaks key (WOUND's per-opening flows)
 		double QMlMin = 0.0;                    // this tick's outflow through this opening
 		// fake vitals (tests)
@@ -163,6 +172,8 @@ private:
 	void TickBleeding(float Dt);
 	void TickFakeVitals(float Dt);
 	void Walk(FSite& S);
+	/** W11 BLOOD: paints the run along S.Path from RunDrawnCm to RunLenCm (skin film / broad cloth run). */
+	void PaintRun(FSite& S, bool bCloth);
 	void MirrorSplat(FMaskSet& Set, const FSplat& Sp);
 	bool LowestWetPoint(const FSite& S, FVector3f& OutRef, FName& OutBone, float& OutZ) const;
 	FVector3f ToRef(int32 SetIdx, FName Bone, const FVector& World) const;
@@ -266,6 +277,7 @@ private:
 	void MHQueueOrifices(const FBRWoundEvent& W);
 	void MHRunOrifice(const FMHOrifice& O);
 	float FlushMs = 0.f, MaxFlushMs = 0.f;
+	int32 FlushRound = 0;   // W11: round-robin start set of the mask flush (budget fairness)
 	float LastWoundMs = 0.f, MaxWoundMs = 0.f;
 	int32 TotalSplats = 0;
 	double LastTexelsDrawn = 0.0;

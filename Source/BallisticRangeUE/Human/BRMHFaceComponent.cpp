@@ -43,11 +43,23 @@
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Misc/PackageName.h"   // W13 HAIR
+#include "Engine/GameViewportClient.h"   // W13 HAIR
+#include "Weapon/BRWeaponCharacter.h"   // W13 HAIR: the scope lens view (read only)
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "UObject/UnrealType.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRMH, Log, All);
+// W11 FLOAT: hair a severed head took (tag BRGoreHidden, set by BRGoreMH) stays hidden on the body; 0 = old behaviour (A/B)
+static TAutoConsoleVariable<int32> CVarBRMHGoreHairStay(TEXT("br.mh.GoreHairStay"), 1, TEXT("W11 FLOAT: 1 (default) = hair that left with a severed head is never shown again on the body by the hair LOD switch; 0 = old behaviour."));
+// W13 HAIR: MetaHuman hair vanished at normal viewing distances. The W9 'Optimized' groom build kept cards only for groom LOD 1 / 3 and
+// helmet meshes only for LOD 5 / 7, while every groom's LOD table picks S S C C C M M M by screen size: LOD 2 / 4 / 6 had no geometry =
+// bald bands (e.g. 6-9 m at a 55-90 deg view). The fixed copies (every LOD with geometry) live in <Grooms dir>_W13 (mh_face.json
+// hair.groomDir); rollback switches below (0 = old behaviour). Applies to people set up after the change (key H / respawn).
+static TAutoConsoleVariable<int32> CVarBRMHHairGroomDir(TEXT("br.mh.HairGroomDir"), 1, TEXT("W13 HAIR: 1 (default) = load each groom / binding from mh_face.json hair.groomDir (the Grooms_W13 copies: every groom LOD has geometry) when that copy exists; 0 = the W9 grooms (LOD 2 / 4 / 6 without geometry). New people only (key H)."));
+static TAutoConsoleVariable<int32> CVarBRMHHairHelmet(TEXT("br.mh.HairHelmet"), 1, TEXT("W13 HAIR: 1 (default) = mh_face.json hair.helmetParams material overrides on the helmet (groom LOD 5-7) MIDs (gray hair: M_hair_v4's whiteness needs a per-strand seed the helmet mesh lacks, so a gray groom's helmet rendered brown); 0 = the groom's own helmet material. New people only (key H)."));
+static TAutoConsoleVariable<int32> CVarBRMHHairScope(TEXT("br.mh.HairScope"), 1, TEXT("Use the scope field of view for both facial and hair detail inside its lens. Set 0 for the main camera only."));
 
 namespace BRMHFaceImpl
 {
@@ -112,6 +124,9 @@ namespace BRMHFaceImpl
 		float StrandsMaxM = 3.f;
 		float HairMaxM = 60.f;
 		int32 DefaultCardsLod = -1;
+		FString HairGroomDir;          // W13 HAIR: "Grooms_W13" = load <...>/Grooms_W13/<name> instead of <...>/Grooms/<name> when it exists
+		float HairScopeMarginDeg = 1.f;   // W13 HAIR: a head counts as "in the scope view" within the lens half FOV + this
+		TSharedPtr<FJsonObject> HairHelmetParams;   // W13 HAIR: {"<groom asset name>": {"<scalar>": v, "<vector>": [r, g, b]}} on the helmet MIDs
 		// bridge
 		bool bBridge = true;
 		float BridgeGain = 1.f;
@@ -286,6 +301,9 @@ namespace BRMHFaceImpl
 			C.StrandsMaxM = N(TEXT("hair.strandsMaxM"), C.StrandsMaxM);
 			C.HairMaxM = N(TEXT("hair.maxM"), C.HairMaxM);
 			C.DefaultCardsLod = static_cast<int32>(N(TEXT("hair.cardsLod"), C.DefaultCardsLod));
+			C.HairGroomDir = BRData::Str(J, TEXT("hair.groomDir"), C.HairGroomDir);   // W13 HAIR
+			C.HairScopeMarginDeg = N(TEXT("hair.scopeMarginDeg"), C.HairScopeMarginDeg);   // W13 HAIR
+			C.HairHelmetParams = BRData::Obj(J, TEXT("hair.helmetParams"));   // W13 HAIR
 			C.bBridge = BRData::Bool(J, TEXT("bridge.enabled"), C.bBridge);
 			C.BridgeGain = N(TEXT("bridge.gain"), C.BridgeGain);
 			C.VisemeGain = N(TEXT("bridge.visemeGain"), C.VisemeGain);
@@ -322,8 +340,14 @@ namespace BRMHFaceImpl
 				C.EyeCtrls.Reset();
 				for (const TPair<FString, TSharedPtr<FJsonValue>>& KV : Gc->Values)
 				{
-					const TSharedPtr<FJsonObject> O = KV.Value.IsValid() ? KV.Value->AsObject() : nullptr;
-					if (!O.IsValid() || KV.Key.StartsWith(TEXT("_")))
+					// W12 SWEEP: skip "_src" (a string) BEFORE AsObject(): AsObject() on a string logged "LogJson: Error: Json Value
+					// of type 'String' used as a 'Object'" at every config (re)load (first human spawn + every BRData reload)
+					if (!KV.Value.IsValid() || KV.Value->Type != EJson::Object || KV.Key.StartsWith(TEXT("_")))
+					{
+						continue;
+					}
+					const TSharedPtr<FJsonObject> O = KV.Value->AsObject();
+					if (!O.IsValid())
 					{
 						continue;
 					}
@@ -557,6 +581,231 @@ namespace BRMHFaceImpl
 		return true;
 	}
 
+	// ── W13 HAIR: groom LOD tables, groom copies, the scope view ──────────────────────────────────────────────────────
+	// A groom asset's LOD table read by reflection (the module does not link HairStrandsCore): per group and LOD the screen size,
+	// geometry type (0 strands, 1 cards, 2 meshes), visibility and whether that LOD has geometry (strands always; cards / meshes:
+	// a source description with a mesh for that group + LOD, the same test GroomManager's SelectValidLOD makes on the built data).
+	struct FHairLodTable
+	{
+		TArray<TArray<float>> Sizes;
+		TArray<TArray<uint8>> Types;
+		TArray<TArray<uint8>> Has;
+		TArray<TArray<uint8>> Vis;
+		bool bAuto = false;   // LOD mode Auto (curve count follows screen coverage)
+		bool bRead = false;
+	};
+	static TMap<TWeakObjectPtr<UObject>, TSharedPtr<FHairLodTable>> GHairTables;
+
+	static UObject* GroomAssetOf(const UPrimitiveComponent* P)
+	{
+		FObjectPropertyBase* AP = P ? FindFProperty<FObjectPropertyBase>(P->GetClass(), TEXT("GroomAsset")) : nullptr;
+		return AP ? AP->GetObjectPropertyValue_InContainer(P) : nullptr;
+	}
+
+	static int64 HairEnumValue(const FProperty* TP, const void* Container)
+	{
+		if (const FEnumProperty* EP = CastField<FEnumProperty>(TP))
+		{
+			return EP->GetUnderlyingProperty()->GetSignedIntPropertyValue(EP->ContainerPtrToValuePtr<void>(Container));
+		}
+		if (const FByteProperty* BP = CastField<FByteProperty>(TP))
+		{
+			return BP->GetPropertyValue_InContainer(Container);
+		}
+		return 0;
+	}
+
+	static void HairSourceLods(UObject* A, const TCHAR* ArrayName, TSet<FIntPoint>& Out)
+	{
+		FArrayProperty* AP = FindFProperty<FArrayProperty>(A->GetClass(), ArrayName);
+		FStructProperty* SP = AP ? CastField<FStructProperty>(AP->Inner) : nullptr;
+		FIntProperty* GP = SP ? FindFProperty<FIntProperty>(SP->Struct, TEXT("GroupIndex")) : nullptr;
+		FIntProperty* LP = SP ? FindFProperty<FIntProperty>(SP->Struct, TEXT("LODIndex")) : nullptr;
+		FObjectPropertyBase* MP = SP ? FindFProperty<FObjectPropertyBase>(SP->Struct, TEXT("ImportedMesh")) : nullptr;
+		if (!GP || !LP || !MP)
+		{
+			return;
+		}
+		FScriptArrayHelper H(AP, AP->ContainerPtrToValuePtr<void>(A));
+		for (int32 i = 0; i < H.Num(); ++i)
+		{
+			const void* E = H.GetRawPtr(i);
+			if (MP->GetObjectPropertyValue_InContainer(E))
+			{
+				Out.Add(FIntPoint(GP->GetPropertyValue_InContainer(E), LP->GetPropertyValue_InContainer(E)));
+			}
+		}
+	}
+
+	static TSharedPtr<const FHairLodTable> HairLodTable(UObject* A)
+	{
+		if (!A)
+		{
+			return nullptr;
+		}
+		if (const TSharedPtr<FHairLodTable>* F = GHairTables.Find(A))
+		{
+			return *F;
+		}
+		TSharedPtr<FHairLodTable> T = MakeShared<FHairLodTable>();
+		GHairTables.Add(A, T);
+		FArrayProperty* GPr = FindFProperty<FArrayProperty>(A->GetClass(), TEXT("HairGroupsLOD"));
+		FStructProperty* GS = GPr ? CastField<FStructProperty>(GPr->Inner) : nullptr;
+		FArrayProperty* LP = GS ? FindFProperty<FArrayProperty>(GS->Struct, TEXT("LODs")) : nullptr;
+		FStructProperty* LS = LP ? CastField<FStructProperty>(LP->Inner) : nullptr;
+		FFloatProperty* SP = LS ? FindFProperty<FFloatProperty>(LS->Struct, TEXT("ScreenSize")) : nullptr;
+		FProperty* TP = LS ? FindFProperty<FProperty>(LS->Struct, TEXT("GeometryType")) : nullptr;
+		FBoolProperty* VP = LS ? FindFProperty<FBoolProperty>(LS->Struct, TEXT("bVisible")) : nullptr;
+		if (!SP || !TP)
+		{
+			return T;
+		}
+		TSet<FIntPoint> Cards, Meshes;
+		HairSourceLods(A, TEXT("HairGroupsCards"), Cards);
+		HairSourceLods(A, TEXT("HairGroupsMeshes"), Meshes);
+		if (const FProperty* MP = FindFProperty<FProperty>(A->GetClass(), TEXT("LODMode")))
+		{
+			T->bAuto = HairEnumValue(MP, A) == 2;   // EGroomLODMode::Auto
+		}
+		FScriptArrayHelper GH(GPr, GPr->ContainerPtrToValuePtr<void>(A));
+		for (int32 g = 0; g < GH.Num(); ++g)
+		{
+			FScriptArrayHelper LH(LP, LP->ContainerPtrToValuePtr<void>(GH.GetRawPtr(g)));
+			TArray<float>& Sz = T->Sizes.AddDefaulted_GetRef();
+			TArray<uint8>& Ty = T->Types.AddDefaulted_GetRef();
+			TArray<uint8>& Hs = T->Has.AddDefaulted_GetRef();
+			TArray<uint8>& Vs = T->Vis.AddDefaulted_GetRef();
+			for (int32 i = 0; i < LH.Num(); ++i)
+			{
+				const void* L = LH.GetRawPtr(i);
+				const uint8 Type = static_cast<uint8>(HairEnumValue(TP, L));
+				Sz.Add(SP->GetPropertyValue_InContainer(L));
+				Ty.Add(Type);
+				Vs.Add(VP ? (VP->GetPropertyValue_InContainer(L) ? 1 : 0) : 1);
+				Hs.Add(Type == 0 ? 1 : (Type == 1 ? (Cards.Contains(FIntPoint(g, i)) ? 1 : 0) : (Meshes.Contains(FIntPoint(g, i)) ? 1 : 0)));
+			}
+		}
+		T->bRead = true;
+		return T;
+	}
+
+	// "S S C- C C- M M- M": the LOD types of group G, '-' = no geometry, '.' = hidden
+	static FString HairLodString(const FHairLodTable& T, int32 G)
+	{
+		FString S;
+		for (int32 i = 0; T.Types.IsValidIndex(G) && i < T.Types[G].Num(); ++i)
+		{
+			S += i ? TEXT(" ") : TEXT("");
+			S += T.Types[G][i] == 0 ? TEXT("S") : (T.Types[G][i] == 1 ? TEXT("C") : TEXT("M"));
+			S += !T.Vis[G][i] ? TEXT(".") : (!T.Has[G][i] ? TEXT("-") : TEXT(""));
+		}
+		return S;
+	}
+
+	// once per asset per session: the LODs that would render nothing (the W9 bald bands); 0 lines = every LOD has geometry
+	static void LogHairLodGaps(UObject* A)
+	{
+		static TSet<FString> GLogged;
+		const TSharedPtr<const FHairLodTable> T = HairLodTable(A);
+		if (!T || !T->bRead || GLogged.Contains(A->GetPathName()))
+		{
+			return;
+		}
+		GLogged.Add(A->GetPathName());
+		FString Gaps;
+		for (int32 g = 0; g < T->Types.Num(); ++g)
+		{
+			for (int32 i = 0; i < T->Types[g].Num(); ++i)
+			{
+				if (T->Vis[g][i] && !T->Has[g][i])
+				{
+					Gaps += FString::Printf(TEXT(" g%d.L%d"), g, i);
+				}
+			}
+		}
+		UE_LOG(LogBRMH, Log, TEXT("BRMH HAIR LODS %s: %s%s%s"), *A->GetName(), *HairLodString(*T, 0), T->bAuto ? TEXT(" (auto LOD)") : TEXT(""),
+		       Gaps.IsEmpty() ? TEXT(" | every LOD has geometry") : *(TEXT(" | NO GEOMETRY at") + Gaps));
+	}
+
+	// "/Game/X/MH_X/Grooms/Name" -> "/Game/X/MH_X/<Dir>/Name"; empty when the copy does not exist (cached per path)
+	static FString HairCopyPath(const FString& Path, const FString& Dir)
+	{
+		static TMap<FString, FString> GCache;
+		if (Path.IsEmpty() || Dir.IsEmpty())
+		{
+			return FString();
+		}
+		const FString Key = Path + TEXT("|") + Dir;
+		if (const FString* F = GCache.Find(Key))
+		{
+			return *F;
+		}
+		FString Out;
+		int32 Slash = INDEX_NONE, Slash2 = INDEX_NONE;
+		if (Path.FindLastChar(TEXT('/'), Slash) && Path.Left(Slash).FindLastChar(TEXT('/'), Slash2))
+		{
+			const FString Cand = Path.Left(Slash2 + 1) + Dir + Path.Mid(Slash);
+			if (FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Cand)))
+			{
+				Out = Cand;
+			}
+		}
+		GCache.Add(Key, Out);
+		return Out;
+	}
+
+	// the scope's lens view (W12 SWEEP's capture: the eye's position, the aim direction, the scope's true FOV)
+	static bool HairScopeView(UWorld* W, FVector& OutEye, FVector& OutFwd, float& OutFovDeg)
+	{
+		APlayerController* PC = W ? W->GetFirstPlayerController() : nullptr;
+		const ABRWeaponCharacter* Ch = PC ? Cast<ABRWeaponCharacter>(PC->GetPawn()) : nullptr;
+		if (!Ch || !PC->PlayerCameraManager || !Ch->IsScopeLens())
+		{
+			return false;
+		}
+		OutEye = PC->PlayerCameraManager->GetCameraLocation();
+		OutFwd = Ch->GetAimForward().GetSafeNormal();
+		OutFovDeg = Ch->GetTrueFovDeg();
+		return OutFovDeg > 0.01f && !OutFwd.IsNearlyZero();
+	}
+
+	// GroomManager.cpp GetHairInstanceLODIndex (5.8), no LOD bias
+	static float HairLodIndexAt(const TArray<float>& S, float Size)
+	{
+		const int32 N = S.Num();
+		float Out = 0.f;
+		if (N > 1 && Size < S[0])
+		{
+			for (int32 i = 1; i < N; ++i)
+			{
+				if (Size >= S[i])
+				{
+					const float D = FMath::Abs(S[i - 1] - S[i]);
+					const float T = D > 0.f ? FMath::Clamp(FMath::Abs(Size - S[i]) / D, 0.f, 1.f) : 0.f;
+					Out = (i - 1) + (1.f - T);
+					break;
+				}
+				if (i == N - 1)
+				{
+					Out = static_cast<float>(i);
+				}
+			}
+		}
+		return Out;
+	}
+
+	// ComputeBoundsScreenSize's multiple for a horizontal FOV on this viewport (0.5 * max(P[0][0], P[1][1]))
+	static float HairScreenMultiple(float HFovDeg)
+	{
+		FVector2D Vp(16.f, 9.f);
+		if (GEngine && GEngine->GameViewport)
+		{
+			GEngine->GameViewport->GetViewportSize(Vp);
+		}
+		const float Aspect = Vp.Y > 0.f ? static_cast<float>(Vp.X / Vp.Y) : 1.7778f;
+		return 0.5f * FMath::Max(1.f, Aspect) / FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(HFovDeg, 0.5f, 170.f) * 0.5f));
+	}
+
 	/** Yaw / pitch (deg) of a direction in the head reference frame (component space of the reference pose: +Y forward,
 	 *  +X the person's left, +Z up; the BR and MetaHuman skeletons share it). */
 	static FVector2D DirToYawPitch(const FVector& D)
@@ -632,6 +881,13 @@ void UBRMHFaceComponent::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
+FString UBRMHFaceComponent::PostProcessClassPath(const FString& Path)
+{
+	if (Path.IsEmpty() || Path.EndsWith(TEXT("_C"))) { return Path; }
+	const FString Object = Path.Contains(TEXT(".")) ? Path : Path + TEXT(".") + FPaths::GetCleanFilename(Path);
+	return Object + TEXT("_C");
+}
+
 bool UBRMHFaceComponent::TryActivate()
 {
 	using namespace BRMHFaceImpl;
@@ -684,22 +940,9 @@ bool UBRMHFaceComponent::TryActivate()
 	}
 	// post-process AnimBP: the entry's, else the mesh's own, else the engine MetaHuman one (RigLogic)
 	UClass* PPClass = nullptr;
-	FString PPPath = BRData::Str(E, TEXT("postProcessAnimBP"));
+	const FString PPPath = PostProcessClassPath(BRData::Str(E, TEXT("postProcessAnimBP")));
 	if (!PPPath.IsEmpty())
 	{
-		// accept the blueprint asset path ("/X/ABP_Y" or "/X/ABP_Y.ABP_Y") as well as the generated class ("....ABP_Y_C")
-		if (!PPPath.EndsWith(TEXT("_C")))
-		{
-			FString Pkg = PPPath, Obj;
-			if (PPPath.Split(TEXT("."), &Pkg, &Obj))
-			{
-				PPPath = Pkg + TEXT(".") + Obj + TEXT("_C");
-			}
-			else
-			{
-				PPPath = PPPath + TEXT(".") + FPaths::GetBaseFilename(PPPath) + TEXT("_C");
-			}
-		}
 		PPClass = LoadClass<UAnimInstance>(nullptr, *PPPath);
 		if (!PPClass)
 		{
@@ -1092,8 +1335,19 @@ void UBRMHFaceComponent::SetupHair()
 			continue;
 		}
 		const FString Slot = BRData::Str(Hj, TEXT("slot"), TEXT("hair"));
-		const FString GroomPath = BRData::Str(Hj, TEXT("groom"));
-		const FString BindPath = BRData::Str(Hj, TEXT("binding"));
+		FString GroomPath = BRData::Str(Hj, TEXT("groom"));
+		FString BindPath = BRData::Str(Hj, TEXT("binding"));
+		// W13 HAIR: the complete-LOD copy of this groom and its binding (both, or neither: a binding must reference its own groom)
+		if (CVarBRMHHairGroomDir.GetValueOnGameThread() != 0 && !C.HairGroomDir.IsEmpty())
+		{
+			const FString G2 = HairCopyPath(GroomPath, C.HairGroomDir);
+			const FString B2 = BindPath.IsEmpty() ? FString() : HairCopyPath(BindPath, C.HairGroomDir);
+			if (!G2.IsEmpty() && (BindPath.IsEmpty() || !B2.IsEmpty()))
+			{
+				GroomPath = G2;
+				BindPath = B2;
+			}
+		}
 		const FString CardsPath = BRData::Str(Hj, TEXT("cards"));
 		UObject* Groom = GroomPath.IsEmpty() ? nullptr : LoadObject<UObject>(nullptr, *GroomPath);
 		UClass* GCls = GroomComponentClass();
@@ -1112,6 +1366,7 @@ void UBRMHFaceComponent::SetupHair()
 			HairComps.Add(G);
 			HairCardsLod.Add(static_cast<int32>(BRData::Num(Hj, TEXT("cardsLod"), C.DefaultCardsLod)));
 			HairIsCards.Add(0);
+			LogHairLodGaps(Groom);   // W13 HAIR
 		}
 		else if (!GroomPath.IsEmpty())
 		{
@@ -1157,6 +1412,13 @@ void UBRMHFaceComponent::SetupHair()
 	// hair MIDs (group Hair)
 	for (UPrimitiveComponent* P : HairComps)
 	{
+		// W13 HAIR: per-groom overrides for the helmet material (groom LOD 5-7 meshes), mh_face.json hair.helmetParams.<groom name>
+		UObject* GroomA = GroomAssetOf(P);
+		const TSharedPtr<FJsonObject>* HelmetP = nullptr;
+		if (CVarBRMHHairHelmet.GetValueOnGameThread() != 0 && GroomA && C.HairHelmetParams.IsValid())
+		{
+			C.HairHelmetParams->TryGetObjectField(GroomA->GetName(), HelmetP);
+		}
 		for (int32 i = 0; P && i < P->GetNumMaterials(); ++i)
 		{
 			if (UMaterialInstanceDynamic* Mid = P->GetMaterial(i) ? P->CreateDynamicMaterialInstance(i) : nullptr)
@@ -1164,6 +1426,31 @@ void UBRMHFaceComponent::SetupHair()
 				Mids.Add(Mid);
 				MidGroup.Add(static_cast<uint8>(EBRMHMat::Hair));
 				MidSlot.Add(P->GetFName());
+				if (HelmetP && HelmetP->IsValid() && Mid->Parent && Mid->Parent->GetName().Contains(TEXT("Helmet")))
+				{
+					int32 Nset = 0;
+					for (const TPair<FString, TSharedPtr<FJsonValue>>& Kv : (*HelmetP)->Values)
+					{
+						const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+						double V = 0.0;
+						if (Kv.Key.StartsWith(TEXT("_")) || !Kv.Value.IsValid())
+						{
+							continue;
+						}
+						if (Kv.Value->TryGetArray(Arr) && Arr && Arr->Num() >= 3)
+						{
+							Mid->SetVectorParameterValue(FName(*Kv.Key), FLinearColor((*Arr)[0]->AsNumber(), (*Arr)[1]->AsNumber(), (*Arr)[2]->AsNumber(),
+							                                                          Arr->Num() > 3 ? (*Arr)[3]->AsNumber() : 1.0));
+							++Nset;
+						}
+						else if (Kv.Value->TryGetNumber(V))
+						{
+							Mid->SetScalarParameterValue(FName(*Kv.Key), static_cast<float>(V));
+							++Nset;
+						}
+					}
+					UE_LOG(LogBRMH, Log, TEXT("BRMH %s: %d helmet material override(s) on %s (%s)"), *Owner->GetName(), Nset, *GroomA->GetName(), *Mid->Parent->GetName());
+				}
 			}
 		}
 	}
@@ -1220,7 +1507,7 @@ void UBRMHFaceComponent::SetMHEnabled(bool bOn)
 		{
 			if (P)
 			{
-				P->SetVisibility(!bHeadHidden, true);
+				P->SetVisibility(!bHeadHidden && !P->ComponentHasTag(FName(TEXT("BRGoreHidden"))), true);   // W11 FLOAT: not hair a severed head took
 			}
 		}
 		HideOldHead(true);
@@ -1364,9 +1651,28 @@ void UBRMHFaceComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		const float Fov = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetFOVAngle() : 90.f;
 		FovScale = FMath::Clamp(FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(Fov, 5.f, 170.f) * 0.5f)), 0.02f, 4.f);   // tan(45) = 1
 	}
-	const float DistM = bHasCam ? static_cast<float>(FVector::Dist(Cam, HeadW)) * 0.01f * FovScale : 0.f;
+	float DistM = bHasCam ? static_cast<float>(FVector::Dist(Cam, HeadW)) * 0.01f * FovScale : 0.f;
+	// The scope can be a separate render view. Its apparent distance
+	// must drive facial detail, wrinkle maps and pose updates as well as hair.
+	bool bInScope = false;
+	if (CVarBRMHHairScope.GetValueOnGameThread() != 0)
+	{
+		FVector SEye, SFwd;
+		float SFov = 0.f;
+		if (HairScopeView(GetWorld(), SEye, SFwd, SFov))
+		{
+			const FVector D = HeadW - SEye;
+			const double Dist = FMath::Max(1.0, D.Size());
+			const double AngDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(D / Dist, SFwd), -1.0, 1.0)));
+			if (AngDeg <= SFov * 0.5 + Cfg().HairScopeMarginDeg + FMath::RadiansToDegrees(FMath::Atan2(30.0, Dist)))
+			{
+				bInScope = true;
+				DistM = FMath::Min(DistM, static_cast<float>(Dist * 0.01 * FMath::Tan(FMath::DegreesToRadians(SFov * 0.5))));
+			}
+		}
+	}
 	LastDistM = DistM;
-	const bool bRendered = !bHasCam || F->WasRecentlyRendered(0.3f);
+	const bool bRendered = bInScope || !bHasCam || F->WasRecentlyRendered(0.3f);
 	UpdateLodAndRate(DistM, bRendered);
 
 	// eye calibration in progress on this face: it owns the eye controls
@@ -1474,7 +1780,6 @@ void UBRMHFaceComponent::UpdateLodAndRate(float DistM, bool bRendered)
 		bEvalOn = bEval;
 		F->SetDisablePostProcessBlueprint(!bEval);
 	}
-	// hair: strands up close, cards beyond, hidden far away
 	const int32 Mode = DistM > C.HairMaxM ? 2 : (DistM > C.StrandsMaxM ? 1 : 0);
 	if (Mode != HairMode && !bHeadHidden)
 	{
@@ -1492,6 +1797,11 @@ void UBRMHFaceComponent::UpdateLodAndRate(float DistM, bool bRendered)
 				continue;
 			}
 			const bool bCards = HairIsCards.IsValidIndex(i) && HairIsCards[i] != 0;
+			if (CVarBRMHGoreHairStay.GetValueOnGameThread() != 0 && P->ComponentHasTag(FName(TEXT("BRGoreHidden"))))
+			{
+				P->SetVisibility(false, true);   // W11 FLOAT: left with a severed head: never shown again on the body
+				continue;
+			}
 			bool bVis = Mode != 2;
 			if (bHasCards)
 			{
@@ -2458,6 +2768,72 @@ namespace BRMHFaceImpl
 		{
 			GLodOverride = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : -1;
 			UE_LOG(LogBRMH, Display, TEXT("BRMH LOD override %d"), GLodOverride);
+		}));
+
+	// W13 HAIR: what every MetaHuman groom renders from the player's view (and the scope's): screen size -> LOD -> geometry
+	static FAutoConsoleCommandWithWorldAndArgs GCmdHairInfo(TEXT("br.mh.HairInfo"),
+		TEXT("br.mh.HairInfo [target=...] [tag=x]: per MetaHuman groom: asset, LOD table (S/C/M, '-' = no geometry), visibility, forced LOD, the LOD the eye's view (and the scope's) selects and whether it has geometry. Lines 'BRMH HAIRINFO'; summary 'BRMH HAIRINFO <tag> summary: N grooms, B bald'"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
+		{
+			const FString Tag = ArgValue(Args, TEXT("tag"), TEXT("-"));
+			bool bCam = false;
+			const FVector Eye = CameraLocation(W, &bCam);
+			APlayerController* PC = W ? W->GetFirstPlayerController() : nullptr;
+			const float EyeFov = PC && PC->PlayerCameraManager ? PC->PlayerCameraManager->GetFOVAngle() : 90.f;
+			const float EyeMul = HairScreenMultiple(EyeFov);
+			FVector SEye, SFwd;
+			float SFov = 0.f;
+			const bool bScope = HairScopeView(W, SEye, SFwd, SFov);
+			const float SMul = bScope ? 0.5f / FMath::Tan(FMath::DegreesToRadians(FMath::Max(0.1f, SFov) * 0.5f)) : 0.f;   // square capture (aspect 1)
+			int32 N = 0, Bald = 0;
+			for (UBRMHFaceComponent* Fc : Faces(W, Args, false))
+			{
+				TArray<UPrimitiveComponent*> Hc;
+				Fc->GetHairComponents(Hc);
+				for (UPrimitiveComponent* P : Hc)
+				{
+					UObject* A = GroomAssetOf(P);
+					const TSharedPtr<const FHairLodTable> T = HairLodTable(A);
+					if (!A || !T || !T->bRead)
+					{
+						continue;
+					}
+					const ILODSyncInterface* L = Cast<ILODSyncInterface>(P);
+					const int32 Forced = L ? L->GetForceRenderedLOD() : -1;
+					const double Dist = FMath::Max(1.0, FVector::Dist(P->Bounds.Origin, Eye));
+					const float Size = FMath::Clamp(2.f * EyeMul * P->Bounds.SphereRadius / static_cast<float>(Dist), 0.f, 1.f);
+					FString Per;
+					bool bAnyGeo = false, bVisible = P->IsVisible() && !P->bHiddenInGame;
+					for (int32 g = 0; g < T->Sizes.Num(); ++g)
+					{
+						int32 Li = Forced >= 0 ? FMath::Clamp(Forced, 0, T->Sizes[g].Num() - 1)
+						                       : FMath::Clamp(FMath::FloorToInt(HairLodIndexAt(T->Sizes[g], Size)), 0, T->Sizes[g].Num() - 1);
+						if (T->bAuto && T->Types[g][Li] == 0)
+						{
+							Li = T->Types[g].IndexOfByKey(0);   // auto LOD: the first strands LOD with a screen-size curve count (GroomManager ComputeHairLODIndex)
+						}
+						const bool bGeo = T->Vis[g][Li] && T->Has[g][Li];
+						bAnyGeo |= bGeo;
+						Per += FString::Printf(TEXT(" g%d:L%d%s%s"), g, Li, T->Types[g][Li] == 0 ? TEXT("S") : (T->Types[g][Li] == 1 ? TEXT("C") : TEXT("M")), bGeo ? TEXT("") : TEXT("-NONE"));
+						if (bScope)
+						{
+							const double Sd = FMath::Max(1.0, FVector::Dist(P->Bounds.Origin, SEye));
+							const float Ss = FMath::Clamp(2.f * SMul * P->Bounds.SphereRadius / static_cast<float>(Sd), 0.f, 1.f);
+							const int32 Ls = FMath::Clamp(FMath::FloorToInt(HairLodIndexAt(T->Sizes[g], Ss)), 0, T->Sizes[g].Num() - 1);
+							Per += FString::Printf(TEXT("/scope L%d"), Ls);
+						}
+					}
+					const bool bHairSlot = A->GetName().StartsWith(TEXT("Hair_"));
+					const bool bBald = bHairSlot && (!bVisible || !bAnyGeo);
+					++N;
+					Bald += bBald ? 1 : 0;
+					UE_LOG(LogBRMH, Display, TEXT("BRMH HAIRINFO %s %s %s: [%s]%s vis %d forced %d dist %.1f m R %.0f cm size %.3f ->%s%s"), *Tag,
+					       Fc->GetOwner() ? *Fc->GetOwner()->GetName() : TEXT("?"), *A->GetName(), *HairLodString(*T, 0), T->bAuto ? TEXT(" auto") : TEXT(""),
+					       bVisible ? 1 : 0, Forced, Dist * 0.01, P->Bounds.SphereRadius, Size, *Per, bBald ? TEXT(" BALD") : TEXT(""));
+				}
+			}
+			UE_LOG(LogBRMH, Display, TEXT("BRMH HAIRINFO %s summary: %d grooms, %d bald (hair grooms hidden or on a LOD without geometry); eye fov %.1f%s"), *Tag, N, Bald,
+			       EyeFov, bScope ? *FString::Printf(TEXT(", scope fov %.2f"), SFov) : TEXT(""));
 		}));
 
 	static FAutoConsoleCommandWithWorldAndArgs GCmdAnimTick(TEXT("br.mh.AnimTick"),

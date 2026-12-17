@@ -47,6 +47,10 @@
 
 using namespace UE::Geometry;
 
+// W11 FLOAT: leaf cards whose nearest part is the trunk had an attach height at the trunk base, so a felling cut never took
+// them: they stayed at full height over the stump. Now they split by side of the cut like a snapped branch's cards.
+static TAutoConsoleVariable<int32> CVarBRCovTrunkCards(TEXT("br.cov.TrunkCardsFall"), 1, TEXT("W11 FLOAT: 1 (default) = a trunk cut takes the trunk's own leaf cards above the cut with the falling top; 0 = old behaviour."));
+
 namespace BRCoverage
 {
 // ─── model ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1508,7 +1512,11 @@ void RunTreeJob(FTreeJob& J)
 					Move.AddUnique(P);
 				}
 			}
-			// the member's own card clusters: by side of the break plane (per connected card cluster)
+		}
+		// the member's own card clusters (a snapped branch's; W11 FLOAT: also the trunk's own on a felling cut): by side of
+		// the break plane (per connected card cluster)
+		if (M.Parts[W.Part].Kind != EPart::Trunk || CVarBRCovTrunkCards.GetValueOnAnyThread() != 0)
+		{
 			for (const int32 C : M.Parts[W.Part].Children)
 			{
 				if (!J.Alive[C] || M.Parts[C].Kind != EPart::Cards)

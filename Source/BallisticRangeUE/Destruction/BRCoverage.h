@@ -50,6 +50,7 @@ namespace BRCoverage
 	struct FCardWork;
 	struct FStructure;
 	struct FStructMeshBuild;
+	struct FCollapseJob;   // W12 DEST
 	/** A level tree instance in the bodiless tree index (BRCoverageTreeCollision.cpp). */
 	struct FTreeInst
 	{
@@ -165,6 +166,7 @@ private:
 	void LaunchCardJob(BRCoverage::FCard& Cd);
 	void TickCards();
 	void RestoreCards();
+	void DropPaper(UStaticMeshComponent* Sheet, UDynamicMeshComponent* Body);
 	/** A hole (+ the tears it is linked with) at a bullet hit on a card. */
 	void CardHole(BRCoverage::FCard& Cd, const FHitResult& Hit, const FBRDestHit& B, const FBRPenetration& Pen, float HoleRadiusCm, float SheetCm, float LinkCm, int32 Seed);
 	bool IsInCardHole(const UPrimitiveComponent* C, const FVector& PointCm) const;
@@ -180,6 +182,7 @@ private:
 	bool TraceStructures(const FVector& From, const FVector& To, FHitResult& Out) const;
 	/** Member-level support-line check after a member was cut through (spans between intact posts vs the design span). */
 	void CheckStructCollapse(int32 Si);
+	void ApplyStructCollapse(int32 Si);   // W12 DEST: lands the worker half of a collapse (CheckStructCollapse launches it)
 	/** The roof assembly of a failed support line hinges down over the intact line (sag, then free rotation). */
 	void TickStructCollapse(int32 Si, double Dt);
 	class UDynamicMeshComponent* EnsureMemberComp(int32 Si, int32 Mi);
@@ -276,6 +279,8 @@ private:
 	TArray<TSharedPtr<BRCoverage::FStructMeshBuild, ESPMode::ThreadSafe>> StructMeshBuilds;
 
 	UPROPERTY(Transient) TArray<TObjectPtr<UPrimitiveComponent>> Owned;     // replacements / pieces (GC root)
+	TArray<TWeakObjectPtr<class UDecalComponent>> StructHiddenDecals;       // W12 DEST: level decals on collapsed members (back on reset)
+	TArray<TWeakObjectPtr<class UTextRenderComponent>> StructHiddenText;   // W12 DEST: text labels (distance numbers) on collapsed members
 	UPROPERTY(Transient) TArray<TObjectPtr<UPhysicsConstraintComponent>> Hinges;
 	UPROPERTY(Transient) TObjectPtr<AActor> Host;
 	AActor* GetHost();

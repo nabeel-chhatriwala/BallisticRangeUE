@@ -723,6 +723,61 @@ bool UBRVoiceComponent::StartLine(int32 LineIndex, float Priority, bool bForce)
 	return true;
 }
 
+// W13 VOICE (2026-12-05): campaign dialogue lines through this person's voice (FACE / MH face lip sync). See the header.
+bool UBRVoiceComponent::PlayExternalLine(USoundBase* Sound, const FBRVoiceLineInfo& Info, float Priority, float VolumeScale, FName Attenuation)
+{
+	BRVoiceData::Ensure();
+	UWorld* W = GetWorld();
+	ABRHumanTarget* H = Target();
+	if (!W || !H) { return false; }
+	const int32 Lvl = ConsciousnessLevel();
+	const TCHAR* Why = Lvl >= 3 ? TEXT("dead") : bSilenced ? TEXT("silenced (CNS)") : Lvl >= 2 ? TEXT("unconscious")
+	                 : (bSpeaking && CurrentPriority >= Priority) ? TEXT("busy (higher or equal priority)") : nullptr;
+	if (Why)
+	{
+		UE_LOG(LogBRVoice, Log, TEXT("BRVOICE %s skip external line %s (%s)"), *H->GetName(), *Info.LineId.ToString(), Why);
+		return false;
+	}
+	const double Now = W->GetTimeSeconds();
+	if (UAudioComponent* Old = Audio.Get())
+	{
+		if (Old->IsPlaying()) { Old->FadeOut(0.06f, 0.f); }
+	}
+	Audio.Reset();
+	UAudioComponent* AC = nullptr;
+	const FName AttName = Attenuation.IsNone() ? FName(TEXT("speech")) : Attenuation;
+	USkeletalMeshComponent* BodyMesh = H->GetBody();
+	if (Sound && BodyMesh && W->IsGameWorld())
+	{
+		const BRVoiceData::FAttProfile* Prof = nullptr;
+		USoundAttenuation* A = BRVoiceData::Att(AttName, &Prof);
+		const FName Bone(*BRVoiceData::GCfg.AttachBone);
+		const FName AttachTo = BodyMesh->GetBoneIndex(Bone) != INDEX_NONE ? Bone : NAME_None;
+		AC = UGameplayStatics::SpawnSoundAttached(Sound, BodyMesh, AttachTo, FVector::ZeroVector, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true,
+		                                          BRVoiceData::GCfg.MasterVolume * VolumeScale, 1.f, 0.f, A, BRVoiceData::Conc(), true);
+		if (AC)
+		{
+			AC->bOverridePriority = true;
+			AC->Priority = 1.f + 3.f * FMath::Clamp(Priority, 0.f, 1.f);
+		}
+	}
+	Audio = AC;
+	Current = Info;
+	if (Current.Category.IsNone()) { Current.Category = TEXT("campaign"); }
+	Current.DurationS = FMath::Max(0.05f, Info.DurationS);
+	bSpeaking = true;
+	CurrentPriority = Priority;
+	StartedAt = Now;
+	EndsAt = Now + Current.DurationS;
+	if (BRVoiceData::GCfg.bLog)
+	{
+		UE_LOG(LogBRVoice, Log, TEXT("BRVOICE %s voice=%s external line=%s prio=%.2f dur=%.2f att=%s audio=%d vis=%d env=%d '%s'"), *H->GetName(), *VoiceId.ToString(),
+		       *Info.LineId.ToString(), Priority, Current.DurationS, *AttName.ToString(), AC ? 1 : 0, Current.Visemes.Num(), Current.Loudness.Num(), *Info.Text.Left(60));
+	}
+	OnVoiceLine.Broadcast(Current);
+	return true;
+}
+
 void UBRVoiceComponent::StopSpeaking()
 {
 	if (UAudioComponent* A = Audio.Get())

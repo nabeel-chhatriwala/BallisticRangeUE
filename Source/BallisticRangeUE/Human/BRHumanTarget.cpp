@@ -14,6 +14,18 @@
 #include "PhysicsEngine/BodyInstance.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 #include "PhysicsEngine/SkeletalBodySetup.h"
+#include "HAL/IConsoleManager.h"   // W11 STUTTER
+#include "TimerManager.h"   // W12 STUTTER
+
+// W11 STUTTER: the 13 Leader-Pose sections take the body's bounds instead of computing their own every frame (Insights,
+// wave 11 baseline: "Calc SkelMesh Bounds" 359 calls / 1.4 ms per frame with 7 humans). 0 = each section its own (old).
+static TAutoConsoleVariable<int32> CVarHumanLeaderBounds(TEXT("br.human.LeaderBounds"), 1,
+	TEXT("W11 STUTTER: 1 = human sections use the body's (leader's) bounds (cheaper, read at spawn); 0 = each section computes its own."));
+
+// W12 STUTTER (2nd pass): set by the staggered BeginPlay around BuildFromVariant: the 13 modular sections (~31 ms of the
+// first half) are collected here instead of registered, and the build step registers them over the next frames.
+static bool GBRHumanDeferSections = false;
+static TArray<TSharedPtr<FJsonObject>> GBRHumanDeferredSections;
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRHuman, Log, All);
 
@@ -58,11 +70,154 @@ TSharedPtr<FJsonObject> ABRHumanTarget::GetVariantJson() const
 	return BRData::Obj(All, FString::Printf(TEXT("variants.%s"), *Variant.ToString()));
 }
 
+// W12 STUTTER: a staggered key-H respawn (UBRSpawnSubsystem::PumpPendingRespawns sets the flag) builds the body + 13 sections
+// in the spawn frame and the area components (wound, vitals, body physics, brain, slice, blood, gore, MetaHuman face, face,
+// voice) in the NEXT frame, hidden until complete: one human was a 45-60 ms frame (Insights: MH face register 14.6, wound
+// 6.8, vitals 4.0, sections ~31). br.human.SplitSpawn 0 = everything in one frame (old).
+bool GBRHumanSplitSpawn = false;
+static TAutoConsoleVariable<int32> CVarHumanSplitSpawn(TEXT("br.human.SplitSpawn"), 1,
+	TEXT("W12 STUTTER: 1 = staggered respawns build a human over two frames (body + sections, then the area components; hidden until done); 0 = one frame."));
+
+// W12 STUTTER (2nd pass): the area components came all in the frame after the body: 23-40 ms (windowed user-style sessions:
+// key-H frames 50-80 ms). They are now created a few per frame under br.human.SplitStepMs (8 ms, at least one per frame),
+// in the same order, the actor hidden until the last one; GBRHumanBuildsInFlight tells the respawn pump to wait for it
+// (Data/BRSpawnSubsystem.cpp), so two humans never build in the same frame. br.human.SplitStepMs 0 = all in one frame (W12 1st pass).
+int32 GBRHumanBuildsInFlight = 0;
+uint64 GBRHumanBuildLastStepFrame = 0;   // (a build whose timer never fires must not hold the pump: it only waits 60 frames past this)
+static TAutoConsoleVariable<float> CVarHumanSplitStepMs(TEXT("br.human.SplitStepMs"), 8.f,
+	TEXT("W12 STUTTER: per-frame time budget (ms) for a staggered human's modular sections, then its area components (at least one per frame; hidden until done). 0 = sections with the body, components all in the next frame."));
+
+struct FBRHumanBuildStep
+{
+	TWeakObjectPtr<ABRHumanTarget> Self;
+	TArray<TSharedPtr<FJsonObject>> SectionJsons;   // first the deferred sections ...
+	int32 NextSection = 0;
+	TArray<UClass*> Classes;                       // ... then the area components
+	int32 Next = 0;
+	double BudgetS = 0.008;
+};
+
+// one frame of a staggered human's component build (re-arms itself for the next frame until the list is done)
+static void BRHumanBuildStep(TSharedRef<FBRHumanBuildStep> St)
+{
+	ABRHumanTarget* T = St->Self.Get();
+	if (!T || !IsValid(T) || !T->GetWorld())
+	{
+		GBRHumanBuildsInFlight = FMath::Max(0, GBRHumanBuildsInFlight - 1);   // destroyed while building
+		return;
+	}
+	GBRHumanBuildLastStepFrame = GFrameCounter;
+	const double T0 = FPlatformTime::Seconds();
+	int32 N = 0;
+	while (St->NextSection < St->SectionJsons.Num() && (N == 0 || FPlatformTime::Seconds() - T0 < St->BudgetS))
+	{
+		T->AddSectionFromJson(St->SectionJsons[St->NextSection++]);
+		++N;
+	}
+	while (St->NextSection >= St->SectionJsons.Num() && St->Next < St->Classes.Num() && (N == 0 || FPlatformTime::Seconds() - T0 < St->BudgetS))
+	{
+		UClass* Cls = St->Classes[St->Next++];
+		UActorComponent* C = NewObject<UActorComponent>(T, Cls, MakeUniqueObjectName(T, Cls, Cls->GetFName()));
+		if (USceneComponent* Sc = Cast<USceneComponent>(C))
+		{
+			Sc->SetupAttachment(T->GetBody());
+		}
+		C->RegisterComponent();   // the actor has begun play: the component's BeginPlay runs here (as in the 1-frame split)
+		T->AddInstanceComponent(C);
+		++N;
+	}
+	if (St->NextSection < St->SectionJsons.Num() || St->Next < St->Classes.Num())
+	{
+		T->GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([St]() { BRHumanBuildStep(St); }));
+		return;
+	}
+	T->SetActorHiddenInGame(false);
+	GBRHumanBuildsInFlight = FMath::Max(0, GBRHumanBuildsInFlight - 1);
+}
+
 void ABRHumanTarget::BeginPlay()
 {
+	if (GBRHumanSplitSpawn && CVarHumanSplitSpawn.GetValueOnGameThread() != 0 && GetWorld())
+	{
+		GBRHumanSplitSpawn = false;
+		const float StepMs = CVarHumanSplitStepMs.GetValueOnGameThread();
+		GBRHumanDeferredSections.Reset();
+		GBRHumanDeferSections = StepMs > 0.f;   // W12 STUTTER: the sections come in the build steps
+		BuildFromVariant();
+		GBRHumanDeferSections = false;
+		TArray<TSharedPtr<FJsonObject>> SectionJsons = MoveTemp(GBRHumanDeferredSections);
+		GBRHumanDeferredSections.Reset();
+		SetActorHiddenInGame(true);
+		Super::BeginPlay();
+		TWeakObjectPtr<ABRHumanTarget> Self(this);
+		if (StepMs <= 0.f)
+		{
+			GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([Self]()
+			{
+				if (ABRHumanTarget* T = Self.Get())
+				{
+					T->CreateAreaComponents();   // registered after BeginPlay: each component's BeginPlay runs in RegisterComponent
+					T->SetActorHiddenInGame(false);
+				}
+			}));
+			return;
+		}
+		// the component class list, resolved once (same lookup as CreateAreaComponents)
+		TArray<UClass*> Classes;
+		const TSharedPtr<FJsonObject> H = HumanFile(TEXT("human.json"));
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (H.IsValid() && H->TryGetArrayField(TEXT("components"), List))
+		{
+			for (const TSharedPtr<FJsonValue>& E : *List)
+			{
+				const FString ClassName = E.IsValid() ? E->AsString() : FString();
+				UClass* Cls = ClassName.IsEmpty() ? nullptr : FindFirstObject<UClass>(*ClassName, EFindFirstObjectOptions::NativeFirst);
+				if (!Cls)
+				{
+					Cls = FindFirstObject<UClass>(*(TEXT("U") + ClassName), EFindFirstObjectOptions::NativeFirst);
+				}
+				if (Cls && Cls->IsChildOf(UActorComponent::StaticClass()))
+				{
+					Classes.Add(Cls);
+				}
+			}
+		}
+		++GBRHumanBuildsInFlight;
+		GBRHumanBuildLastStepFrame = GFrameCounter;
+		TSharedRef<FBRHumanBuildStep> St = MakeShared<FBRHumanBuildStep>();
+		St->Self = Self;
+		St->SectionJsons = MoveTemp(SectionJsons);
+		St->Classes = MoveTemp(Classes);
+		St->BudgetS = StepMs / 1000.0;
+		GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([St]() { BRHumanBuildStep(St); }));
+		return;
+	}
+	GBRHumanSplitSpawn = false;
 	BuildFromVariant();
 	CreateAreaComponents();
 	Super::BeginPlay();
+}
+
+bool ABRHumanTarget::AddSectionFromJson(const TSharedPtr<FJsonObject>& S)
+{
+	USkeletalMesh* M = S.IsValid() ? LoadObject<USkeletalMesh>(nullptr, *BRData::Str(S, TEXT("mesh"))) : nullptr;
+	if (!M)
+	{
+		return false;
+	}
+	const FName Name(*BRData::Str(S, TEXT("name"), M->GetName()));
+	USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this, Name);
+	C->SetSkeletalMesh(M);
+	BRHumanCloth::ApplyToComponent(this, Variant, C);   // W9 MHCLOTH (ADD): before RegisterComponent / BLOOD / SLICE MIDs
+	C->SetupAttachment(Body);
+	C->SetLeaderPoseComponent(Body);
+	C->bUseBoundsFromLeaderPoseComponent = CVarHumanLeaderBounds.GetValueOnGameThread() != 0;   // W11 STUTTER
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);   // the body's physics asset takes the hits
+	C->bCastDynamicShadow = true;
+	C->RegisterComponent();
+	AddInstanceComponent(C);
+	Sections.Add(C);
+	return true;
 }
 
 void ABRHumanTarget::BuildFromVariant()
@@ -100,28 +255,19 @@ void ABRHumanTarget::BuildFromVariant()
 		for (const TSharedPtr<FJsonValue>& SV : *Secs)
 		{
 			const TSharedPtr<FJsonObject> S = SV.IsValid() ? SV->AsObject() : nullptr;
-			USkeletalMesh* M = S.IsValid() ? LoadObject<USkeletalMesh>(nullptr, *BRData::Str(S, TEXT("mesh"))) : nullptr;
-			if (!M)
+			if (GBRHumanDeferSections)
 			{
+				GBRHumanDeferredSections.Add(S);   // W12 STUTTER: the staggered build registers them in the next frames
 				continue;
 			}
-			const FName Name(*BRData::Str(S, TEXT("name"), M->GetName()));
-			USkeletalMeshComponent* C = NewObject<USkeletalMeshComponent>(this, Name);
-			C->SetSkeletalMesh(M);
-			BRHumanCloth::ApplyToComponent(this, Variant, C);   // W9 MHCLOTH (ADD): before RegisterComponent / BLOOD / SLICE MIDs
-			C->SetupAttachment(Body);
-			C->SetLeaderPoseComponent(Body);
-			C->SetCollisionEnabled(ECollisionEnabled::NoCollision);   // the body's physics asset takes the hits
-			C->bCastDynamicShadow = true;
-			C->RegisterComponent();
-			AddInstanceComponent(C);
-			Sections.Add(C);
+			AddSectionFromJson(S);
 		}
 	}
 	ApplyIdleToAnim();
 	Vitals.BloodVolume0Ml = Vitals.BloodVolumeMl = BodyMassKg * (bFemale ? 65.f : 70.f);
-	UE_LOG(LogBRHuman, Log, TEXT("BRHUMAN %s: variant %s, %.0f kg, %d sections, blood %.0f mL"), *GetName(), *Variant.ToString(), BodyMassKg,
-	       Sections.Num(), Vitals.BloodVolume0Ml);
+	UE_LOG(LogBRHuman, Log, TEXT("BRHUMAN %s: variant %s, %.0f kg, %d sections%s, blood %.0f mL"), *GetName(), *Variant.ToString(), BodyMassKg,
+	       Sections.Num() + (GBRHumanDeferSections ? GBRHumanDeferredSections.Num() : 0),   // W12 STUTTER: staggered ones count too
+	       GBRHumanDeferSections ? TEXT(" (staggered)") : TEXT(""), Vitals.BloodVolume0Ml);
 }
 
 void ABRHumanTarget::ApplyIdleToAnim()

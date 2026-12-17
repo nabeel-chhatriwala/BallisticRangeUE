@@ -11,12 +11,20 @@
 
 #include "Async/Async.h"
 #include "Components/DynamicMeshComponent.h"
+#include "Components/DecalComponent.h"
+#include "Engine/DecalActor.h"
+#include "Components/TextRenderComponent.h"
+#include "UObject/UObjectIterator.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Data/BRBehaviour.h"
 #include "Data/BRGameData.h"
+#include "Destruction/BRBlastLoad.h"
 #include "Destruction/BRDamageSurface.h"
+#include "Destruction/BRDestructionSubsystem_Config.h"
 #include "Destruction/BRDestructionFx.h"
 #include "Destruction/BRStress.h"
+#include "Destruction/BRMeshOpsLocal.h"   // W12 DEST: ClipKeepNegative (stub safety net)
 #include "Dom/JsonObject.h"
 #include "DynamicMesh/DynamicMeshAttributeSet.h"
 #include "DynamicMesh/MeshTransforms.h"
@@ -28,6 +36,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInterface.h"
 #include "Weapon/BRFxSubsystem.h"
+#include "Weapon/BRRangeTargets.h"
 #include "DynamicMeshEditor.h"
 #include "DynamicSubmesh3.h"
 
@@ -66,6 +75,8 @@ struct FMember
 	FString Name;
 	FName MatId;
 	EBRDestMat Arch = EBRDestMat::Wood;
+	bool bStandalone = false;
+	double FootBandCm = 3.0, BaseCm = 0.0;   // socketed frames start above the ground
 	double WallCm = 0.0;        // hollow section wall (0 = solid)
 	uint8 Anchor = 0;           // BRStress::EAnchor of its bottom (0 none: it rests on other members)
 	FTransform Frame;           // rotation + location at load; scale baked into Mesh
@@ -101,12 +112,15 @@ struct FStructPiece
 {
 	int32 Member = INDEX_NONE;
 	FDynamicMesh3 Mesh;
+	FVector VelocityCmS = FVector::ZeroVector;
 	double MassKg = 0.0;
 	bool bWhole = false;
 };
 struct FStructJob
 {
 	uint32 Gen = 0;
+	BRMeshOps::FDecimateParams PostBudget;
+	int32 DecimateFlags = 0;
 	TSharedPtr<BRStress::FGraph, ESPMode::ThreadSafe> G;
 	bool bBuild = false;
 	BRStress::FBuildInput In;                      // bBuild (meshes point into Meshes)
@@ -134,12 +148,74 @@ struct FStructMeshBuild
 {
 	int32 Si = INDEX_NONE;
 	TArray<TSharedPtr<FDynamicMesh3, ESPMode::ThreadSafe>> Meshes;
+	// W12 DEST: query snapshot + hull made on the worker too (they were 25-60 ms on the game thread in the key-H frames)
+	TArray<TSharedPtr<const FMemberSnap, ESPMode::ThreadSafe>> Snaps;
+	TArray<FKAggregateGeom> Hulls;
 	std::atomic<bool> bDone{false};
+};
+/** W12 DEST: the mesh half of a structure collapse, on a worker (a marker post cut through cost ~80 ms on the game
+ *  thread: wood SplitAtPlane 32-41 ms + clip + stub / member snapshots + the falling body merge). */
+struct FCollapseLeg
+{
+	int32 Mi = 0, Li = 0;
+	bool bWholePost = false;      // isolated pole or a previously split leg, no board or other legs to filter
+	FBox Box = FBox(ForceInit);
+	int32 Axis = 2;
+	double Lo = 0.0, St = 5.0, Sg = 1.0;
+	int32 CutK = 0;
+};
+struct FCollapseStub
+{
+	int32 Mi = 0, Li = 0;
+	FDynamicMesh3 Mesh;
+	TSharedPtr<FDynamicMesh3, ESPMode::ThreadSafe> Master;
+	TSharedPtr<const FMemberSnap, ESPMode::ThreadSafe> Snap;
+	FKAggregateGeom Hull;
+};
+struct FCollapseJob
+{
+	// decision (game thread, CheckStructCollapse)
+	uint8 Mode = 1;                     // 1 hinge, 2 release
+	FString Why;
+	FVector Hp = FVector::ZeroVector, Ax = FVector::ForwardVector, Ep = FVector::ZeroVector;
+	double Gz = 0.0, SagDeg = 0.0;
+	TArray<int32> TearOutMi, Island;
+	// worker input (the island members' meshes live here until the job lands)
+	bool bLegOnly = true;
+	TArray<FCollapseLeg> Legs;
+	TArray<TSharedPtr<FDynamicMesh3, ESPMode::ThreadSafe>> Meshes;
+	TArray<BRMeshOps::FMaterialParams> Params;
+	TArray<int32> Interior, MatCounts;
+	TArray<FString> Names;
+	TArray<FTransform> Frames;
+	// worker output
+	TArray<uint8> Changed;
+	TArray<TSharedPtr<const FMemberSnap, ESPMode::ThreadSafe>> Snaps;
+	TArray<FKAggregateGeom> Hulls;
+	TArray<FCollapseStub> Stubs;
+	TArray<int32> SplitLegs;            // (member << 16) | leg
+	TArray<FString> Log;
+	double BaseCm = 0.0, BaseVolume = 0.0;
+	FDynamicMesh3 Base;                  // low crossbar, feet and sockets left behind by a falling frame
+	FDynamicMesh3 All;                  // release: the island merged in its first member's frame
+	TArray<int32> AllMembers;
+	double Ms = 0.0;
+	std::atomic<bool> bDone{false};
+};
+struct FFlagPart
+{
+	TWeakObjectPtr<UStaticMeshComponent> Source;
+	ECollisionEnabled::Type Collision;
 };
 struct FStructure
 {
 	FString Id, Group;
 	TArray<FMember> Members;
+	bool bSinglePost = false;
+	TArray<FFlagPart> FlagParts;
+	TWeakObjectPtr<UStaticMeshComponent> Paper;
+	ECollisionEnabled::Type PaperCollision = ECollisionEnabled::NoCollision;
+	FVector ReleaseImpulse = FVector::ZeroVector;   // horizontal impulse of the hit that broke the support, N s
 	TSharedPtr<BRStress::FGraph, ESPMode::ThreadSafe> G;
 	TSharedPtr<FStructJob, ESPMode::ThreadSafe> Job;
 	TArray<FStructWork> Queue;
@@ -148,7 +224,8 @@ struct FStructure
 	int32 Hits = 0;
 	// member-level collapse (CheckStructCollapse): the roof assembly hinges down over the intact support line
 	bool bCheckCollapse = false;
-	uint8 Collapse = 0;                 // 0 standing, 1 sagging, 2 falling, 3 down
+	uint8 Collapse = 0;                 // 0 standing, 1 sagging, 2 falling, 3 down, 4 W12 DEST: mesh work on a worker
+	TSharedPtr<FCollapseJob, ESPMode::ThreadSafe> CollapseJob;   // W12 DEST (Collapse 4)
 	double CollT = 0.0, Theta = 0.0, Omega = 0.0, ThetaStop = 1.0, IslandI = 1.0, IslandM = 0.0, SagRad = 0.07, SagS = 1.5;
 	FVector HingeP = FVector::ZeroVector, HingeAx = FVector::ForwardVector, IslandCoM0 = FVector::ZeroVector, Edge0 = FVector::ZeroVector;
 	double GroundZ = 0.0;
@@ -255,20 +332,16 @@ void CovMemberSection(FCovMember& Mb)
 	CovFindLegs(Mb);
 }
 
-/** Legs of an anchored member: connected parts (vertices welded by position) that stand on the member's lowest level and
- *  are slender columns (height >= 20 cm and >= 2 x their width). Gross section: the wall ring of a hollow section, else
- *  its solid cross-section. */
-void CovFindLegs(FCovMember& Mb)
+// A UV seam must not split one support into several independent strips.
+struct FCovPart
 {
-	Mb.Legs.Reset();
-	if (Mb.Anchor == 0 || !Mb.Snap.IsValid())
-	{
-		return;
-	}
-	const FDynamicMesh3& Ms = Mb.Snap->Mesh;
-	const FVector3d UpL = FVector3d(Mb.Frame.InverseTransformVectorNoScale(FVector::UpVector));
-	const int32 Ax = FMath::Abs(UpL.Z) >= FMath::Abs(UpL.X) && FMath::Abs(UpL.Z) >= FMath::Abs(UpL.Y) ? 2 : (FMath::Abs(UpL.X) >= FMath::Abs(UpL.Y) ? 0 : 1);
-	const double Sg = UpL[Ax] >= 0.0 ? 1.0 : -1.0;
+	FBox Box = FBox(ForceInit);
+	TArray<int32> Tris;
+	double Volume = 0.0;
+};
+
+TMap<int32, FCovPart> CovParts(const FDynamicMesh3& Ms, bool bMeasureVolume, bool bCollectTris = false)
+{
 	TArray<int32> Par;
 	Par.SetNum(Ms.MaxVertexID());
 	TMap<FIntVector, int32> Weld;
@@ -299,22 +372,55 @@ void CovFindLegs(FCovMember& Mb)
 		Par[B] = A;
 		Par[Find(C)] = Find(A);
 	}
-	TMap<int32, FBox> Comps;
-	double MinUp = TNumericLimits<double>::Max();
+	TMap<int32, FCovPart> Parts;
 	for (const int32 V : Ms.VertexIndicesItr())
 	{
-		const FVector P(Ms.GetVertex(V));
-		Comps.FindOrAdd(Find(V), FBox(ForceInit)) += P;
-		MinUp = FMath::Min(MinUp, Sg * P[Ax]);
+		Parts.FindOrAdd(Find(V)).Box += FVector(Ms.GetVertex(V));
 	}
-	const FBRMaterialDef& Def = BRData::ResolveMaterial(Mb.MatId, Mb.Arch);
-	for (const TPair<int32, FBox>& Kv : Comps)
+	if (!bMeasureVolume && !bCollectTris)
 	{
-		const FBox& Bx = Kv.Value;
+		return Parts;
+	}
+	for (const int32 T : Ms.TriangleIndicesItr())
+	{
+		FCovPart& Part = Parts[Find(Ms.GetTriangle(T).A)];
+		if (bCollectTris)
+		{
+			Part.Tris.Add(T);
+		}
+		FVector3d A, B, C;
+		Ms.GetTriVertices(T, A, B, C);
+		const FVector3d Origin(Part.Box.GetCenter());
+		Part.Volume += (A - Origin).Dot((C - Origin).Cross(B - Origin)) / 6.0;
+	}
+	return Parts;
+}
+
+/** Legs of an anchored member: connected parts (vertices welded by position) that stand on the member's lowest level and
+ *  are slender columns (height >= 20 cm and >= 2 x their width). Gross section: the wall ring of a hollow section, else
+ *  its solid cross-section. */
+void CovFindLegs(FCovMember& Mb)
+{
+	Mb.Legs.Reset();
+	if (Mb.Anchor == 0 || !Mb.Snap.IsValid())
+	{
+		return;
+	}
+	const FDynamicMesh3& Ms = Mb.Snap->Mesh;
+	const FVector3d UpL = FVector3d(Mb.Frame.InverseTransformVectorNoScale(FVector::UpVector));
+	const int32 Ax = FMath::Abs(UpL.Z) >= FMath::Abs(UpL.X) && FMath::Abs(UpL.Z) >= FMath::Abs(UpL.Y) ? 2 : (FMath::Abs(UpL.X) >= FMath::Abs(UpL.Y) ? 0 : 1);
+	const double Sg = UpL[Ax] >= 0.0 ? 1.0 : -1.0;
+	const double MinUp = Sg > 0.0 ? Mb.Snap->Bounds.Min[Ax] : -Mb.Snap->Bounds.Max[Ax];
+	double Volume = 0.0;
+	for (const auto& Kv : CovParts(Ms, Mb.bStandalone))
+	{
+		const FBox& Bx = Kv.Value.Box;
+		const double PartVolume = FMath::Min(FMath::Abs(Kv.Value.Volume), Bx.GetVolume());
+		Volume += PartVolume;
 		const FVector E = Bx.GetSize();
 		const double H = E[Ax], Wd = E[(Ax + 1) % 3], Dp = E[(Ax + 2) % 3];
 		const double Lo = Sg > 0.0 ? Bx.Min[Ax] : -Bx.Max[Ax];
-		if (Lo > MinUp + BRCoverage::Num(TEXT("structures.footBandCm"), 3.0) || H < 20.0 || H < 2.0 * FMath::Max(Wd, Dp))
+		if (Lo > MinUp + Mb.FootBandCm || H < 20.0 || H <= Mb.BaseCm || H + (Mb.bStandalone ? 0.5 : 0.0) < 2.0 * FMath::Max(Wd, Dp))
 		{
 			continue;
 		}
@@ -325,12 +431,22 @@ void CovFindLegs(FCovMember& Mb)
 		L.Lo = Lo;
 		L.Height = H;
 		L.A0 = Mb.WallCm > 0.0 ? 2.0 * (Wd + Dp) * Mb.WallCm : 0.9 * Wd * Dp;
+		// A splayed leg or an A-frame occupies only part of its bounding box.
+		if (Mb.bStandalone && Mb.WallCm == 0.0 && PartVolume > 0.05 * Bx.GetVolume())
+		{
+			L.A0 = FMath::Min(L.A0, PartVolume / H);
+		}
 		L.St = FMath::Max(1.0, BRCoverage::Num(TEXT("structures.stationCm"), 5.0));
 		const int32 N = FMath::Clamp(FMath::CeilToInt(H / L.St), 1, 2000);
 		L.Removed.Init(0.f, N);
 		L.Cut.Init(0, N);
 	}
-	(void)Def;
+	// Open fastener faces can invalidate the signed volume of a whole
+	// stand. Sum the timber pieces in their own frames, excluding empty air.
+	if (Mb.bStandalone && Mb.WallCm == 0.0 && Volume > 1.0)
+	{
+		Mb.MassKg = Volume * 1.e-6 * BRData::ResolveMaterial(Mb.MatId, Mb.Arch).DensityKgM3;
+	}
 }
 
 void CovRunStructJob(FCovStructJob& J)
@@ -351,6 +467,23 @@ void CovRunStructJob(FCovStructJob& J)
 		J.G = BRStress::Build(J.In);
 		J.Log.Add(FString::Printf(TEXT("graph built: %s"), J.G.IsValid() ? *BRStress::Describe(*J.G) : TEXT("FAILED")));
 	}
+	// Repeated impacts on thin shells create many petal faces. Simplify away from
+	// the fresh hits, on this worker, before making the next render and query copies.
+	if (J.PostBudget.MaxTris > 0 && J.Meshes.Num() == 1 && J.Meshes[0].IsValid() &&
+	    J.Meshes[0]->TriangleCount() > J.PostBudget.MaxTris)
+	{
+		for (const FCovStructWork& Work : J.Items)
+		{
+			if (Work.bGeom)
+			{
+				J.PostBudget.LockPoints.Add(Work.LH.Point);
+			}
+		}
+		if (BRMeshOps::DecimateWith(*J.Meshes[0], J.PostBudget, J.DecimateFlags, -1.0))
+		{
+			J.Changed[0] = 1;
+		}
+	}
 	bool bLoaded = false;
 	for (const FCovStructWork& W : J.Items)
 	{
@@ -369,11 +502,15 @@ void CovRunStructJob(FCovStructJob& J)
 			{
 				bBig |= Pc.GetBounds().MaxDim() > J.RebuildPieceCm;
 			}
-			for (FDynamicMesh3& P : R.Pieces)
+			for (int32 I = 0; I < R.Pieces.Num(); ++I)
 			{
 				BRCoverage::FStructPiece& Sp = J.Pieces.AddDefaulted_GetRef();
 				Sp.Member = W.Member;
-				Sp.Mesh = MoveTemp(P);
+				Sp.Mesh = MoveTemp(R.Pieces[I]);
+				if (R.PieceVelocitiesCmS.IsValidIndex(I))
+				{
+					Sp.VelocityCmS = R.PieceVelocitiesCmS[I];
+				}
 			}
 			if (J.G.IsValid() && bBig)
 			{
@@ -452,6 +589,266 @@ void CovRunStructJob(FCovStructJob& J)
 	J.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
 }
 
+/** W12 DEST: the mesh half of a structure collapse (CheckStructCollapse decides, ApplyStructCollapse puts the result in
+ *  the world): every cut leg split at its cut (the stub stays, the rest goes with its member), the stub hulls, the changed
+ *  members' snapshots + hulls and, for a release, the one falling body. Worker-safe: meshes only (the job owns them). */
+void CovRunCollapseJob(BRCoverage::FCollapseJob& J)
+{
+	const double T0 = FPlatformTime::Seconds();
+	const int32 NM = J.Meshes.Num();
+	J.Changed.Init(0, NM);
+	J.Snaps.SetNum(NM);
+	J.Hulls.SetNum(NM);
+	for (const BRCoverage::FCollapseLeg& Lg : J.Legs)
+	{
+		if (!J.Meshes.IsValidIndex(Lg.Mi) || !J.Meshes[Lg.Mi].IsValid())
+		{
+			continue;
+		}
+		FDynamicMesh3& Mesh = *J.Meshes[Lg.Mi];
+		const FString& Name = J.Names[Lg.Mi];
+		const FBox Bx = Lg.Box.ExpandBy(1.0);
+		TArray<int32> Tris;
+		for (const int32 T : Mesh.TriangleIndicesItr())
+		{
+			FVector3d Ta, Tb, Tc;
+			Mesh.GetTriVertices(T, Ta, Tb, Tc);
+			if (Lg.bWholePost || Bx.IsInsideOrOn(FVector((Ta + Tb + Tc) / 3.0)))
+			{
+				Tris.Add(T);
+			}
+		}
+		// W12 DEST: the leg box also catches triangles of whatever is fastened against the leg (the marker board screwed
+		// onto the post's face): the cut then stayed "local" (another island in the section), the upper post stayed welded
+		// to the stub through the board triangles and the WHOLE post stood as a static stub while the board fell off it
+		// (stub z -9..165 for a cut at 42 cm). Keep only the leg's own part: the position-welded component among these
+		// triangles that spans the most along the leg axis (the same welding CovFindLegs used to find the leg).
+		// coverage.json structures.stubLegOnly 0 = the old box-only selection.
+		if (Tris.Num() > 0 && J.bLegOnly && !Lg.bWholePost)
+		{
+			TArray<int32> Uf;
+			Uf.SetNum(Tris.Num());
+			for (int32 I = 0; I < Tris.Num(); ++I)
+			{
+				Uf[I] = I;
+			}
+			auto UfFind = [&Uf](int32 X)
+			{
+				while (Uf[X] != X)
+				{
+					Uf[X] = Uf[Uf[X]];
+					X = Uf[X];
+				}
+				return X;
+			};
+			TMap<FIntVector, int32> KeyTri;
+			for (int32 I = 0; I < Tris.Num(); ++I)
+			{
+				const FIndex3i Tv = Mesh.GetTriangle(Tris[I]);
+				for (int32 K = 0; K < 3; ++K)
+				{
+					const FVector3d P = Mesh.GetVertex(Tv[K]);
+					const FIntVector Q(FMath::RoundToInt32(P.X * 20.0), FMath::RoundToInt32(P.Y * 20.0), FMath::RoundToInt32(P.Z * 20.0));
+					if (const int32* O = KeyTri.Find(Q))
+					{
+						const int32 Ra = UfFind(I), Rb = UfFind(*O);
+						if (Ra != Rb)
+						{
+							Uf[Ra] = Rb;
+						}
+					}
+					else
+					{
+						KeyTri.Add(Q, I);
+					}
+				}
+			}
+			TMap<int32, FVector2d> Span;   // root -> min / max along the leg axis
+			for (int32 I = 0; I < Tris.Num(); ++I)
+			{
+				const FIndex3i Tv = Mesh.GetTriangle(Tris[I]);
+				FVector2d& Sp = Span.FindOrAdd(UfFind(I), FVector2d(TNumericLimits<double>::Max(), -TNumericLimits<double>::Max()));
+				for (int32 K = 0; K < 3; ++K)
+				{
+					const double A = Mesh.GetVertex(Tv[K])[Lg.Axis];
+					Sp.X = FMath::Min(Sp.X, A);
+					Sp.Y = FMath::Max(Sp.Y, A);
+				}
+			}
+			int32 BestRoot = INDEX_NONE;
+			double BestLen = -1.0;
+			for (const TPair<int32, FVector2d>& Kv : Span)
+			{
+				if (Kv.Value.Y - Kv.Value.X > BestLen)
+				{
+					BestLen = Kv.Value.Y - Kv.Value.X;
+					BestRoot = Kv.Key;
+				}
+			}
+			if (Span.Num() > 1 && BestRoot != INDEX_NONE)
+			{
+				TArray<int32> Own;
+				for (int32 I = 0; I < Tris.Num(); ++I)
+				{
+					if (UfFind(I) == BestRoot)
+					{
+						Own.Add(Tris[I]);
+					}
+				}
+				J.Log.Add(FString::Printf(TEXT("%s leg box held %d triangles of %d parts: the leg's own part keeps %d"), *Name, Tris.Num(), Span.Num(), Own.Num()));
+				Tris = MoveTemp(Own);
+			}
+		}
+		if (Tris.Num() == 0)
+		{
+			J.Log.Add(FString::Printf(TEXT("%s cut leg has no triangles in its box: no stub"), *Name));
+			continue;
+		}
+		FDynamicSubmesh3 Sub(&Mesh, Tris, static_cast<int>(UE::Geometry::EMeshComponents::All), true);
+		FDynamicMesh3 Stub = MoveTemp(Sub.GetSubmesh());
+		FVector3d P0 = FVector3d(Lg.Box.GetCenter());
+		P0[Lg.Axis] = (Lg.Lo + (Lg.CutK + 0.5) * Lg.St) * Lg.Sg;
+		FVector3d Nl = FVector3d::Zero();
+		Nl[Lg.Axis] = Lg.Sg;
+		BRMeshOps::FResult R = BRMeshOps::SplitAtPlane(Stub, J.Params[Lg.Mi], P0, Nl, J.Interior[Lg.Mi], 31 + Lg.Mi);
+		// W12 DEST safety net: the stub must end near the cut. If the break left the part above it welded on (a local
+		// cut), clip it with the plane: below = the stub, above = falls with the member
+		if (Stub.TriangleCount() > 0 && J.bLegOnly)
+		{
+			double Top = -TNumericLimits<double>::Max();
+			for (const int32 V : Stub.VertexIndicesItr())
+			{
+				Top = FMath::Max(Top, (Stub.GetVertex(V) - P0).Dot(Nl));
+			}
+			const double Reach = Lg.bWholePost ? Lg.St : 2.0 * Lg.St + 15.0;
+			if (Top > Reach)
+			{
+				FDynamicMesh3 Upper = Stub;
+				if (BRMeshOps::Local::ClipKeepNegative(Stub, P0, Nl, J.Interior[Lg.Mi]) && BRMeshOps::Local::ClipKeepNegative(Upper, P0, -Nl, J.Interior[Lg.Mi]) &&
+				    Upper.TriangleCount() >= 4)
+				{
+					J.Log.Add(FString::Printf(TEXT("%s break left %.0f cm above the cut on the stub: plane-clipped (%d tris fall)"), *Name, Top, Upper.TriangleCount()));
+					R.Pieces.Insert(MoveTemp(Upper), 0);
+				}
+			}
+		}
+		if (R.Pieces.Num() == 0 || Stub.TriangleCount() == 0)
+		{
+			J.Log.Add(FString::Printf(TEXT("%s leg split at %.0f cm failed (%d tris, %d pieces, stub %d tris)"), *Name, (Lg.CutK + 0.5) * Lg.St, Tris.Num(), R.Pieces.Num(),
+			                          Stub.TriangleCount()));
+			continue;
+		}
+		for (const int32 T : Tris)
+		{
+			Mesh.RemoveTriangle(T, true, false);
+		}
+		{
+			FDynamicMeshEditor Ed(&Mesh);
+			for (const FDynamicMesh3& Up : R.Pieces)
+			{
+				FMeshIndexMappings Map;
+				Ed.AppendMesh(&Up, Map);
+			}
+		}
+		J.SplitLegs.Add((Lg.Mi << 16) | Lg.Li);
+		J.Changed[Lg.Mi] = 1;
+		{
+			// W12 DEST diagnostic (marker collapse: the post looked as if it stayed standing): where the stub is
+			const FAxisAlignedBox3d Sb = Stub.GetBounds();
+			const FBox Sw = FBox(FVector(Sb.Min), FVector(Sb.Max)).TransformBy(J.Frames[Lg.Mi]);
+			const FAxisAlignedBox3d Mb2 = Mesh.GetBounds();
+			const FBox Mw = FBox(FVector(Mb2.Min), FVector(Mb2.Max)).TransformBy(J.Frames[Lg.Mi]);
+			J.Log.Add(FString::Printf(TEXT("%s stub %d tris z %.0f..%.0f (cut at %.0f cm, axis %d sg %.0f); member left %d tris z %.0f..%.0f"), *Name, Stub.TriangleCount(), Sw.Min.Z,
+			                          Sw.Max.Z, (Lg.CutK + 0.5) * Lg.St, Lg.Axis, Lg.Sg, Mesh.TriangleCount(), Mw.Min.Z, Mw.Max.Z));
+		}
+		BRCoverage::FCollapseStub& Sk = J.Stubs.AddDefaulted_GetRef();
+		Sk.Mi = Lg.Mi;
+		Sk.Li = Lg.Li;
+		Sk.Hull = CovMemberHull(Stub);
+		Sk.Snap = CovMakeSnap(Stub);
+		Sk.Master = MakeShared<FDynamicMesh3, ESPMode::ThreadSafe>(Stub);
+		Sk.Mesh = MoveTemp(Stub);
+	}
+	for (int32 K = 0; K < NM; ++K)
+	{
+		if (J.Changed[K] && J.Meshes[K].IsValid())
+		{
+			J.Snaps[K] = CovMakeSnap(*J.Meshes[K]);
+			J.Hulls[K] = CovMemberHull(*J.Meshes[K]);
+		}
+	}
+	if (J.Mode == 2)
+	{
+		if (J.BaseCm > 0 && J.Island.Num() == 1 && J.Meshes[J.Island[0]].IsValid())
+		{
+			FDynamicMesh3& Mesh = *J.Meshes[J.Island[0]];
+			const FVector3d Up(J.Frames[J.Island[0]].InverseTransformVectorNoScale(FVector::UpVector));
+			const double Ground = FMath::Min(Mesh.GetBounds().Min.Dot(Up), Mesh.GetBounds().Max.Dot(Up));
+			TArray<int32> Feet;
+			for (const auto& Pair : CovParts(Mesh, true, true))
+			{
+				const FBox& Box = Pair.Value.Box;
+				if (FMath::Max(Box.Min.Dot(Up), Box.Max.Dot(Up)) <= Ground + J.BaseCm + 0.5)
+				{
+					Feet.Append(Pair.Value.Tris);
+					J.BaseVolume += FMath::Abs(Pair.Value.Volume);
+				}
+			}
+			if (!Feet.IsEmpty() && Feet.Num() < Mesh.TriangleCount())
+			{
+				FDynamicSubmesh3 Sub(&Mesh, Feet, static_cast<int>(EMeshComponents::All), true);
+				J.Base = MoveTemp(Sub.GetSubmesh());
+				for (const int32 T : Feet)
+				{
+					Mesh.RemoveTriangle(T, true, false);
+				}
+			}
+		}
+		// release: the island as ONE body in its first member's frame (material slots appended member by member)
+		bool bFirst = true;
+		FTransform Fr0;
+		int32 Off = 0;
+		for (const int32 Mi : J.Island)
+		{
+			if (!J.Meshes.IsValidIndex(Mi) || !J.Meshes[Mi].IsValid() || J.Meshes[Mi]->TriangleCount() == 0)
+			{
+				continue;
+			}
+			FDynamicMesh3 Cp = *J.Meshes[Mi];
+			if (bFirst)
+			{
+				Fr0 = J.Frames[Mi];
+			}
+			else
+			{
+				MeshTransforms::ApplyTransform(Cp, FTransformSRT3d(J.Frames[Mi] * Fr0.Inverse()), true);
+			}
+			if (Off > 0 && Cp.HasAttributes() && Cp.Attributes()->HasMaterialID())
+			{
+				FDynamicMeshMaterialAttribute* Ma = Cp.Attributes()->GetMaterialID();
+				for (const int32 T : Cp.TriangleIndicesItr())
+				{
+					Ma->SetValue(T, Ma->GetValue(T) + Off);
+				}
+			}
+			Off += J.MatCounts[Mi];
+			if (bFirst)
+			{
+				J.All = MoveTemp(Cp);
+				bFirst = false;
+			}
+			else
+			{
+				FDynamicMeshEditor Ed(&J.All);
+				FMeshIndexMappings Map;
+				Ed.AppendMesh(&Cp, Map);
+			}
+			J.AllMembers.Add(Mi);
+		}
+	}
+	J.Ms = (FPlatformTime::Seconds() - T0) * 1000.0;
+}
+
 FString CovLabel(const AActor* A)
 {
 #if WITH_EDITOR
@@ -478,6 +875,8 @@ void UBRCoverageSubsystem::BuildStructures()
 	struct FMemberDef
 	{
 		FString Match, Material;
+		FName Mesh;
+		double FootBandCm = 3.0, BaseCm = 0.0;
 		double WallCm = 0.0;
 		uint8 Anchor = 0;
 	};
@@ -506,6 +905,9 @@ void UBRCoverageSubsystem::BuildStructures()
 				{
 					FMemberDef& Md = D.Members.AddDefaulted_GetRef();
 					Md.Match = BRData::Str(*Mo, TEXT("match")).ToLower();
+					Md.Mesh = FName(*BRData::Str(*Mo, TEXT("mesh")));
+					Md.BaseCm = BRData::Num(*Mo, TEXT("baseCm"), 0.0);
+					Md.FootBandCm = BRData::Num(*Mo, TEXT("footBandCm"), BRCoverage::Num(TEXT("structures.footBandCm"), 3.0));
 					Md.Material = BRData::Str(*Mo, TEXT("material"));
 					Md.WallCm = BRData::Num(*Mo, TEXT("wallCm"), 0.0);
 					const FString A = BRData::Str(*Mo, TEXT("anchor"));
@@ -516,10 +918,52 @@ void UBRCoverageSubsystem::BuildStructures()
 	}
 	// group the level actors: <group prefix><member match>...; one structure per (assembly, group prefix)
 	TMap<FString, int32> GroupIdx;
+	TArray<UStaticMeshComponent*> FlagParts;
+	TArray<int32> Poles;
 	for (TActorIterator<AActor> It(W); It; ++It)
 	{
 		AActor* A = *It;
 		const FString Label = CovLabel(A).ToLower();
+		// The range's wind indicators use separate, world-baked pole, cloth and bracket
+		// meshes with unrelated serial numbers. The same meshes are reused on other maps.
+		UStaticMeshComponent* Flag = Cast<UStaticMeshComponent>(A->GetRootComponent());
+		if (Flag && !A->HasAnyFlags(RF_Transient) && Flag->IsVisible() && Flag->GetStaticMesh() &&
+		    !Flag->IsA<UInstancedStaticMeshComponent>() && Flag->GetStaticMesh()->GetName().StartsWith(TEXT("P_WindFlags_")))
+		{
+			const FVector Size = Flag->Bounds.GetBox().GetSize();
+			if (Size.Z < 150.0 || FMath::Max(Size.X, Size.Y) > 35.0)
+			{
+				FlagParts.Add(Flag);
+				continue;
+			}
+			const int32 Si = Structures.Add(MakeShared<FCovStruct>());
+			Poles.Add(Si);
+			FCovStruct& Pole = *Structures[Si];
+			Pole.Id = TEXT("windflag");
+			Pole.Group = Label;
+			Pole.bSinglePost = true;
+			FCovMember& M = Pole.Members.AddDefaulted_GetRef();
+			M.Source = Flag;
+			M.Name = Flag->GetStaticMesh()->GetName();
+			const FBRMaterialDef& Def = BRData::ResolveMaterial(TEXT("sheet_steel"), EBRDestMat::SheetMetal);
+			M.MatId = Def.Id;
+			M.Arch = Def.Archetype;
+			M.WallCm = FMath::Max(0.01, static_cast<double>(Def.ThicknessCm));
+			M.Anchor = 2;
+			M.Frame = FTransform(Flag->GetComponentRotation(), Flag->GetComponentLocation());
+			M.SourceCollision = static_cast<uint8>(Flag->GetCollisionEnabled());
+			for (int32 K = 0; K < FMath::Max(1, Flag->GetNumMaterials()); ++K)
+			{
+				M.Materials.Add(Flag->GetMaterial(K));
+			}
+			M.InteriorId = M.Materials.Num();
+			M.Materials.Add(nullptr);
+			continue;
+		}
+		// Standalone props are keyed by the asset, even when actor labels
+		// have been stripped. Two instances must never share their supports.
+		const FName RootMesh = Flag && Flag->GetStaticMesh() && !Flag->IsA<UInstancedStaticMeshComponent>() &&
+		    !A->HasAnyFlags(RF_Transient) ? Flag->GetStaticMesh()->GetFName() : NAME_None;
 		for (int32 Ai = 0; Ai < Defs.Num(); ++Ai)
 		{
 			// the member keyword that ENDS the label names the member ("marker_post2_82_board_face" is a board, not a post);
@@ -527,7 +971,14 @@ void UBRCoverageSubsystem::BuildStructures()
 			int32 BestAt = INDEX_NONE, BestMd = INDEX_NONE;
 			for (int32 Mk = 0; Mk < Defs[Ai].Members.Num(); ++Mk)
 			{
-				const FString& Kw = Defs[Ai].Members[Mk].Match;
+				const FMemberDef& Member = Defs[Ai].Members[Mk];
+				if (!Member.Mesh.IsNone() && RootMesh == Member.Mesh)
+				{
+					BestAt = Label.Len();
+					BestMd = Mk;
+					break;
+				}
+				const FString& Kw = Member.Match;
 				const int32 At2 = Kw.IsEmpty() ? INDEX_NONE : Label.Find(Kw, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
 				if (At2 != INDEX_NONE && (At2 > BestAt || (At2 == BestAt && BestMd != INDEX_NONE && Kw.Len() > Defs[Ai].Members[BestMd].Match.Len())))
 				{
@@ -545,11 +996,11 @@ void UBRCoverageSubsystem::BuildStructures()
 				TInlineComponentArray<UStaticMeshComponent*> Smcs(A);
 				for (UStaticMeshComponent* S : Smcs)
 				{
-					if (!S || !S->GetStaticMesh() || S->IsA<UInstancedStaticMeshComponent>() || !S->IsVisible())
+					if (!S || !S->GetStaticMesh() || S->IsA<UInstancedStaticMeshComponent>() || !S->IsVisible() || (!Md.Mesh.IsNone() && S != Flag))
 					{
 						continue;
 					}
-					const FString Key = Defs[Ai].Id + TEXT("|") + Label.Left(At);
+					const FString Key = Defs[Ai].Id + TEXT("|") + (Md.Mesh.IsNone() ? Label.Left(At) : A->GetPathName());
 					int32* Si = GroupIdx.Find(Key);
 					if (!Si)
 					{
@@ -564,6 +1015,9 @@ void UBRCoverageSubsystem::BuildStructures()
 					const FBRMaterialDef* Def = BRData::FindMaterial(FName(*Md.Material));
 					M.MatId = Def ? Def->Id : FName(*Md.Material);
 					M.Arch = Def ? Def->Archetype : EBRDestMat::Wood;
+					M.bStandalone = !Md.Mesh.IsNone();
+					M.FootBandCm = Md.FootBandCm;
+					M.BaseCm = Md.BaseCm;
 					M.WallCm = Md.WallCm;
 					M.Anchor = Md.Anchor;
 					M.Frame = FTransform(S->GetComponentRotation(), S->GetComponentLocation());
@@ -578,6 +1032,49 @@ void UBRCoverageSubsystem::BuildStructures()
 				}
 				break;
 			}
+		}
+	}
+	// The scored sheet is a separate, world-baked mesh. Spare stands have no sheet.
+	if (UBRTargetSubsystem* Targets = W->GetSubsystem<UBRTargetSubsystem>())
+	{
+		Targets->BindTargets();
+		for (const UBRTargetSubsystem::FTarget& Target : Targets->GetTargets())
+		{
+			if (Target.bSteel || !Target.Plate.IsValid())
+			{
+				continue;
+			}
+			for (const TSharedPtr<FCovStruct>& St : Structures)
+			{
+				if (St->Id == TEXT("paper_frame") && !St->Paper.IsValid() &&
+				    St->Members[0].Source->Bounds.GetBox().ExpandBy(3.0).IsInsideOrOn(Target.CenterCm))
+				{
+					St->Paper = Target.Plate;
+					St->PaperCollision = Target.Plate->GetCollisionEnabled();
+					break;
+				}
+			}
+		}
+	}
+	// Pair each part to just one mast. Actor origins coincide on the main range.
+	for (UStaticMeshComponent* Part : FlagParts)
+	{
+		double Best = FMath::Square(40.0);
+		int32 Nearest = INDEX_NONE;
+		for (const int32 Si : Poles)
+		{
+			const FBox Box = Structures[Si]->Members[0].Source->Bounds.GetBox();
+			const FVector Top(Box.GetCenter().X, Box.GetCenter().Y, Box.Max.Z);
+			const double D2 = Part->Bounds.GetBox().ComputeSquaredDistanceToPoint(Top);
+			if (D2 < Best)
+			{
+				Best = D2;
+				Nearest = Si;
+			}
+		}
+		if (Nearest != INDEX_NONE)
+		{
+			Structures[Nearest]->FlagParts.Add({Part, Part->GetCollisionEnabled()});
 		}
 	}
 	// member meshes (scale baked) on a worker each structure; the graph is built with the first hit
@@ -600,8 +1097,12 @@ void UBRCoverageSubsystem::BuildStructures()
 		TSharedPtr<BRCoverage::FStructMeshBuild, ESPMode::ThreadSafe> Bd = MakeShared<BRCoverage::FStructMeshBuild, ESPMode::ThreadSafe>();
 		Bd->Si = Si;
 		Bd->Meshes.SetNum(Ms.Num());
+		Bd->Snaps.SetNum(Ms.Num());
+		Bd->Hulls.SetNum(Ms.Num());
 		StructMeshBuilds.Add(Bd);
-		Async(EAsyncExecution::ThreadPool, [Ms, Sc, Bd]()
+		// W12 DEST: coverage.json structures.snapOnWorker 0 = the old game-thread snapshot / hull at landing
+		const bool bSnapW = BRCoverage::Num(TEXT("structures.snapOnWorker"), 1.0) > 0.5;
+		Async(EAsyncExecution::ThreadPool, [Ms, Sc, Bd, bSnapW]()
 		{
 			for (int32 K = 0; K < Ms.Num(); ++K)
 			{
@@ -610,6 +1111,11 @@ void UBRCoverageSubsystem::BuildStructures()
 				{
 					MeshTransforms::Scale(*M, FVector3d(Sc[K]), FVector3d::ZeroVector, true);
 					Bd->Meshes[K] = M;
+					if (bSnapW)
+					{
+						Bd->Snaps[K] = CovMakeSnap(*M);
+						Bd->Hulls[K] = CovMemberHull(*M);
+					}
 				}
 			}
 			Bd->bDone = true;
@@ -647,9 +1153,10 @@ bool UBRCoverageSubsystem::IsStructMember(const UPrimitiveComponent* C, int32* O
 
 void UBRCoverageSubsystem::LaunchStructJob(int32 Si, bool bStepOnly)
 {
-	if (Structures.IsValidIndex(Si) && Structures[Si]->Collapse != 0)
+	// The hinge owns the pose, not the mesh. Its members keep taking
+	// geometry damage after impact, without stepping the old stress graph.
+	if (Structures.IsValidIndex(Si) && Structures[Si]->Collapse == 4)
 	{
-		Structures[Si]->Queue.Reset();   // the roof is coming down as one assembly: the graph no longer applies
 		return;
 	}
 	if (bStepOnly && Structures.IsValidIndex(Si) && Structures[Si]->bCheckCollapse)
@@ -663,7 +1170,7 @@ void UBRCoverageSubsystem::LaunchStructJob(int32 Si, bool bStepOnly)
 	}
 	TSharedPtr<FCovStructJob, ESPMode::ThreadSafe> J = MakeShared<FCovStructJob, ESPMode::ThreadSafe>();
 	J->Gen = Gen;
-	J->G = St.G;
+	J->G = St.Collapse == 0 ? St.G : nullptr;
 	J->bStep = bStepOnly;
 	J->Iterations = static_cast<int32>(BRCoverage::Num(TEXT("structures.iterations"), 12));
 	J->RebuildPieceCm = BRCoverage::Num(TEXT("structures.rebuildPieceCm"), 15.0);
@@ -725,6 +1232,18 @@ void UBRCoverageSubsystem::LaunchStructJob(int32 Si, bool bStepOnly)
 		J->In.bAutoAnchors = J->In.AnchorPointsLocal.Num() == 0;
 	}
 	J->Items = MoveTemp(St.Queue);
+	if (St.Members.Num() == 1 && !J->G.IsValid() && !J->bBuild && !J->Items.IsEmpty())
+	{
+		const BRDestCfg::FCfg& Cfg = BRDestCfg::Get();
+		if (Cfg.bDecimate)
+		{
+			J->PostBudget.MaxTris = Cfg.DamageMaxTris;
+			J->PostBudget.TargetTris = FMath::Max(64, static_cast<int32>(Cfg.DamageMaxTris * Cfg.DecimateTarget));
+			J->PostBudget.LockRadiusCm = Cfg.DecimateLockCm;
+			J->PostBudget.MaxErrorCm = Cfg.DecimateMaxErrorCm;
+			J->DecimateFlags = Cfg.DecimateFlags;
+		}
+	}
 	St.Queue.Reset();
 	St.Job = J;
 	StructJobs.AddUnique(Si);
@@ -770,6 +1289,9 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 	}
 	// span along the shot on the member's current geometry (bark-like query; hollow sections: two walls)
 	const FTransform& F = M.Frame;
+	// A converted member is traced against this exact snapshot. Searching behind
+	// that hit can put a continuing shot back in the same sliver on every pass.
+	const double Backtrack = M.Comp.Get() == C ? 0.025 : 8.0;
 	const FVector3d Ol(F.InverseTransformPosition(P - Dir * 20.0));
 	const FVector3d Dl = FVector3d(F.InverseTransformVectorNoScale(Dir)).GetSafeNormal();
 	TArray<MeshIntersection::FHitIntersectionResult> Hs;
@@ -780,7 +1302,7 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 	for (const MeshIntersection::FHitIntersectionResult& H : Hs)
 	{
 		const FVector3d N = Snap->N(H.TriangleId);
-		if (En < 0.0 && N.Dot(Dl) < 0.0 && H.Distance > 12.0)
+		if (En < 0.0 && N.Dot(Dl) < 0.0 && H.Distance > 20.0 - Backtrack)
 		{
 			En = H.Distance;
 			EnN = N;
@@ -892,9 +1414,9 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 	// severed (CheckStructCollapse decides what that support loss does to the structure)
 	FString SecNote;
 	int32 Li = INDEX_NONE;
-	for (int32 L = 0; L < M.Legs.Num() && Li == INDEX_NONE; ++L)
+	for (int32 L = 0; St.Collapse == 0 && L < M.Legs.Num() && Li == INDEX_NONE; ++L)
 	{
-		if (M.Legs[L].Box.ExpandBy(1.5).IsInsideOrOn(FVector(EntryL)))
+		if (M.Legs[L].Box.ExpandBy(M.bStandalone ? 0.25 : 1.5).IsInsideOrOn(FVector(EntryL)))
 		{
 			Li = L;
 		}
@@ -917,7 +1439,11 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 		}
 		else
 		{
-			Removed = Path * Wh;                                             // tunnel through a solid leg
+			// In slender timber props the flared splinter zone is at the exit.
+			// Counting it along the entire path snapped a fresh upright in one hit.
+			const double Bore = BIn.DiameterM * 100.0;
+			const double Width = M.bStandalone && M.Arch == EBRDestMat::Wood ? FMath::Lerp(Bore, Wh, 0.3) : Wh;
+			Removed = Path * Width;
 		}
 		const double Sc = Lg.Sg * EntryL[Lg.Axis] - Lg.Lo;
 		const int32 K = FMath::Clamp(FMath::FloorToInt(Sc / Lg.St), 0, Lg.Removed.Num() - 1);
@@ -930,6 +1456,7 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 			if (Lg.CutK == INDEX_NONE)
 			{
 				Lg.CutK = K;
+				St.ReleaseImpulse = Dir.GetSafeNormal2D() * B.MassKg * FMath::Max(0.f, B.SpeedMs - Out.ExitSpeedMs);
 			}
 			// (the stress graph is NOT told: CheckStructCollapse decides what the support loss does -- stub stays, the rest
 			// goes -- instead of the graph releasing the whole member)
@@ -966,13 +1493,22 @@ bool UBRCoverageSubsystem::HandleStructHit(const FHitResult& Hit, const FBRDestH
 // ─── tick / apply ──────────────────────────────────────────────────────────────────────────────────────────────────────
 void UBRCoverageSubsystem::TickStructures()
 {
-	// member meshes landing (level load)
+	// member meshes landing (level load / key H). W12 DEST: at most structures.landBudgetMs of landings per tick (0 = all
+	// at once, the old behaviour); a structure still landing queues its hits (St.Queue) and keeps its static source
+	const double LandT0 = FPlatformTime::Seconds();
+	const double LandBudgetMs = BRCoverage::Num(TEXT("structures.landBudgetMs"), 4.0);
+	int32 NLanded = 0;
 	for (int32 K = StructMeshBuilds.Num() - 1; K >= 0; --K)
 	{
 		if (!StructMeshBuilds[K]->bDone)
 		{
 			continue;
 		}
+		if (LandBudgetMs > 0.0 && NLanded > 0 && (FPlatformTime::Seconds() - LandT0) * 1000.0 > LandBudgetMs)
+		{
+			break;
+		}
+		++NLanded;
 		const int32 Si = StructMeshBuilds[K]->Si;
 		if (Structures.IsValidIndex(Si))
 		{
@@ -984,9 +1520,18 @@ void UBRCoverageSubsystem::TickStructures()
 				{
 					FCovMember& Mb = St.Members[Mi];
 					Mb.Mesh = Mm;
-					Mb.Snap = CovMakeSnap(*Mm);
-					Mb.Hull = CovMemberHull(*Mm);
+					const bool bW = StructMeshBuilds[K]->Snaps.IsValidIndex(Mi) && StructMeshBuilds[K]->Snaps[Mi].IsValid();
+					Mb.Snap = bW ? StructMeshBuilds[K]->Snaps[Mi] : CovMakeSnap(*Mm);
+					Mb.Hull = bW ? MoveTemp(StructMeshBuilds[K]->Hulls[Mi]) : CovMemberHull(*Mm);
 					CovMemberSection(Mb);
+					if (St.bSinglePost && Mb.Legs.Num() == 1 && Mb.WallCm > 0)
+					{
+						// Wind poles are tapered tubes modelled by their outside surface.
+						// Surface area / height gives the mean perimeter of the tube.
+						BRCoverage::FLeg& Leg = Mb.Legs[0];
+						Leg.A0 = Mb.Snap->AreaCm2 * Mb.WallCm / Leg.Height;
+						Mb.MassKg = Leg.A0 * Leg.Height * BRData::ResolveMaterial(Mb.MatId, Mb.Arch).DensityKgM3 * 1.e-6;
+					}
 				}
 			}
 			St.bMeshesReady = true;
@@ -997,7 +1542,7 @@ void UBRCoverageSubsystem::TickStructures()
 				Tot += Mb.MassKg;
 				if (Ms.Len() < 900)
 				{
-					Ms += FString::Printf(TEXT(" %s %.1f kg%s;"), *Mb.Name.RightChop(St.Group.Len()), Mb.MassKg,
+					Ms += FString::Printf(TEXT(" %s %.1f kg%s;"), *Mb.Name.RightChop(Mb.bStandalone ? 0 : St.Group.Len()), Mb.MassKg,
 					                      Mb.Legs.Num() > 0 ? *FString::Printf(TEXT(", %d leg(s) A %.1f cm2"), Mb.Legs.Num(), Mb.Legs[0].A0) : TEXT(""));
 				}
 			}
@@ -1155,7 +1700,7 @@ void UBRCoverageSubsystem::TickStructures()
 				}
 				UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s: %s released (%.0f kg) -> falls"), *St.Id, *M.Name, Pc.MassKg);
 			}
-			D->SpawnFragment(MoveTemp(Pc.Mesh), M.Frame, FVector::ZeroVector, FVector::ZeroVector, Fd, true);
+			D->SpawnFragment(MoveTemp(Pc.Mesh), M.Frame, M.Frame.TransformVectorNoScale(Pc.VelocityCmS), FVector::ZeroVector, Fd, Pc.bWhole);
 		}
 		if (St.Queue.Num() > 0)
 		{
@@ -1170,6 +1715,15 @@ void UBRCoverageSubsystem::TickStructures()
 	for (int32 Si = 0; Si < Structures.Num(); ++Si)
 	{
 		FCovStruct& St = *Structures[Si];
+		if (St.Collapse == 4)
+		{
+			// W12 DEST: the collapse's mesh work is on a worker; it starts when that lands
+			if (!St.CollapseJob.IsValid() || St.CollapseJob->bDone)
+			{
+				ApplyStructCollapse(Si);
+			}
+			continue;
+		}
 		if (St.Collapse != 0)
 		{
 			TickStructCollapse(Si, DtS);
@@ -1208,6 +1762,19 @@ void UBRCoverageSubsystem::RestoreStructures()
 {
 	for (const TSharedPtr<FCovStruct>& St : Structures)
 	{
+		if (UStaticMeshComponent* Sheet = St->Paper.Get())
+		{
+			Sheet->SetVisibility(true);
+			Sheet->SetCollisionEnabled(St->PaperCollision);
+		}
+		for (const BRCoverage::FFlagPart& Part : St->FlagParts)
+		{
+			if (Part.Source.IsValid())
+			{
+				Part.Source->SetVisibility(true);
+				Part.Source->SetCollisionEnabled(Part.Collision);
+			}
+		}
 		for (FCovMember& M : St->Members)
 		{
 			if (UDynamicMeshComponent* C = M.Comp.Get())
@@ -1223,6 +1790,22 @@ void UBRCoverageSubsystem::RestoreStructures()
 	}
 	StructCompIndex.Reset();
 	StructJobs.Reset();
+	for (const TWeakObjectPtr<UDecalComponent>& Dc : StructHiddenDecals)   // W12 DEST
+	{
+		if (UDecalComponent* D = Dc.Get())
+		{
+			D->SetVisibility(true);
+		}
+	}
+	StructHiddenDecals.Reset();
+	for (const TWeakObjectPtr<UTextRenderComponent>& Tc : StructHiddenText)
+	{
+		if (UTextRenderComponent* T = Tc.Get())
+		{
+			T->SetVisibility(true);
+		}
+	}
+	StructHiddenText.Reset();
 	// fresh copies (meshes rebuilt from the sources, graph rebuilt at the next hit)
 	BuildStructures();
 }
@@ -1596,6 +2179,11 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 			}
 			Hull.Pop();
 		}
+		// Both passes drop the shared endpoint. A single foot is itself the hull.
+		if (Feet.Num() == 1)
+		{
+			Hull.Add(Feet[0]);
+		}
 		const FVector2D C2(Cm);
 		const double Margin = BRCoverage::Num(TEXT("structures.tipMarginCm"), 2.0);
 		bool bInside = Hull.Num() >= 3;
@@ -1611,7 +2199,7 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 			return;
 		}
 		// nearest hull edge (or the segment / point the intact feet make) to the centre of mass
-		FVector2D Ha = Hull.Num() > 0 ? Hull[0] : FVector2D(Posts[0].Base), Hb = Ha;
+		FVector2D Ha = Hull[0], Hb = Ha;
 		double Best = TNumericLimits<double>::Max();
 		for (int32 K = 0; K < Hull.Num(); ++K)
 		{
@@ -1632,7 +2220,9 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 		const FVector2D Pp = Ha + Ab2 * Tp;
 		Hp = FVector(Pp.X, Pp.Y, Fz);
 		Ax = Ed.IsNearlyZero() ? FVector::CrossProduct(FVector::UpVector, FVector(C2 - Pp, 0.0)).GetSafeNormal() : FVector(Ed, 0.0);
-		Mode = EMode::Hinge;
+		// Small props can tumble freely once unstable. A roof or bolted
+		// table still hinges on the surviving line of supports.
+		Mode = St.Members.Num() == 1 && St.Members[0].bStandalone ? EMode::Release : EMode::Hinge;
 		SagDeg = 0.0;
 		Why = FString::Printf(TEXT("%d of %d legs cut: the centre of mass (%.0f kg) is %.0f cm outside the intact feet"), NCut, Posts.Num(), Mass, Best);
 	}
@@ -1655,110 +2245,221 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 			IslandSet.Add(Mi);
 		}
 	}
-	int32 NStubs = 0;
+	// W12 DEST: the mesh work (leg splits, stub hulls, member snapshots, the falling body) runs on a worker; the collapse
+	// starts when it lands (TickStructures -> ApplyStructCollapse, a frame or two later). The island's meshes live in the
+	// job meanwhile (St.Collapse 4 keeps the member meshes on the collapse worker). coverage.json structures.asyncCollapse 0 = the old
+	// game-thread collapse (same code, run inline).
+	TSharedPtr<BRCoverage::FCollapseJob, ESPMode::ThreadSafe> J = MakeShared<BRCoverage::FCollapseJob, ESPMode::ThreadSafe>();
+	J->Mode = Mode == EMode::Release ? 2 : 1;
+	J->Why = Why;
+	J->BaseCm = St.Members[0].BaseCm;
+	J->Hp = Hp;
+	J->Ax = Ax;
+	J->Ep = Ep;
+	J->Gz = Gz;
+	J->SagDeg = SagDeg;
+	for (const int32 K : TearOut)
+	{
+		J->TearOutMi.Add(Posts[K].Mi);
+	}
+	J->bLegOnly = BRCoverage::Num(TEXT("structures.stubLegOnly"), 1.0) > 0.5;
+	const int32 NMem = St.Members.Num();
+	J->Meshes.SetNum(NMem);
+	J->Params.SetNum(NMem);
+	J->Interior.Init(0, NMem);
+	J->MatCounts.Init(0, NMem);
+	J->Names.SetNum(NMem);
+	J->Frames.SetNum(NMem);
 	for (const int32 Mi : IslandSet)
 	{
 		FCovMember& M = St.Members[Mi];
+		J->Island.Add(Mi);
+		J->Names[Mi] = M.Name;
+		J->Frames[Mi] = M.Frame;
+		J->Interior[Mi] = M.InteriorId;
+		J->MatCounts[Mi] = M.Materials.Num();
 		if (!M.Mesh.IsValid())
 		{
 			continue;
 		}
-		bool bChanged = false;
-		for (BRCoverage::FLeg& Lg : M.Legs)
+		J->Params[Mi] = BRMeshOps::ResolveParams(M.Arch, M.MatId);
+		J->Meshes[Mi] = M.Mesh;
+		M.Mesh.Reset();
+		for (int32 Li = 0; Li < M.Legs.Num(); ++Li)
 		{
+			const BRCoverage::FLeg& Lg = M.Legs[Li];
 			if (Lg.CutK == INDEX_NONE || Lg.bSplit)
 			{
 				continue;
 			}
-			FDynamicMesh3& Mesh = *M.Mesh;
-			const FBox Bx = Lg.Box.ExpandBy(1.0);
-			TArray<int32> Tris;
-			for (const int32 T : Mesh.TriangleIndicesItr())
-			{
-				FVector3d Ta, Tb, Tc;
-				Mesh.GetTriVertices(T, Ta, Tb, Tc);
-				if (Bx.IsInsideOrOn(FVector((Ta + Tb + Tc) / 3.0)))
-				{
-					Tris.Add(T);
-				}
-			}
-			if (Tris.Num() == 0)
-			{
-				UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s: %s cut leg has no triangles in its box: no stub"), *St.Id, *M.Name);
-				continue;
-			}
-			FDynamicSubmesh3 Sub(&Mesh, Tris, static_cast<int>(UE::Geometry::EMeshComponents::All), true);
-			FDynamicMesh3 Stub = MoveTemp(Sub.GetSubmesh());
-			FVector3d P0 = FVector3d(Lg.Box.GetCenter());
-			P0[Lg.Axis] = (Lg.Lo + (Lg.CutK + 0.5) * Lg.St) * Lg.Sg;
-			FVector3d Nl = FVector3d::Zero();
-			Nl[Lg.Axis] = Lg.Sg;
-			BRMeshOps::FResult R = BRMeshOps::SplitAtPlane(Stub, BRMeshOps::ResolveParams(M.Arch, M.MatId), P0, Nl, M.InteriorId, 31 + Mi);
-			if (R.Pieces.Num() == 0 || Stub.TriangleCount() == 0)
-			{
-				UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s: %s leg split at %.0f cm failed (%d tris, %d pieces, stub %d tris)"), *St.Id, *M.Name, (Lg.CutK + 0.5) * Lg.St,
-				       Tris.Num(), R.Pieces.Num(), Stub.TriangleCount());
-				continue;
-			}
-			for (const int32 T : Tris)
-			{
-				Mesh.RemoveTriangle(T, true, false);
-			}
-			{
-				FDynamicMeshEditor Ed(&Mesh);
-				for (const FDynamicMesh3& Up : R.Pieces)
-				{
-					FMeshIndexMappings Map;
-					Ed.AppendMesh(&Up, Map);
-				}
-			}
-			Lg.bSplit = true;
-			bChanged = true;
-			// the stub: a static piece of the member where it stood
-			UObject* Outer = GetHost();
-			UDynamicMeshComponent* Cs = NewObject<UDynamicMeshComponent>(Outer, MakeUniqueObjectName(Outer, UDynamicMeshComponent::StaticClass(), FName(TEXT("CovStub"))), RF_Transient);
-			Cs->SetMobility(EComponentMobility::Movable);
-			TArray<UMaterialInterface*> Mats;
-			for (const TWeakObjectPtr<UMaterialInterface>& Mt : M.Materials)
-			{
-				Mats.Add(Mt.Get());
-			}
-			if (Mats.IsValidIndex(M.InteriorId) && !Mats[M.InteriorId])
-			{
-				Mats[M.InteriorId] = BRDamageSurface::InteriorMaterial(BRData::ResolveMaterial(M.MatId, M.Arch), Cs);
-			}
-			const FKAggregateGeom Hs = CovMemberHull(Stub);
-			Cs->bDeferCollisionUpdates = true;
-			Cs->bEnableComplexCollision = false;
-			Cs->CollisionType = CTF_UseSimpleAsComplex;
-			Cs->SetMesh(MoveTemp(Stub));
-			Cs->SetTangentsType(EDynamicMeshComponentTangentsMode::AutoCalculated);
-			Cs->ConfigureMaterialSet(Mats);
-			Cs->SetSimpleCollisionShapes(Hs, false);
-			Cs->SetCollisionProfileName(TEXT("BlockAll"));
-			Cs->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-			Cs->SetWorldTransform(M.Frame);
-			Cs->bDeferCollisionUpdates = false;
-			Cs->UpdateCollision(false);
-			UBRDestructionSubsystem::SetupDrawPath(Cs, false);
-			Cs->RegisterComponent();
-			if (AActor* H = GetHost())
-			{
-				H->AddInstanceComponent(Cs);
-			}
-			Owned.Add(Cs);
-			++NStubs;
+			BRCoverage::FCollapseLeg& Cl = J->Legs.AddDefaulted_GetRef();
+			Cl.Mi = Mi;
+			Cl.Li = Li;
+			Cl.bWholePost = St.bSinglePost;
+			Cl.Box = Lg.Box;
+			Cl.Axis = Lg.Axis;
+			Cl.Lo = Lg.Lo;
+			Cl.St = Lg.St;
+			Cl.Sg = Lg.Sg;
+			Cl.CutK = Lg.CutK;
 		}
-		if (bChanged)
+	}
+	St.Collapse = 4;
+	St.CollapseJob = J;
+	St.Queue.Reset();
+	if (BRCoverage::Num(TEXT("structures.asyncCollapse"), 1.0) > 0.5)
+	{
+		Async(EAsyncExecution::ThreadPool, [J]()
 		{
-			M.Snap = CovMakeSnap(*M.Mesh);
-			M.Hull = CovMemberHull(*M.Mesh);
-			if (UDynamicMeshComponent* C = EnsureMemberComp(Si, Mi))
-			{
-				*C->GetMesh() = *M.Mesh;
-				C->NotifyMeshUpdated();
-				C->SetSimpleCollisionShapes(M.Hull, true);
-			}
+			CovRunCollapseJob(*J);
+			J->bDone = true;
+		});
+		return;
+	}
+	CovRunCollapseJob(*J);
+	J->bDone = true;
+	ApplyStructCollapse(Si);
+}
+
+void UBRCoverageSubsystem::ApplyStructCollapse(int32 Si)
+{
+	if (!Structures.IsValidIndex(Si))
+	{
+		return;
+	}
+	FCovStruct& St = *Structures[Si];
+	TSharedPtr<BRCoverage::FCollapseJob, ESPMode::ThreadSafe> J = MoveTemp(St.CollapseJob);
+	St.CollapseJob.Reset();
+	St.Collapse = 0;
+	if (!J.IsValid())
+	{
+		return;
+	}
+	const double A0 = FPlatformTime::Seconds();
+	for (const FString& L : J->Log)
+	{
+		UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s: %s"), *St.Id, *L);
+	}
+	// the island's meshes come home
+	for (int32 Mi = 0; Mi < St.Members.Num() && Mi < J->Meshes.Num(); ++Mi)
+	{
+		if (J->Meshes[Mi].IsValid())
+		{
+			St.Members[Mi].Mesh = J->Meshes[Mi];
+		}
+	}
+	for (const int32 Code : J->SplitLegs)
+	{
+		const int32 Mi = Code >> 16, Li = Code & 0xffff;
+		if (St.Members.IsValidIndex(Mi) && St.Members[Mi].Legs.IsValidIndex(Li))
+		{
+			St.Members[Mi].Legs[Li].bSplit = true;
+		}
+	}
+	const bool bRelease = J->Mode == 2;
+	const TSet<int32> IslandSet(J->Island);
+	int32 NStubs = 0;
+	for (BRCoverage::FCollapseStub& Sb : J->Stubs)
+	{
+		if (!St.Members.IsValidIndex(Sb.Mi) || Sb.Mesh.TriangleCount() == 0)
+		{
+			continue;
+		}
+		FCovMember& M = St.Members[Sb.Mi];
+		// the stub: a static piece of the member where it stood
+		UObject* Outer = GetHost();
+		UDynamicMeshComponent* Cs = NewObject<UDynamicMeshComponent>(Outer, MakeUniqueObjectName(Outer, UDynamicMeshComponent::StaticClass(), FName(TEXT("CovStub"))), RF_Transient);
+		Cs->SetMobility(EComponentMobility::Movable);
+		// W12 DEST: the stub sits on the coverage host actor (no name to classify by): a bullet / blade on it was
+		// 'unclassified -> sheet metal' (a pine post stub sparked). Its member's material rides on the component.
+		Cs->ComponentTags.Add(FName(*(FString(TEXT("BRMat=")) + M.MatId.ToString())));
+		TArray<UMaterialInterface*> Mats;
+		for (const TWeakObjectPtr<UMaterialInterface>& Mt : M.Materials)
+		{
+			Mats.Add(Mt.Get());
+		}
+		if (Mats.IsValidIndex(M.InteriorId) && !Mats[M.InteriorId])
+		{
+			Mats[M.InteriorId] = BRDamageSurface::InteriorMaterial(BRData::ResolveMaterial(M.MatId, M.Arch), Cs);
+		}
+		Cs->bDeferCollisionUpdates = true;
+		Cs->bEnableComplexCollision = false;
+		Cs->CollisionType = CTF_UseSimpleAsComplex;
+		Cs->SetMesh(MoveTemp(Sb.Mesh));
+		Cs->SetTangentsType(EDynamicMeshComponentTangentsMode::AutoCalculated);
+		Cs->ConfigureMaterialSet(Mats);
+		Cs->SetSimpleCollisionShapes(Sb.Hull, false);
+		Cs->SetCollisionProfileName(TEXT("BlockAll"));
+		Cs->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		Cs->SetWorldTransform(M.Frame);
+		Cs->bDeferCollisionUpdates = false;
+		Cs->UpdateCollision(false);
+		UBRDestructionSubsystem::SetupDrawPath(Cs, false);
+		Cs->RegisterComponent();
+		if (AActor* H = GetHost())
+		{
+			H->AddInstanceComponent(Cs);
+		}
+		Owned.Add(Cs);
+		// The foot is no longer part of the falling assembly. Keep its exact trace mesh and
+		// the damage below the split, so another hit can cut it again without touching the top.
+		const int32 StubIndex = Structures.Add(MakeShared<FCovStruct>());
+		FCovStruct& Base = *Structures[StubIndex];
+		Base.Id = St.Id;
+		Base.Group = St.Group;
+		Base.bSinglePost = Base.bBuilt = Base.bMeshesReady = true;
+		FCovMember& Foot = Base.Members.AddDefaulted_GetRef();
+		Foot.Name = M.Name + TEXT("/stub");
+		Foot.MatId = M.MatId;
+		Foot.Arch = M.Arch;
+		Foot.WallCm = M.WallCm;
+		Foot.Anchor = M.Anchor;
+		Foot.Frame = M.Frame;
+		Foot.Mesh = MoveTemp(Sb.Master);
+		Foot.Snap = MoveTemp(Sb.Snap);
+		Foot.Comp = Cs;
+		Foot.InteriorId = M.InteriorId;
+		for (UMaterialInterface* Mt : Mats)
+		{
+			Foot.Materials.Add(Mt);
+		}
+		const BRCoverage::FLeg& Parent = M.Legs[Sb.Li];
+		const double Height = (Parent.CutK + 0.5) * Parent.St;
+		const FBRMaterialDef& Def = BRData::ResolveMaterial(M.MatId, M.Arch);
+		const double Fraction = FMath::Clamp(Height / Parent.Height, 0.0, 1.0);
+		Foot.MassKg = St.bSinglePost ? Fraction * M.MassKg : FMath::Min(M.MassKg, Height * Parent.A0 * Def.DensityKgM3 * 1.e-6);
+		M.MassKg -= Foot.MassKg;
+		if (Parent.CutK > 0)
+		{
+			BRCoverage::FLeg& Leg = Foot.Legs.Add_GetRef(Parent);
+			Leg.Box = Foot.Snap->Bounds;
+			Leg.Height = Height;
+			Leg.Removed.SetNum(Parent.CutK);
+			Leg.Cut.SetNum(Parent.CutK);
+			Leg.CutK = INDEX_NONE;
+			Leg.bSplit = false;
+		}
+		StructCompIndex.Add(FObjectKey(Cs), StubIndex << 16);
+		++NStubs;
+	}
+	for (int32 Mi = 0; Mi < St.Members.Num() && Mi < J->Changed.Num(); ++Mi)
+	{
+		if (!J->Changed[Mi])
+		{
+			continue;
+		}
+		FCovMember& M = St.Members[Mi];
+		M.Snap = J->Snaps[Mi];
+		M.Hull = J->Hulls[Mi];
+		if (bRelease)
+		{
+			continue;   // it leaves as part of the falling body right below: no render / collision update for it first
+		}
+		if (UDynamicMeshComponent* C = EnsureMemberComp(Si, Mi))
+		{
+			*C->GetMesh() = *M.Mesh;
+			C->NotifyMeshUpdated();
+			C->SetSimpleCollisionShapes(M.Hull, true);
 		}
 	}
 	UBRDestructionSubsystem* D = GetWorld() ? GetWorld()->GetSubsystem<UBRDestructionSubsystem>() : nullptr;
@@ -1800,64 +2501,91 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 			S->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		}
 	};
-	if (Mode == EMode::Release)
+	// W12 DEST: level decals painted onto the members that come down (the marker boards' distance numbers are decal actors)
+	// stayed where they were and hung in the air / projected onto the stub. They go with the collapse and come back on
+	// key H (RestoreStructures). coverage.json structures.hideDecals 0 = the old behaviour.
+	if (BRCoverage::Num(TEXT("structures.hideDecals"), 1.0) > 0.5)
+	{
+		FBox Fall(ForceInit);
+		for (const int32 Mi : IslandSet)
+		{
+			const FCovMember& M = St.Members[Mi];
+			if (M.Snap.IsValid())
+			{
+				Fall += M.Snap->Bounds.TransformBy(M.Frame);
+			}
+		}
+		if (Fall.IsValid && GetWorld())
+		{
+			const FBox Fx = Fall.ExpandBy(2.0);
+			int32 NDec = 0;
+			for (TObjectIterator<UDecalComponent> It; It; ++It)
+			{
+				UDecalComponent* Dc = *It;
+				const AActor* Ow = Dc ? Dc->GetOwner() : nullptr;
+				if (!Dc || Dc->GetWorld() != GetWorld() || !Dc->IsVisible() || Dc->HasAnyFlags(RF_Transient) || !Cast<ADecalActor>(Ow) || Ow->HasAnyFlags(RF_Transient))
+				{
+					continue;
+				}
+				// not the ground decals around the feet (dirt patches at a post's base): the decal's centre must be in the
+				// upper three quarters of what comes down
+				const FVector Dcen = Dc->Bounds.Origin;
+				if (Fx.Intersect(Dc->Bounds.GetBox()) && Dcen.Z > Fall.Min.Z + 0.25 * (Fall.Max.Z - Fall.Min.Z))
+				{
+					Dc->SetVisibility(false);
+					StructHiddenDecals.Add(Dc);
+					++NDec;
+				}
+			}
+			// the distance numbers are TextRenderActors standing on the boards
+			for (TObjectIterator<UTextRenderComponent> It; It; ++It)
+			{
+				UTextRenderComponent* Tc = *It;
+				const AActor* Ow = Tc ? Tc->GetOwner() : nullptr;
+				if (!Tc || Tc->GetWorld() != GetWorld() || !Tc->IsVisible() || Tc->HasAnyFlags(RF_Transient) || !Ow || Ow->HasAnyFlags(RF_Transient))
+				{
+					continue;
+				}
+				const FVector Tcen = Tc->Bounds.Origin;
+				if (Fx.IsInsideOrOn(Tcen) && Tcen.Z > Fall.Min.Z + 0.25 * (Fall.Max.Z - Fall.Min.Z))
+				{
+					Tc->SetVisibility(false);
+					StructHiddenText.Add(Tc);
+					++NDec;
+				}
+			}
+			UE_CLOG(NDec > 0, LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %d level decal / text label(s) on the collapsing members hidden"), *St.Id, *St.Group, NDec);
+		}
+	}
+	if (bRelease)
 	{
 		// nothing left to hinge on: what the cut supports carried falls free as ONE body (a sign board is bolted to its
-		// post: they go together), breakable again (CORE fragment)
-		FDynamicMesh3 All;
-		bool bFirst = true;
+		// post: they go together), breakable again (CORE fragment). The worker merged it (J->All).
 		FTransform Fr0;
 		TArray<UMaterialInterface*> Mats;
 		double Kg = 0.0;
 		int32 Interior = 0, N = 0;
 		EBRDestMat Arch = EBRDestMat::Wood;
 		FName MatId;
-		for (const int32 Mi : IslandSet)
+		for (const int32 Mi : J->AllMembers)
 		{
 			FCovMember& M = St.Members[Mi];
-			if (M.bGone || !M.Mesh.IsValid() || M.Mesh->TriangleCount() == 0)
-			{
-				continue;
-			}
-			FDynamicMesh3 Cp = *M.Mesh;
-			if (bFirst)
+			if (N == 0)
 			{
 				Fr0 = M.Frame;
 				Interior = M.InteriorId;
 				Arch = M.Arch;
 				MatId = M.MatId;
 			}
-			else
-			{
-				MeshTransforms::ApplyTransform(Cp, FTransformSRT3d(M.Frame * Fr0.Inverse()), true);
-			}
-			const int32 Off = Mats.Num();
 			for (const TWeakObjectPtr<UMaterialInterface>& Mt : M.Materials)
 			{
 				Mats.Add(Mt.Get());
 			}
-			if (Off > 0 && Cp.HasAttributes() && Cp.Attributes()->HasMaterialID())
-			{
-				FDynamicMeshMaterialAttribute* Ma = Cp.Attributes()->GetMaterialID();
-				for (const int32 T : Cp.TriangleIndicesItr())
-				{
-					Ma->SetValue(T, Ma->GetValue(T) + Off);
-				}
-			}
-			if (bFirst)
-			{
-				All = MoveTemp(Cp);
-				bFirst = false;
-			}
-			else
-			{
-				FDynamicMeshEditor Ed(&All);
-				FMeshIndexMappings Map;
-				Ed.AppendMesh(&Cp, Map);
-			}
 			Kg += FMath::Max(0.5, M.MassKg);
 			++N;
 			M.bGone = true;
+			M.Mesh.Reset();
+			M.Snap.Reset();
 			if (UDynamicMeshComponent* C = M.Comp.Get())
 			{
 				StructCompIndex.Remove(FObjectKey(C));
@@ -1869,7 +2597,7 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 				S->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			}
 		}
-		if (D && N > 0 && All.TriangleCount() > 0)
+		if (D && N > 0 && J->All.TriangleCount() > 0)
 		{
 			const FBRMaterialDef& Def = BRData::ResolveMaterial(MatId, Arch);
 			FBRFragmentDesc Fd;
@@ -1883,19 +2611,83 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 			}
 			Fd.InteriorSlot = Interior;
 			Fd.MassKg = static_cast<float>(Kg);
-			D->SpawnFragment(MoveTemp(All), Fr0, FVector(0, 0, -10.0), FVector::ZeroVector, Fd, true);
+			{
+				const FAxisAlignedBox3d Ab = J->All.GetBounds();
+				const FBox Aw = FBox(FVector(Ab.Min), FVector(Ab.Max)).TransformBy(Fr0);
+				UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': falling body %d tris, world z %.0f..%.0f x %.0f..%.0f y %.0f..%.0f"), *St.Id, *St.Group, J->All.TriangleCount(),
+				       Aw.Min.Z, Aw.Max.Z, Aw.Min.X, Aw.Max.X, Aw.Min.Y, Aw.Max.Y);   // W12 DEST diagnostic
+			}
+			if (N == 1)
+			{
+				Fd.WallCm = static_cast<float>(St.Members[J->AllMembers[0]].WallCm);
+				Fd.bShell = Fd.WallCm > 0.f;
+			}
+			if (J->Base.TriangleCount() > 0)
+			{
+				const double BaseKg = FMath::Clamp(J->BaseVolume * 1.e-6 * Def.DensityKgM3, 0.1, 0.5 * Kg);
+				FBRFragmentDesc Foot = Fd;
+				Foot.MassKg = static_cast<float>(BaseKg);
+				Kg -= BaseKg;
+				Fd.MassKg = static_cast<float>(Kg);
+				D->SpawnFragment(MoveTemp(J->Base), Fr0, FVector::ZeroVector, FVector::ZeroVector, Foot, true);
+			}
+			// A perfectly centred vertical piece can balance indefinitely on a flat cut.
+			// Carry the breaking hit's impulse into translation and a tip about the bottom.
+			const FVector Kick = (St.ReleaseImpulse * (100.0 / Kg)).GetClampedToMaxSize(400.0);
+			const double Length = FMath::Max(10.0, J->All.GetBounds().MaxDim());
+			const FVector Spin = (FVector::CrossProduct(FVector::UpVector, Kick) * (1.5 / Length)).GetClampedToMaxSize(3.0);
+			UDynamicMeshComponent* Body = D->SpawnFragment(MoveTemp(J->All), Fr0, Kick + FVector(0, 0, -10), Spin, Fd, true);
+			if (UStaticMeshComponent* Sheet = St.Paper.Get())
+			{
+				DropPaper(Sheet, Body);
+			}
+			// Keep the fabric off the rigid hull. A transient copy rides the falling piece,
+			// including its flutter material, and is cleaned up with it. Reset restores the original.
+			int32 Attached = 0;
+			for (const BRCoverage::FFlagPart& Part : St.FlagParts)
+			{
+				UStaticMeshComponent* Src = Part.Source.Get();
+				if (!Src || !Src->IsVisible())
+				{
+					continue;
+				}
+				Src->SetVisibility(false);
+				Src->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				if (Body)
+				{
+					UStaticMeshComponent* Rider = NewObject<UStaticMeshComponent>(Body->GetOwner(), NAME_None, RF_Transient);
+					Rider->ComponentTags.Add(TEXT("BRRideOnPiece"));
+					Rider->SetMobility(EComponentMobility::Movable);
+					Rider->SetStaticMesh(Src->GetStaticMesh());
+					for (int32 K = 0; K < Src->GetNumMaterials(); ++K)
+					{
+						Rider->SetMaterial(K, Src->GetMaterial(K));
+					}
+					Rider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					Rider->SetupAttachment(Body);
+					Rider->SetRelativeTransform(Src->GetComponentTransform().GetRelativeTransform(Body->GetComponentTransform()));
+					Rider->RegisterComponent();
+					Owned.Add(Rider);
+					++Attached;
+				}
+			}
+			UE_CLOG(!St.FlagParts.IsEmpty(), LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %d flag parts attached to falling pole"), *St.Id, *St.Group, Attached);
 		}
 		St.Collapse = 3;
 		St.Queue.Reset();
-		UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %s -> %d part(s) fall free as one %.0f kg body (%d stub(s) stay)"), *St.Id, *St.Group, *Why, N, Kg, NStubs);
+		UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %s -> %d part(s) fall free as one %.0f kg body (%d stub(s) stay) | worker %.1f ms, game thread %.1f ms"), *St.Id, *St.Group,
+		       *J->Why, N, Kg, NStubs, J->Ms, (FPlatformTime::Seconds() - A0) * 1000.0);
 		return;
 	}
 	// hinge: posts left standing in a failed line are torn out by the roof coming down
-	for (const int32 K : TearOut)
+	FVector Hp = J->Hp, Ax = J->Ax;
+	const FVector Ep = J->Ep;
+	const double Gz = J->Gz, SagDeg = J->SagDeg;
+	for (const int32 Mi : J->TearOutMi)
 	{
-		if (!IslandSet.Contains(Posts[K].Mi))
+		if (!IslandSet.Contains(Mi))
 		{
-			ReleaseMember(Posts[K].Mi, FVector(Ep - Hp).GetSafeNormal2D() * 120.0 + FVector(0, 0, -50.0));
+			ReleaseMember(Mi, FVector(Ep - Hp).GetSafeNormal2D() * 120.0 + FVector(0, 0, -50.0));
 		}
 	}
 	if (FQuat(Ax, 0.1).RotateVector(Ep - Hp).Z > (Ep - Hp).Z)
@@ -1956,9 +2748,13 @@ void UBRCoverageSubsystem::CheckStructCollapse(int32 Si)
 	St.CollT = FPlatformTime::Seconds();
 	St.Theta = 0.0;
 	St.Omega = 0.0;
-	St.Queue.Reset();
-	UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %s -> %d bodies (%.0f kg, I %.0f kg m2) %s over the hinge to %.0f deg (%d stub(s) stay)"), *St.Id, *St.Group, *Why,
-	       St.IslandComps.Num(), Mass, St.IslandI, SagDeg > 0.0 ? TEXT("sag, then come down") : TEXT("tip"), FMath::RadiansToDegrees(St.ThetaStop), NStubs);
+	if (!St.Queue.IsEmpty())
+	{
+		LaunchStructJob(Si, false);   // hits received while the hinge mesh was being split
+	}
+	UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s '%s': %s -> %d bodies (%.0f kg, I %.0f kg m2) %s over the hinge to %.0f deg (%d stub(s) stay) | worker %.1f ms, game thread %.1f ms"),
+	       *St.Id, *St.Group, *J->Why, St.IslandComps.Num(), Mass, St.IslandI, SagDeg > 0.0 ? TEXT("sag, then come down") : TEXT("tip"), FMath::RadiansToDegrees(St.ThetaStop), NStubs, J->Ms,
+	       (FPlatformTime::Seconds() - A0) * 1000.0);
 }
 
 void UBRCoverageSubsystem::TickStructCollapse(int32 Si, double Dt)
@@ -2211,9 +3007,103 @@ bool UBRCoverageSubsystem::HandleBlast(UPrimitiveComponent* C, int32 Instance, c
 	}
 	FCovStruct& St = *Structures[Si];
 	FCovMember& M = St.Members[Mi];
-	if (!M.Snap.IsValid() || M.bGone)
+	if (!M.Snap.IsValid() || M.bGone || St.Collapse == 4)
 	{
 		return true;
+	}
+	// Tracked supports normally run without a stress graph. Apply the blast to the
+	// actual legs, not the empty space inside the bounding box of a table or shed.
+	const BRDestCfg::FCfg& Cfg = BRDestCfg::Get();
+	const double Fail = Cfg.FailKPa[static_cast<int32>(M.Arch)] * Cfg.AnchoredFailFactor;
+	if (St.Collapse != 0)
+	{
+		// Members resting on a hinge no longer carry a stress graph. A second
+		// strong blast can still fracture the material at its current pose.
+		const double Pr = BRBlast::ReflectedKPa(OverpressureKPa);
+		if (Fail > 0 && Pr > Fail)
+		{
+			const FVector Local = M.Frame.InverseTransformPosition(PosCm);
+			const FVector Point = M.Snap->Bounds.GetClosestPointTo(Local);
+			FVector Dir = (M.Snap->Bounds.GetCenter() - Local).GetSafeNormal();
+			if (Dir.IsNearlyZero())
+			{
+				Dir = FVector::UpVector;
+			}
+			const FVector Size = M.Snap->Bounds.GetSize();
+			const double Area = FMath::Max(1.0, Size.Y * Size.Z * FMath::Abs(Dir.X) + Size.X * Size.Z * FMath::Abs(Dir.Y) + Size.X * Size.Y * FMath::Abs(Dir.Z));
+			FCovStructWork& Work = St.Queue.AddDefaulted_GetRef();
+			Work.Member = Mi;
+			BRMeshOps::FLocalHit& H = Work.LH;
+			H.Point = Point;
+			H.Dir = Dir;
+			H.Normal = -Dir;
+			H.World.PointCm = M.Frame.TransformPosition(Point);
+			H.World.Dir = M.Frame.TransformVectorNoScale(Dir);
+			H.World.Normal = -H.World.Dir;
+			H.World.MaterialId = M.MatId;
+			H.World.MassKg = H.World.DiameterM = 0.f;
+			H.World.SpeedMs = static_cast<float>(Pr);
+			H.World.EnergyJ = H.Pen.DepositedJ = static_cast<float>(Pr * Area * 0.001);
+			H.Pen.EntryRadiusCm = H.Pen.ExitRadiusCm = static_cast<float>(FMath::Sqrt(Area) * 0.5);
+			H.ThicknessCm = M.WallCm > 0 ? M.WallCm : BRData::ResolveMaterial(M.MatId, M.Arch).ThicknessCm;
+			H.Seed = ++St.Hits * 11 + 3;
+			H.UpLocal = M.Frame.InverseTransformVectorNoScale(FVector::UpVector);
+			LaunchStructJob(Si, false);
+		}
+		return true;
+	}
+	const double Sever = BRCoverage::Num(TEXT("structures.severFrac"), 0.12);
+	for (BRCoverage::FLeg& Leg : M.Legs)
+	{
+		if (Leg.CutK != INDEX_NONE || Leg.Removed.IsEmpty() || Leg.A0 <= 0 || Fail <= 0)
+		{
+			continue;
+		}
+		const FVector Local = M.Frame.InverseTransformPosition(PosCm);
+		const FVector Near = M.Frame.TransformPosition(Leg.Box.GetClosestPointTo(Local));
+		const double Dist = FVector::Distance(Near, PosCm);
+		float Pressure = 0.f, Impulse = 0.f;
+		BRBlast::Peak(TntKg, FMath::Max(0.3f, static_cast<float>(Dist * 0.01)), Pressure, Impulse);
+		if (Pressure < Cfg.BlastMinKPa)
+		{
+			continue;
+		}
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(BRSupportBlast), true);
+		Q.AddIgnoredComponent(C);
+		FHitResult Block;
+		if (Dist > 20.0 && GetWorld()->LineTraceSingleByChannel(Block, PosCm, Near, ECC_Visibility, Q) &&
+		    !UBRDestructionSubsystem::IsPassThrough(Block))
+		{
+			Pressure *= Cfg.OccludedFactor;
+			Impulse *= Cfg.OccludedFactor;
+		}
+		// Use the existing material threshold, reduced by the missing section.
+		// Minor loads leave intact supports alone. Stronger ones accumulate at the nearest station.
+		const double Load = BRBlast::ReflectedKPa(Pressure) / Fail;
+		const int32 K = FMath::Clamp(FMath::FloorToInt((Leg.Sg * Local[Leg.Axis] - Leg.Lo) / Leg.St), 0, Leg.Removed.Num() - 1);
+		const double Remaining = FMath::Max(0.0, 1.0 - Leg.Removed[K] / Leg.A0);
+		if (Load < 0.5 * Remaining)
+		{
+			continue;
+		}
+		const double Loss = FMath::Min(Remaining, 2.0 * Load - Remaining);
+		Leg.Removed[K] += static_cast<float>(Leg.A0 * Loss);
+		if (Remaining - Loss > Sever)
+		{
+			continue;
+		}
+		Leg.CutK = K;
+		Leg.Cut[K] = 1;
+		St.bCheckCollapse = true;
+		const FVector Size = Leg.Box.GetSize();
+		const double Width = FMath::Max(Size[(Leg.Axis + 1) % 3], Size[(Leg.Axis + 2) % 3]);
+		const FVector Push = (M.Frame.TransformPosition(Leg.Box.GetCenter()) - PosCm).GetSafeNormal2D();
+		St.ReleaseImpulse += Push * (Impulse * Leg.Height * Width * 1.e-4);
+		UE_LOG(LogBRCovStruct, Log, TEXT("BRCOV structure %s: blast severed %s at station %d"), *St.Id, *M.Name, K);
+	}
+	if (!St.G.IsValid())
+	{
+		return true;   // TickStructures runs the support check when the current mesh job lands
 	}
 	// the member's exposed face takes impulse I x A (reflected ~2x) toward away from the charge: a load into the graph
 	const FBox Wb = M.Snap->Bounds.TransformBy(M.Frame);

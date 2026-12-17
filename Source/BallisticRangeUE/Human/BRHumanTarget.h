@@ -36,6 +36,8 @@ public:
 	USkeletalMeshComponent* GetBody() const { return Body; }
 	/** Modular sections / clothing layers (Leader Pose followers), by name from variants.json. */
 	const TArray<TObjectPtr<USkeletalMeshComponent>>& GetSections() const { return Sections; }
+	/** W12 STUTTER: creates + registers one modular section (variants.json "sections" entry); used by BuildFromVariant and the staggered build. */
+	bool AddSectionFromJson(const TSharedPtr<FJsonObject>& S);
 	USkeletalMeshComponent* FindSection(FName Name) const;
 	FName GetVariant() const { return Variant; }
 	const TSharedPtr<FJsonObject>& GetSpec() const { return Spec; }

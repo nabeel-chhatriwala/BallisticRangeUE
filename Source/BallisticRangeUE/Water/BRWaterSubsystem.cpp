@@ -1,5 +1,6 @@
 // LAKE agent: lake + water physics (see BRWaterSubsystem.h).
 #include "Water/BRWaterSubsystem.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "Water/BRLakeActor.h"
 #include "Weapon/BRShotSubsystem.h"
@@ -92,6 +93,14 @@ void UBRWaterSubsystem::LoadConfig()
 		if (B.IsValid() && B->TryGetArray(Arr) && Arr->Num() == 4)
 		{
 			BoxX0 = (*Arr)[0]->AsNumber(); BoxY0 = (*Arr)[1]->AsNumber(); BoxX1 = (*Arr)[2]->AsNumber(); BoxY1 = (*Arr)[3]->AsNumber();
+		}
+		// W14 CORE: a map profile "lake": {"box": [x0, x1, y0, y1], "level": z} (metres) replaces water.json's lake geometry
+		const FBRMapProfile& Prof = BRMap::Profile(GetWorld());
+		if (!Prof.bLakeLegacy && Prof.bLake)
+		{
+			BoxX0 = FMath::Min(Prof.LakeX0, Prof.LakeX1) * 100.0f; BoxX1 = FMath::Max(Prof.LakeX0, Prof.LakeX1) * 100.0f;
+			BoxY0 = FMath::Min(Prof.LakeY0, Prof.LakeY1) * 100.0f; BoxY1 = FMath::Max(Prof.LakeY0, Prof.LakeY1) * 100.0f;
+			LevelCm = Prof.LakeLevelM * 100.0f;
 		}
 	}
 	ApplyRenderConfig();
@@ -210,6 +219,14 @@ bool UBRWaterSubsystem::TryInit()
 	{
 		LoadConfig();
 	}
+	// W14 CORE: no lake on maps whose profile says "lake": null
+	const FBRMapProfile& Prof = BRMap::Profile(W);
+	if (!Prof.bLake)
+	{
+		UE_LOG(LogBRWater, Log, TEXT("BRWater: W14 CORE map %s has no lake (profile lake null) - lake disabled"), *Prof.ShortName);
+		InitRetry = 1e9f;
+		return false;
+	}
 	// finest landscape first (the 0.25 m near landscape covers the near basin; the 2 m one has a hole there)
 	Lands.Sort([](const ALandscapeProxy& A, const ALandscapeProxy& B) { return A.GetActorScale3D().X < B.GetActorScale3D().X; });
 	auto Height = [&](const FVector& P, float& Z) -> bool
@@ -228,7 +245,13 @@ bool UBRWaterSubsystem::TryInit()
 	// the range lake: the bed in the middle of the near basin must be well below the level (else this is another map
 	// or the basin has not been carved: no lake)
 	float Zc = 0.0f;
-	if (!Height(FVector(Cf(TEXT("lake.probeXCm"), 15500.0f), Cf(TEXT("lake.probeYCm"), 1000.0f), 0.0f), Zc))
+	FVector2D Probe(Cf(TEXT("lake.probeXCm"), 15500.0f), Cf(TEXT("lake.probeYCm"), 1000.0f));
+	if (!Prof.bLakeLegacy)
+	{
+		// W14 CORE: the profile's probe, else the middle of its box
+		Probe = Prof.bLakeProbe ? Prof.LakeProbeM * 100.0 : FVector2D(0.5 * (BoxX0 + BoxX1), 0.5 * (BoxY0 + BoxY1));
+	}
+	if (!Height(FVector(Probe.X, Probe.Y, 0.0f), Zc))
 	{
 		return false;
 	}

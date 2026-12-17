@@ -1,6 +1,7 @@
 #include "Weapon/BRWeaponGameMode.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
 #include "Weapon/BRWeaponCharacter.h"
@@ -15,24 +16,13 @@ ABRWeaponGameMode::ABRWeaponGameMode()
 
 AActor* ABRWeaponGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
-	APlayerStart* Fallback = nullptr;
-	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
+	// W14 CORE: BRMap::FindBench: PlayerStartTag or actor tag "Bench" (cooked-safe), then the name / editor label, then any
+	// PlayerStart; a campaign map without a bench logs an Error (once per world).
+	if (APlayerStart* S = BRMap::FindBench(GetWorld()))
 	{
-		APlayerStart* S = *It;
-		bool bBench = S->PlayerStartTag == FName("Bench") || S->GetName().Contains(TEXT("Bench"));
-#if WITH_EDITOR
-		bBench |= S->GetActorLabel().Contains(TEXT("Bench"));
-#endif
-		if (bBench)
-		{
-			return S;
-		}
-		if (!Fallback)
-		{
-			Fallback = S;
-		}
+		return S;
 	}
-	return Fallback ? Fallback : Super::ChoosePlayerStart_Implementation(Player);
+	return Super::ChoosePlayerStart_Implementation(Player);
 }
 
 ABRWeaponPlayerController::ABRWeaponPlayerController()

@@ -36,6 +36,18 @@ static TAutoConsoleVariable<int32> CVarVfxDustLit(TEXT("br.vfx.DustLit"), 1,
 static TAutoConsoleVariable<int32> CVarVfxFog(TEXT("br.vfx.Fog"), 0,
 	TEXT("EXPERIMENTAL: lingering haze also injected into the volumetric fog (Volume-domain sphere). Off: in 5.8 the mesh voxelization fills the whole bounding box (hard-edged blocks)."));
 static TAutoConsoleVariable<int32> CVarVfxThreaded(TEXT("br.vfx.Threaded"), 1, TEXT("Simulate mesh debris on a worker thread (0 = on the game thread)."));
+// W11 FLOAT: the struck surface's plane (a table top, a crate lid) held chips up out to 120-150 cm, past the edge of the
+// real surface: chips slid and rested on an invisible shelf in mid-air. An up-facing plane now holds a chip only where the
+// height field shows that surface under it.
+static TAutoConsoleVariable<int32> CVarVfxPlaneEdge(TEXT("br.vfx.PlaneEdge"), 1, TEXT("W11 FLOAT: 1 (default) = an up-facing impact plane holds debris only over the real surface; 0 = old (an invisible shelf past the edge)."));
+// W11 FLOAT: a resting chip / clod / flake lies on a height field traced once when it was thrown (reused 8 s for nearby
+// hits): a person standing there, a table top, a tree's branches, the ground before the crater. When that goes the chips
+// hung in the air for their whole rest life (20-25 s: "a cloud of rocks in the sky"). Resting pieces are now re-checked
+// against the world (round robin) and fall again onto what is really under them.
+static TAutoConsoleVariable<int32> CVarVfxRestCheck(TEXT("br.vfx.RestCheck"), 1, TEXT("W11 FLOAT: 1 (default) = resting debris is re-checked against the world and falls when its floor is gone; 0 = old (rests on the height field it was thrown with)."));
+static TAutoConsoleVariable<int32> CVarVfxRestCheckN(TEXT("br.vfx.RestCheckN"), 16, TEXT("W11 FLOAT: resting debris pieces re-checked per frame (line traces, ~2-4 us each; 1000 resting pieces = each one about once a second at 60 fps)."));
+static int32 GBRVfxRestCursor = 0;
+static int32 GBRVfxRestDropped = 0;   // W11 FLOAT: pieces that fell again (br.vfx.Stats / logs)
 static TAutoConsoleVariable<float> CVarVfxRestLife(TEXT("br.vfx.RestLifeScale"), 1.0f, TEXT("Multiplier of how long settled debris stays."));
 
 namespace BRVfxImpl
@@ -570,7 +582,18 @@ void SimulateDebris(TState& S, const FSimIn& In)
 			const auto* C = D.Ctx.Get();
 			float Hit = 0.0f;
 			// the struck surface (wall / plate / ground plane) near the impact
-			if (C && C->PlaneR > 0.0f && D.bPlaneSide)
+			bool bPlaneHere = true;
+			if (C && C->PlaneR > 0.0f && D.bPlaneSide && C->N.Z > 0.7f && C->Gn > 0 && CVarVfxPlaneEdge.GetValueOnAnyThread() != 0 && C->bReady.load(std::memory_order_acquire))
+			{
+				// W11 FLOAT: the height-field cell under the chip must be the struck surface (within 4 cm of the plane there)
+				const int32 Ix = FMath::Clamp(FMath::RoundToInt((D.P.X - C->X0) / C->Cell), 0, C->Gn - 1);
+				const int32 Iy = FMath::Clamp(FMath::RoundToInt((D.P.Y - C->Y0) / C->Cell), 0, C->Gn - 1);
+				const float Hc = C->H[Iy * C->Gn + Ix];
+				const float Pz = C->P0.Z - ((D.P.X - C->P0.X) * C->N.X + (D.P.Y - C->P0.Y) * C->N.Y) / C->N.Z;
+				const bool bInGrid = D.P.X >= C->X0 - 0.5f * C->Cell && D.P.Y >= C->Y0 - 0.5f * C->Cell && D.P.X <= C->X0 + (C->Gn - 0.5f) * C->Cell && D.P.Y <= C->Y0 + (C->Gn - 0.5f) * C->Cell;
+				bPlaneHere = !bInGrid || (Hc > -1e8f && FMath::Abs(Hc - Pz) < 4.0f);
+			}
+			if (C && C->PlaneR > 0.0f && D.bPlaneSide && bPlaneHere)
 			{
 				const FVector Rp = D.P - C->P0;
 				const float Dn = FVector::DotProduct(Rp, C->N);
@@ -742,6 +765,69 @@ void UBRFxSubsystem::TickDebris(float Dt)
 		for (int32 I = 0; I < Ids.Num() - 32; ++I)
 		{
 			S.CtxById.Remove(Ids[I]);
+		}
+	}
+	// W11 FLOAT: resting pieces whose floor went (see CVarVfxRestCheck): re-checked round robin while the worker is joined
+	if (CVarVfxRestCheck.GetValueOnGameThread() != 0 && S.Items.Num() > 0)
+	{
+		if (UWorld* Wf = GetWorld())
+		{
+			FCollisionQueryParams Qf(SCENE_QUERY_STAT(BRVfxRestCheck), false);
+			if (const APlayerController* Pc = Wf->GetFirstPlayerController())
+			{
+				Qf.AddIgnoredActor(Pc->GetPawn());
+			}
+			int32 Budget = FMath::Clamp(CVarVfxRestCheckN.GetValueOnGameThread(), 0, 512);
+			const int32 Dropped0 = GBRVfxRestDropped;
+			const int32 N = S.Items.Num();
+			for (int32 K = 0; K < N && Budget > 0; ++K)
+			{
+				GBRVfxRestCursor = (GBRVfxRestCursor + 1) % N;
+				FDebris& D = S.Items[GBRVfxRestCursor];
+				if (D.State != 2 || D.Fade <= 0.05f)
+				{
+					continue;
+				}
+				--Budget;
+				FHitResult H;
+				const float Lift = FMath::Max(D.HalfLong, 1.0f) + 1.0f;
+				const bool bHit = Wf->LineTraceSingleByChannel(H, D.P + FVector(0, 0, Lift), D.P - FVector(0, 0, 400.0f), ECC_Visibility, Qf);
+				const float Floor = bHit ? static_cast<float>(H.ImpactPoint.Z) : -1e9f;
+				if (Floor >= D.P.Z - D.HalfThin - 2.5f)
+				{
+					continue;   // still on something
+				}
+				// its floor went: fall onto what is under it now (the height-field cell learns the new floor)
+				if (FCollCtx* Cx = D.Ctx.Get(); Cx && Cx->Gn > 0 && Cx->bReady.load(std::memory_order_acquire))
+				{
+					const int32 Ix = FMath::RoundToInt((D.P.X - Cx->X0) / Cx->Cell), Iy = FMath::RoundToInt((D.P.Y - Cx->Y0) / Cx->Cell);
+					if (Ix >= 0 && Iy >= 0 && Ix < Cx->Gn && Iy < Cx->Gn)
+					{
+						Cx->H[Iy * Cx->Gn + Ix] = bHit ? Floor : -1e9f;
+					}
+					Cx->Fallback = FMath::Min(Cx->Fallback, Floor > -1e8f ? Floor : Cx->Fallback);
+				}
+				if (!bHit)
+				{
+					D.State = 3;   // nothing within 4 m: gone
+					continue;
+				}
+				D.State = 0;
+				D.V = FVector(0, 0, -10.0f);
+				D.Life = FMath::Max(D.Life, D.Age + 2.0f);
+				D.RestT = 0.0f;
+				D.bDirty = true;
+				++GBRVfxRestDropped;
+			}
+			static double LastLog = 0.0;
+			static int32 Logged = 0;
+			if (GBRVfxRestDropped != Logged && FPlatformTime::Seconds() - LastLog > 2.0)
+			{
+				UE_LOG(LogBRVfx, Log, TEXT("BRVFX %d resting debris pieces fell again (their floor is gone), %d so far (W11 FLOAT)"), GBRVfxRestDropped - Logged, GBRVfxRestDropped);
+				Logged = GBRVfxRestDropped;
+				LastLog = FPlatformTime::Seconds();
+			}
+			(void)Dropped0;
 		}
 	}
 	// 4. launch the next step

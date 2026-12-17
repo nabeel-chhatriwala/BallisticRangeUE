@@ -949,7 +949,33 @@ namespace OpsImpl
 			const FVector3d InFloor = C.P + C.D * FMath::Min(In.Depth, Span * 0.3);
 			const FVector3d OutFloor = Q - C.D * FMath::Min(Ex.Depth * 0.7, Span * 0.3);
 			C.Mark(TEXT("w.exit"));
-			Tunnel(C, InFloor, OutFloor, Re, FMath::Max(Re * 1.3, 0.3 * Rx), C.Interior);
+			// Closely grouped holes leave narrow strips of unsupported fibres in
+			// thin boards. Break out the web on the third distinct impact. Use
+			// the original bore for the hit log so the radius cannot snowball.
+			double Bore = Re;
+			if (!bGreen && Span <= 2.5 && C.Hit.World.DiameterM > 0.f)
+			{
+				const double Reach = FMath::Clamp(4.0 * C.Cal, 1.5, 5.0);
+				const TArray<FHitRec>* Log = GetHitLog(C.Mesh);
+				double First = Reach, Second = Reach;
+				if (Log)
+				{
+					for (const FHitRec& H : *Log)
+					{
+						const FVector3d Delta = FVector3d(H.P) - C.P;
+						if (H.Mat != uint8(C.Mat) || FMath::Abs(Delta.Dot(C.N)) > 0.5) continue;
+						const double Gap = Delta.Length();
+						if (Gap < Re || Gap >= Second) continue;
+						Second = FMath::Max(First, Gap);
+						First = FMath::Min(First, Gap);
+					}
+				}
+				if (Second < Reach)
+				{
+					Bore = FMath::Max(Re, FMath::Min(Second + 0.5 * Re, 0.75 * Reach));
+				}
+			}
+			Tunnel(C, InFloor, OutFloor, Bore, FMath::Max(Bore * 1.3, 0.3 * Rx), C.Interior);
 			C.Mark(TEXT("w.tunnel"));
 			// weakened cross-section (cm2): the bored hole, or the energy-driven splitting / splinter zone (empirical:
 			// 9 mm ~6, 5.56 ~8, .50 ~21 cm2 through a 2x4 -> a 2x4 (34 cm2, snaps at 55 %) needs 4 / 3 / 1 hits)

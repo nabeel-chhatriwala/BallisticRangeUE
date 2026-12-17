@@ -1,0 +1,10 @@
+{
+ "_doc": "W14 CORE test mission: the second mission of the map travel test, on Range_Main (no \"map\": today's behaviour). Not a chapter.",
+ "id": "_test_map_home",
+ "title": "Test Map Home",
+ "act": 1,
+ "briefing": {"summary": "W14 CORE: back on the range."},
+ "actors": {"plate1": {"spawn": "mode_plate_8", "at": {"dist": 25, "bearing": 0}, "label": "Plate, 25 m"}},
+ "phases": [{"id": "a", "do": [{"log": "MAPTEST home phase a"}, {"wait": 1.5}, {"end": "success"}]}],
+ "next": "_test_map"
+}

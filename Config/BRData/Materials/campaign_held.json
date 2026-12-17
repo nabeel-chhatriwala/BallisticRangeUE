@@ -1,0 +1,292 @@
+{
+ "_doc": "W13 HOSTILE: materials of the held items that can be dropped (Spawnables/campaign/held.json). Copies of the archetype materials (all fields merged from every Materials/*.json) WITHOUT a 'look', so the spawner keeps the items' own colours. br_gun_metal = aluminium but stronger / thicker (a receiver), br_polymer = hdpe, br_tool_wood = pine, br_leather = fabric.",
+ "materials": {
+  "br_gun_metal": {
+   "archetype": "SheetMetal",
+   "density": 2700,
+   "strength": 0.8,
+   "thicknessCm": 0.35,
+   "interiorColor": [
+    0.531,
+    0.531,
+    0.563
+   ],
+   "frag": {
+    "dustCm": 0.5,
+    "promoteCm": 2.5,
+    "crushJPerKg": 1000000,
+    "pulverize": false,
+    "breakJPerKg": 0
+   },
+   "fx": {
+    "sparks": {
+     "chance": 0.0
+    },
+    "chips": {
+     "roughness": 0.35
+    }
+   },
+   "sound": {
+    "pitch": 1.15,
+    "volume": 0.85
+   },
+   "dmg": {
+    "yieldMPa": 150,
+    "petalLen": 1.0,
+    "ragged": 0.3,
+    "petalBendDeg": 100,
+    "petalWRef": 8
+   }
+  },
+  "br_polymer": {
+   "archetype": "Plastic",
+   "density": 950,
+   "strength": 1.0,
+   "thicknessCm": 0.3,
+   "interiorColor": [
+    0.612,
+    0.612,
+    0.579
+   ],
+   "frag": {
+    "dustCm": 0.8,
+    "promoteCm": 2.0,
+    "crushJPerKg": 4000,
+    "pulverize": true,
+    "breakJPerKg": 1500
+   },
+   "fx": {
+    "family": "polymer",
+    "chipK": 0.4,
+    "dustColor": [
+     0.9,
+     0.9,
+     0.9
+    ],
+    "stress": "MI_BRD_DecalStress",
+    "chips": {
+     "mesh": "sliver",
+     "restitution": 0.45,
+     "friction": 0.4,
+     "roughness": 0.5,
+     "life": 25,
+     "density": 950
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.2,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "sliver",
+     "restitution": 0.45,
+     "friction": 0.4,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_plastic",
+    "break": "dest_break_plastic",
+    "debris": "dest_deb_plastic"
+   },
+   "pen": {
+    "a": 120000000.0,
+    "b": 1000,
+    "breakoutCalibres": 0.5,
+    "maxShellCm": 3.0
+   },
+   "dmg": {
+    "yieldMPa": 40,
+    "dishEnergyFrac": 0.0315,
+    "dishMaxCm": 1.2,
+    "petalLen": 0.2,
+    "ragged": 0.15,
+    "cracks": 4,
+    "crackLen": 4.0,
+    "plasticShatterJ": 900,
+    "plasticShatterSizeCm": 80
+   }
+  },
+  "br_tool_wood": {
+   "archetype": "Wood",
+   "density": 500,
+   "strength": 1.0,
+   "interiorColor": [
+    0.349,
+    0.199,
+    0.071
+   ],
+   "frag": {
+    "dustCm": 1.0,
+    "promoteCm": 2.5,
+    "crushJPerKg": 2500,
+    "pulverize": true,
+    "breakJPerKg": 800
+   },
+   "fx": {
+    "family": "wood",
+    "chipK": 0.8,
+    "dustLighten": 0.3,
+    "splinters": {
+     "mesh": "splinter",
+     "restitution": 0.25,
+     "friction": 0.55,
+     "roughness": 0.8,
+     "life": 30,
+     "albedoK": 1.0,
+     "color": [
+      0.52,
+      0.37,
+      0.19
+     ]
+    },
+    "chips": {
+     "restitution": 0.05,
+     "friction": 0.8,
+     "roughness": 0.9,
+     "life": 20,
+     "albedoK": 1.25
+    },
+    "flakes": {
+     "density": 600
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.7,
+     "lighten": 0.35,
+     "size": 0.6,
+     "life": 0.45,
+     "count": 0.7
+    },
+    "haze": {
+     "opacity": 0.15,
+     "fog": 0.0,
+     "size": 0.5,
+     "life": 0.3,
+     "count": 0.5
+    },
+    "debris": {
+     "family": "splinter",
+     "restitution": 0.25,
+     "friction": 0.55,
+     "life": 40
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_wood",
+    "break": "dest_break_wood",
+    "debris": "dest_deb_wood",
+    "layers": [
+     {
+      "on": "hit",
+      "bank": "dest_deb_wood",
+      "volume": 0.12,
+      "delay": 0.25
+     },
+     {
+      "on": "break",
+      "bank": "dest_deb_wood",
+      "volume": 0.4,
+      "delay": 0.35
+     }
+    ]
+   },
+   "_note": "round 2 (QA review: 5.56 left clean round exits): thin boards tear out x1.6 at the exit (no confinement; fades to x1 at 15 cm: a spitzer through a 2x board leaves a 3-6 cm splintered exit, fibres peeled along the grain), more lift / flying splinters",
+   "pen": {
+    "a": 22600000.0,
+    "b": 500,
+    "breakoutCm": 1.0,
+    "thinExitBoost": 1.6
+   },
+   "dmg": {
+    "craterIrregular": 0.35,
+    "snapFraction": 0.55,
+    "removedScale": 1.0,
+    "breakRough": 0.55,
+    "exitAniso": 2.3,
+    "splinterLift": 0.65,
+    "splinterLen": 1.2,
+    "splitJ": 1500,
+    "splitEndFactor": 0.4,
+    "exitSplinters": 1.6
+   }
+  },
+  "br_leather": {
+   "archetype": "Soft",
+   "density": 300,
+   "strength": 0.2,
+   "thicknessCm": 0.1,
+   "interiorColor": [
+    0.133,
+    0.133,
+    0.099
+   ],
+   "frag": {
+    "dustCm": 2.0,
+    "promoteCm": 4.0,
+    "crushJPerKg": 1000,
+    "pulverize": true,
+    "breakJPerKg": 0
+   },
+   "fx": {
+    "family": "soft",
+    "kind": "fabric",
+    "dustLighten": 0.6,
+    "flakeK": 0.6,
+    "flakes": {
+     "mesh": "flake",
+     "density": 400,
+     "life": 25
+    },
+    "chips": {
+     "mesh": "flake",
+     "restitution": 0.0,
+     "friction": 0.9,
+     "density": 400
+    },
+    "sparks": {
+     "chance": 0.0
+    },
+    "puff": {
+     "opacity": 0.6,
+     "life": 0.5
+    },
+    "haze": {
+     "opacity": 0.2,
+     "fog": 0.0
+    },
+    "debris": {
+     "family": "flake",
+     "restitution": 0.0,
+     "friction": 0.9,
+     "life": 30
+    }
+   },
+   "sound": {
+    "hit": "dest_hit_fabric",
+    "break": "dest_break_soft",
+    "debris": "dest_deb_soft"
+   },
+   "pen": {
+    "a": 26050000.0,
+    "b": 139.5,
+    "breakup": 28.7
+   },
+   "dmg": {
+    "dishEnergyFrac": 0.01,
+    "yieldMPa": 5,
+    "dishMaxCm": 0.6,
+    "petalLen": 0.35,
+    "ragged": 0.45
+   }
+  }
+ }
+}

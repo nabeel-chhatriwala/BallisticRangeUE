@@ -252,6 +252,10 @@ namespace BRMeshOps
 		int32 MaxTris = 0;                    // hard ceiling of the result (0 = none)
 		TArray<FVector3d> LockPoints;         // local space: fresh hits whose detail must survive
 		double LockRadiusCm = 0.0;            // vertices within this distance of a LockPoint are never collapsed
+		// W12 DEST (ADD): with DecimateWith flag 256, a collapse below MaxTris must keep the new vertex, every new edge midpoint
+		// and every changed triangle centre within MaxErrorCm of the ORIGINAL surface (UE simplifier geometric-error check
+		// against a projection target = a copy of the input). Above MaxTris the cap still wins. 0 = no check.
+		double MaxErrorCm = 0.0;
 	};
 	/** Simplify Mesh in place keeping material IDs, UV / normal seams and open boundaries (holes stay holes). Returns true
 	 *  if the mesh changed. Pure geometry: no UObject, no registry, no logging. */
@@ -260,7 +264,8 @@ namespace BRMeshOps
 	// ─── MATS (wave 3) addition to the block above ───
 	/** Decimate with explicit simplifier flags (tests / tuning). Flags: 1 plain QEM (else attribute (normal) quadrics),
 	 *  2 retained quadric memory, (Flags >> 2) & 3: regulariser 0 none / 1 position 0.01 / 2 position 0.1 / 3 normal-line 0.1,
-	 *  16 prevent tiny triangles, 32 collapse to an existing vertex, 64 shape-preserving planar pre-pass (0.5 deg; +128: 2 deg).
+	 *  16 prevent tiny triangles, 32 collapse to an existing vertex, 64 shape-preserving planar pre-pass (0.5 deg; +128: 2 deg),
+	 *  256 (W12 DEST) geometric-error envelope P.MaxErrorCm around the input surface for the quadric pass below P.MaxTris.
 	 *  BudgetMs: the passes stop after this long (the mesh stays valid, the next call continues); < 0 = the default
 	 *  budget, 0 = unbounded. */
 	bool DecimateWith(UE::Geometry::FDynamicMesh3& Mesh, const FDecimateParams& P, int32 Flags, double BudgetMs);

@@ -17,6 +17,7 @@
 // half the loaded face; Point = nearest surface point, Dir = away from the charge; MaterialId set.
 #include "Destruction/BRDestructionSubsystem.h"
 #include "Destruction/BRCoverage.h"   // COVERAGE hook B1 (wave 3)
+#include "Destruction/BRBlastLoad.h"
 
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -39,15 +40,6 @@
 #include "Materials/MaterialInterface.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRDestBlast, Log, All);
-
-namespace
-{
-double ReflectedKPa(double Ps)
-{
-	constexpr double P0 = 101.325;
-	return 2.0 * Ps * (7.0 * P0 + 4.0 * Ps) / (7.0 * P0 + Ps);
-}
-}
 
 bool UBRDestructionSubsystem::HasGlassSlot(UPrimitiveComponent* C)
 {
@@ -232,6 +224,38 @@ void UBRDestructionSubsystem::ProcessBlasts()
 		}
 		const double Elapsed = Now - Bw.T0 + Frame;   // what the front reaches before the next frame
 		const double B0 = FPlatformTime::Seconds();
+		// Deferred conversions reserve their place in the distance-ordered budget.
+		// PollAsyncBuilds publishes the mesh on this thread. A slow mesh never
+		// stalls the rest of the wave, and reset drops this list with the blast.
+		for (int32 K = 0; K < Bw.Deferred.Num() && (FPlatformTime::Seconds() - T0) * 1000.0 < Cfg.BlastBudgetMs;)
+		{
+			const FBlastLoad& Load = Bw.Deferred[K];
+			UStaticMeshComponent* C = Cast<UStaticMeshComponent>(Load.Component.Get());
+			UStaticMesh* Mesh = Load.Mesh.Get();
+			const auto* Cached = Mesh ? Sources.Find(Mesh) : nullptr;
+			FSource* Src = Cached ? Cached->Get() : nullptr;
+			const UInstancedStaticMeshComponent* Ism = Cast<UInstancedStaticMeshComponent>(C);
+			if (C && C->GetStaticMesh() == Mesh && Src && IsValid(C->GetOwner()) && !C->GetOwner()->IsActorBeingDestroyed() &&
+			    !C->IsBeingDestroyed() && (!Ism || Ism->IsValidInstance(Load.Instance)))
+			{
+				if (Src->bBuilding)
+				{
+					++K;
+					continue;
+				}
+				const FVector Pc = Load.Box.GetClosestPointTo(Bw.PosCm);
+				const int32 Record = FindRecord(C, Load.Instance, &Pc);
+				if (Src->bReady && (Record != INDEX_NONE || (C->IsVisible() && !C->GetOwner()->IsHidden())))
+				{
+					ApplyBlastLoad(Bw, Load, Record, Src);
+				}
+				else
+				{
+					++Bw.NSkipped;
+				}
+			}
+			Bw.Deferred.RemoveAt(K, EAllowShrinking::No);
+		}
 		while (Bw.Next < Bw.Items.Num() && Bw.ArriveS[Bw.Next] <= Elapsed && (FPlatformTime::Seconds() - T0) * 1000.0 < Cfg.BlastBudgetMs)
 		{
 			const TPair<TWeakObjectPtr<UPrimitiveComponent>, int32> It = Bw.Items[Bw.Next++];
@@ -241,7 +265,7 @@ void UBRDestructionSubsystem::ProcessBlasts()
 			}
 		}
 		Bw.GtMs += (FPlatformTime::Seconds() - B0) * 1000.0;
-		if (Bw.Next >= Bw.Items.Num())
+		if (Bw.Next >= Bw.Items.Num() && Bw.Deferred.IsEmpty())
 		{
 			UE_LOG(LogBRDestBlast, Log, TEXT("BRDEST blast %.2f kg TNT at %s: %d loaded, %d broken, %d thrown, %d debris pushed, %d occluded, %d converted, %d skipped, %d jobs, %d pieces promoted, max Pr %.0f kPa, game thread %.2f ms over %.0f ms"),
 			       Bw.TntKg, *Bw.PosCm.ToString(), Bw.NObj, Bw.NBroken, Bw.NThrown, Bw.NDebris, Bw.NOccluded, Bw.NConverted, Bw.NSkipped, Bw.NJobs, Bw.NPromoted, Bw.MaxPr, Bw.GtMs,
@@ -331,7 +355,7 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 			}
 		}
 	}
-	const bool bOverBudget = Bw.NConverted >= Cfg.BlastMaxConversions;
+	const bool bOverBudget = Bw.NConverted + Bw.Deferred.Num() >= Cfg.BlastMaxConversions;
 	const bool bCheap = bPiece || C->IsSimulatingPhysics() || CompIndex.Contains(FObjectKey(C));
 	if ((Ps < Cfg.BlastMinKPa || bOverBudget) && !bCheap && !HasGlassSlot(C))
 	{
@@ -351,7 +375,7 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 		Is *= Cfg.OccludedFactor;
 		++Bw.NOccluded;
 	}
-	const double Pr = ReflectedKPa(Ps);
+	const double Pr = BRBlast::ReflectedKPa(Ps);
 	// net push on an object (not the reflected impulse on an infinite wall): the reflected pressure acts only until the
 	// wave has diffracted around it (clearing time ~ clearingFactor x size / c), then the drag of the blast wind
 	// (dynamic pressure q = 5 Ps^2 / 2 (Ps + 7 P0), Cd) acts over ~ a third of the positive phase t+ = 2 Is / Ps.
@@ -501,26 +525,52 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 		++Bw.NThrown;
 		return;
 	}
-	bool bNew = false;
-	if (DIdx == INDEX_NONE)
+	if (DIdx == INDEX_NONE && bOverBudget && Mat != EBRDestMat::Glass)
 	{
-		if (bOverBudget && Mat != EBRDestMat::Glass)
+		++Bw.NSkipped;
+		return;
+	}
+	UStaticMesh* Mesh = Smc ? Smc->GetStaticMesh() : nullptr;
+	FBlastLoad Load{C, Mesh, Inst, Box, Pr, Ir, AreaM2, Dv, Dir, ThrowDir, Def.Id, Mat, bBreak, bThrow};
+	FSource* Src = nullptr;
+	if (DIdx == INDEX_NONE && !C->IsA<UDynamicMeshComponent>())
+	{
+		Src = Mesh ? GetSource(Mesh, true) : nullptr;
+		if (Src && Src->bBuilding)
+		{
+			Bw.Deferred.Add(Load);
+			UE_LOG(LogBRDestBlast, Verbose, TEXT("BRDEST blast %d waiting for %s instance %d"), Bw.Id, *C->GetPathName(), Inst);
+			return;
+		}
+		if (!Src || !Src->bReady)
 		{
 			++Bw.NSkipped;
 			return;
 		}
+	}
+	ApplyBlastLoad(Bw, Load, DIdx, Src);
+}
+
+void UBRDestructionSubsystem::ApplyBlastLoad(FBlastWork& Bw, const FBlastLoad& Load, int32 DIdx, FSource* Src)
+{
+	UPrimitiveComponent* C = Load.Component.Get();
+	const int32 Inst = Load.Instance;
+	const FBRMaterialDef& Def = BRData::ResolveMaterial(Load.MatId, Load.Mat);
+	const FBox& Box = Load.Box;
+	const FVector Pc = Box.GetClosestPointTo(Bw.PosCm);
+	const FVector E = Box.GetExtent();
+	const FVector& Dir = Load.Dir;
+	const FVector& ThrowDir = Load.ThrowDir;
+	const double Pr = Load.Pr, Ir = Load.Ir, AreaM2 = Load.AreaM2, Dv = Load.Dv;
+	bool bNew = false;
+	if (DIdx == INDEX_NONE)
+	{
 		if (UDynamicMeshComponent* Ext = Cast<UDynamicMeshComponent>(C))
 		{
 			DIdx = AdoptExternal(Ext, Def);
 		}
-		else
+		else if (Src)
 		{
-			UStaticMesh* SM = Smc ? Smc->GetStaticMesh() : nullptr;
-			FSource* Src = SM ? GetSource(SM, true) : nullptr;
-			if (!Src || !Src->bReady)
-			{
-				return;   // big mesh still building / not convertible: the wave passes
-			}
 			if (Src->Members.IsValid() && Src->Members->Num() > 1)
 			{
 				TArray<int32> Recs;
@@ -560,7 +610,7 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 	{
 		return;
 	}
-	if (bBreak)
+	if (Load.bBreak)
 	{
 		const FTransform Xf = RecordFrame(D);
 		FBRDestHit Bh;
@@ -603,10 +653,8 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 		Enqueue(DIdx, MoveTemp(It), nullptr);
 		++Bw.NBroken;
 		++Bw.NJobs;
-		UE_LOG(LogBRDestBlast, Verbose, TEXT("BRDEST blast load %s [%s / %s]: R %.1f m Ps %.1f kPa Pr %.1f kPa Ir %.0f Pa.s A %.2f m2"), *D.Name, MatName(Mat), *Def.Id.ToString(), Rm,
-		       Ps, Pr, Ir, AreaM2);
 	}
-	if (bThrow && D.bLoose)
+	if (Load.bThrow && D.bLoose)
 	{
 		const FVector J = ThrowDir * (Dv * D.MassKg) * 100.0;
 		if (D.bSimulating && D.Comp.IsValid())
@@ -620,6 +668,8 @@ void UBRDestructionSubsystem::BlastObject(FBlastWork& Bw, UPrimitiveComponent* C
 		}
 		++Bw.NThrown;
 	}
+	UE_LOG(LogBRDestBlast, Verbose, TEXT("BRDEST blast load %s [%s / %s] id=%d instance=%d Pr %.1f kPa Ir %.0f Pa.s A %.2f m2 break=%d throw=%d"),
+	       *D.Name, MatName(Load.Mat), *Def.Id.ToString(), Bw.Id, Inst, Pr, Ir, AreaM2, Load.bBreak, Load.bThrow && D.bLoose);
 	LaunchJob(DIdx);
 	if (bNew && D.MemberRecs.Num() > 1)
 	{

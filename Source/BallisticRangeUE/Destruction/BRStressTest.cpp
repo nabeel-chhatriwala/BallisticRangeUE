@@ -281,7 +281,12 @@ bool FBRStressBenchLegTest::RunTest(const FString&)
 		}
 		UE_LOG(LogBRStressTest, Log, TEXT("BRSTRESS RESULT bench %s: leg breaks at shot %d (z %.1f), bench tips at shot %d | %s"), ANSI_TO_TCHAR(Gun), BrokeAt, BreakZ, ToppleAt,
 		       *BRStress::Describe(*S.G));
-		TestTrue(TEXT("leg holds 2 shots"), BrokeAt < 0 || BrokeAt > 2);
+		// W12 DEST: the 5 x 5 cm leg holds two 5.56 rounds, but a .308 one only: since MATS round 2 (ThinExitBoost, thin
+		// members tear out over several cm at the exit) a .308 exit in this leg is ~4.9 cm wide (exit radius 2.46 cm,
+		// impulse 0.95 vs 0.55 N s for 5.56), the visible mesh loses most of the leg's section with the first round and
+		// the stress model agrees. The old "holds 2" for .308 predates that ballistics change (failing since 11-28).
+		const int32 MinHold = Run == 0 ? 2 : 1;
+		TestTrue(FString::Printf(TEXT("leg holds %d shot(s)"), MinHold), BrokeAt < 0 || BrokeAt > MinHold);
 		TestTrue(TEXT("leg fails within 6 shots"), BrokeAt > 0 && BrokeAt <= 6);
 		TestTrue(TEXT("break near the shots (stress picks the weakened section)"), BrokeAt < 0 || (BreakZ > 10 && BreakZ < 32));
 		TestTrue(TEXT("bench tips / drops after the leg is gone"), ToppleAt > 0);

@@ -8,6 +8,8 @@
 #include "HAL/PlatformTime.h"
 #include "ReferenceSkeleton.h"
 #include "TextureResource.h"
+#include "UObject/Package.h"
+#include "UObject/UObjectGlobals.h"
 #if WITH_EDITORONLY_DATA
 #include "Rendering/SkeletalMeshLODModel.h"
 #include "Rendering/SkeletalMeshModel.h"
@@ -289,43 +291,108 @@ bool FPosMap::TexelPos(int32 X, int32 Y, FVector3f& Out, bool* bGutter) const
 	return true;
 }
 
-int32 FPosMap::QueryRects(const FVector3f& A, const FVector3f& B, float R, int32 Pad, TArray<FIntRect>& Out, int32 MaxRects) const
+// W11 BLOOD (perf): merge the per-triangle UV boxes of a splat into islands. The W4 loop restarted its pair scan after every
+// single merge: O(N^2) box tests for N triangles in reach (a .50 exit / a soak on the 48k-triangle MetaHuman face posmap:
+// N in the thousands -> the 140 ms BRBloodComponent tick STUTTER traced, 16-108 ms first flushes in b0). Union-find over
+// boxes that share a coarse UV grid cell (each box only tests the boxes already in its cells), then the greedy loop on the
+// few component boxes so the result is the same set of stable, non-overlapping islands.
+void FPosMap::BeginTriVisit() const
 {
-	Out.Reset();
-	if (!bReady.load() || TriStart.Num() == 0)
+	const int32 NT = Tris.Num() / 3;
+	if (TriStamp.Num() != NT)
 	{
-		return 0;
+		TriStamp.Init(0u, NT);
+		TriStampGen = 0;
 	}
-	FBox3f Q(ForceInit);
-	Q += A;
-	Q += B;
-	Q = Q.ExpandBy(R);
-	if (!Q.Intersect(Bounds))
+	if (++TriStampGen == 0)
 	{
-		return 0;
+		FMemory::Memzero(TriStamp.GetData(), TriStamp.Num() * sizeof(uint32));
+		TriStampGen = 1;
 	}
-	const FIntVector C0 = CellOf(Q.Min), C1 = CellOf(Q.Max);
-	TSet<int32> Seen;
-	TArray<FBox2f> Boxes;
-	const float R2 = R * R;
-	for (int32 Z = C0.Z; Z <= C1.Z; ++Z)
-		for (int32 Y = C0.Y; Y <= C1.Y; ++Y)
-			for (int32 X = C0.X; X <= C1.X; ++X)
+}
+
+static void BRBMaskMergeBoxes(TArray<FBox2f>& Boxes)
+{
+	// W11 BLOOD (perf, v2): islands by a coarse occupancy grid over the boxes' UV extent (each box marks the grid cells it covers,
+	// 8-connected cells form a component, every box joins the component of its cells): O(N + cells). The pairwise union-find
+	// (v1) still tested each box against hundreds of neighbours on the dense MetaHuman face / .50 exits (13-480 ms flushes, p1n).
+	// Boxes in neighbouring cells merge even when they do not touch: a little more canvas area, same painted result.
+	const int32 N = Boxes.Num();
+	if (N > 16)
+	{
+		FBox2f All(ForceInit);
+		for (const FBox2f& B : Boxes)
+		{
+			All += B;
+		}
+		const FVector2f Ext = All.GetSize();
+		const float Cell = FMath::Max(8.f, FMath::Max(Ext.X, Ext.Y) / 64.f);
+		const int32 Gx = FMath::Clamp(FMath::FloorToInt(Ext.X / Cell) + 1, 1, 66), Gy = FMath::Clamp(FMath::FloorToInt(Ext.Y / Cell) + 1, 1, 66);
+		TArray<int32> Comp;
+		Comp.Init(-2, Gx * Gy);   // -2 empty, -1 marked, >= 0 component
+		auto Range = [&](const FBox2f& B, int32& X0, int32& X1, int32& Y0, int32& Y1) {
+			X0 = FMath::Clamp(FMath::FloorToInt((B.Min.X - All.Min.X) / Cell), 0, Gx - 1);
+			X1 = FMath::Clamp(FMath::FloorToInt((B.Max.X - All.Min.X) / Cell), 0, Gx - 1);
+			Y0 = FMath::Clamp(FMath::FloorToInt((B.Min.Y - All.Min.Y) / Cell), 0, Gy - 1);
+			Y1 = FMath::Clamp(FMath::FloorToInt((B.Max.Y - All.Min.Y) / Cell), 0, Gy - 1);
+		};
+		for (const FBox2f& B : Boxes)
+		{
+			int32 X0, X1, Y0, Y1;
+			Range(B, X0, X1, Y0, Y1);
+			for (int32 Y = Y0; Y <= Y1; ++Y)
 			{
-				const int32 C = CellIndex(FIntVector(X, Y, Z));
-				for (int32 K = TriStart[C]; K < TriStart[C + 1]; ++K)
+				for (int32 X = X0; X <= X1; ++X)
 				{
-					const int32 T = TriList[K];
-					bool bAlready = false;
-					Seen.Add(T, &bAlready);
-					if (bAlready || SegBoxDistSq(A, B, TriBox[T]) > R2)
-					{
-						continue;
-					}
-					Boxes.Add(TriUVBox[T].ExpandBy(static_cast<float>(Pad)));
+					Comp[Y * Gx + X] = -1;
 				}
 			}
-	// merge overlapping boxes (islands) until stable
+		}
+		int32 NComp = 0;
+		TArray<int32> Stack;
+		for (int32 C0 = 0; C0 < Comp.Num(); ++C0)
+		{
+			if (Comp[C0] != -1)
+			{
+				continue;
+			}
+			Comp[C0] = NComp;
+			Stack.Reset();
+			Stack.Add(C0);
+			while (Stack.Num() > 0)
+			{
+				const int32 C = Stack.Pop(EAllowShrinking::No);
+				const int32 Cx = C % Gx, Cy = C / Gx;
+				for (int32 Dy = -1; Dy <= 1; ++Dy)
+				{
+					for (int32 Dx = -1; Dx <= 1; ++Dx)
+					{
+						const int32 X = Cx + Dx, Y = Cy + Dy;
+						if (X >= 0 && Y >= 0 && X < Gx && Y < Gy && Comp[Y * Gx + X] == -1)
+						{
+							Comp[Y * Gx + X] = NComp;
+							Stack.Add(Y * Gx + X);
+						}
+					}
+				}
+			}
+			++NComp;
+		}
+		TArray<FBox2f> Out;
+		Out.Init(FBox2f(ForceInit), NComp);
+		for (const FBox2f& B : Boxes)
+		{
+			int32 X0, X1, Y0, Y1;
+			Range(B, X0, X1, Y0, Y1);
+			const int32 Ci = Comp[Y0 * Gx + X0];
+			if (Out.IsValidIndex(Ci))
+			{
+				Out[Ci] += B;
+			}
+		}
+		Boxes = MoveTemp(Out);
+	}
+	// the component boxes may still overlap each other (a union box can reach a neighbour island): greedy until stable
 	bool bMerged = true;
 	while (bMerged && Boxes.Num() > 1)
 	{
@@ -344,6 +411,44 @@ int32 FPosMap::QueryRects(const FVector3f& A, const FVector3f& B, float R, int32
 			}
 		}
 	}
+}
+
+int32 FPosMap::QueryRects(const FVector3f& A, const FVector3f& B, float R, int32 Pad, TArray<FIntRect>& Out, int32 MaxRects) const
+{
+	Out.Reset();
+	if (!bReady.load() || TriStart.Num() == 0)
+	{
+		return 0;
+	}
+	FBox3f Q(ForceInit);
+	Q += A;
+	Q += B;
+	Q = Q.ExpandBy(R);
+	if (!Q.Intersect(Bounds))
+	{
+		return 0;
+	}
+	const FIntVector C0 = CellOf(Q.Min), C1 = CellOf(Q.Max);
+	BeginTriVisit();   // W11 BLOOD: visit stamps instead of a TSet per query
+	TArray<FBox2f> Boxes;
+	const float R2 = R * R;
+	for (int32 Z = C0.Z; Z <= C1.Z; ++Z)
+		for (int32 Y = C0.Y; Y <= C1.Y; ++Y)
+			for (int32 X = C0.X; X <= C1.X; ++X)
+			{
+				const int32 C = CellIndex(FIntVector(X, Y, Z));
+				for (int32 K = TriStart[C]; K < TriStart[C + 1]; ++K)
+				{
+					const int32 T = TriList[K];
+					if (!FirstTriVisit(T) || SegBoxDistSq(A, B, TriBox[T]) > R2)
+					{
+						continue;
+					}
+					Boxes.Add(TriUVBox[T].ExpandBy(static_cast<float>(Pad)));
+				}
+			}
+	// merge overlapping boxes (islands) until stable
+	BRBMaskMergeBoxes(Boxes);   // W11 BLOOD: grid union-find first (the greedy restart loop below was O(N^2) in triangles)
 	while (Boxes.Num() > MaxRects)
 	{
 		// too many islands: merge the two smallest
@@ -419,7 +524,7 @@ int32 FPosMap::QueryRectsSkip(const FVector3f& A, const FVector3f& B, float R, i
 		return 0;
 	}
 	const FIntVector C0 = CellOf(Q.Min), C1 = CellOf(Q.Max);
-	TSet<int32> Seen;
+	BeginTriVisit();   // W11 BLOOD: visit stamps instead of a TSet per query
 	TArray<FBox2f> Boxes;
 	const float R2 = R * R;
 	for (int32 Z = C0.Z; Z <= C1.Z; ++Z)
@@ -435,33 +540,14 @@ int32 FPosMap::QueryRectsSkip(const FVector3f& A, const FVector3f& B, float R, i
 					{
 						continue;
 					}
-					bool bAlready = false;
-					Seen.Add(T, &bAlready);
-					if (bAlready || SegBoxDistSq(A, B, TriBox[T]) > R2)
+					if (!FirstTriVisit(T) || SegBoxDistSq(A, B, TriBox[T]) > R2)
 					{
 						continue;
 					}
 					Boxes.Add(TriUVBox[T].ExpandBy(static_cast<float>(Pad)));
 				}
 			}
-	bool bMerged = true;
-	while (bMerged && Boxes.Num() > 1)
-	{
-		bMerged = false;
-		for (int32 I = 0; I < Boxes.Num() && !bMerged; ++I)
-		{
-			for (int32 J = I + 1; J < Boxes.Num(); ++J)
-			{
-				if (Boxes[I].Intersect(Boxes[J]))
-				{
-					Boxes[I] += Boxes[J];
-					Boxes.RemoveAtSwap(J);
-					bMerged = true;
-					break;
-				}
-			}
-		}
-	}
+	BRBMaskMergeBoxes(Boxes);   // W11 BLOOD: grid union-find first (the greedy restart loop below was O(N^2) in triangles)
 	while (Boxes.Num() > MaxRects)
 	{
 		Boxes.Sort([](const FBox2f& L, const FBox2f& Rr) { return L.GetArea() < Rr.GetArea(); });
@@ -657,7 +743,11 @@ UTexture2D* CreatePosMapTexture(const FPosMap& Map, UObject* Outer)
 	{
 		return nullptr;
 	}
-	UTexture2D* T = UTexture2D::CreateTransient(Map.Res, Map.Res, PF_R16G16B16A16_UNORM, *FString::Printf(TEXT("BRB_PosMap_%s"), *Map.MeshName.ToString()));
+	// W11 BLOOD: a unique name. CreateTransient with an existing name (a second bake whose truncated key matches, e.g. the
+	// MetaHuman faces after "revive all humans") replaces the old texture in place and stalls the game thread on its render
+	// resource ("Gamethread hitch waiting for resource cleanup ... overwrite took 1-9 ms", 6 per revive in the user's play.log).
+	const FName TexName = MakeUniqueObjectName(GetTransientPackage(), UTexture2D::StaticClass(), FName(*FString::Printf(TEXT("BRB_PosMap_%s"), *Map.MeshName.ToString().Left(80))));
+	UTexture2D* T = UTexture2D::CreateTransient(Map.Res, Map.Res, PF_R16G16B16A16_UNORM, TexName);
 	if (!T)
 	{
 		return nullptr;

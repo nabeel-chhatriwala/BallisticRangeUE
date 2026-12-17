@@ -938,11 +938,11 @@ void UBRBoomSubsystem::BurstFruit(AActor* Fruit, const FTransform& Xf, const FMe
 			Fx->Decal(EBRBoomDecal::Juice, H.ImpactPoint, H.ImpactNormal, FMath::FRandRange(35.0f, 70.0f + 25.0f * Tier), FMath::FRandRange(0.6f, 0.95f));
 		}
 	}
-	Fruit->SetActorEnableCollision(false);
 	if (UPrimitiveComponent* R = Cast<UPrimitiveComponent>(Fruit->GetRootComponent()))
 	{
-		R->SetSimulatePhysics(false);
+		R->SetSimulatePhysics(false);   // W11 FLOAT: physics off before collision off ("Invalid Simulate Options")
 	}
+	Fruit->SetActorEnableCollision(false);
 	if (!bAsync)
 	{
 		Fruit->SetActorHiddenInGame(true);

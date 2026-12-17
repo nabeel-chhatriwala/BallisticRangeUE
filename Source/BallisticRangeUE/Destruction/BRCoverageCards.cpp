@@ -12,6 +12,7 @@
 
 #include "Async/Async.h"
 #include "Components/DynamicMeshComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "MeshQueries.h"
 #include "Components/StaticMeshComponent.h"
@@ -358,6 +359,56 @@ void UBRCoverageSubsystem::TickCards()
 		}
 		LaunchCardJob(Cd);
 	}
+}
+
+// A paper target scores against its original component only while the frame stands.
+// Preserve the punched sheet on the falling backing. Retire any pending card job
+// so a late render update cannot bring a second sheet back at the old position.
+void UBRCoverageSubsystem::DropPaper(UStaticMeshComponent* Sheet, UDynamicMeshComponent* Body)
+{
+	const FObjectKey Key(Sheet);
+	const TSharedPtr<FCovCard> Card = Cards.FindRef(Key);
+	CardJobs.Remove(Key);
+	Cards.Remove(Key);
+	UPrimitiveComponent* Rider = Card ? Card->Comp.Get() : nullptr;
+	Sheet->SetVisibility(false);
+	Sheet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (!Body)
+	{
+		if (Rider)
+		{
+			Rider->DestroyComponent();
+		}
+		return;
+	}
+	if (!Rider)
+	{
+		UStaticMeshComponent* Copy = NewObject<UStaticMeshComponent>(Body->GetOwner(), NAME_None, RF_Transient);
+		Copy->SetMobility(EComponentMobility::Movable);
+		Copy->SetStaticMesh(Sheet->GetStaticMesh());
+		for (int32 I = 0; I < Sheet->GetNumMaterials(); ++I)
+		{
+			Copy->SetMaterial(I, Sheet->GetMaterial(I));
+		}
+		Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Copy->SetWorldTransform(Sheet->GetComponentTransform());
+		Copy->RegisterComponent();
+		Owned.Add(Copy);
+		Rider = Copy;
+	}
+	Rider->ComponentTags.Add(TEXT("BRRideOnPiece"));
+	Rider->AttachToComponent(Body, FAttachmentTransformRules::KeepWorldTransform);
+	TArray<USceneComponent*> Marks;
+	Sheet->GetChildrenComponents(false, Marks);
+	for (USceneComponent* Mark : Marks)
+	{
+		if (Mark && Mark->IsA<UDecalComponent>())
+		{
+			Mark->AttachToComponent(Body, FAttachmentTransformRules::KeepWorldTransform);
+		}
+	}
+	UE_LOG(LogBRCovCard, Log, TEXT("BRCOV paper %s attached to falling frame (%d holes), scoring collision off"),
+	       *Sheet->GetOwner()->GetName(), Card ? Card->Holes.Num() : 0);
 }
 
 void UBRCoverageSubsystem::RestoreCards()

@@ -27,6 +27,8 @@
 #include "MeshSimplification.h"
 #include "MeshConstraints.h"
 #include "MeshConstraintsUtil.h"
+#include "ProjectionTargets.h"
+#include "DynamicMesh/DynamicMeshAABBTree3.h"
 #include "Util/ProgressCancel.h"
 #include "HAL/PlatformTime.h"
 
@@ -288,6 +290,33 @@ static bool DoDecimate(UE::Geometry::FDynamicMesh3& Mesh, const BRMeshOps::FDeci
 		FMeshConstraints C;
 		BuildConstraints(Mesh, P, C);
 		S.SetExternalConstraints(MoveTemp(C));
+		// W12 DEST (flag 256): shape envelope. Collapses along a curved hard edge (a drum's rim) turned a circle into a
+		// pentagon / wedge: every collapse below MaxTris must keep the new vertex, the new edge midpoints and the changed
+		// triangle centres within MaxErrorCm of the input surface (UE's PredictedPointToProjectionTarget check; above
+		// MaxTris the simplifier ignores the envelope, so the cap still holds).
+		TUniquePtr<FDynamicMesh3> EnvMesh;
+		TUniquePtr<FDynamicMeshAABBTree3> EnvTree;
+		TUniquePtr<FMeshProjectionTarget> EnvTarget;
+		if ((Flags & 256) && P.MaxErrorCm > 0.0)
+		{
+			EnvMesh = MakeUnique<FDynamicMesh3>();
+			EnvMesh->Copy(Mesh, false, false, false, false);   // positions + triangles only
+			EnvTree = MakeUnique<FDynamicMeshAABBTree3>(EnvMesh.Get(), true);
+			EnvTarget = MakeUnique<FMeshProjectionTarget>(EnvMesh.Get(), EnvTree.Get());
+			S.SetProjectionTarget(EnvTarget.Get());
+			S.ProjectionMode = FMeshRefinerBase::ETargetProjectionMode::NoProjection;   // measure only, never move vertices onto it
+			S.GeometricErrorConstraint = decltype(S.GeometricErrorConstraint)::PredictedPointToProjectionTarget;
+			S.GeometricErrorTolerance = P.MaxErrorCm;
+			// the envelope guards the silhouette features (seams, hard edges, open / material boundaries); an interior
+			// collapse is left to the quadrics (scale 0 = always passes, no projection queries: half the cost)
+			S.CustomGeometricErrorScaleF = [](const FDynamicMesh3& M, int VA, int VB) -> double
+			{
+				const FDynamicMeshAttributeSet* At = M.Attributes();
+				const bool bA = M.IsBoundaryVertex(VA) || (At && At->IsSeamVertex(VA, true));
+				const bool bB = M.IsBoundaryVertex(VB) || (At && At->IsSeamVertex(VB, true));
+				return (bA || bB) ? 1.0 : 0.0;
+			};
+		}
 		const double TQ = FPlatformTime::Seconds();
 		GDecStats.SetupMs += (TQ - TSetup) * 1000.0;
 		S.SimplifyToTriangleCount(Target);

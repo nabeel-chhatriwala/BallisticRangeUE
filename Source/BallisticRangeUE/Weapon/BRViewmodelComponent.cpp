@@ -1,4 +1,5 @@
 #include "Weapon/BRViewmodelComponent.h"
+#include "Perf/BRPerfLoad.h"   // W11 STUTTER: no FlushAsyncLoading for assets that do not exist
 
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "HAL/IConsoleManager.h"
@@ -28,6 +29,12 @@ float Slam(float T, float A, float B) { const float X = FMath::Clamp((T - A) / F
 // hand anchors
 enum EAnchor : int32 { AHome = 0, AGripR, ASupport, AMagL, APouch, AChargeL, ABoltKnob, AMagTap };
 
+// W11 STUTTER: every gun switch called GetAssetsByPath here, which in the editor -game also walks every loaded object to
+// find in-memory assets: 90-170 ms of each switch (Insights, wave 11 baseline: a repeated ar15 switch 391 ms). On-disk
+// query (static mesh class only) + a per-directory cache of the found asset list. br.vm.MeshQueryCache 0 = the old query.
+static TAutoConsoleVariable<int32> CVarVmMeshQueryCache(TEXT("br.vm.MeshQueryCache"), 1,
+	TEXT("W11 STUTTER: 1 = viewmodel mesh folders are queried on disk once and cached (gun switch -100..170 ms); 0 = the old in-memory + disk query every switch."));
+
 TArray<UStaticMesh*> MeshesIn(const FString& Dir)
 {
 	TArray<UStaticMesh*> Out;
@@ -37,7 +44,35 @@ TArray<UStaticMesh*> MeshesIn(const FString& Dir)
 	}
 	FAssetRegistryModule& Arm = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
 	TArray<FAssetData> Assets;
-	Arm.Get().GetAssetsByPath(FName(*Dir), Assets, false);
+	if (CVarVmMeshQueryCache.GetValueOnGameThread() != 0)
+	{
+		static TMap<FString, TArray<FAssetData>> GMeshDirCache;   // W11 STUTTER
+		if (const TArray<FAssetData>* Hit = GMeshDirCache.Find(Dir))
+		{
+			Assets = *Hit;
+		}
+		else
+		{
+			FARFilter Filter;
+			Filter.PackagePaths.Add(FName(*Dir));
+			Filter.ClassPaths.Add(UStaticMesh::StaticClass()->GetClassPathName());
+			Filter.bIncludeOnlyOnDiskAssets = true;
+			Arm.Get().GetAssets(Filter, Assets);
+			if (Assets.Num() == 0)
+			{
+				Arm.Get().ScanPathsSynchronous({Dir}, false);
+				Arm.Get().GetAssets(Filter, Assets);
+			}
+			if (Assets.Num() > 0)
+			{
+				GMeshDirCache.Add(Dir, Assets);
+			}
+		}
+	}
+	else
+	{
+		Arm.Get().GetAssetsByPath(FName(*Dir), Assets, false);
+	}
 	if (Assets.Num() == 0)
 	{
 		Arm.Get().ScanPathsSynchronous({Dir}, false);
@@ -180,7 +215,7 @@ UMaterialInterface* UBRViewmodelComponent::GunMaterial(UMaterialInterface* Sourc
 		return Found->Get() ? Found->Get() : Source;
 	}
 	const FString Path = FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_Gun_%s.MI_Gun_%s"), *Key, *Key);
-	UMaterialInterface* Mi = LoadObject<UMaterialInterface>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInterface* Mi = BRPerfLoad::LoadIfExists<UMaterialInterface>(Path);   // W11 STUTTER
 	MaterialCache.Add(Key, Mi);
 	return Mi ? Mi : Source;
 }
@@ -503,6 +538,14 @@ bool UBRViewmodelComponent::SetGun(FName GunId)
 		}
 	}
 	SlideT = BoltT = ReloadT = -1.0f;
+	bReloadQueued = bReloadDone = bHoldOpen = false;
+	bReloadEmpty = true;
+	ActionEvents = 0;
+	ActW = 0.0f;
+	// Don't transfer a slide impulse, hand jolt or finger curl to the next gun.
+	FireAge = 10.f;
+	KtP = KtR = RcP = RcR = RcPV = RcRV = FVector::ZeroVector;
+	StP = StR = StPV = StRV = FVector::ZeroVector;
 	SlideBack = BoltLift = ChargeBack = MagOut = 0.0f;
 	MagState = EMag::Seated;
 	ReloadPos = ReloadRot = FVector::ZeroVector;
@@ -575,7 +618,7 @@ float UBRViewmodelComponent::GetCamRollDeg() const
 	float Sr = 0.0f;
 	if (Shake > 0.002f)
 	{
-		const float Tt = T * 47.0f;
+		const float Tt = FireAge * 35.0f;
 		Sr = (FMath::Sin(Tt * 0.91f + 2.0f) + 0.4f * FMath::Sin(Tt * 2.3f)) * 0.35f * Shake;   // deg
 	}
 	return CRoll / GDeg + Sr + CamKick.Z;
@@ -587,9 +630,9 @@ FRotator UBRViewmodelComponent::GetShakeRot() const
 	float Sp = 0.0f, Sy = 0.0f;
 	if (Shake > 0.002f)
 	{
-		const float Tt = T * 53.0f;
-		Sp = (FMath::Sin(Tt * 1.07f + 0.3f) + 0.5f * FMath::Sin(Tt * 2.9f)) * 0.22f * Shake;
-		Sy = (FMath::Sin(Tt * 0.83f + 1.7f) + 0.5f * FMath::Sin(Tt * 2.3f + 0.4f)) * 0.18f * Shake;
+		const float Tt = FireAge * 40.0f;
+		Sp = (FMath::Sin(Tt * 1.07f + 0.3f) + 0.5f * FMath::Sin(Tt * 2.9f)) * 0.13f * Shake;
+		Sy = (FMath::Sin(Tt * 0.83f + 1.7f) + 0.5f * FMath::Sin(Tt * 2.3f + 0.4f)) * 0.09f * Shake;
 	}
 	return FRotator(CamKick.X + Sp, CamKick.Y + Sy, 0.0f);
 }
@@ -602,7 +645,7 @@ FVector UBRViewmodelComponent::GetShakeOffsetCm() const
 	}
 	const float Tt = T * 47.0f;
 	const FVector G(FMath::Sin(Tt * 1.13f) + 0.5f * FMath::Sin(Tt * 2.71f), FMath::Sin(Tt * 1.37f + 1.0f) + 0.5f * FMath::Sin(Tt * 3.1f), 0.0f);
-	return BRWeapon::GodotCamToUE(G * 0.0022f * Shake);
+	return BRWeapon::GodotCamToUE(G * 0.0014f * Shake);
 }
 
 FVector UBRViewmodelComponent::GetMuzzleWorld() const
@@ -733,18 +776,22 @@ void UBRViewmodelComponent::Fire(float Strength)
 	const float RiseM = (bRested ? 0.4f : 1.0f) * FMath::FRandRange(0.85f, 1.15f);
 	float Back = K.Back * (bRested ? 0.8f : 1.0f);
 	Back = FMath::Lerp(Back, FMath::Min(Back, 0.022f), AdsE);
-	const float A = 1.25f * S;
+	// A fast rearward impulse leads the rotation, then the spring catches
+	// the muzzle. Keep the impulse along the stock while aimed.
+	const float A = 1.13f * S;
+	RcPV.Z += Back * 15.0f * S;
+	RcRV.X += K.Rise * RiseM * 4.5f * S;
 	// layered kick: rearward shove + muzzle rise (viewmodel springs), random roll / yaw, camera punch below
 	KtP += FVector(FMath::FRandRange(-0.25f, 0.25f) * K.Up, K.Up * RiseM, Back) * A;
 	KtR += FVector(K.Rise * RiseM, FMath::FRandRange(-1.0f, 1.0f) * K.Side, FMath::FRandRange(-0.3f, 1.0f) * K.Roll) * A;
 	const float Ck = (bRested ? 0.5f : 1.0f) * (1.0f - 0.5f * AdsE);
 	CRollV += K.CamRoll * GDeg * (FMath::FRand() < 0.65f ? 1.0f : -1.0f) * 22.0f * Ck * S;
 	const bool bScoped = !Gun->ScopeDir.IsEmpty();
-	FovP += K.FovPunch * S * (1.0f - AdsE * (bScoped ? 1.0f : 0.6f));
+	FovP = FMath::Min(1.8f, FovP + 0.78f * K.FovPunch * S * (1.0f - AdsE * (bScoped ? 1.0f : 0.6f)));
 	Shake = FMath::Max(Shake, (K.Shake + 0.25f) * S * (bRested ? 0.6f : 1.0f));
 	// camera kick spring (deg/s impulses): pitch up, yaw wander, roll; a scoped / rested gun kicks the eye less
 	const float Cam = (0.6f + K.Rise * 0.12f) * (bRested ? 0.5f : 1.0f) * (1.0f - 0.35f * AdsE);
-	CamKickV += FVector(60.0f * Cam, FMath::FRandRange(-18.0f, 18.0f) * Cam, FMath::FRandRange(-25.0f, 25.0f) * Cam) * S;
+	CamKickV += FVector(64.0f * Cam, FMath::FRandRange(-12.0f, 12.0f) * Cam, FMath::FRandRange(-16.0f, 16.0f) * Cam) * S;
 	FireAge = 0.0f;
 	// action
 	if (Gun->bBoltAction)
@@ -762,18 +809,26 @@ void UBRViewmodelComponent::Fire(float Strength)
 
 float UBRViewmodelComponent::GetReloadLength() const
 {
-	return Gun ? Gun->ReloadS : 1.0f;
+	if (!Gun) return 1.0f;
+	if (bReloadEmpty) return Gun->ReloadS;
+	// End after the magazine seats and the support hand has returned.
+	return Gun->Id == "p17" ? 1.84f : Gun->Id == "m82" ? 2.22f : 2.0f;
 }
 
-void UBRViewmodelComponent::StartReload(float Rate)
+void UBRViewmodelComponent::StartReload(float Rate, bool bEmpty)
 {
-	if (!Gun || ReloadT >= 0.0f)
+	if (!Gun || IsReloading() || bReloadQueued) return;
+	bReloadEmpty = bEmpty;
+	// Keep data-driven durations. The tactical timeline omits chambering.
+	ReloadRate = FMath::Clamp(Rate * GetReloadLength() / FMath::Max(0.1f, Gun->ReloadS), 0.5f, 2.5f);
+	bReloadQueued = BoltT >= 0.0f || SlideT >= 0.0f;
+	if (!bReloadQueued)
 	{
-		return;
+		ReloadT = 0.0f;
+		ActionEvents = 0;
 	}
-	ReloadRate = FMath::Clamp(Rate, 0.5f, 2.5f);   // W6: > 1 = a tactical reload (the chamber stays loaded: the same motions, quicker)
-	ReloadT = 0.0f;
-	ActionEvents = 0;
+	UE_LOG(LogBRViewmodel, Log, TEXT("BRHANDLING %s reload %s queued=%d duration=%.2f"),
+	       *Gun->Id.ToString(), bEmpty ? TEXT("empty") : TEXT("tactical"), bReloadQueued, GetReloadLength() / ReloadRate);
 	bReloadDone = false;
 }
 
@@ -793,6 +848,7 @@ void UBRViewmodelComponent::DebugReloadAt(float Tr)
 	}
 	const bool bQ = bQuiet;
 	bQuiet = true;
+	bReloadEmpty = true;
 	ActionEvents = 0;
 	MagState = EMag::Seated;
 	for (float X = 0.0f; X <= Tr; X += 1.0f / 60.0f)
@@ -836,13 +892,13 @@ void UBRViewmodelComponent::EvalBolt(float Tb, bool bEv)
 	auto Tm = [S](float X) { return X * S; };
 	RightPath.Add({ABoltKnob, "bolt_grip", Ramp(Tb, Tm(0.03f), Tm(0.19f))});
 	RightPath.Add({AGripR, NAME_None, Ramp(Tb, Tm(0.76f), Tm(0.95f))});
-	BoltLift = Ramp(Tb, Tm(0.2f), Tm(0.3f)) * (1.0f - Ramp(Tb, Tm(0.64f), Tm(0.74f)));
-	SlideBack = Ramp(Tb, Tm(0.3f), Tm(0.45f)) * (1.0f - Ramp(Tb, Tm(0.5f), Tm(0.64f)));
+	BoltLift = Ramp(Tb, Tm(0.2f), Tm(0.3f)) * (1.0f - (bHoldOpen ? 0.f : Ramp(Tb, Tm(0.64f), Tm(0.74f))));
+	SlideBack = Ramp(Tb, Tm(0.3f), Tm(0.45f)) * (1.0f - (bHoldOpen ? 0.f : Ramp(Tb, Tm(0.5f), Tm(0.64f))));
 	Event(0, Tm(0.2f), Tb, [this]() { Foley(TEXT("bolt_lift")); Jolt(FVector(0.0f, 0.004f, 0.0f), FVector(-3.0f, 1.0f, 6.0f)); }, bEv);
 	Event(1, Tm(0.3f), Tb, [this]() { Foley(TEXT("bolt_back")); Jolt(FVector(0.0f, 0.0f, 0.08f), FVector(-8.0f, 2.0f, 7.0f)); }, bEv);
 	Event(2, Tm(0.43f), Tb, [this]() { EjectCase(false); }, bEv);
-	Event(3, Tm(0.5f), Tb, [this]() { Foley(TEXT("bolt_forward")); }, bEv);
-	Event(4, Tm(0.64f), Tb, [this]() { Foley(TEXT("bolt_down")); Jolt(FVector(0.0f, -0.03f, -0.06f), FVector(-7.0f, 0.0f, -6.0f)); }, bEv);
+	Event(3, Tm(0.5f), Tb, [this]() { Foley(TEXT("bolt_forward")); }, bEv && !bHoldOpen);
+	Event(4, Tm(0.64f), Tb, [this]() { Foley(TEXT("bolt_down")); Jolt(FVector(0.0f, -0.03f, -0.06f), FVector(-7.0f, 0.0f, -6.0f)); }, bEv && !bHoldOpen);
 	ReloadPos = FVector(0.0f, -0.006f, 0.008f) * FMath::Sin(PI * FMath::Clamp(Tb / Gun->BoltCycleS, 0.0f, 1.0f)) * (1.0f - 0.7f * AdsE);
 	ReloadRot = FVector(0.0f, 0.0f, 7.0f) * FMath::Sin(PI * FMath::Clamp(Tb / Gun->BoltCycleS, 0.0f, 1.0f)) * (1.0f - 0.5f * AdsE);
 }
@@ -884,12 +940,13 @@ void UBRViewmodelComponent::EvalReload(float Tr, float Dt, bool bEv)
 		Event(2, M.Out1 + 0.02f, Tr, [this]()
 		{
 			MagState = EMag::Falling;
-			MagFallPos = MagRoot ? MagRoot->GetRelativeLocation() : FVector::ZeroVector;
+			// Sample the fully withdrawn position even if a slow frame skips it.
+			MagFallPos = BRWeapon::GunAxis(Gun->MagInsDir).GetSafeNormal() * Gun->MagInsLenMm * 0.1f;
 			MagFallVel = FVector(-30.0f, -60.0f, -120.0f);
 			MagFallRot = FRotator::ZeroRotator;
 		}, true);
 		Event(3, M.Pouch1 - 0.02f, Tr, [this]() { MagState = EMag::InHand; }, true);
-		Event(4, M.Back1, Tr, [this]() { MagState = EMag::Seated; Foley(TEXT("mag_in_start")); }, true);
+		Event(4, M.Back1, Tr, [this, bEv]() { MagState = EMag::Seated; if (bEv) Foley(TEXT("mag_in_start")); }, true);
 		Event(5, M.In1, Tr, [this]() { Foley(TEXT("mag_in_seat")); Jolt(FVector(0.0f, 0.09f, 0.0f), FVector(10.0f, 0.0f, 2.0f)); }, bEv);
 		if (bTap)
 		{
@@ -905,11 +962,9 @@ void UBRViewmodelComponent::EvalReload(float Tr, float Dt, bool bEv)
 		Pose(FVector(-0.16f, 0.04f, 0.05f), FVector(6.0f, 18.0f, 8.0f), Ramp(Tr, 1.4f, 1.6f));
 		Pose(FVector::ZeroVector, FVector::ZeroVector, Ramp(Tr, 1.85f, 2.15f));
 		MagChange({0.06f, 0.28f, 0.3f, 0.52f, 0.5f, 0.8f, 0.82f, 1.1f, 1.28f, 0.0f}, false);
-		L(AChargeL, "rack_overhand", Ramp(Tr, 1.36f, 1.6f));
-		L(ASupport, NAME_None, Ramp(Tr, 1.86f, 2.1f));
-		SlideBack = Ramp(Tr, 1.64f, 1.76f) * (1.0f - Slam(Tr, 1.8f, 1.84f));
-		Event(10, 1.64f, Tr, [this]() { Foley(TEXT("slide_rack_back")); }, bEv);
-		Event(11, 1.8f, Tr, [this]() { Foley(TEXT("slide_forward")); Jolt(FVector(0.0f, 0.0f, -0.05f), FVector(-6.0f, 0.0f, 0.0f)); }, bEv);
+		L(ASupport, NAME_None, Ramp(Tr, 1.36f, 1.73f));
+		SlideBack = bReloadEmpty ? 1.f - Slam(Tr, 1.66f, 1.73f) : 0.f;
+		Event(11, 1.66f, Tr, [this]() { Foley(TEXT("slide_release")); Jolt(FVector(0.0f, 0.0f, -0.05f), FVector(-6.0f, 0.0f, 0.0f)); }, bEv && bReloadEmpty);
 	}
 	else if (Id == "ar15")
 	{
@@ -918,12 +973,9 @@ void UBRViewmodelComponent::EvalReload(float Tr, float Dt, bool bEv)
 		Pose(FVector(-0.03f, 0.03f, 0.04f), FVector(4.0f, 8.0f, -8.0f), Ramp(Tr, 1.45f, 1.7f));
 		Pose(FVector::ZeroVector, FVector::ZeroVector, Ramp(Tr, 2.2f, 2.6f));
 		MagChange({0.04f, 0.27f, 0.3f, 0.55f, 0.52f, 0.86f, 0.88f, 1.18f, 1.36f, 1.44f}, true);
-		L(AChargeL, "pinch", Ramp(Tr, 1.5f, 1.76f));
-		L(ASupport, NAME_None, Ramp(Tr, 2.08f, 2.45f));
-		ChargeBack = Ramp(Tr, 1.8f, 1.95f) * (1.0f - Slam(Tr, 2.0f, 2.06f));
-		SlideBack = ChargeBack;   // the handle pulls the carrier
-		Event(10, 1.8f, Tr, [this]() { Foley(TEXT("charging_handle_back")); }, bEv);
-		Event(11, 2.0f, Tr, [this]() { Foley(TEXT("charging_handle_forward")); Jolt(FVector(0.0f, 0.0f, -0.05f), FVector(-7.0f, 1.0f, 0.0f)); }, bEv);
+		L(ASupport, NAME_None, Ramp(Tr, 1.56f, bReloadEmpty ? 2.17f : 1.95f));
+		SlideBack = bReloadEmpty ? 1.f - Slam(Tr, 1.62f, 1.70f) : 0.f;
+		Event(11, 1.62f, Tr, [this]() { Foley(TEXT("bolt_release")); Jolt(FVector(0.0f, 0.0f, -0.05f), FVector(-7.0f, 1.0f, 0.0f)); }, bEv && bReloadEmpty);
 	}
 	else if (Id == "m700")
 	{
@@ -932,15 +984,16 @@ void UBRViewmodelComponent::EvalReload(float Tr, float Dt, bool bEv)
 		Pose(FVector::ZeroVector, FVector::ZeroVector, Ramp(Tr, 2.95f, 3.3f));
 		MagChange({0.05f, 0.3f, 0.32f, 0.52f, 0.5f, 0.85f, 0.88f, 1.14f, 1.3f, 1.38f}, true);
 		L(ASupport, NAME_None, Ramp(Tr, 1.45f, 1.8f));
-		// chamber with the bolt (right hand)
-		Rh(ABoltKnob, "bolt_grip", Ramp(Tr, 1.5f, 1.76f));
-		Rh(AGripR, NAME_None, Ramp(Tr, 2.72f, 2.98f));
-		BoltLift = Ramp(Tr, 1.8f, 1.94f) * (1.0f - Ramp(Tr, 2.55f, 2.68f));
-		SlideBack = Ramp(Tr, 1.98f, 2.18f) * (1.0f - Ramp(Tr, 2.3f, 2.5f));
-		Event(10, 1.8f, Tr, [this]() { Foley(TEXT("bolt_lift")); }, bEv);
-		Event(11, 1.98f, Tr, [this]() { Foley(TEXT("bolt_back")); Jolt(FVector(0.0f, 0.0f, 0.06f), FVector(-6.0f, 2.0f, 5.0f)); }, bEv);
-		Event(12, 2.3f, Tr, [this]() { Foley(TEXT("bolt_forward")); }, bEv);
-		Event(13, 2.55f, Tr, [this]() { Foley(TEXT("bolt_down")); Jolt(FVector(0.0f, -0.03f, -0.05f), FVector(-6.0f, 0.0f, -5.0f)); }, bEv);
+		if (bReloadEmpty)
+		{
+			// The last cycle already ejected the spent case. Close the open bolt once.
+			Rh(ABoltKnob, "bolt_grip", Ramp(Tr, 1.53f, 1.93f));
+			Rh(AGripR, NAME_None, Ramp(Tr, 2.62f, 2.98f));
+			BoltLift = 1.0f - Ramp(Tr, 2.38f, 2.57f);
+			SlideBack = 1.0f - Ramp(Tr, 2.04f, 2.36f);
+			Event(12, 2.04f, Tr, [this]() { Foley(TEXT("bolt_forward")); }, bEv);
+			Event(13, 2.38f, Tr, [this]() { Foley(TEXT("bolt_down")); Jolt(FVector(0,-0.03,-0.05), FVector(-6,0,-5)); }, bEv);
+		}
 	}
 	else   // m82
 	{
@@ -949,11 +1002,13 @@ void UBRViewmodelComponent::EvalReload(float Tr, float Dt, bool bEv)
 		Pose(FVector::ZeroVector, FVector::ZeroVector, Ramp(Tr, 3.0f, 3.4f));
 		MagChange({0.08f, 0.35f, 0.4f, 0.64f, 0.62f, 0.98f, 1.0f, 1.3f, 1.5f, 1.58f}, true);
 		L(ASupport, NAME_None, Ramp(Tr, 1.62f, 2.0f));
-		Rh(ABoltKnob, "pinch", Ramp(Tr, 1.75f, 2.05f));
-		Rh(AGripR, NAME_None, Ramp(Tr, 2.56f, 2.9f));
-		SlideBack = Ramp(Tr, 2.1f, 2.35f) * (1.0f - Slam(Tr, 2.45f, 2.51f));
-		Event(10, 2.1f, Tr, [this]() { Foley(TEXT("charging_handle_back")); }, bEv);
-		Event(11, 2.45f, Tr, [this]() { Foley(TEXT("charging_handle_forward")); Jolt(FVector(0.0f, 0.0f, -0.07f), FVector(-9.0f, 1.0f, 2.0f)); }, bEv);
+		SlideBack = bReloadEmpty ? 1.f - Slam(Tr, 2.05f, 2.14f) : 0.f;
+		Event(11, 2.05f, Tr, [this]() { Foley(TEXT("bolt_release")); Jolt(FVector(0,0,-0.07), FVector(-9,1,2)); }, bEv && bReloadEmpty);
+	}
+	if (!bReloadEmpty)
+	{
+		const float End = GetReloadLength();
+		Pose(FVector::ZeroVector, FVector::ZeroVector, Ramp(Tr, End - 0.46f, End));
 	}
 	ReloadPos = P;
 	ReloadRot = Rr;
@@ -1059,7 +1114,7 @@ void UBRViewmodelComponent::GetHandTargets(FBRHandTarget& OutRight, FBRHandTarge
 		return;
 	}
 	// home holds: right on the grip (index along the frame at the hip, on the trigger at ADS / when firing)
-	const bool bOnTrigger = AdsE > 0.5f || FireAge < 0.7f || bTriggerHeld;
+	const bool bOnTrigger = !IsReloading() && (AdsE > 0.5f || FireAge < 0.42f || bTriggerHeld);
 	FTransform Rp = PalmInRoot(AGripR);
 	FName RPose = bOnTrigger && BoltT < 0.0f ? Gun->TriggerPose : Gun->GripPose;
 	for (const FHandStep& K : RightPath)
@@ -1211,7 +1266,9 @@ void UBRViewmodelComponent::UpdateActions(float Dt)
 	FireAge += Dt;
 	if (ReloadT < 0.0f && BoltT < 0.0f)
 	{
-		SlideBack = BoltLift = ChargeBack = MagOut = 0.0f;
+		SlideBack = bHoldOpen ? 1.f : 0.f;
+		BoltLift = bHoldOpen && Gun->bBoltAction ? 1.f : 0.f;
+		ChargeBack = MagOut = 0.f;
 		LeftPath.Reset();
 		RightPath.Reset();
 		ReloadPos = ReloadRot = FVector::ZeroVector;
@@ -1220,11 +1277,16 @@ void UBRViewmodelComponent::UpdateActions(float Dt)
 	{
 		SlideT += Dt;
 		const float C = FMath::Max(0.02f, Gun->SlideCycleS);
-		SlideBack = SlideT < 0.4f * C ? SlideT / (0.4f * C) : 1.0f - (SlideT - 0.4f * C) / (0.6f * C);
+		SlideBack = Ramp(SlideT, 0.f, 0.38f * C) * (bHoldOpen ? 1.f : 1.f - Ramp(SlideT, 0.42f * C, C));
 		if (SlideT >= C)
 		{
 			SlideT = -1.0f;
-			SlideBack = 0.0f;
+			SlideBack = bHoldOpen ? 1.f : 0.f;
+			if (!bHoldOpen)
+			{
+				Foley(Gun->Id == "p17" ? TEXT("slide_forward") : TEXT("bolt_release"), 0.23f);
+				Jolt(FVector(0,0,-0.037), FVector(-3,0,0));
+			}
 		}
 	}
 	if (BoltT >= 0.0f)
@@ -1234,24 +1296,30 @@ void UBRViewmodelComponent::UpdateActions(float Dt)
 		if (BoltT >= Gun->BoltCycleS)
 		{
 			BoltT = -1.0f;
-			BoltLift = SlideBack = 0.0f;
+			BoltLift = SlideBack = bHoldOpen ? 1.f : 0.f;
 			RightPath.Reset();
 			ReloadPos = ReloadRot = FVector::ZeroVector;
 		}
 	}
-	if (ReloadT >= 0.0f)
+	if (bReloadQueued && BoltT < 0.f && SlideT < 0.f)
+	{
+		bReloadQueued = false;
+		ReloadT = 0.f;
+		ActionEvents = 0;
+	}
+	else if (ReloadT >= 0.0f)
 	{
 		ReloadT += Dt * ReloadRate;
 		EvalReload(ReloadT, Dt * ReloadRate, true);
-		if (ReloadT >= Gun->ReloadS)
+		if (ReloadT >= GetReloadLength())
 		{
 			ReloadT = -1.0f;
 			bReloadDone = true;
+			bHoldOpen = false;
 			MagState = EMag::Seated;
 			MagOut = 0.0f;
 		}
 	}
-	ApplyParts();
 }
 
 void UBRViewmodelComponent::UpdateMotion(const FInputs& In)
@@ -1301,7 +1369,7 @@ void UBRViewmodelComponent::UpdateMotion(const FInputs& In)
 		CRollV += (-260.0f * CRoll - 2.0f * 0.45f * 16.1f * CRollV) * H;
 		CRoll += CRollV * H;
 		// camera kick: stiff, slightly under-damped (a quick pop and a short settle)
-		CamKickV += (-420.0f * CamKick - 2.0f * 0.55f * 20.5f * CamKickV) * H;
+		CamKickV += (-420.0f * CamKick - 2.0f * 0.73f * 20.5f * CamKickV) * H;
 		CamKick += CamKickV * H;
 		StPV += (-90.0f * StP - 11.0f * StPV) * H;
 		StP += StPV * H;
@@ -1310,7 +1378,7 @@ void UBRViewmodelComponent::UpdateMotion(const FInputs& In)
 	}
 	MvP = MvP.BoundToBox(FVector(-0.025f, -0.02f, -0.03f), FVector(0.025f, 0.02f, 0.03f));
 	FovP *= FMath::Exp(-Dt / 0.12f);
-	Shake *= FMath::Exp(-Dt / 0.16f);
+	Shake *= FMath::Exp(-Dt / 0.095f);
 }
 
 void UBRViewmodelComponent::ProceduralOffsets(const FInputs& In, FVector& Pos, FVector& Rot, const FBRBodyStance* Body3P) const
@@ -1381,7 +1449,21 @@ void UBRViewmodelComponent::UpdatePose(const FInputs& In)
 	FInputs I2 = In;
 	I2.Dt = Dt;
 	T += Dt;
-	bTriggerHeld = In.bTriggerHeld;
+	bHoldOpen = In.bEmpty;
+	if (In.bHandsBusy && (IsReloading() || bReloadQueued))
+	{
+		// Putting the gun away must not finish a hidden magazine change.
+		ReloadT = -1.f;
+		bReloadQueued = bReloadDone = false;
+		MagState = EMag::Seated;
+		ActionEvents = 0;
+	}
+	if (bTriggerHeld && !In.bTriggerHeld && FireAge < 0.65f && !In.bHandsBusy && !IsReloading() &&
+	    (Gun->Id == "p17" || Gun->Id == "ar15"))
+	{
+		Foley(TEXT("trigger_reset"), 0.24f);
+	}
+	bTriggerHeld = In.bTriggerHeld && !In.bHandsBusy;
 	OwnerVel = In.OwnerVelocityCmS;
 	const float Speed = In.MoveLocal.Size();
 	// ADS (no ADS while reloading or sprinting)
@@ -1401,6 +1483,8 @@ void UBRViewmodelComponent::UpdatePose(const FInputs& In)
 		Phase += Dt * Speed / 0.74f * PI;
 	}
 	BobA = FMath::Lerp(BobA, In.bOnFloor ? FMath::Clamp(Speed / 1.6f, 0.0f, 2.2f) : 0.0f, Expo(Dt, 6.0f));
+	// Evaluate hands, receiver and magazine on the same frame as the gun transform.
+	UpdateActions(Dt);
 	UpdateMotion(I2);
 
 	// base frame: hip <-> ADS path of the eye anchor (Godot camera space)
@@ -1434,5 +1518,5 @@ void UBRViewmodelComponent::UpdatePose(const FInputs& In)
 		const FVector Pc3 = G3.TransformPosition(GripLocal);
 		Gun3PCam = G3 * (FTransform(-Pc3) * FTransform(BRWeapon::GodotEulerToUE(R3)) * FTransform(BRWeapon::GodotCamToUE(P3) + Pc3));
 	}
-	UpdateActions(Dt);
+	ApplyParts();
 }

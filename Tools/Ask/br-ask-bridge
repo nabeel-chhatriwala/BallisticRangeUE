@@ -1,0 +1,705 @@
+#!/usr/bin/env python3
+"""br-ask-bridge (ASK) - connects Ballistic Range's in-game chat to Claude Code or an opt-in DeepSeek worker.
+
+The game starts this itself (hidden `wsl.exe -e bash -lc "br-ask-bridge --project-win <dir> --game-pid N"`); one
+instance per project (lock), it exits ~45 s after the game stops refreshing Saved/BRLive/ask/game.alive.
+
+Requests:  <project>/Saved/BRLive/ask/<id>.req.json      (written by the game; renamed to .taken when picked up)
+Progress:  <project>/Saved/BRLive/ask/<id>.events.jsonl  ({"t": accepted|status|tool|text|error|done|cancelled, ...})
+Cancel:    <project>/Saved/BRLive/ask/<id>.cancel
+Status:    <project>/Saved/BRLive/ask/bridge.json         (refreshed every 2 s)
+
+Claude Code runs on the user's OWN Claude Code login (Max plan): ANTHROPIC_* / CLAUDE_CODE_USE_* / ... are removed from
+the environment, --bare (API-key only) and --dangerously-skip-permissions are never used, `claude auth status` must
+report a claude.ai subscription login, and every run is killed at its first stream message unless that init message
+reports no API key (apiKeySource "none"). Tools: Read/Glob/Grep anywhere in the project (+ Saved for screenshots),
+Edit/Write only under Config/BRData/** (never ask.json), Bash only for br-game / br-live (the running game's console).
+--restricted ignores user/project settings, so user-level allow rules or hooks cannot widen that.
+
+DeepSeek uses the Refuseless credential in the player's OpenCode login. Its subprocess can read game data,
+edit JSON/Lua there except ask.json, and issue individual commands to the running game through br-game.
+
+Usage: br-ask-bridge --project <wsl dir> | --project-win <C:/dir> [--game-pid N] [--check-auth] [--foreground]
+"""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+import br_ask_deepseek as deepseek
+
+MODEL_CHOICES = ("default", "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", deepseek.CHOICE)
+
+HOME = os.path.expanduser("~")
+STATE_DIR = os.path.join(HOME, ".cache", "br-ask")
+TOOLS_BIN = os.path.join(HOME, "tools", "bin")
+
+SCRUB_PREFIXES = ("ANTHROPIC_", "CLAUDE_CODE_", "CLAUDECODE", "AWS_BEARER_TOKEN_BEDROCK", "AWS_BEDROCK", "VERTEX_", "CLOUD_ML_REGION")
+SCRUB_KEEP = set()  # nothing: the stored claude.ai login in ~/.claude is what we want
+
+
+def now():
+    return time.time()
+
+
+def wslpath(win):
+    try:
+        out = subprocess.run(["wslpath", "-u", win], capture_output=True, text=True, timeout=10)
+        p = out.stdout.strip()
+        if p:
+            return p.rstrip("/")
+    except Exception:
+        pass
+    m = re.match(r"^([A-Za-z]):[\\/](.*)$", win)
+    if m:
+        return "/mnt/%s/%s" % (m.group(1).lower(), m.group(2).replace("\\", "/").rstrip("/"))
+    return win.rstrip("/")
+
+
+def clean_env(project):
+    env = {}
+    for k, v in os.environ.items():
+        if k in SCRUB_KEEP or not k.startswith(SCRUB_PREFIXES):
+            env[k] = v
+    path = env.get("PATH", "")
+    for extra in (TOOLS_BIN, os.path.join(HOME, ".local", "bin")):
+        if extra not in path.split(":"):
+            path = extra + ":" + path
+    env["PATH"] = path
+    env["BR_PROJECT"] = project
+    env["NO_COLOR"] = "1"
+    return env
+
+
+def claude_bin(env):
+    return shutil.which("claude", path=env.get("PATH")) or os.path.join(HOME, ".local", "bin", "claude")
+
+
+class Bridge:
+    def __init__(self, project, game_pid, foreground):
+        self.project = project
+        self.data = os.path.join(project, "Config", "BRData")
+        self.ask = os.path.join(project, "Saved", "BRLive", "ask")
+        self.guide = os.path.join(project, "Source", "BallisticRangeUE", "Ask", "ASK_GUIDE.md")
+        self.game_pid = game_pid
+        self.foreground = foreground
+        os.makedirs(self.ask, exist_ok=True)
+        os.makedirs(STATE_DIR, exist_ok=True)
+        h = hashlib.sha1(project.encode()).hexdigest()[:12]
+        self.lock_path = os.path.join(STATE_DIR, "bridge-%s.lock" % h)
+        self.log_path = os.path.join(STATE_DIR, "bridge-%s.log" % h)
+        self.sessions_path = os.path.join(STATE_DIR, "sessions-%s.json" % h)
+        self.env = clean_env(project)
+        self.claude = claude_bin(self.env)
+        self.state = "starting"
+        self.message = "starting"
+        self.auth = {}
+        self.version = ""
+        self.last_status = 0.0
+        self.alive_mtime = None
+        self.alive_seen = now()
+        self.started = now()
+        self.model_id_cache = {}
+        self.events = {}
+        self.deep_history = {}  # Only player text and final replies, per game session.
+
+    # ── logging / status ─────────────────────────────────────────────────────────────────────────────────────────
+    def log(self, msg):
+        line = "[%s] %s" % (time.strftime("%H:%M:%S"), msg)
+        try:
+            with open(self.log_path, "a") as f:
+                f.write(line + "\n")
+        except Exception:
+            pass
+        if self.foreground:
+            print(line, flush=True)
+
+    def write_status(self, force=False):
+        if not force and now() - self.last_status < 2.0:
+            return
+        self.last_status = now()
+        st = {"pid": os.getpid(), "ts": now(), "state": self.state, "message": self.message, "auth": self.auth,
+              "claudeVersion": self.version, "log": self.log_path}
+        tmp = os.path.join(self.ask, "bridge.json.tmp")
+        for i in range(10):
+            try:
+                with open(tmp, "w") as f:
+                    json.dump(st, f)
+                os.replace(tmp, os.path.join(self.ask, "bridge.json"))
+                return
+            except Exception as e:
+                if i == 9:
+                    self.log("status write failed: %s" % e)
+                time.sleep(0.03)
+
+    def emit(self, rid, ev):
+        """Records one event and rewrites <rid>.events.jsonl atomically (tmp + replace, like bridge.json): the game reads
+        the file every frame from Windows, appending through drvfs proved unreliable. Retries, never raises."""
+        ev.setdefault("ts", round(now(), 2))
+        lines = self.events.setdefault(rid, [])
+        lines.append(json.dumps(ev, ensure_ascii=False))
+        path = os.path.join(self.ask, rid + ".events.jsonl")
+        tmp = path + ".tmp"
+        data = "\n".join(lines) + "\n"
+        for i in range(60):
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(data)
+                os.replace(tmp, path)
+                return True
+            except OSError as e:
+                if i == 59:
+                    self.log("event write failed (%s): %s" % (e, lines[-1][:200]))
+                time.sleep(0.05)
+        return False
+
+    # ── config / auth ────────────────────────────────────────────────────────────────────────────────────────────
+    def cfg(self):
+        try:
+            with open(os.path.join(self.data, "ask.json"), encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+    def resolve_model(self, selection='default'):
+        """model / effort 'default' = the user's Claude Code defaults (~/.claude/settings.json). --restricted ignores
+        that file, so the bridge passes them explicitly."""
+        c = self.cfg()
+        model = str(c.get("model") or "default") if selection == "default" else selection
+        effort = str(c.get("effort") or "default")
+        try:
+            with open(os.path.join(HOME, ".claude", "settings.json")) as f:
+                s = json.load(f)
+        except Exception:
+            s = {}
+        if model in ("default", ""):
+            model = s.get("model") or ""
+        if effort in ("default", ""):
+            effort = ""
+            ms = s.get("modelSettings") or {}
+            key = self.model_id_cache.get(model) or (model if model in ms else "")
+            if not key and model:
+                fam = [k for k in ms if model.lower() in k.lower()]
+                def ver(k):
+                    return [int(x) if x.isdigit() else 0 for x in re.findall(r"\d+", k)]
+                fam.sort(key=ver, reverse=True)
+                key = fam[0] if fam else ""
+            if key and isinstance(ms.get(key), dict):
+                effort = ms[key].get("effortLevel") or ""
+            if not effort:
+                effort = s.get("effortLevel") or ""
+        return model, effort
+
+    def check_auth(self):
+        try:
+            r = subprocess.run([self.claude, "auth", "status", "--json"], capture_output=True, text=True, timeout=60,
+                               env=self.env, cwd=self.data, stdin=subprocess.DEVNULL)
+            d = json.loads(r.stdout or "{}")
+        except Exception as e:
+            self.auth = {"ok": False, "why": "claude auth status failed: %s" % e}
+            return False
+        try:
+            v = subprocess.run([self.claude, "--version"], capture_output=True, text=True, timeout=30, env=self.env, stdin=subprocess.DEVNULL)
+            self.version = (v.stdout or "").strip()
+        except Exception:
+            pass
+        ok = bool(d.get("loggedIn")) and d.get("authMethod") == "claude.ai" and d.get("apiProvider", "firstParty") == "firstParty"
+        # keep only non-personal fields
+        self.auth = {"ok": ok, "method": d.get("authMethod"), "provider": d.get("apiProvider"),
+                     "subscription": d.get("subscriptionType"), "tier": d.get("planTier")}
+        if not ok:
+            self.auth["why"] = ("not logged in" if not d.get("loggedIn") else
+                                "auth method is %s / provider %s, not a claude.ai subscription login" % (d.get("authMethod"), d.get("apiProvider")))
+        return ok
+
+    def auth_message(self):
+        m, e = self.resolve_model()
+        if self.auth.get("ok"):
+            sub = self.auth.get("subscription") or "?"
+            return "%s plan login (Claude Code %s) - model %s, effort %s" % (
+                sub.upper() if sub else "?", self.version.split(" ")[0], m or "CLI default", e or "CLI default")
+        return ("REFUSED: Claude Code here is not using a Claude subscription login (%s). In WSL run `claude`, then /login with "
+                "your Max account. Claude requests never use API keys / Bedrock / Vertex." % self.auth.get("why", "?"))
+
+    def refresh_ready(self):
+        self.auth["deepseek"] = bool(deepseek.credential())
+        self.state = "ready" if self.auth.get("ok") or self.auth["deepseek"] else "auth_error"
+        self.message = self.auth_message()
+        if self.auth["deepseek"]:
+            self.message = ((self.message + " | ") if self.auth.get("ok") else "Claude login unavailable. ") + "DeepSeek configured via OpenCode."
+        self.write_status(force=True)
+
+    # ── game liveness ────────────────────────────────────────────────────────────────────────────────────────────
+    def game_alive(self):
+        p = os.path.join(self.ask, "game.alive")
+        try:
+            m = os.stat(p).st_mtime
+        except OSError:
+            m = None
+        if m != self.alive_mtime:
+            self.alive_mtime = m
+            self.alive_seen = now()
+        return now() - self.alive_seen < 45.0
+
+    # ── sessions ─────────────────────────────────────────────────────────────────────────────────────────────────
+    def sessions(self):
+        try:
+            with open(self.sessions_path) as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+    def mark_session(self, sid):
+        s = self.sessions()
+        s[sid] = now()
+        if len(s) > 200:
+            s = dict(sorted(s.items(), key=lambda kv: kv[1])[-200:])
+        with open(self.sessions_path, "w") as f:
+            json.dump(s, f)
+
+    # ── one request ──────────────────────────────────────────────────────────────────────────────────────────────
+    def prompt_for(self, req):
+        c = req.get("context") or {}
+        p = c.get("player") or {}
+        lines = []
+        lines.append("[in-game request %s, %s]" % (req.get("id"), req.get("time")))
+        lines.append('The player typed: "%s"' % req.get("text", ""))
+        lines.append("")
+        lines.append("Game state when they pressed Enter (world cm; +X downrange, +Y right of the bench, +Z up):")
+        if p:
+            lines.append("- player eye %s, view dir %s (yaw %s deg, pitch %s deg), feet %s" % (
+                p.get("eyeCm"), p.get("viewDir"), p.get("yawDeg"), p.get("pitchDeg"), p.get("feetCm")))
+            lo = p.get("crosshairOn")
+            if lo:
+                lines.append("- crosshair on: %s (spawnable %s, material %s) at %s, %s m away" % (
+                    lo.get("name"), lo.get("spawnable") or "-", lo.get("material") or "-", lo.get("hitCm"), lo.get("distM")))
+            else:
+                lines.append("- crosshair on: nothing (sky)")
+        sp = c.get("spawned") or {}
+        if sp.get("counts"):
+            lines.append("- spawned objects: " + ", ".join("%s x%d" % (k or "?", v) for k, v in sorted(sp["counts"].items())))
+        if sp.get("nearest"):
+            lines.append("- nearest spawned: " + "; ".join(sp["nearest"][:8]))
+        if c.get("recentShots"):
+            lines.append("- recent shots (newest last): " + " | ".join(c["recentShots"][-5:]))
+        errs = (c.get("recentScriptErrors") or []) + (c.get("recentDataErrors") or [])
+        if errs:
+            lines.append("- RECENT ERRORS (fix them if they relate to your work):")
+            for e in errs[-8:]:
+                lines.append("    " + e)
+        if c.get("scripts"):
+            lines.append("- " + c["scripts"])
+        lines.append("- data version v%s" % c.get("dataVersion"))
+        lines.append("")
+        lines.append("Do it now in the running game (see your system prompt), check it worked, then answer in 1-3 short "
+                     "plain sentences for the small in-game chat panel (no markdown).")
+        return "\n".join(lines)
+
+    def session_header(self):
+        return "\n".join([
+            "## This session",
+            "- Project: %s ; your working directory is its data folder %s" % (self.project, self.data),
+            "- Game console: br-game \"<command>\" [\"<command>\" ...]   (BR_PROJECT is set; prints the game's replies)",
+            "- Screenshot of the player's view: br-game --shot   -> prints a PNG path; Read it to look at it",
+            "- Validate data + Lua: br-game --check ; recent errors: br-game --errors ; log tail: br-game --log 80",
+            "- Screenshots/logs are under %s/Saved ; engine sources (read-only reference) under %s/Source" % (self.project, self.project),
+            "",
+        ])
+
+    def build_cmd(self, sid, resume, model, effort, sysfile):
+        P = self.project
+        data_glob = "//" + self.data.lstrip("/") + "/**"
+        askjson = "//" + os.path.join(self.data, "ask.json").lstrip("/")
+        game = os.path.join(TOOLS_BIN, "br-game")
+        live = os.path.join(TOOLS_BIN, "br-live")
+        allowed = [
+            "Read", "Glob", "Grep",
+            "Edit(%s)" % data_glob, "Write(%s)" % data_glob,
+            "Bash(br-game:*)", "Bash(%s:*)" % game, "Bash(br-live:*)", "Bash(%s:*)" % live,
+        ]
+        denied = ["Edit(%s)" % askjson, "Write(%s)" % askjson, "WebFetch", "WebSearch"]
+        cmd = [self.claude, "-p", "--output-format", "stream-json", "--verbose",
+               "--restricted", "--tools", "Read,Edit,Write,Glob,Grep,Bash",
+               "--permission-mode", "dontAsk", "--permission-prompts", "none",
+               "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+               "--add-dir", os.path.join(P, "Saved"), "--add-dir", os.path.join(P, "Source"),
+               "--append-system-prompt-file", sysfile,
+               "--allowedTools"] + allowed + ["--disallowedTools"] + denied
+        if model:
+            cmd += ["--model", model]
+        if effort:
+            cmd += ["--effort", effort]
+        cmd += (["--resume", sid] if resume else ["--session-id", sid])
+        return cmd
+
+    @staticmethod
+    def summarize_tool(name, inp, data_dir):
+        def rel(p):
+            p = str(p or "")
+            if p.startswith(data_dir + "/"):
+                return p[len(data_dir) + 1:]
+            return p.split("/BallisticRangeUE/")[-1] if "/BallisticRangeUE/" in p else os.path.basename(p)
+        if name in ("Edit", "MultiEdit"):
+            return "editing %s" % rel(inp.get("file_path"))
+        if name == "Write":
+            return "writing %s" % rel(inp.get("file_path"))
+        if name == "Read":
+            fp = str(inp.get("file_path", ""))
+            return "looking at the screenshot" if fp.lower().endswith((".png", ".jpg")) else "reading %s" % rel(fp)
+        if name in ("Glob", "Grep"):
+            return "searching %s" % (inp.get("pattern") or "")[:60]
+        if name == "Bash":
+            c = str(inp.get("command", "")).strip()
+            if "--shot" in c:
+                return "taking a screenshot"
+            if "--check" in c or "br.lua.check" in c:
+                return "checking data + scripts"
+            m = re.findall(r'"([^"]+)"', c)
+            if ("br-game" in c or "br-live" in c) and m:
+                return "game: " + " ; ".join(x[:90] for x in m[:3])
+            return "running " + c[:90]
+        if name == "TodoWrite":
+            return "planning"
+        return name
+
+    def run_request(self, path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                req = json.load(f)
+        except Exception as e:
+            self.log("bad request %s: %s" % (path, e))
+            os.replace(path, path + ".bad")
+            return
+        rid = os.path.basename(path)[:-len(".req.json")]
+        taken = path[:-len(".req.json")] + ".req.taken"
+        os.replace(path, taken)
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", rid):
+            return
+        self.emit(rid, {"t": "accepted"})
+        sid = req.get("session") or ""
+        if req.get("id", rid) != rid or not isinstance(sid, str) or not re.fullmatch(
+                r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", sid):
+            self.emit(rid, {"t": "done", "ok": False, "text": "Bad request or session ID from the game."})
+            return
+        selection = req.get("model", "default")
+        if selection not in MODEL_CHOICES:
+            self.emit(rid, {"t": "done", "ok": False, "text": "Unknown model. Select a model in Shift+C."})
+            return
+        if os.path.exists(os.path.join(self.ask, rid + ".cancel")):
+            self.emit(rid, {"t": "cancelled"})
+            return
+        t0 = now()
+        self.log("request %s (session %s, model %s)" % (rid, sid[:8], selection))
+        use_deepseek = selection == deepseek.CHOICE
+        if not use_deepseek and not self.auth.get("ok") and not self.check_auth():
+            self.refresh_ready()
+            self.emit(rid, {"t": "done", "ok": False, "text": self.auth_message()})
+            return
+        try:
+            with open(self.guide, encoding="utf-8") as f:
+                guide = f.read()
+        except Exception:
+            guide = "(guide missing: %s)" % self.guide
+        prompt = self.prompt_for(req)
+        timeout = float(self.cfg().get("timeoutS") or 900)
+        self.state, self.message = "busy", "working on %s" % rid
+        self.write_status(force=True)
+        try:
+            if use_deepseek:
+                self.run_deepseek(rid, sid, guide, prompt, req.get("text", ""), timeout)
+            else:
+                model, effort = self.resolve_model(selection)
+                sysfile = os.path.join(STATE_DIR, "system-%s.md" % hashlib.sha1(self.project.encode()).hexdigest()[:12])
+                with open(sysfile, "w", encoding="utf-8") as f:
+                    f.write(self.session_header() + "\n" + guide)
+                resume = sid in self.sessions()
+                for attempt in range(2):
+                    res = self.run_claude(rid, sid, resume, model, effort, sysfile, prompt, timeout)
+                    if res not in ("retry_new", "retry_resume"):
+                        break
+                    resume = res == "retry_resume"
+        finally:
+            self.refresh_ready()
+        self.log("request %s finished in %.1f s" % (rid, now() - t0))
+
+    def run_deepseek(self, rid, sid, guide, prompt, player_text, timeout):
+        history = self.deep_history.get(sid, [])
+        messages = [{"role": "system", "content": guide + deepseek.INSTRUCTIONS}, *history,
+                    {"role": "user", "content": prompt}]
+        cmd = [sys.executable, "-I", deepseek.__file__, self.project]
+        self.emit(rid, {"t": "status", "text": "thinking (DeepSeek V4.1 Flash 1214)"})
+        started = now()
+        try:
+            proc = subprocess.Popen(cmd, cwd=self.data, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                                    start_new_session=True, env={"HOME": HOME, "PATH": "/usr/bin:/bin"})
+        except OSError:
+            self.emit(rid, {"t": "done", "ok": False, "text": "Could not start DeepSeek worker."})
+            return
+        result = self.supervise(proc, json.dumps(messages), rid, sid, deepseek.CHOICE, started, timeout, None)
+        if isinstance(result, dict) and result.get("ok"):
+            if len(self.deep_history) >= 32 and sid not in self.deep_history:
+                del self.deep_history[next(iter(self.deep_history))]
+            self.deep_history[sid] = history[-14:] + [{"role": "user", "content": player_text[:4000]},
+                                                     {"role": "assistant", "content": result["text"]}]
+
+    def run_claude(self, rid, sid, resume, model, effort, sysfile, prompt, timeout):
+        cmd = self.build_cmd(sid, resume, model, effort, sysfile)
+        self.log("run: %s" % " ".join(a if " " not in a else repr(a) for a in cmd[:40]))
+        t0 = now()
+        errf = open(os.path.join(STATE_DIR, "last-stderr.txt"), "w+")
+        try:
+            proc = subprocess.Popen(cmd, cwd=self.data, env=self.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=errf, text=True, encoding="utf-8", errors="replace", start_new_session=True, bufsize=1)
+        except Exception as e:
+            errf.close()
+            self.emit(rid, {"t": "done", "ok": False, "text": "could not start claude (%s): %s" % (self.claude, e)})
+            return "fail"
+        return self.supervise(proc, prompt, rid, sid, model, t0, timeout, errf)
+
+    def supervise(self, proc, prompt, rid, sid, model, t0, timeout, errf):
+        try:
+            proc.stdin.write(prompt)
+            proc.stdin.close()
+        except Exception:
+            pass
+        q = queue.Queue()
+
+        def reader():
+            for line in proc.stdout:
+                q.put(line)
+            q.put(None)
+        threading.Thread(target=reader, daemon=True).start()
+
+        def kill(why):
+            self.log("stopping model worker (%s)" % why)
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except Exception:
+                pass
+            for _ in range(20):
+                if proc.poll() is not None:
+                    break
+                time.sleep(0.1)
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except Exception:
+                pass
+
+        try:
+            return self.pump(proc, q, kill, rid, sid, model, t0, timeout, errf)
+        finally:
+            if proc.poll() is None:
+                kill("bridge cleanup")
+            proc.wait(timeout=5)
+            proc.stdout.close()
+            if errf is not None:
+                errf.close()
+
+    def pump(self, proc, q, kill, rid, sid, model, t0, timeout, errf):
+        cancel_path = os.path.join(self.ask, rid + ".cancel")
+        is_deepseek = errf is None
+        label = "DeepSeek" if is_deepseek else "Claude"
+        got_result = False
+        init_ok = False
+        eof = False
+        last_text = ""
+        while not eof:
+            self.write_status()
+            if os.path.exists(cancel_path):
+                kill("cancelled by the player")
+                self.emit(rid, {"t": "cancelled"})
+                return "cancelled"
+            if now() - t0 > timeout:
+                kill("timeout")
+                self.emit(rid, {"t": "done", "ok": False, "text": "%s took longer than %.0f s (ask.json timeoutS) - stopped. Ask again or simplify the request." % (label, timeout)})
+                return "timeout"
+            if not self.game_alive():
+                kill("game closed")
+                return "gone"
+            try:
+                line = q.get(timeout=0.25)
+            except queue.Empty:
+                continue
+            if line is None:
+                eof = True
+                break
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                m = json.loads(line)
+            except Exception:
+                continue
+            if is_deepseek:
+                if m.get("t") == "done":
+                    m["wallS"] = round(now() - t0, 1)
+                    self.emit(rid, m)
+                    return m
+                if m.get("t") in ("tool", "status"):
+                    self.emit(rid, m)
+                continue
+            ty = m.get("type")
+            if ty == "system" and m.get("subtype") == "init":
+                src = m.get("apiKeySource")
+                if src not in (None, "none"):
+                    kill("api key in use")
+                    msg = ("REFUSED: Claude Code would run with an API key (apiKeySource=%s), not your Max plan login. "
+                           "Remove that key / apiKeyHelper; this game only uses the subscription login." % src)
+                    self.auth = dict(self.auth, ok=False, why="apiKeySource=%s" % src)
+                    self.emit(rid, {"t": "done", "ok": False, "text": msg})
+                    return "refused"
+                init_ok = True
+                mid = m.get("model") or ""
+                if model and mid:
+                    self.model_id_cache[model] = mid
+                self.mark_session(sid)
+                self.emit(rid, {"t": "status", "text": "thinking (%s)" % (mid or "claude")})
+                self.log("init ok: model %s, apiKeySource %s, permissionMode %s, tools %s" % (
+                    mid, src, m.get("permissionMode"), ",".join(m.get("tools") or [])))
+            elif ty == "assistant":
+                for b in (m.get("message") or {}).get("content") or []:
+                    bt = b.get("type")
+                    if bt == "text":
+                        t = (b.get("text") or "").strip()
+                        if t:
+                            last_text = t
+                            self.emit(rid, {"t": "text", "text": t[:1500]})
+                    elif bt == "tool_use":
+                        s = self.summarize_tool(b.get("name"), b.get("input") or {}, self.data)
+                        self.emit(rid, {"t": "tool", "text": s})
+                        self.log("tool %s: %s" % (b.get("name"), json.dumps(b.get("input"))[:400]))
+                    elif bt == "thinking":
+                        self.emit(rid, {"t": "status", "text": "thinking"})
+            elif ty == "user":
+                content = (m.get("message") or {}).get("content")
+                if isinstance(content, list):
+                    for b in content:
+                        if b.get("type") == "tool_result" and b.get("is_error"):
+                            c = b.get("content")
+                            if isinstance(c, list):
+                                c = " ".join(x.get("text", "") for x in c if isinstance(x, dict))
+                            c = str(c or "").strip().splitlines()
+                            self.log("tool error: %s" % (" | ".join(c[:3])))
+                            if c and "permission" in c[0].lower():
+                                self.emit(rid, {"t": "tool", "text": "(blocked: %s)" % c[0][:140]})
+            elif ty == "result":
+                got_result = True
+                ok = not m.get("is_error") and m.get("subtype") == "success"
+                text = str(m.get("result") or "").strip()
+                if not ok:
+                    text = self.explain_error(text or m.get("subtype") or "error")
+                self.emit(rid, {"t": "done", "ok": ok, "text": text[:2000], "ms": m.get("duration_ms"),
+                                "turns": m.get("num_turns"), "wallS": round(now() - t0, 1)})
+                self.log("result ok=%s turns=%s duration=%.1fs api=%.1fs" % (
+                    ok, m.get("num_turns"), (m.get("duration_ms") or 0) / 1000.0, (m.get("duration_api_ms") or 0) / 1000.0))
+        proc.wait(timeout=30)
+        if is_deepseek:
+            self.emit(rid, {"t": "done", "ok": False, "text": "DeepSeek worker exited before replying."})
+            return "fail"
+        if got_result:
+            return "ok"
+        errf.seek(0)
+        err = errf.read()[-4000:]
+        self.log("claude exited %s without a result: %s" % (proc.returncode, err.strip()[-800:]))
+        if not init_ok and re.search(r"No conversation found|not found.*session|Could not find session", err, re.I):
+            return "retry_new"
+        if not init_ok and re.search(r"already in use", err, re.I):
+            return "retry_resume"
+        self.emit(rid, {"t": "done", "ok": False, "text": self.explain_error(err.strip() or "claude exited with code %s" % proc.returncode)})
+        return "fail"
+
+    @staticmethod
+    def explain_error(text):
+        t = text.strip()
+        low = t.lower()
+        if "limit" in low and ("usage" in low or "reached" in low or "hit your" in low or "rate" in low):
+            m = re.search(r"\|(\d{9,})", t)
+            when = (" (resets %s)" % time.strftime("%H:%M", time.localtime(int(m.group(1))))) if m else ""
+            return "Claude usage limit reached on your plan%s. Try again later. [%s]" % (when, t.split("|")[0][:160])
+        if re.search(r"ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|network|connection error|fetch failed|getaddrinfo|socket hang up", t, re.I):
+            return "No connection to Claude (network down?): %s" % t[-200:]
+        if re.search(r"invalid api key|please run /login|not logged in|oauth|authentication", t, re.I):
+            return "Claude login problem - in WSL run `claude` and /login with your Max account. (%s)" % t[-200:]
+        if "overloaded" in low or "529" in low:
+            return "Claude is overloaded right now - try again in a minute."
+        return "Claude failed: %s" % t[-300:]
+
+    # ── main loop ────────────────────────────────────────────────────────────────────────────────────────────────
+    def serve(self):
+        self.log("bridge start: project %s, pid %d, game pid %s, claude %s" % (self.project, os.getpid(), self.game_pid, self.claude))
+        self.check_auth()
+        self.refresh_ready()
+        self.log("auth: %s" % self.message)
+        while True:
+            self.write_status()
+            if not self.game_alive():
+                self.log("game heartbeat stopped - exiting")
+                break
+            try:
+                reqs = sorted(f for f in os.listdir(self.ask) if f.endswith(".req.json"))
+            except FileNotFoundError:
+                reqs = []
+            if reqs:
+                try:
+                    self.run_request(os.path.join(self.ask, reqs[0]))
+                except Exception as e:
+                    self.log("request crashed: %r" % e)
+                    rid = reqs[0].split(".")[0]
+                    try:
+                        self.emit(rid, {"t": "done", "ok": False, "text": "bridge error: %r" % e})
+                    except Exception:
+                        pass
+                    self.refresh_ready()
+                continue
+            time.sleep(0.3)
+        self.state, self.message = "stopped", "stopped"
+        self.write_status(force=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--project")
+    ap.add_argument("--project-win")
+    ap.add_argument("--game-pid", default="")
+    ap.add_argument("--check-auth", action="store_true")
+    ap.add_argument("--foreground", action="store_true")
+    a = ap.parse_args()
+    project = a.project or (wslpath(a.project_win) if a.project_win else os.environ.get("BR_PROJECT") or os.getcwd())
+    project = os.path.abspath(project)
+    if not os.path.isdir(os.path.join(project, "Config", "BRData")):
+        print("br-ask-bridge: %s is not a Ballistic Range project" % project, file=sys.stderr)
+        return 2
+    b = Bridge(project, a.game_pid, a.foreground or a.check_auth)
+    if a.check_auth:
+        ok = b.check_auth()
+        print(json.dumps(b.auth))
+        print(b.auth_message())
+        return 0 if ok else 1
+    lockf = open(b.lock_path, "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        b.log("another bridge already serves %s - exiting" % project)
+        return 0
+    lockf.write(str(os.getpid()))
+    lockf.flush()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        b.serve()
+    finally:
+        b.log("bridge exit")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

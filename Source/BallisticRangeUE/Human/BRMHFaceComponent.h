@@ -48,6 +48,9 @@ class BALLISTICRANGEUE_API UBRMHFaceComponent : public UActorComponent
 public:
 	UBRMHFaceComponent();
 
+	/** Convert the configured package, Blueprint object or generated class to the class used by the face. */
+	static FString PostProcessClassPath(const FString& Path);
+
 	/** True once this human wears a MetaHuman head (assets loaded and attached). */
 	bool IsActive() const { return bActive; }
 	/** The MetaHuman face skeletal mesh (null when inactive). */

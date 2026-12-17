@@ -39,6 +39,10 @@
 DEFINE_LOG_CATEGORY_STATIC(LogBRCovTree, Log, All);
 
 using namespace UE::Geometry;
+
+// W11 FLOAT: a tree piece frozen by the live-piece budget was never simulated again: when what it lay on went (a dug
+// crater, a dusted piece, released near-tree collision) it hung in the air. Frozen pieces are re-checked every budget pass.
+static TAutoConsoleVariable<int32> CVarBRCovTreeRewake(TEXT("br.cov.TreeRewake"), 1, TEXT("W11 FLOAT: 1 (default) = a budget-frozen tree piece simulates again when its support goes; 0 = old behaviour."));
 using FCovTree = BRCoverage::FTree;
 using FCovModel = BRCoverage::FTreeModel;
 using FCovPart = BRCoverage::FPart;
@@ -1547,11 +1551,25 @@ void UBRCoverageSubsystem::BudgetTreePieces()
 {
 	const int32 MaxLive = static_cast<int32>(CovTNum(TEXT("maxPieces"), 24));
 	TArray<FCovTree*> Live;
+	UBRDestructionSubsystem* Dsf = GetWorld() ? GetWorld()->GetSubsystem<UBRDestructionSubsystem>() : nullptr;
+	int32 Rechecks = 4;   // W11 FLOAT: support re-checks of frozen pieces per pass (shape sweeps)
 	for (const TSharedPtr<FCovTree>& T : Trees)
 	{
 		if (T.IsValid() && T->bFree && !T->bDead && T->Comp.IsValid() && T->Comp->IsSimulatingPhysics())
 		{
 			Live.Add(T.Get());
+		}
+		else if (T.IsValid() && T->bFree && !T->bDead && T->Comp.IsValid() && Dsf && Rechecks > 0 && CVarBRCovTreeRewake.GetValueOnGameThread() != 0 &&
+		         UBRDestructionSubsystem::FloatFixOn() && T->Comp->GetCollisionEnabled() != ECollisionEnabled::NoCollision && FMath::RandRange(0, 3) == 0)
+		{
+			// W11 FLOAT: frozen earlier by this budget: falls again once nothing holds it (random quarter per pass: spread)
+			--Rechecks;
+			if (!Dsf->PieceSupported(T->Comp.Get()))
+			{
+				T->Comp->SetSimulatePhysics(true);
+				T->Comp->WakeAllRigidBodies();
+				UE_LOG(LogTemp, Log, TEXT("BRCOV tree piece %s: support gone, simulating again (W11 FLOAT)"), *T->Comp->GetName());
+			}
 		}
 	}
 	if (Live.Num() <= MaxLive)

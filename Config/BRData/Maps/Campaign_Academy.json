@@ -1,0 +1,19 @@
+{
+  "_doc": "W14 ACADEMY: map profile of Map A 'Ridgeline Training Centre' (APS academy). Missions: m1 pistol qualification (post P1, lighting morning), m3 long-range UKD counter-watch (post R0 = the rifle firing shed point 6 = the bench, lighting midday), m5 armoury custody (post P5 = armoury entrance canopy, lighting dusk). World metres = the m3 bench frame: +X downrange (all posts face +X). Built by ue_scripts/maps/academy/rebuild_academy.sh. Two landscapes: near 0.25 m (x -22..232, y -128..126, Range_Main's near frame) = dig slot 0; far 2 m (x -604..1664, y -1134..1134) = slot 1, far mask centred at farCenterM.",
+  "map": "/Game/Maps/Campaign/Academy/Campaign_Academy",
+  "title": "Ridgeline Training Centre",
+  "menuMap": false,
+  "freeRange": false,
+  "posts": {"R0": [0, 0, 0.1], "P1": [-75, -370, 0], "P5": [0, -220, 0]},
+  "groundWindowM": [120, 40],
+  "targets": "none",
+  "layout": [],
+  "freeHumans": null,
+  "lake": null,
+  "terrain": {"dig": true, "farCenterM": [1100, 0], "patchMaterial": "/Game/BRMaps/Academy/Terrain/M_BRTerrain_Patch_Academy.M_BRTerrain_Patch_Academy"},
+  "levels": {"prepare": ["Academy_Structures", "Academy_Clutter", "Academy_Veg"], "clutter": ["Academy_Clutter"], "veg": ["Academy_Veg"], "labDrop": ["Academy_Veg", "Academy_Clutter"]},
+  "lighting": {"default": "midday", "presets": ["morning", "midday", "dusk"]},
+  "dress": [],
+  "flyby": null,
+  "timeOfDay": false
+}

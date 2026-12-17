@@ -45,6 +45,8 @@
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Data/BRGameData.h"
 #include "Dom/JsonObject.h"
 #include "Engine/World.h"
@@ -416,6 +418,53 @@ bool UBRHumanBrainComponent::Walkable(const FVector& From, const FVector& To, fl
 	return true;
 }
 
+bool UBRHumanBrainComponent::ScriptWalkable(const FVector& From, const FVector& To, float& OutZ) const
+{
+	// W13 HOSTILE: scripted moves (mission people) step over / onto low props instead of freezing in front of them. The
+	// plain test rejects any ground hit steeper than ~35 deg, which on the full map includes the bevelled edges of the
+	// detail / clutter meshes at foot level (m2: Varga stopped dead at a 15 cm edge, Hollis on a mat edge at his spawn):
+	// the capsule probes (bottom maxStepCm up) never see such props, so the steering kept pointing into them. Here the
+	// height change decides: the next step and the ground 35 cm beyond must both be within maxStepCm of the feet (no
+	// edge / hole, no lake). A berm face rises more than that over 35 cm and stays blocked.
+	if (Walkable(From, To, OutZ))
+	{
+		return true;
+	}
+	const UWorld* W = GetWorld();
+	const FBRBrainCfg& Cf = BRBrainCfg();
+	const FVector Dir = (To - From).GetSafeNormal2D();
+	if (!W || Dir.IsNearlyZero())
+	{
+		return false;
+	}
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(BRBrainGroundStep), false, GetOwner());
+	const FCollisionObjectQueryParams Obj(ECC_WorldStatic);
+	const UBRWaterSubsystem* Wa = W->GetSubsystem<UBRWaterSubsystem>();
+	const float FeetZ = static_cast<float>(From.Z) - FootOffsetZ;
+	auto GroundNear = [&](const FVector& P, float& Z) -> bool
+	{
+		FHitResult H;
+		const FVector Feet(P.X, P.Y, FeetZ);
+		if (!W->LineTraceSingleByObjectType(H, Feet + FVector(0, 0, Cf.MaxStepCm), Feet - FVector(0, 0, Cf.MaxDropCm), Obj, Q))
+		{
+			return false;
+		}
+		if (Wa && Wa->IsLakeReady() && Wa->GetDepthCm(H.ImpactPoint) > Cf.LakeDepthCm)
+		{
+			return false;
+		}
+		Z = static_cast<float>(H.ImpactPoint.Z);
+		return FMath::Abs(Z - FeetZ) <= Cf.MaxStepCm;
+	};
+	float Z0 = 0.f, Z1 = 0.f;
+	if (GroundNear(To, Z0) && GroundNear(To + Dir * 35.0, Z1))
+	{
+		OutZ = Z0;
+		return true;
+	}
+	return false;
+}
+
 FVector UBRHumanBrainComponent::Steer(const FVector& Want, float Speed) const
 {
 	const UWorld* W = GetWorld();
@@ -427,8 +476,22 @@ FVector UBRHumanBrainComponent::Steer(const FVector& Want, float Speed) const
 	}
 	const FVector Loc = T->GetActorLocation();
 	const FVector Base = Loc + FVector(0, 0, Cf.MaxStepCm + Cf.HalfHeightCm - FootOffsetZ);
-	const float Look = FMath::Max(60.f, Speed * 100.f * Cf.LookaheadS + Cf.RadiusCm);
+	float Look = FMath::Max(60.f, Speed * 100.f * Cf.LookaheadS + Cf.RadiusCm);
+	if (bScriptMove && ScriptGoalDistCm > 0.f)
+	{
+		// W13 HOSTILE: a scripted goal next to a wall / stand: an obstacle BEYOND the goal does not block the last metre
+		// (the m5 carrier stopped 1 m short of its goal, "boxed in", with its probes reaching 2.4 m past it)
+		Look = FMath::Min(Look, FMath::Max(40.f, ScriptGoalDistCm + 10.f));
+	}
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(BRBrainSteer), false, GetOwner());
+	// W13 HOSTILE: what the person carries is not an obstacle (a live charge / prop actor attached to the body blocked every
+	// probe direction: the m5 carrier never moved). Ordinary humans carry nothing: no change for them.
+	if (GetDriver())
+	{
+		TArray<AActor*> Carried;
+		GetOwner()->GetAttachedActors(Carried, true, true);
+		Q.AddIgnoredActors(Carried);
+	}
 	FCollisionObjectQueryParams Obj;
 	Obj.AddObjectTypesToQuery(ECC_WorldStatic);
 	Obj.AddObjectTypesToQuery(ECC_WorldDynamic);
@@ -452,8 +515,15 @@ FVector UBRHumanBrainComponent::Steer(const FVector& Want, float Speed) const
 	}
 	const FVector W0 = (Want.GetSafeNormal2D() + Sep * 0.8).GetSafeNormal2D();
 	static const float Angles[] = { 0.f, 25.f, -25.f, 50.f, -50.f, 80.f, -80.f, 115.f, -115.f, 150.f, -150.f };
-	const float SideSign = Flight > 0.5f ? 1.f : -1.f;   // each person prefers a side (no symmetric dithering)
-	for (const float A : Angles)
+	// W13 HOSTILE: a scripted move round a wide obstacle (a target stand + sandbags on the m5 pack run) dithered left / right
+	// in front of it (the first free angle alternates sides) until it gave up: it now keeps the side it last stepped to
+	// until the straight line is free again (no change for ordinary humans: bScriptMove is only set by a driver)
+	static const float AnglesSide[] = { 0.f, 25.f, 50.f, 80.f, 115.f, -25.f, -50.f, -80.f, -115.f, 150.f, -150.f };
+	const bool bKeepSide = bScriptMove && ScriptSteerSide != 0;
+	FVector StepOverDir = FVector::ZeroVector;   // W13 HOSTILE: first free heading that needs a step over a low prop
+	int8 StepOverSide = 0;
+	const float SideSign = bKeepSide ? static_cast<float>(ScriptSteerSide) : (Flight > 0.5f ? 1.f : -1.f);   // each person prefers a side (no symmetric dithering)
+	for (const float A : (bKeepSide ? AnglesSide : Angles))
 	{
 		const FVector D = W0.RotateAngleAxis(A * SideSign, FVector::UpVector);
 		FHitResult H;
@@ -466,11 +536,36 @@ FVector UBRHumanBrainComponent::Steer(const FVector& Want, float Speed) const
 		{
 			// and solid ground ahead (no ledges, no water)
 			float Gz = 0.f;
+			if (bScriptMove)
+			{
+				// W13 HOSTILE: a scripted move also checks the ground right in front (35 cm: the capsule does not see props
+				// lower than maxStepCm): plainly walkable first, a low prop it can step over only when nothing better is free
+				if (ScriptWalkable(Loc, Loc + D * FMath::Min(Look, 120.f), Gz))
+				{
+					float Gn = 0.f;
+					if (Walkable(Loc, Loc + D * 35.f, Gn))
+					{
+						ScriptSteerSide = A == 0.f ? 0 : static_cast<int8>(FMath::Sign(A * SideSign));
+						return D;
+					}
+					if (ScriptWalkable(Loc, Loc + D * 35.f, Gn) && StepOverDir.IsNearlyZero())
+					{
+						StepOverDir = D;
+						StepOverSide = A == 0.f ? 0 : static_cast<int8>(FMath::Sign(A * SideSign));
+					}
+				}
+				continue;
+			}
 			if (Walkable(Loc, Loc + D * FMath::Min(Look, 120.f), Gz))
 			{
 				return D;
 			}
 		}
+	}
+	if (!StepOverDir.IsNearlyZero())
+	{
+		ScriptSteerSide = StepOverSide;   // W13 HOSTILE: only a step over a low prop is free
+		return StepOverDir;
 	}
 	return FVector::ZeroVector;   // boxed in: stop
 }
@@ -518,6 +613,13 @@ void UBRHumanBrainComponent::HandleShotFired(const FBRShotRequest& R)
 	const float Dm = FMath::Max(1.f, static_cast<float>(FVector::Dist(Me, R.MuzzleCm)) / 100.f);
 	const float* Db0 = Cf.ShotDb.Find(R.GunId);
 	FHeard H;
+	{
+		// W13 HOSTILE: a trusting listener (VIP / agent) and a friendly shooter (the player, an agent): startle only
+		const IBRBrainDriver* Dr = GetDriver();
+		const AActor* Sh = R.Shooter.Get();
+		const bool bPlayerShot = !Sh || Sh == UGameplayStatics::GetPlayerPawn(W, 0);
+		H.bFriendly = Dr && Dr->BrainTrustsPlayer() && (bPlayerShot || bHearFriendly);
+	}
 	H.From = R.MuzzleCm;
 	H.Db = (Db0 ? *Db0 : Cf.ShotDbDefault) - 20.f * FMath::LogX(10.f, Dm);   // spherical spreading
 	H.At = Now + Dm / FMath::Max(1.f, Cf.SoundMs);
@@ -543,6 +645,7 @@ void UBRHumanBrainComponent::HandleShotFired(const FBRShotRequest& R)
 			Nm.Db = -1.f;   // marks a near miss (handled in ProcessSounds)
 			Nm.DirFactor = 1.f - Miss / FMath::Max(0.1f, Cf.NearMissM);
 			Nm.At = Now + Along / 100.f / 600.f;
+			Nm.bFriendly = H.bFriendly;
 			Pending.Add(Nm);
 		}
 	}
@@ -582,6 +685,11 @@ void UBRHumanBrainComponent::HandleShotFinished(const FBRShotOutcome& O)
 		return;
 	}
 	const float Near = static_cast<float>(FVector::Dist(O.Card.ImpactCm, T->GetActorLocation())) * 1.3f / 100.f;
+	if (const IBRBrainDriver* Dr = GetDriver(); Dr && Dr->BrainTrustsPlayer())
+	{
+		if (Near < Cf.NearMissM) Startle(Now, 0.6f, true);   // W13 HOSTILE: the detail's round struck close by: a flinch, no fear
+		return;
+	}
 	if (Near < Cf.NearMissM)
 	{
 		// supersonic crack / impact right next to them: a big startle + duck and a strong fear event
@@ -803,6 +911,11 @@ void UBRHumanBrainComponent::Perceive(double Now, float Dt)
 		AimThreat = FMath::Lerp(1.f, Cf.AimFarThreat, FMath::Sqrt(Near)) * (bAds ? Cf.AimAdsMul : Cf.AimHipMul);
 		ThreatLoc = Eye;
 	}
+	if (const IBRBrainDriver* Dr = GetDriver(); Dr && Dr->BrainTrustsPlayer())
+	{
+		// W13 HOSTILE: the protectee / an agent does not fear its own detail's guns (bAimedAt stays: mission conditions)
+		AimThreat = PresenceThreat = KatanaThreatV = 0.f;
+	}
 	if (PresenceThreat > 0.f || KatanaThreatV > 0.f || AimThreat > 0.f)
 	{
 		ThreatLoc = Eye;
@@ -820,6 +933,17 @@ void UBRHumanBrainComponent::ProcessSounds(double Now)
 			continue;
 		}
 		Pending.RemoveAt(i);
+		if (H.bFriendly)
+		{
+			// W13 HOSTILE: the detail's own shots: an involuntary startle / duck, no fear, no threat location
+			const float Loud = H.Db < 0.f ? 0.8f : FMath::Clamp((H.Db - Cf.StartleDb) / 40.f, 0.f, 1.f);
+			if (Loud > 0.f)
+			{
+				Startle(Now, Loud * (1.f - Habit), Loud * (1.f - Habit) > 0.25f);
+				Habit = FMath::Min(0.85f, Habit + Cf.HabitPerShot);
+			}
+			continue;
+		}
 		if (H.Db < 0.f)
 		{
 			// a near miss (supersonic crack / the whiz right past the head): big startle + duck, strong fear
@@ -893,6 +1017,10 @@ void UBRHumanBrainComponent::UpdateAffect(double Now, float Dt, const FBRVitals&
 	Affect.Exertion = FMath::Clamp(FMath::Max3(Run, Circ, 0.35f * Affect.Pain + 0.25f * Affect.Fear), 0.f, 1.f) * Cons;
 	// a little defiance in low-compliance people while threatened (not acted on: it only colours the face)
 	Affect.Anger = FMath::Clamp((1.f - Compliance - 0.5f) * 2.f, 0.f, 1.f) * FMath::Clamp(FearS * 1.5f, 0.f, 1.f) * 0.4f * Cons;
+	if (const IBRBrainDriver* Dr = GetDriver())
+	{
+		Dr->BrainAffect(Affect);   // W13 HOSTILE
+	}
 }
 
 // ─── vitals gate (WOUND / VITALS / BODYPHYS keep priority) ──────────────────────────────────────────────────────────
@@ -1017,6 +1145,23 @@ void UBRHumanBrainComponent::UpdateStates(double Now, float Dt)
 			FleeEnd = ForcedUntil;
 		}
 		return;
+	}
+	// W13 HOSTILE: an armed mission person (driver): no fear response; the driver decides compliance / attack
+	if (const IBRBrainDriver* Dr = GetDriver())
+	{
+		if (Dr->BrainNoFear())
+		{
+			const EBRHumanState WantS = bWounded ? EBRHumanState::Hurt : (Fear >= Cf.AlertFear ? EBRHumanState::Alert : EBRHumanState::Calm);
+			if (State != WantS)
+			{
+				SetState(WantS, Now, TEXT("armed (driver)"));
+			}
+			if (Goal == EGoal::Flee || Goal == EGoal::Back)
+			{
+				Goal = EGoal::None;
+			}
+			return;
+		}
 	}
 	// a big new scare while already responding: re-evaluate (a near miss during surrender -> cower / run)
 	const bool bJump = ShockS > 0.65f && EventFear > Cf.AfraidFear && Now - LastEventT < 0.2;
@@ -1214,6 +1359,16 @@ void UBRHumanBrainComponent::UpdateLook(double Now)
 	const FBRBrainCfg& Cf = BRBrainCfg();
 	const FVector Me = HeadPos();
 	const bool bThreat = !ThreatLoc.IsNearlyZero();
+	// W13 HOSTILE: the driver's look target (an armed person watches its target / glances around)
+	if (const IBRBrainDriver* Dr = GetDriver())
+	{
+		FVector DL = FVector::ZeroVector;
+		if (State != EBRHumanState::Dead && State != EBRHumanState::Unconscious && Dr->BrainLook(DL))
+		{
+			LookTarget = DL;
+			return;
+		}
+	}
 	switch (State)
 	{
 	case EBRHumanState::Dead:
@@ -1344,8 +1499,19 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 	const bool bCan = T && Bp && Bp->CanLocomote() && !BRMotionFrozen();
 	if (!bCan)
 	{
+		if (const IBRBrainDriver* DgDr = GetDriver())
+		{
+			FVector DgG;
+			float DgS = 0.f;
+			if (DgDr->BrainMoveGoal(DgG, DgS))
+			{
+				++SDiag.Frames;   // W13 HOSTILE: diagnostics of a scripted move that does not advance
+				++SDiag.NoLoco;
+			}
+		}
 		Vel = FVector::ZeroVector;
 		YawRate = 0.f;
+		YawVel = 0.f;   // W12 MOTION
 		if (A) A->SetLocomotion(0.f, 0.f, 0.f);
 		if (Bp) Bp->SetAnimatedVelocity(FVector::ZeroVector);
 		if (T && Bp && !Bp->IsAnimated())
@@ -1366,8 +1532,10 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 	{
 	case EBRHumanState::Calm:
 	{
-		// idle wander near the home spot / walk back home after a scare
-		if (bMove && Goal == EGoal::None)
+		// idle wander near the home spot / walk back home after a scare (W13 HOSTILE: not for mission people the driver places)
+		const IBRBrainDriver* IdleDr = GetDriver();
+		const bool bIdleMoves = !IdleDr || IdleDr->BrainIdleMoves();
+		if (bMove && Goal == EGoal::None && bIdleMoves)
 		{
 			const float FromHome = static_cast<float>(FVector::Dist2D(Loc, Home)) / 100.f;
 			if (FromHome > Cf.HomeTolM * 2.f && Now - CalmSince > Cf.HomeReturnS * 0.3f)
@@ -1384,7 +1552,7 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 			}
 		}
 		// standing idle near home: drift back to the way they stood (after a scare turned them toward it)
-		if (Goal == EGoal::None && Now - CalmSince > 4.0 && FVector::Dist2D(Loc, Home) < Cf.HomeTolM * 200.f &&
+		if (bIdleMoves && Goal == EGoal::None && Now - CalmSince > 4.0 && FVector::Dist2D(Loc, Home) < Cf.HomeTolM * 200.f &&
 		    FMath::Abs(FMath::FindDeltaAngleDegrees(YawDeg, HomeYaw)) > 20.f)
 		{
 			WantYaw = HomeYaw;
@@ -1463,10 +1631,59 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 	default:
 		break;
 	}
+	// W13 HOSTILE: scripted movement / facing from the driver (mission people only; the vitals gate still wins)
+	bScriptMove = false;
+	if (IBRBrainDriver* Dr = GetDriver())
+	{
+		const bool bDownish = State == EBRHumanState::Dead || State == EBRHumanState::Unconscious || State == EBRHumanState::Incapacitated;
+		FVector SGoal = FVector::ZeroVector;
+		float SSpeed = 0.f;
+		if (!bDownish && Dr->BrainMoveGoal(SGoal, SSpeed) && SSpeed > 0.f)
+		{
+			const FVector D = SGoal - Loc;
+			if (D.Size2D() < 30.0)
+			{
+				ScriptBlockedT = -1.0;
+				Dr->BrainMoveDone(true);
+			}
+			else
+			{
+				Want = D.GetSafeNormal2D();
+				ScriptGoalDistCm = static_cast<float>(D.Size2D());
+				Speed = SSpeed * HurtMul * FMath::Clamp(static_cast<float>(D.Size2D()) / 60.f, 0.35f, 1.f);
+				Goal = EGoal::None;
+				bScriptMove = true;
+				if (SteerDir.IsNearlyZero() && Now >= NextProbe) NextProbe = Now;   // probe right away
+			}
+		}
+		float FYaw = 0.f;
+		if (!bScriptMove && Dr->BrainFaceYaw(FYaw))
+		{
+			WantYaw = FYaw;
+			bWantYaw = true;
+		}
+	}
 	if (Speed > 0.f && !Want.IsNearlyZero() && Now >= NextProbe)
 	{
 		NextProbe = Now + Cf.ProbeS;
 		SteerDir = Steer(Want, Speed);
+		if (bScriptMove)
+		{
+			// W13 HOSTILE: a scripted goal boxed in for 3 s is given up (the driver hears it)
+			if (SteerDir.IsNearlyZero())
+			{
+				if (ScriptBlockedT < 0.0) ScriptBlockedT = Now;
+				else if (Now - ScriptBlockedT > 3.0)
+				{
+					ScriptBlockedT = -1.0;
+					if (IBRBrainDriver* Dr = GetDriver()) Dr->BrainMoveDone(false);
+				}
+			}
+			else
+			{
+				ScriptBlockedT = -1.0;
+			}
+		}
 		if (SteerDir.IsNearlyZero() && Goal != EGoal::None && State != EBRHumanState::Fleeing)
 		{
 			Goal = EGoal::None;   // blocked: give up this goal (fleeing keeps trying other directions)
@@ -1486,9 +1703,41 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 	}
 	const float DYaw = FMath::FindDeltaAngleDegrees(YawDeg, FaceTo);
 	const float Rate = (Desired.IsNearlyZero() ? Cf.FaceDegS : Cf.TurnDegS) * (State == EBRHumanState::Fleeing ? 1.5f : 1.f);
-	const float Step = FMath::Clamp(DYaw, -Rate * Dt, Rate * Dt);
+	float Step = FMath::Clamp(DYaw, -Rate * Dt, Rate * Dt);
+	// W12 MOTION: the turn ran at full rate from the first frame and stopped dead (yaw acceleration 4000-13000 deg/s^2 in
+	// the probe: in-place turns read as a figure on a turntable). The turn rate now ramps with a limited angular
+	// acceleration and brakes so it arrives without overshoot (bell-shaped like a person's turn); the peak rates are
+	// unchanged. behavior.json move.faceAccDegS2 (standing) / move.turnAccDegS2 (walking / running), 0 = old.
+	{
+		const float AccD = (Desired.IsNearlyZero() ? Cf.FaceAccDegS2 : Cf.TurnAccDegS2) * (State == EBRHumanState::Fleeing ? 1.5f : 1.f);
+		if (AccD > 0.f && Dt > 0.f)
+		{
+			const float Brake = FMath::Sqrt(2.f * AccD * FMath::Abs(DYaw));
+			const float WantVel = FMath::Sign(DYaw) * FMath::Min(Rate, Brake);
+			YawVel += FMath::Clamp(WantVel - YawVel, -AccD * Dt, AccD * Dt);
+			Step = YawVel * Dt;
+			if (FMath::Abs(Step) >= FMath::Abs(DYaw))
+			{
+				Step = DYaw;              // arrives this frame: no overshoot, the rate state follows the real step
+				YawVel = DYaw / Dt;
+			}
+		}
+		else
+		{
+			YawVel = Dt > 0.f ? Step / Dt : 0.f;
+		}
+	}
 	// people do not walk sideways at speed: hold the speed down until the body points where it goes
 	const float Align = bBack ? 1.f : FMath::Clamp(1.f - (FMath::Abs(DYaw) - 30.f) / 90.f, 0.15f, 1.f);
+	if (bScriptMove)
+	{
+		++SDiag.Frames;   // W13 HOSTILE: diagnostics of a scripted move that does not advance
+		if (Desired.IsNearlyZero()) ++SDiag.NoProbeDir;
+		if (Align < 0.5f) ++SDiag.Slow;
+		SDiag.LastSteer = SteerDir;
+		SDiag.LastSpeed = Speed;
+		SDiag.LastAlign = Align;
+	}
 	const float Acc = (State == EBRHumanState::Fleeing ? Cf.RunAccel : Cf.Accel) * 100.f;
 	const FVector Tgt = Desired * Align;
 	const FVector Dv = Tgt - Vel;
@@ -1506,9 +1755,31 @@ void UBRHumanBrainComponent::UpdateMovement(double Now, float Dt)
 	if (!Vel.IsNearlyZero(0.5))
 	{
 		float Gz = 0.f;
-		const FVector Clamped = ClampToArea(NewLoc);
-		if (FVector::Dist2D(Clamped, NewLoc) > 1.0 || !Walkable(Loc, NewLoc, Gz))
+		const FVector Clamped = bScriptMove ? NewLoc : ClampToArea(NewLoc);   // W13 HOSTILE: scripted moves ignore the home radius / bounds
+		if (FVector::Dist2D(Clamped, NewLoc) > 1.0 || !(bScriptMove ? ScriptWalkable(Loc, NewLoc, Gz) : Walkable(Loc, NewLoc, Gz)))
 		{
+			if (bScriptMove)
+			{
+				// W13 HOSTILE: diagnostics: what the ground probe under the next step finds
+				if (FVector::Dist2D(Clamped, NewLoc) > 1.0) ++SDiag.Clamped;
+				else ++SDiag.GroundFail;
+				if (Now - SDiag.LastGroundLogT > 1.0)
+				{
+					SDiag.LastGroundLogT = Now;
+					FHitResult GH;
+					FCollisionQueryParams GQ(SCENE_QUERY_STAT(BRBrainGroundDiag), false, GetOwner());
+					const FVector Feet(NewLoc.X, NewLoc.Y, Loc.Z - FootOffsetZ);
+					const bool bHit = GetWorld() && GetWorld()->LineTraceSingleByObjectType(GH, Feet + FVector(0, 0, Cf.MaxStepCm), Feet - FVector(0, 0, Cf.MaxDropCm),
+					                                                                          FCollisionObjectQueryParams(ECC_WorldStatic), GQ);
+					const UStaticMeshComponent* GSm = Cast<UStaticMeshComponent>(GH.GetComponent());
+					SDiag.LastGround = bHit ? FString::Printf(TEXT("hit %s (%s) n.z %.2f at z %.1f (feet z %.1f, actor z %.1f, foot offset %.1f)"),
+					                                          GH.GetActor() ? *GH.GetActor()->GetName() : TEXT("?"),
+					                                          GSm && GSm->GetStaticMesh() ? *GSm->GetStaticMesh()->GetName() : TEXT("-"),
+					                                          GH.ImpactNormal.Z, GH.ImpactPoint.Z, Feet.Z, Loc.Z, FootOffsetZ)
+					                        : FString::Printf(TEXT("no ground from +%.0f to -%.0f cm round feet z %.1f (actor z %.1f, foot offset %.1f)"),
+					                                          Cf.MaxStepCm, Cf.MaxDropCm, Feet.Z, Loc.Z, FootOffsetZ);
+				}
+			}
 			Vel = FVector::ZeroVector;
 			NewLoc = Loc;
 			if (Goal != EGoal::Flee) Goal = EGoal::None;
@@ -1629,9 +1900,17 @@ void UBRHumanBrainComponent::UpdatePose(double Now, float Dt)
 		P.Hunch = FMath::Max(P.Hunch, 0.5f * Affect.Pain);
 	}
 	// idle life: gestures and weight shifts in calm moments (none in sync: per-person timers)
+	// W11 MOTION: a gesture may only START after the person has stood still (and not turned) for a moment: at the end of a
+	// flee / cower the speed passes through 0 while the body spins round, a gesture started there and was cancelled
+	// 0.1 s later, the hands flicking across the cower pose (W11 probe: 9-34 cm hand pops in the integration runs).
+	// behavior.json idle.gestureStillS (0 = old)
+	const bool bStillNow = GetSpeed() < 0.1f && FMath::Abs(YawRate) < 30.f;
+	if (!bStillNow) StillSince = -1.0;
+	else if (StillSince < 0.0) StillSince = Now;
+	const bool bGestureOk = BRW11Motion(true) ? (StillSince >= 0.0 && Now - StillSince >= Cf.GestureStillS) : true;
 	if (State == EBRHumanState::Calm && GetSpeed() < 0.1f && bConscious)
 	{
-		if (Gesture < 0 && Now >= NextGesture)
+		if (Gesture < 0 && Now >= NextGesture && bGestureOk)
 		{
 			Gesture = Rng.RandRange(0, 3);
 			GestureSide = Rng.FRand() < 0.6f ? 1 : -1;
@@ -1665,6 +1944,10 @@ void UBRHumanBrainComponent::UpdatePose(double Now, float Dt)
 	{
 		Gesture = -1;
 		P.WeightShift = 0.f;
+	}
+	if (const IBRBrainDriver* Dr = GetDriver())
+	{
+		Dr->BrainPose(P);   // W13 HOSTILE: held item / weapon / stance channels
 	}
 	A->SetIntent(P, Cf.PoseRaiseS, Cf.PoseLowerS);
 }
@@ -1801,4 +2084,50 @@ FString UBRHumanBrainComponent::Describe() const
 	                       GetOwner() ? *GetOwner()->GetName() : TEXT("?"), StateName(State), Affect.Fear, Affect.Shock, Affect.Pain, Affect.Exertion,
 	                       Affect.Consciousness, bAimedAt ? 1 : 0, AimTime, AimThreat, bAds ? 1 : 0, bSeesPlayer ? 1 : 0, PlayerDist, PresenceThreat, KatanaThreatV,
 	                       EventFear, GetSpeed(), YawDeg, static_cast<int32>(Goal), Bp ? BRBodyModeName(Bp->GetMode()) : TEXT("-"), Compliance, Flight, Timidity, Vocal);
+}
+
+// ─── W13 HOSTILE (ADD): external driver, home, external gunshots ────────────────────────────────────────────────────
+void UBRHumanBrainComponent::SetDriver(UObject* DriverObj, IBRBrainDriver* InDriver)
+{
+	Driver = DriverObj ? InDriver : nullptr;
+	DriverObject = Driver ? DriverObj : nullptr;
+	bScriptMove = false;
+	ScriptBlockedT = -1.0;
+}
+
+void UBRHumanBrainComponent::SetHome(const FVector& Loc, float FacingYawDeg)
+{
+	Home = Loc;
+	HomeYaw = FacingYawDeg;
+	if (const UWorld* W = GetWorld())
+	{
+		CalmSince = W->GetTimeSeconds();
+	}
+}
+
+FString UBRHumanBrainComponent::DescribeScriptMove() const
+{
+	const UBRBodyPhysComponent* Bp = BodyPhys.Get();
+	const FString Out = FString::Printf(TEXT("brain %s, %d frames: cannot locomote %d (loco %d, motion frozen %d), no steering dir %d, ground not walkable %d, clamped %d, slowed by turning %d | last steer %s speed %.2f align %.2f | ground: %s"),
+	                                    StateName(State), SDiag.Frames, SDiag.NoLoco, Bp && Bp->CanLocomote() ? 1 : 0, BRMotionFrozen() ? 1 : 0, SDiag.NoProbeDir,
+	                                    SDiag.GroundFail, SDiag.Clamped, SDiag.Slow, *SDiag.LastSteer.ToCompactString(), SDiag.LastSpeed, SDiag.LastAlign,
+	                                    SDiag.LastGround.IsEmpty() ? TEXT("-") : *SDiag.LastGround);
+	SDiag = FScriptDiag();
+	return Out;
+}
+
+void UBRHumanBrainComponent::HearShot(const FVector& MuzzleCm, const FVector& Dir, FName GunId, AActor* Shooter, bool bFriendlyShooter)
+{
+	if (Shooter && Shooter == GetOwner())
+	{
+		return;   // its own shot
+	}
+	FBRShotRequest R;
+	R.GunId = GunId;
+	R.MuzzleCm = MuzzleCm;
+	R.Dir = Dir.GetSafeNormal();
+	R.Shooter = Shooter;
+	bHearFriendly = bFriendlyShooter;
+	HandleShotFired(R);
+	bHearFriendly = false;
 }

@@ -16,6 +16,7 @@
 // never passes a tree. trees.instanceCollision = "bodies" keeps the old per-instance bodies. The content apply script
 // (ue_scripts/coverage_mem/apply_tree_nocollision.py) stops the source bodies being created at load at all.
 #include "Destruction/BRCoverageImpl.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -478,6 +479,7 @@ bool UBRCoverageSubsystem::MapNearBodyHit(const FHitResult& Hit, FHitResult& Out
 
 void UBRCoverageSubsystem::UpdateNearBodies(bool bForce)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(BRCov_UpdateNearBodies);   // W12 DEST
 	UWorld* W = GetWorld();
 	if (!W || TreeInst.Num() == 0)
 	{

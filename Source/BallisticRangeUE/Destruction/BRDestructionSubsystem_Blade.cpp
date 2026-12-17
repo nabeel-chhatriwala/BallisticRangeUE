@@ -20,6 +20,7 @@
 #include "Destruction/BRDestructionSubsystem_Config.h"
 #include "Destruction/BRDamageSurface.h"
 #include "Melee/BRMeleeTypes.h"
+#include "Boom/BRBoomBehaviours.h"
 
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -156,7 +157,13 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 	const double T0 = FPlatformTime::Seconds();
 	const BRDestCfg::FCfg& Cfg = BRDestCfg::Get();
 	AActor* Owner = C->GetOwner();
-	if (Owner && (Owner->ActorHasTag(TEXT("BRExplosive")) || Owner->ActorHasTag(TEXT("BRLake")) || Owner->ActorHasTag(TEXT("BRNoDestruct"))))
+	// Intact range fruit is protected from generic bullet processing by its
+	// burst behaviour. Only a blade can take over that particular mesh.
+	UBRBurstFruitBehaviour* Fruit = Owner && Owner->ActorHasTag(TEXT("BRMelon")) &&
+	    Owner->GetRootComponent() == C && C->IsA<UDynamicMeshComponent>() ? Owner->FindComponentByClass<UBRBurstFruitBehaviour>() : nullptr;
+	const bool bPiece = Latent.Contains(FObjectKey(C)) || DebrisIndex.Contains(FObjectKey(C));
+	if ((Fruit && Fruit->IsGone()) || (Owner && !bPiece && (Owner->ActorHasTag(TEXT("BRExplosive")) || Owner->ActorHasTag(TEXT("BRLake")) ||
+	    (!Fruit && Owner->ActorHasTag(TEXT("BRNoDestruct"))))))
 	{
 		return false;
 	}
@@ -174,7 +181,10 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 	}
 	const FVector P = Cut.PointCm;
 	FVector M = Cut.MotionDir.GetSafeNormal();
-	const FVector E = Cut.EdgeDir.GetSafeNormal();
+	// A thrust samples the width of the tip across the motion. Sampling
+	// along the blade counts the same channel many times and produces an
+	// undefined split plane when the motion is exactly axial.
+	const FVector E = Cut.bThrust ? FVector::CrossProduct(Cut.PlaneNormal, M).GetSafeNormal() : Cut.EdgeDir.GetSafeNormal();
 	if (M.IsNearlyZero() || E.IsNearlyZero())
 	{
 		return false;
@@ -341,8 +351,9 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 
 	// ---- the cut section: rays along M from a row of points along the edge ----
 	const double RayBack = Tn.RayBackCm;
-	const int32 NS = FMath::Clamp(FMath::RoundToInt(2.0 * Tn.HalfWidthCm / FMath::Max(0.5, Tn.StepCm)) + 1, 3, 41);
-	const double Dx = 2.0 * Tn.HalfWidthCm / (NS - 1);
+	const double HalfWidth = Cut.bThrust ? 1.2 : Tn.HalfWidthCm;
+	const int32 NS = Cut.bThrust ? 3 : FMath::Clamp(FMath::RoundToInt(2.0 * HalfWidth / FMath::Max(0.5, Tn.StepCm)) + 1, 3, 41);
+	const double Dx = 2.0 * HalfWidth / (NS - 1);
 	TArray<float, TInlineAllocator<48>> Span;
 	Span.Init(0.f, NS);
 	float SpanMax = 0.f;
@@ -350,7 +361,7 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 	const float RayMax = FMath::Clamp(static_cast<float>(C->Bounds.SphereRadius) * 2.2f, 5.f, 400.f);
 	for (int32 I = 0; I < NS; ++I)
 	{
-		const FVector Pi = P + E * (-Tn.HalfWidthCm + Dx * I) - M * RayBack;
+		const FVector Pi = P + E * (-HalfWidth + Dx * I) - M * RayBack;
 		float En = 0.f, Ex = -1.f;
 		FVector Xn;
 		bool bHit = false;
@@ -420,10 +431,11 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 		Depth = Lo;
 		EUsed = EAvail;
 	}
-	const bool bSever = EFull <= EAvail;
+	const bool bThrough = EFull <= EAvail;
+	const bool bSever = !Cut.bThrust && bThrough;
 	Out.DepthCm = static_cast<float>(Depth);
 	Out.EnergyUsedJ = static_cast<float>(EUsed);
-	Out.StoppedBy = bSever ? NAME_None : Def.Id;
+	Out.StoppedBy = bThrough ? NAME_None : Def.Id;
 
 	// ---- plane in the record frame ----
 	FVector N = Cut.PlaneNormal.GetSafeNormal();
@@ -474,11 +486,11 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 	else
 	{
 		// a kerf: damage items spread along the edge, each sized by the local depth (3-5 samples), not a plane split
-		const int32 NK = 4;
+		const int32 NK = Cut.bThrust ? 1 : 5;  // always sample the centre of a narrow target
 		for (int32 K2 = 0; K2 < NK; ++K2)
 		{
-			const double Off = -Tn.HalfWidthCm + 2.0 * Tn.HalfWidthCm * (K2 + 0.5) / NK;
-			int32 Si = FMath::Clamp(FMath::RoundToInt((Off + Tn.HalfWidthCm) / Dx), 0, NS - 1);
+			const double Off = -HalfWidth + 2.0 * HalfWidth * (K2 + 0.5) / NK;
+			int32 Si = FMath::Clamp(FMath::RoundToInt((Off + HalfWidth) / Dx), 0, NS - 1);
 			if (Span[Si] <= 0.f)
 			{
 				continue;
@@ -499,7 +511,7 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 			Bh.EnergyJ = static_cast<float>(EUsed / NK);
 			Bh.MaterialId = Def.Id;
 			FBRPenetration Pen;
-			Pen.bPerforates = false;
+			Pen.bPerforates = Cut.bThrust && bThrough;
 			Pen.DepthCm = static_cast<float>(Dloc);
 			Pen.DepositedJ = Bh.EnergyJ;
 			Pen.EntryRadiusCm = Bh.DiameterM * 50.f;
@@ -518,14 +530,23 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 			FBRCarve Cv;
 			Cv.P = FVector(It.LH.Point);
 			Cv.D = FVector(It.LH.Dir);
-			Cv.bThrough = false;
+			Cv.bThrough = Pen.bPerforates;
 			Cv.LenCm = static_cast<float>(Dloc);
 			Cv.RadiusCm = Pen.EntryRadiusCm;
 			Enqueue(DIdx, MoveTemp(It), &Cv);
 		}
 		Out.bCut = Depth > 0.3;
-		Out.bStuck = Out.bCut && Mat.Stick > 0.3;
+		Out.bStuck = Out.bCut && !bThrough && Mat.Stick > 0.3;
 		Out.bDeflected = !Out.bCut;
+	}
+	if (Fruit && Out.bCut)
+	{
+		// Once split, the original ellipsoid no longer describes either half.
+		// Retire its intact-fruit handler so later shots and blasts use the
+		// surviving mesh. The range spawner restores whole fruit on reset.
+		Fruit->DestroyComponent();
+		Owner->Tags.Remove(FName("BRMelon"));
+		Owner->Tags.Remove(FName("BRNoDestruct"));
 	}
 	// surface band on the cut edge + momentum on a loose body
 	{
@@ -553,5 +574,6 @@ bool UBRDestructionSubsystem::ApplyBladeCut(UPrimitiveComponent* C, const FBRBla
 			LaunchJob(Mi);
 		}
 	}
+	if (Cut.bThrust) { return Finish(bThrough ? TEXT("thrust through") : TEXT("thrust stopped")); }
 	return Finish(bSever ? TEXT("severed: plane cut queued") : (Out.bStuck ? TEXT("partial: blade stuck, kerf queued") : TEXT("partial: kerf queued")));
 }

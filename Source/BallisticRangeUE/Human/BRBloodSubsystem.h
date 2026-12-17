@@ -10,12 +10,12 @@
 //  POOLS     Laan spreading toward V / h_eq over 15-30 min, soil infiltration, evaporation, drying and Bremmer HbO2 ageing
 //            (shader, from the MPC "BloodTime"); serum fringe > 10 mL after clot onset.
 //  ZONES     world-space blood render targets (RGBA16F: coverage, deposit time, thickness, wet) projected by one decal each.
-// Console: br.blood.TestWound <bone> <calibre> [entry|both] [arterial|venous|none] [targetIndex], br.blood.Stats,
-//          br.blood.Clear, br.blood.Age <minutes>, br.blood.SpatterTest [n], br.blood.SeamTest, br.blood.SplatBench [n].
+// Console: br.blood.TestWound <bone> <calibre> [entry|both] [arterial|venous|none] [targetIndex], br.blood.Stats, br.blood.Clear, br.blood.Age <minutes>, br.blood.SpatterTest [n], br.blood.SeamTest, br.blood.SplatBench [n].
 #pragma once
 #include "CoreMinimal.h"
 #include "Human/BRBloodPhysics.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "WorldCollision.h"
 #include "BRBloodSubsystem.generated.h"
 
 class UDecalComponent;
@@ -41,6 +41,7 @@ struct FBRBloodLedger
 	double PoolMl = 0.0;        // landed into pools (pools then absorb / evaporate it)
 	double LostMl = 0.0;        // fell off the world / culled
 	double SpatterMl = 0.0;     // impact spatter (not part of the bleed; WOUND's vitals do not include it)
+	double RunoffMl = 0.0;      // impact fluid that has left the wound, separate from pressure-driven flow
 	double PartDrainMl = 0.0;   // blood draining out of GORE's severed parts (their own contents, not the circulation)
 	int32 Drops = 0, Parcels = 0;
 };
@@ -65,6 +66,7 @@ public:
 	/** blood.json (hot reload ~1 s); plain data for workers. */
 	const BRBlood::FConfig& Cfg();
 	TSharedPtr<FJsonObject> Raw();
+	void OnRawChanged();   // W11: after an in-memory edit of Raw() (br.blood.Set)
 	FName SurfaceNameOf(const FHitResult& H) const { return SurfaceOf(H); }   // W5: console helper
 	double Num(const TCHAR* Path, double Def);
 
@@ -77,6 +79,8 @@ public:
 		float CountScale = 1.f;                    // energy x region x clothing (component computes)
 		float SpeedScale = 1.f;
 		float TissueScale = 0.f;                   // W5: forward spatter of high-energy exits carries tissue flecks (0 = none, 1 = ~14 flecks)
+		float PuffK = 1.f;                         // W11: mist puff scale multiplier (cranial bursts)
+		float VisualK = 1.f;                       // W11: visual drop cap multiplier (cranial bursts)
 		FVector BaseVelCms = FVector::ZeroVector;  // body velocity at the wound
 		TWeakObjectPtr<AActor> Ignore;
 		int32 Ledger = -1;
@@ -109,15 +113,22 @@ public:
 	struct FStats
 	{
 		int32 LiveDrops = 0, LiveStainDrops = 0, Decals = 0, Pools = 0, Zones = 0, ZoneDotsLastFrame = 0;
+		int32 LiveMist = 0;   // W11: settling mist drops (invisible: Bright 0)
 		double PoolMl = 0.0, PoolAreaM2 = 0.0;
 		float SimMs = 0.f, RenderMs = 0.f, TraceMs = 0.f, LastSpatterMs = 0.f;
+		int32 TracesLastFrame = 0, TracesAsync = 0;   // W11 BLOOD: landing traces requested last frame (async = off the game thread)
+		float SimMaxMs = 0.f, TraceMaxMs = 0.f;        // W11 BLOOD: worst worker step / trace pass since the last stats print
+		int32 TracesMax = 0;
+		float LandMs = 0.f, LandMaxMs = 0.f;          // W11: time in Land() (stains / decals / dots / body splats) this frame / peak
+		int32 DecalsNewMax = 0, DecalsNew = 0;        // W11: stain decals created (NewObject + register) this frame / peak
+		int32 LandsMax = 0, HeldMax = 0;              // W11: traced landings processed / held over in one frame (peak)
 		float TickMs = 0.f, TickMaxMs = 0.f;          // this subsystem's whole tick (now / max since the last stats print)
 		float FrameMs = 0.f, FrameMaxMs = 0.f;        // world frame time (EMA / max since the last stats print)
 		int32 LastSpatterVisual = 0, LastSpatterStain = 0;
 		int32 LandWall = 0, LandFloor = 0, LandBody = 0, LandTissue = 0;   // W5: where traced spatter drops landed (since the last ClearAll)
 	};
 	FStats GetStats() const { return Stats; }
-	void ResetPeaks() { Stats.TickMaxMs = 0.f; Stats.FrameMaxMs = 0.f; }
+	void ResetPeaks() { Stats.TickMaxMs = 0.f; Stats.FrameMaxMs = 0.f; Stats.SimMaxMs = 0.f; Stats.TraceMaxMs = 0.f; Stats.TracesMax = 0; Stats.LandMaxMs = 0.f; Stats.DecalsNewMax = 0; Stats.LandsMax = 0; Stats.HeldMax = 0; }
 	FString DescribePools() const;
 
 	// test hooks (BRBloodTest / console)
@@ -137,6 +148,9 @@ private:
 		bool bDead = false;
 		bool bLanded = false;
 		FVector HitCm = FVector::ZeroVector, HitN = FVector::UpVector;
+		FTraceHandle Trace;         // W11 BLOOD: async landing trace requested last frame (spatter.asyncTraces)
+		FVector TraceFromCm = FVector(0, 0, -1e9);   // W11: start of the next traced segment (spatter.traceStride > 1 skips frames)
+		TSharedPtr<FHitResult> HeldHit;              // W11: a found landing waiting for the per-frame landing budget (spatter.landPerFrame)
 	};
 	struct FCtx
 	{
@@ -147,6 +161,9 @@ private:
 		TArray<FVector3f> Nrm;
 		TArray<uint8> Surf;
 		double T = 0.0;
+		TArray<FTraceHandle> PendingTraces;   // W11: async ground traces (spatter.asyncTraces), resolved in a later frame
+		uint64 ReqFrame = 0;
+		bool bPending = false;
 		bool Covers(const FVector& P, float Margin) const;
 		bool Ground(const FVector2D& P, float& OutZ, FVector3f& OutN, uint8& OutSurf) const;
 	};
@@ -157,6 +174,8 @@ private:
 		double FadeStart = -1.0;
 		FVector Pos = FVector::ZeroVector, N = FVector::UpVector;
 		float VolumeMl = 0.f, Thick = 0.f, LenCm = 0.f, WidCm = 0.f, Cell = 0.f;
+		float CodeR = 0.f, Alpha0 = 1.f;   // W11: the DecalColor R / A written at deposit (the fade keeps them: it dropped the soft flag)
+		float PhysK = 1.f, LodK = 1.f;     // W11: physical / drawn size, and the scale the CPU size LOD applies now (stains.sizeLod 2)
 		bool bFree = true;
 	};
 	struct FDot { FVector2D UV; float RadiusUV; float Thick; float Alpha; };
@@ -198,8 +217,9 @@ private:
 	void FlushZones();
 	void TickPools(float Dt);
 	void RenderDrops();
-	UDecalComponent* MakeDecal(UMaterialInterface* M, int32 Sort);
+	UDecalComponent* MakeDecal(UMaterialInterface* M, int32 Sort, bool bHidden = false);
 	FName SurfaceOf(const FHitResult& Hit) const;
+	FName SurfaceOfUncached(const FHitResult& Hit) const;
 	uint8 SurfIndex(FName S) const;
 
 	BRBlood::FConfig Config;
@@ -213,6 +233,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UMaterialParameterCollection> Mpc;
 	UPROPERTY(Transient) TArray<TObjectPtr<UObject>> Keep;
 	TMap<FString, TWeakObjectPtr<UMaterialInterface>> MatCache;
+	mutable TMap<TPair<const void*, const void*>, FName> SurfCache;   // W11: (component, phys material) -> stain surface (per landing string work)
+	mutable double SurfCacheT = 0.0;
 	TArray<FLive> Live;
 	TArray<FCtx> Ctxs;
 	TArray<FStainDecal> Stains;

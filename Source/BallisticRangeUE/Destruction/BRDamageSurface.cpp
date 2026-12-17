@@ -46,6 +46,9 @@
 DEFINE_LOG_CATEGORY_STATIC(LogBRSurf, Log, All);
 static TAutoConsoleVariable<int32> CVarSurfEnable(TEXT("br.surf.Enable"), 1, TEXT("SURFACE impact marks / damage bands / interiors (0 = off: BRDestFx decals, flat interiors)."));
 static TAutoConsoleVariable<int32> CVarSurfLog(TEXT("br.surf.Log"), 0, TEXT("Log every SURFACE mark (set, size, variant, cost)."));
+// W11 FLOAT: a mark (crack quad on glass, bullet-hole decal) whose surface was hidden / destroyed and not handed to a
+// replacement stays where the surface was: the glass crack quad is real geometry and hangs in mid-air. They go now.
+static TAutoConsoleVariable<int32> CVarSurfDropOrphans(TEXT("br.surf.DropOrphans"), 1, TEXT("W11 FLOAT: 1 (default) = marks whose surface was hidden / destroyed (or whose instance is gone) are removed; 0 = old behaviour."));
 
 namespace BRSurfImpl
 {
@@ -1216,6 +1219,36 @@ bool LodTick(float)
 	if (!W || GS.Marks.Num() == 0)
 	{
 		return true;
+	}
+	if (CVarSurfDropOrphans.GetValueOnGameThread() != 0)
+	{
+		// W11 FLOAT: orphaned marks (surface hidden / gone, or the instance it was on shrunk away) -- never world-space marks
+		int32 Dropped = 0;
+		for (int32 I = GS.Marks.Num() - 1; I >= 0; --I)
+		{
+			FMark& M = GS.Marks[I];
+			if (M.Surface.IsExplicitlyNull())
+			{
+				continue;
+			}
+			UPrimitiveComponent* S = M.Surface.Get();
+			bool bOrphan = !S || !S->IsRegistered() || S->IsBeingDestroyed() || !S->IsVisible() || S->bHiddenInGame;
+			if (!bOrphan && M.Quad.IsValid() && S->IsA<UInstancedStaticMeshComponent>())
+			{
+				// a crack quad on an instanced pane: the pane instance must still be there (a removed one is shrunk to 1e-3)
+				bOrphan = !S->OverlapComponent(M.Quad->GetComponentLocation(), FQuat::Identity, FCollisionShape::MakeSphere(3.f));
+			}
+			if (bOrphan)
+			{
+				DestroyMark(M);
+				GS.Marks.RemoveAt(I);
+				++Dropped;
+			}
+		}
+		if (Dropped > 0)
+		{
+			UE_LOG(LogBRSurf, Log, TEXT("BRSURF %d marks dropped: their surface was hidden / destroyed (W11 FLOAT)"), Dropped);
+		}
 	}
 	FVector Cam = FVector::ZeroVector;
 	bool bCam = false;

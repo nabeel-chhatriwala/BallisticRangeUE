@@ -158,6 +158,8 @@ namespace BRHumanBrainCfgLocal
 		N(TEXT("move.runAccel"), C.RunAccel);
 		N(TEXT("move.turnDegS"), C.TurnDegS);
 		N(TEXT("move.faceDegS"), C.FaceDegS);
+		N(TEXT("move.turnAccDegS2"), C.TurnAccDegS2);   // W12 MOTION
+		N(TEXT("move.faceAccDegS2"), C.FaceAccDegS2);
 		N(TEXT("move.radiusCm"), C.RadiusCm);
 		N(TEXT("move.halfHeightCm"), C.HalfHeightCm);
 		N(TEXT("move.lookaheadS"), C.LookaheadS);
@@ -184,6 +186,7 @@ namespace BRHumanBrainCfgLocal
 		N(TEXT("idle.wanderMinS"), C.WanderMinS);
 		N(TEXT("idle.wanderMaxS"), C.WanderMaxS);
 		N(TEXT("idle.gestureMinS"), C.GestureMinS);
+		N(TEXT("idle.gestureStillS"), C.GestureStillS);   // W11 MOTION
 		N(TEXT("idle.gestureMaxS"), C.GestureMaxS);
 		N(TEXT("idle.gestureHoldMinS"), C.GestureHoldMinS);
 		N(TEXT("idle.gestureHoldMaxS"), C.GestureHoldMaxS);

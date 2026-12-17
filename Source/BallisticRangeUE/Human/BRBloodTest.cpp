@@ -291,6 +291,24 @@ bool FBRBloodPoolTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBRBloodRunoffTest, "BR.Blood.Runoff", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FBRBloodRunoffTest::RunTest(const FString&)
+{
+	const BRBlood::FConfig C = BRBloodTestImpl::LoadCfg();
+	const BRBlood::FSurface& S = C.FindSurface(TEXT("soil"));
+	BRBlood::FPoolState P;
+	TestEqual(TEXT("No stain without fluid"), BRBlood::WetRadiusCm(P, 0.52f, 55.f), 0.f);
+	BRBlood::StepPool(C, S, P, 40.0, 0.1);
+	const float First = BRBlood::WetRadiusCm(P, 0.52f, 55.f);
+	BRBlood::StepPool(C, S, P, 0.0, 3.0);
+	const float Later = BRBlood::WetRadiusCm(P, 0.52f, 55.f);
+	TestTrue(TEXT("Wet footprint spreads after impact"), Later > First && Later < 55.f);
+	TestTrue(TEXT("Separate wet fringe preserves mass"), FMath::Abs(P.VolumeMl + P.AbsorbedMl + P.EvaporatedMl - 40.0) < 1.e-5);
+	TestTrue(TEXT("Fringe cannot overrun its limit"), BRBlood::WetRadiusCm(P, 0.1f, 12.f) <= 12.f);
+	TestTrue(TEXT("Turning off the fringe retains the core"), BRBlood::WetRadiusCm(P, 0.f, 55.f) > 0.f);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBRBloodAgeingTest, "BR.Blood.Ageing", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 bool FBRBloodAgeingTest::RunTest(const FString& Parameters)
 {

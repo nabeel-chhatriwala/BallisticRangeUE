@@ -1,0 +1,6 @@
+# Editor development build, /Game/BRMaps/Kit/_Test/KitTest. The first call loads unused modules.
+# A cold rebuild may still have distance fields in flight at the second scan.
+2 br.map.CheckBounds Kit
+7 br.map.CheckBounds Kit
+16 br.map.CheckBounds Kit
+16.5 quit

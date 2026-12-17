@@ -1,0 +1,15 @@
+#!/bin/bash
+# usage: br-live [--project <ue project dir (WSL path)>] "<console command>" ["<command>" ...]
+# Sends console commands to the RUNNING Ballistic Range game (Saved/BRLive/inbox.txt, executed within 0.5 s) and prints
+# the game's reply from outbox.txt. e.g.  br-live "br.Spawn red_metal_sphere dist=8"
+P=${BR_PROJECT:-$PWD}
+[ "$1" = "--project" ] && { P=$2; shift 2; }
+[ -d "$P/Config/BRData" ] || { echo "br-live: set BR_PROJECT to your game directory" >&2; exit 2; }
+D=$P/Saved/BRLive; mkdir -p "$D"
+for i in $(seq 1 40); do [ -e "$D/inbox.txt" ] || break; sleep 0.25; done
+[ -e "$D/inbox.txt" ] && { echo "br-live: previous commands not consumed (is the game running?)" >&2; exit 2; }
+before=$(stat -c %s "$D/outbox.txt" 2>/dev/null || echo 0)
+printf '%s\r\n' "$@" > "$D/inbox.tmp" && mv "$D/inbox.tmp" "$D/inbox.txt"
+for i in $(seq 1 40); do [ -e "$D/inbox.txt" ] || break; sleep 0.25; done
+if [ -e "$D/inbox.txt" ]; then echo "br-live: game did not pick up the commands within 10 s" >&2; exit 3; fi
+sleep 0.3; tail -c +$((before + 1)) "$D/outbox.txt" 2>/dev/null

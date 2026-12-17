@@ -1,5 +1,5 @@
 {
-  "_doc": "ASK: in-game 'ask Claude' console + Lua scripting. Hot reloaded. Claude runs through YOUR Claude Code login (Max plan, headless `claude -p`), never an API key. model/effort 'default' = your Claude Code defaults (~/.claude/settings.json). Claude may only edit Config/BRData/** (never this file) and run the game's live console (br-game). C++ edits are not available (later opt-in).",
+  "_doc": "Shift+C opens the assistant. The default model and effort use your Claude Code preferences. The in-game model selector can override this for the current session. Refuseless DeepSeek uses your separate provider account via OpenCode credentials in WSL. Never store credentials here.",
   "enabled": true,
   "openKey": "Shift+C",
   "model": "default",

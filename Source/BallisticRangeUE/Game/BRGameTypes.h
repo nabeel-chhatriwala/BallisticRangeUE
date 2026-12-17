@@ -97,4 +97,7 @@ struct FBRSettings
 	float EffectsVolume = 1.0f;
 	// content
 	int32 GoreLevel = 2;               // 0 = no blood / gore, 1 = blood only, 2 = full
+	// LEAD wave 13 CAMPAIGN (ADD-only)
+	bool bSubtitles = true;            // campaign dialogue subtitles
+	float VoiceVolume = 1.0f;          // campaign dialogue / radio volume (0..1)
 };

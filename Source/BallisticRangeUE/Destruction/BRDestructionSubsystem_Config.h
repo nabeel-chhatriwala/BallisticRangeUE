@@ -158,6 +158,18 @@ namespace BRDestCfg
 		// triangle cap -> decimation
 		bool bDecimate = true;
 		float DecimateTarget = 0.7f, DecimateLockCm = 6.f;
+		float HullShrinkCm = 3.f;          // W12 DEST: collision.hullShrinkCm (loose props: rebuild the hull when the mesh shrank away)
+		bool bAdoptedMeshPhysics = true;   // W12 DEST: collision.adoptedMeshPhysics (adopted statics: mesh physics after a lost part)
+		bool bPieceHitMaterial = true;     // W12 DEST: classify.pieceMaterials (HitMaterial knows our pieces' materials)
+		bool bGroundPatches = true;        // W12 DEST: fragments.groundPatches (terrain-dig patches count as ground for pieces)
+		float LostBelowZ = -50000.f;       // W12 DEST: fragments.lostBelowZ (pieces below this z are lost: dust); 0 = off
+		TArray<FString> PreloadSkip = {TEXT("M_BRS_Wrap_"), TEXT("MI_BRS_WrapDef")};   // W12 DEST: preload.skipPrefixes
+		// W12 DEST: simplifier flags of the over-cap decimation (BRMeshOps::DecimateWith). 4|2|32 = 38: collapsed vertices
+		// (+256: no collapse below the cap may move the surface more than DecimateMaxErrorCm: a drum rim stayed a pentagon)
+		// stay on an existing vertex (the old 4|2 = 6 placed them at near-singular quadric optima on smooth rims / seams:
+		// a steel drum turned into an 18 cm wedge). damage.decimateFlags 6 = the old behaviour.
+		int32 DecimateFlags = 294;   // 38 | 256: + the shape envelope below (curved rims stay round)
+		float DecimateMaxErrorCm = 0.3f;   // W12 DEST: damage.decimateMaxErrorCm (flag 256 envelope around the input surface)
 		// classify.json (SUBSTRATE keys)
 		TArray<FOverride> Overrides;
 		TArray<FString> IgnoreMatPrefixes, PassBaseMaterials, PassKeywords;

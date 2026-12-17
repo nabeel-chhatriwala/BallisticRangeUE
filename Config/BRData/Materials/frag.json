@@ -38,6 +38,10 @@
     "melon_rind": {"frag": {"dustCm": 1.5, "promoteCm": 3.0, "crushJPerKg": 360, "pulverize": true, "breakJPerKg": 0}},
     "melon_flesh": {"frag": {"dustCm": 1.5, "promoteCm": 3.0, "crushJPerKg": 120, "pulverize": true, "breakJPerKg": 0}},
     "soil": {"frag": {"dustCm": 1.5, "promoteCm": 3.0, "crushJPerKg": 20, "pulverize": true, "breakJPerKg": 0}},
-    "soil_clump": {"frag": {"dustCm": 1.0, "promoteCm": 3.0, "crushJPerKg": 10, "pulverize": true, "breakJPerKg": 0}}
+    "soil_clump": {"frag": {"dustCm": 1.0, "promoteCm": 3.0, "crushJPerKg": 10, "pulverize": true, "breakJPerKg": 0}},
+    "_w12_dest": "W12 DEST: the W7 melee materials (Materials/melee.json) had no frag.* (BR.MeshOps.Frag failed since W7). tatami_omote / bamboo_green = the values they already resolved to (Soft / Wood archetype defaults: no behaviour change); straw_wara resolved to tree_wood (Foliage default: crush 3 kJ/kg, 1 cm dust) -> a rush-straw bundle like tatami / fabric (fibres pull apart, no comminution). Rollback: delete these 3 entries.",
+    "tatami_omote": {"frag": {"dustCm": 2.0, "promoteCm": 4.0, "crushJPerKg": 1000, "pulverize": true, "breakJPerKg": 0}},
+    "bamboo_green": {"frag": {"dustCm": 1.0, "promoteCm": 2.5, "crushJPerKg": 2500, "pulverize": true, "breakJPerKg": 800}},
+    "straw_wara": {"frag": {"dustCm": 2.0, "promoteCm": 4.0, "crushJPerKg": 1000, "pulverize": true, "breakJPerKg": 0}}
   }
 }

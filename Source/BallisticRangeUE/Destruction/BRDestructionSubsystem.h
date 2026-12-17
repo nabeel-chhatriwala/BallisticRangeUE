@@ -156,6 +156,8 @@ public:
 	/** Data material of a hit (BRMat tag -> classify.json overrides / keywords -> archetype default). Valid until the next
 	 *  BRData reload: copy what you keep. bOutKnown = false when nothing matched. */
 	static const FBRMaterialDef& HitMaterial(const FHitResult& Hit, bool* bOutKnown = nullptr);
+	/** W12 DEST: the material of a component this subsystem made (a record's replacement or a debris piece), else null. */
+	const FBRMaterialDef* KnownMaterialOf(const UPrimitiveComponent* C) const;
 	/** Classification from names only (face material first, then object names). Null if nothing matched. */
 	static const FBRMaterialDef* ClassifyNamesDef(const FString& MaterialName, const FString& ObjectName);
 	static EBRDestMat ClassifyNames(const FString& MaterialName, const FString& ObjectName, bool& bKnown);
@@ -530,6 +532,20 @@ private:
 		double Classify = 0, Convert = 0, Thick = 0, Pen = 0, Fx = 0, Enq = 0, Ops = 0, Debris = 0, Apply = 0, Total = 0;
 	};
 	/** A blast whose objects are loaded as its shock front arrives (time-sliced fan-out). */
+	// A wave can reach an uncached mesh before its worker finishes. Keep the load
+	// measured at arrival, including occlusion, without repeating the overlap or trace.
+	struct FBlastLoad
+	{
+		TWeakObjectPtr<UPrimitiveComponent> Component;
+		TWeakObjectPtr<UStaticMesh> Mesh;
+		int32 Instance = INDEX_NONE;
+		FBox Box = FBox(ForceInit);
+		double Pr = 0.0, Ir = 0.0, AreaM2 = 0.0, Dv = 0.0;
+		FVector Dir = FVector::ZeroVector, ThrowDir = FVector::ZeroVector;
+		FName MatId;
+		EBRDestMat Mat = EBRDestMat::Wood;
+		bool bBreak = false, bThrow = false;
+	};
 	struct FBlastWork
 	{
 		FVector PosCm = FVector::ZeroVector;
@@ -542,6 +558,7 @@ private:
 		double RstrongCm = 0.0;
 		TArray<TPair<TWeakObjectPtr<UPrimitiveComponent>, int32>> Items;   // sorted by distance
 		TArray<double> ArriveS;
+		TArray<FBlastLoad> Deferred;
 		int32 Next = 0;
 		TSet<TPair<FObjectKey, int32>> Seen;
 		int32 NObj = 0, NBroken = 0, NThrown = 0, NDebris = 0, NOccluded = 0, NConverted = 0, NSkipped = 0, NJobs = 0, NPromoted = 0;
@@ -606,6 +623,7 @@ private:
 	void PollStressTasks();
 	void ProcessBlasts();
 	void BlastObject(FBlastWork& Bw, UPrimitiveComponent* C, int32 Inst);
+	void ApplyBlastLoad(FBlastWork& Bw, const FBlastLoad& Load, int32 DIdx, FSource* Src);
 	/** Pending carve containing a world point on a record (ray Dir); nullptr if none. */
 	const FBRCarve* FindCarve(const FDamaged& D, const FTransform& Xf, const FVector& P, const FVector& Dir, bool bThroughOnly) const;
 	void EmitHitLogs(const FBRJob& J, double ApplyShareMs);

@@ -2,6 +2,7 @@
 
 #include "AudioDevice.h"
 #include "Data/BRGameData.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 #include "Data/BRSpawnSubsystem.h"
 #include "Dom/JsonValue.h"
 #include "Engine/Engine.h"
@@ -12,6 +13,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"   // W12 SWEEP
 #include "Human/BRHumanTarget.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/App.h"
@@ -23,6 +25,13 @@
 #include "Weapon/BRRangeTargets.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRMode, Log, All);
+
+// W12 SWEEP: rollback switch of the key-H / mode-switch prop leak fix (see Despawn)
+static TAutoConsoleVariable<int32> CVarBRModePropSweep(TEXT("br.mode.PropSweep"), 1,
+	TEXT("W12 SWEEP: 1 (default) = mode props keep their tag through key-H respawns and a mode's end despawns all of them (no doubled / orphan humans after H + a mode switch); 0 = old behaviour."));
+static const FName BRModePropTag(TEXT("BRModeProp"));
+static TAutoConsoleVariable<int32> CVarBRModeHumanSpotClear(TEXT("br.mode.HumanSpotClear"), 1,
+	TEXT("W12 SWEEP: 1 (default) = a mode placing a person first removes a spawned person already standing on that spot (no one spawned onto another one's head); 0 = old."));
 
 namespace BRModes
 {
@@ -61,19 +70,9 @@ TSharedPtr<FJsonObject> LoadModeJson(const FString& File)
 
 FVector Station(UWorld* W)
 {
-	APlayerStart* Any = nullptr;
-	if (W)
-	{
-		for (TActorIterator<APlayerStart> It(W); It; ++It)
-		{
-			Any = Any ? Any : *It;
-			if (It->PlayerStartTag == FName("Bench") || It->GetName().Contains(TEXT("Bench")))
-			{
-				return It->GetActorLocation();
-			}
-		}
-	}
-	return Any ? Any->GetActorLocation() : FVector(0.0, 0.0, 100.0);
+	// W14 CORE: BRMap::FindBench (PlayerStartTag or actor tag "Bench", then the name; cooked-safe; loud on a campaign map without one)
+	const APlayerStart* B = BRMap::FindBench(W);
+	return B ? B->GetActorLocation() : FVector(0.0, 0.0, 100.0);
 }
 
 float GroundZ(UWorld* W, double X, double Y, float Fallback)
@@ -264,13 +263,52 @@ AActor* SpawnObj(UWorld* W, FName Id, const FVector& PosCm, float YawDeg, bool b
 		return nullptr;
 	}
 	FString Info;
-	AActor* A = Sp->Spawn(Id, FTransform(FullRot ? *FullRot : FRotator(0.0, YawDeg, 0.0), PosCm), Over, bSnap, false, &Info);
+	if (CVarBRModeHumanSpotClear.GetValueOnGameThread() != 0 && Id.ToString().StartsWith(TEXT("human")))
+	{
+		// W12 SWEEP: a person spawned where a spawned person already stands lands on that one's head (the ground snap hits the
+		// head): seen as 12 people, 2-6 of them standing on the others at Z 135-165 cm, after the user's "revive all humans" ask
+		// (its script re-spawned the people as plain spawns) + a Free Range restart. One person per spot: the occupant goes.
+		TArray<AActor*> Occupants;
+		for (TActorIterator<ABRHumanTarget> It(W); It; ++It)
+		{
+			if (IsValid(*It) && It->ActorHasTag(TEXT("BRSpawned")) && FVector::Dist2D(It->GetActorLocation(), PosCm) < 60.0)
+			{
+				Occupants.Add(*It);
+			}
+		}
+		for (AActor* Oc : Occupants)
+		{
+			UE_LOG(LogBRMode, Display, TEXT("modes: W12 SWEEP %s already stands on the spot of the new %s: removed"), *Oc->GetName(), *Id.ToString());
+			Sp->DespawnActor(Oc, true);
+		}
+	}
+	// W12 SWEEP: the mode tag rides in the spawn overrides (merged with the spec's own "tags": arrays replace on merge), so the
+	// actor key H re-creates from the spawn record (UBRSpawnSubsystem::ResetAll) still carries it and Despawn() finds it
+	TSharedPtr<FJsonObject> Ov = Over;
+	if (CVarBRModePropSweep.GetValueOnGameThread() != 0)
+	{
+		Ov = MakeShared<FJsonObject>();
+		if (Over.IsValid())
+		{
+			Ov->Values = Over->Values;
+		}
+		TArray<TSharedPtr<FJsonValue>> Tags;
+		const TArray<TSharedPtr<FJsonValue>>* Src = nullptr;
+		const FBRSpawnDef* Def = BRData::FindSpawnable(Id);
+		if ((Over.IsValid() && Over->TryGetArrayField(TEXT("tags"), Src)) || (Def && Def->Json.IsValid() && Def->Json->TryGetArrayField(TEXT("tags"), Src)))
+		{
+			Tags = *Src;
+		}
+		Tags.Add(MakeShared<FJsonValueString>(BRModePropTag.ToString()));
+		Ov->SetArrayField(TEXT("tags"), Tags);
+	}
+	AActor* A = Sp->Spawn(Id, FTransform(FullRot ? *FullRot : FRotator(0.0, YawDeg, 0.0), PosCm), Ov, bSnap, false, &Info);
 	if (!A)
 	{
 		UE_LOG(LogBRMode, Warning, TEXT("modes: spawn %s failed: %s"), *Id.ToString(), *Info);
 		return nullptr;
 	}
-	A->Tags.AddUnique(TEXT("BRModeProp"));
+	A->Tags.AddUnique(BRModePropTag);
 	return A;
 }
 
@@ -292,6 +330,82 @@ void Despawn(UWorld* W, TArray<TWeakObjectPtr<AActor>>& List)
 		}
 	}
 	List.Reset();
+	// W12 SWEEP: key H replaces every spawned actor (new actors from the spawn records), so after an H the weak pointers above
+	// were stale: the mode's props / humans and their spawn records stayed behind, came back on every reset in the next mode,
+	// and Free Range's next start added its 6 humans again (standing on the old ones' heads). One mode is active at a time:
+	// every remaining spawned mode prop goes, with its record. Rollback: br.mode.PropSweep 0.
+	if (Sp && W && CVarBRModePropSweep.GetValueOnGameThread() != 0)
+	{
+		int32 N = 0;
+		for (TActorIterator<AActor> It(W); It; ++It)
+		{
+			AActor* Ac = *It;
+			if (IsValid(Ac) && Ac->ActorHasTag(BRModePropTag) && Ac->ActorHasTag(TEXT("BRSpawned")))
+			{
+				Sp->DespawnActor(Ac, true);
+				++N;
+			}
+		}
+		if (N > 0)
+		{
+			UE_LOG(LogBRMode, Display, TEXT("modes: W12 SWEEP despawned %d mode props a key-H respawn had replaced"), N);
+		}
+	}
+}
+
+void ResolveHumanStacks(UWorld* W)
+{
+	if (!W || CVarBRModeHumanSpotClear.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	static double NextT = 0.0;
+	static TWeakObjectPtr<UWorld> NextW;   // W14 CORE: per world (world time restarts at 0 after a map travel)
+	if (NextW.Get() != W)
+	{
+		NextW = W;
+		NextT = 0.0;
+	}
+	const double Now = W->GetTimeSeconds();
+	if (Now < NextT && Now > NextT - 1.0)
+	{
+		return;
+	}
+	NextT = Now + 0.25;
+	TArray<ABRHumanTarget*, TInlineAllocator<16>> ModeH, Fresh;
+	for (TActorIterator<ABRHumanTarget> It(W); It; ++It)
+	{
+		ABRHumanTarget* H = *It;
+		if (!IsValid(H) || !H->ActorHasTag(TEXT("BRSpawned")))
+		{
+			continue;
+		}
+		if (H->ActorHasTag(BRModePropTag))
+		{
+			ModeH.Add(H);
+		}
+		else if (H->GetGameTimeSinceCreation() < 3.0f)
+		{
+			Fresh.Add(H);
+		}
+	}
+	UBRSpawnSubsystem* Sp = Fresh.Num() > 0 && ModeH.Num() > 0 ? W->GetSubsystem<UBRSpawnSubsystem>() : nullptr;
+	if (!Sp)
+	{
+		return;
+	}
+	for (ABRHumanTarget* F : Fresh)
+	{
+		for (const ABRHumanTarget* M : ModeH)
+		{
+			if (FVector::Dist2D(F->GetActorLocation(), M->GetActorLocation()) < 60.0)
+			{
+				UE_LOG(LogBRMode, Display, TEXT("modes: W12 SWEEP %s was spawned on the spot of the mode's %s (stacked on its head): removed"), *F->GetName(), *M->GetName());
+				Sp->DespawnActor(F, true);
+				break;
+			}
+		}
+	}
 }
 
 FName HumanSpawnId(const FString& V, int32 I)

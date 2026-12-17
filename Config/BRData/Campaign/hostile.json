@@ -1,0 +1,490 @@
+{
+ "_doc": "W13 HOSTILE (Human/BRHostile*.cpp, Campaign/BRPlayerAgentComponent.cpp): armed people, held props, the hostile fire model and the player agent's vitals. Hot-reloaded at the next Arm() / every 2 s. Difficulty rows are [Recruit, Agent, Veteran]. Times in seconds, distances in metres, angles in mrad. Sources: ~/reports/campaign_research/training.md (sections 4 and 6.3); a row marked design is a game-design number anchored to them. Recruit is deliberately generous; Veteran uses the real action / reaction numbers (Blair et al.: gun movement to aimed fire 0.38 s; waistband draw + unaimed fire 0.23-0.25 s; prone with the gun hidden 0.52-0.77 s).",
+ "enabled": true,
+ "_timing_doc": "Threat timeline per weapon and carry: 'draw' = the Drawing state (the weapon coming out / up toward the target; a threat), 'aim' = the Aiming state before the first shot. draw + aim = T_fire of training.md 6.3 (Easy / Normal / Hard = Recruit / Agent / Veteran; Recruit made ~30 % slower again). The weapon is visible for the last ~0.25 s of the draw on every carry (the last-chance cue). 'interval' = seconds between shots while Firing [min, max]. 'unsling' is added to the draw of a slung rifle. Missions scale everything with \"speed\".",
+ "timing": {
+  "pistol": {
+   "concealed": {
+    "draw": [
+     0.75,
+     0.4,
+     0.25
+    ],
+    "aim": [
+     0.5,
+     0.25,
+     0.15
+    ]
+   },
+   "holstered": {
+    "draw": [
+     0.7,
+     0.38,
+     0.24
+    ],
+    "aim": [
+     0.45,
+     0.24,
+     0.15
+    ]
+   },
+   "low_ready": {
+    "draw": [
+     0.5,
+     0.25,
+     0.18
+    ],
+    "aim": [
+     0.4,
+     0.17,
+     0.12
+    ]
+   },
+   "aimed": {
+    "draw": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "aim": [
+     1.0,
+     0.6,
+     0.35
+    ]
+   },
+   "interval": [
+    [
+     1.2,
+     1.8
+    ],
+    [
+     0.7,
+     1.1
+    ],
+    [
+     0.4,
+     0.7
+    ]
+   ]
+  },
+  "rifle": {
+   "concealed": {
+    "draw": [
+     1.3,
+     0.8,
+     0.55
+    ],
+    "aim": [
+     0.7,
+     0.4,
+     0.28
+    ]
+   },
+   "holstered": {
+    "draw": [
+     1.3,
+     0.8,
+     0.55
+    ],
+    "aim": [
+     0.7,
+     0.4,
+     0.28
+    ]
+   },
+   "low_ready": {
+    "draw": [
+     1.1,
+     0.6,
+     0.42
+    ],
+    "aim": [
+     0.7,
+     0.4,
+     0.28
+    ]
+   },
+   "slung": {
+    "draw": [
+     1.1,
+     0.6,
+     0.42
+    ],
+    "aim": [
+     0.7,
+     0.4,
+     0.28
+    ],
+    "unsling": [
+     1.0,
+     0.7,
+     0.5
+    ]
+   },
+   "aimed": {
+    "draw": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "aim": [
+     1.2,
+     0.7,
+     0.4
+    ]
+   },
+   "interval": [
+    [
+     1.0,
+     1.6
+    ],
+    [
+     0.6,
+     0.9
+    ],
+    [
+     0.35,
+     0.6
+    ]
+   ]
+  },
+  "sniper": {
+   "_doc": "design: a scoped bolt rifle settled at a firing position: aim then shot 6 / 4 / 2.5 s (training.md 6.3); bolt cycle between shots",
+   "concealed": {
+    "draw": [
+     1.6,
+     1.2,
+     0.9
+    ],
+    "aim": [
+     6.0,
+     4.0,
+     2.5
+    ]
+   },
+   "holstered": {
+    "draw": [
+     1.6,
+     1.2,
+     0.9
+    ],
+    "aim": [
+     6.0,
+     4.0,
+     2.5
+    ]
+   },
+   "low_ready": {
+    "draw": [
+     1.2,
+     0.9,
+     0.7
+    ],
+    "aim": [
+     6.0,
+     4.0,
+     2.5
+    ]
+   },
+   "slung": {
+    "draw": [
+     1.2,
+     0.9,
+     0.7
+    ],
+    "aim": [
+     6.0,
+     4.0,
+     2.5
+    ],
+    "unsling": [
+     1.2,
+     0.9,
+     0.7
+    ]
+   },
+   "aimed": {
+    "draw": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "aim": [
+     6.0,
+     4.0,
+     2.5
+    ]
+   },
+   "interval": [
+    [
+     4.5,
+     6.0
+    ],
+    [
+     3.0,
+     4.0
+    ],
+    [
+     2.0,
+     2.6
+    ]
+   ]
+  },
+  "charge": {
+   "_doc": "a carried demolition charge (MISSIONS-B m5): Telegraph (looks around, hand on the pack) -> Drawing (starts the run) -> Aiming = presenting while a scripted MoveTo runs; never fires",
+   "low_ready": {
+    "draw": [
+     1.2,
+     0.8,
+     0.6
+    ],
+    "aim": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "_telegraph_doc": "The spec's \"telegraph\" range [min, max] (SCHEMA.md arm) is scaled by telegraphScale per difficulty; missing = telegraphDefault. Pre-attack cues (training.md 6.4): hand to the waistband (security check), blading (strong side back, crouch, forward lean), target glancing (the head snaps to the target 3+ times in 10 s), hands hidden; a slung rifle is unslung; a prone rifleman settles onto the scope.",
+ "telegraphScale": [
+  1.4,
+  1.0,
+  0.8
+ ],
+ "telegraphDefault": [
+  1.2,
+  2.0
+ ],
+ "_cues_doc": "Concealed attackers before the telegraph: a security check (hand touches the waistband) every securityCheckS [min, max], target glances every glanceS. Suspects (behaviour standdown) look nervous while aimed at: glances + hand hovering near the weapon (not a telegraph: shooting them is Premature).",
+ "securityCheckS": [
+  5.0,
+  10.0
+ ],
+ "glanceS": [
+  2.0,
+  4.0
+ ],
+ "_standdown_doc": "A suspect rolls its spec \"standdown\" chance per verbal command (x commandFactor) and per aimedEveryS seconds aimed at (x aimedFactor). Success -> StandingDown (lower, drop the weapon: a physics prop) -> Surrendered after standdownS. A heard command also stops a suspect's scripted move and makes it hesitate hesitateS (its auto trigger waits). Attackers past the Telegraph state ignore commands.",
+ "commandFactor": 1.0,
+ "aimedFactor": 0.5,
+ "aimedEveryS": 2.0,
+ "standdownS": [
+  1.4,
+  2.0
+ ],
+ "dropAtFrac": 0.55,
+ "hesitateS": [
+  2.0,
+  3.5
+ ],
+ "commandRadiusM": 40.0,
+ "_accuracy_doc": "Hit model: the aim point is the target's chest; the shot direction is perturbed by a 2D Gaussian with sigma = sigmaMrad x difficulty x 1/spec accuracy x (1 + movePenalty x target speed m/s) x (1 + firstShotPenalty on the first shot); the ray is traced from the muzzle: it hits the player's body model (head / torso / limbs by stance: standing, crouched) unless world geometry (cover) stops it first. Calibrated (design, training.md 6.3 'hostile first-shot accuracy, to keep it fair'): pistol ~30 % at 7 m, 15 % at 15 m, 5 % at 25 m (Agent) -> sigma 55 mrad; rifle ~25 % at 135 m against a standing target -> sigma 3.7 mrad; sniper (prone, scoped, settled) 0.6 mrad. Measured by br.hostile.HitTest (T1).",
+ "accuracy": {
+  "pistol": {
+   "sigmaMrad": 55.0
+  },
+  "rifle": {
+   "sigmaMrad": 3.3
+  },
+  "sniper": {
+   "sigmaMrad": 0.6
+  },
+  "difficulty": [
+   1.6,
+   1.0,
+   0.7
+  ],
+  "movePenalty": 0.5,
+  "firstShotPenalty": 0.25,
+  "hurtPenalty": 0.8
+ },
+ "_ballistics_doc": "Muzzle velocities for the time of flight (crack / impact delay) and the supersonic crack (> 343 m/s): 9x19 ~360 m/s, 5.56 ~940 m/s, .308 ~800 m/s. nearMissM: a miss whose path passes within this distance of the player's eye cracks / suppresses.",
+ "ballistics": {
+  "pistol": {
+   "gun": "p17",
+   "mvMs": 360.0,
+   "caliber": "9x19"
+  },
+  "rifle": {
+   "gun": "ar15",
+   "mvMs": 940.0,
+   "caliber": "556"
+  },
+  "sniper": {
+   "gun": "m700",
+   "mvMs": 800.0,
+   "caliber": "308"
+  },
+  "nearMissM": 2.5
+ },
+ "_player_doc": "The player agent (UBRPlayerAgentComponent): maxHealth by difficulty; damage per weapon and zone. The soft armour vest (NIJ IIIA class) stops pistol rounds on the torso (blunt trauma only) but not rifle rounds; vestCover = share of torso hits that land on the panels (sides / armpits / neck are unprotected). Head hits are fatal on Agent / Veteran. regen: health back per second after regenDelayS without a hit (Recruit only by default).",
+ "player": {
+  "maxHealth": [
+   150.0,
+   100.0,
+   70.0
+  ],
+  "vestCover": 0.82,
+  "damage": {
+   "pistol": {
+    "vest": 9.0,
+    "unprotected": 34.0,
+    "limb": 22.0,
+    "head": 90.0
+   },
+   "rifle": {
+    "vest": 48.0,
+    "unprotected": 58.0,
+    "limb": 32.0,
+    "head": 140.0
+   },
+   "sniper": {
+    "vest": 70.0,
+    "unprotected": 80.0,
+    "limb": 45.0,
+    "head": 160.0
+   }
+  },
+  "damageScale": [
+   0.65,
+   1.0,
+   1.25
+  ],
+  "regenPerS": [
+   4.0,
+   0.0,
+   0.0
+  ],
+  "regenDelayS": 8.0,
+  "suppressionPerNearMiss": 0.35,
+  "suppressionPerHit": 0.6,
+  "suppressionDecayS": 2.5,
+  "commandRepeatS": 2.0,
+  "commandCycle": [
+   "drop",
+   "hands",
+   "down"
+  ]
+ },
+ "_npc_hit_doc": "A non-player person hit by a hostile round (the VIP, an agent, a bystander in the line of fire) collapses WITHOUT a wound (story rule: no new gore): BODYPHYS collapse through a vitals override, voice silenced. Their body model for the hit roll = their own bones (pelvis..head) as a 45 cm wide column.",
+ "npcBodyWidthCm": 45.0,
+ "civiliansHearShots": true,
+ "_poses_doc": "Pose tuning for the procedural pose layer (Human/BRHumanAnim.cpp W13 HOSTILE channels). cm / deg. grip = where the strong hand holds the item relative to the wrist (along the knuckles, toward the thumb side, out of the palm).",
+ "poses": {
+  "pistolReachFrac": 0.8,
+  "pistolSightDropCm": 7.0,
+  "rifleShoulderFwdCm": 6.0,
+  "rifleCheekDropCm": 4.0,
+  "bladeYawDeg": 28.0,
+  "lowReadyPitchDeg": -38.0,
+  "kneelDropFrac": 0.42,
+  "proneLiftDeg": 34.0
+ },
+ "_items_doc": "Held items. weapons: assembled from the gun assets (Config/BRData/Guns/<gun>.json + /Game/Guns; legacy Nanite meshes when present, else the hero meshes); props: procedural meshes. Every item can be dropped as a physics prop: spawnable 'br_held_<item>' (Config/BRData/Spawnables/campaign/held.json, generator 'br_held') -> destructible through the generic destruction pipeline. gripCm: hand-local offset of the item's grip from the wrist [along the fingers, toward the index side, out of the palm]; rotDeg: extra rotation of the item in the grip frame.",
+ "items": {
+  "pistol": {
+   "kind": "weapon",
+   "gun": "p17",
+   "gripCm": [
+    8.5,
+    1.0,
+    2.6
+   ],
+   "tiltDeg": 18.0,
+   "massKg": 0.95
+  },
+  "rifle": {
+   "kind": "weapon",
+   "gun": "ar15",
+   "gripCm": [
+    8.5,
+    1.0,
+    2.6
+   ],
+   "tiltDeg": 22.0,
+   "massKg": 3.2,
+   "supportFwdCm": 30.0
+  },
+  "sniper": {
+   "kind": "weapon",
+   "gun": "m700",
+   "gripCm": [
+    8.5,
+    1.0,
+    2.6
+   ],
+   "tiltDeg": 16.0,
+   "massKg": 4.4,
+   "supportFwdCm": 28.0
+  },
+  "phone": {
+   "kind": "prop",
+   "sizeCm": [
+    7.2,
+    0.85,
+    14.8
+   ],
+   "massKg": 0.19
+  },
+  "camera_long": {
+   "kind": "prop",
+   "bodyCm": [
+    14.0,
+    8.0,
+    10.5
+   ],
+   "lensLenCm": 34.0,
+   "lensDiaCm": 10.5,
+   "massKg": 2.9
+  },
+  "radio": {
+   "kind": "prop",
+   "sizeCm": [
+    6.0,
+    3.6,
+    12.5
+   ],
+   "antennaCm": 16.0,
+   "massKg": 0.42
+  },
+  "wallet": {
+   "kind": "prop",
+   "sizeCm": [
+    11.0,
+    2.0,
+    9.0
+   ],
+   "massKg": 0.12
+  },
+  "tool": {
+   "kind": "prop",
+   "handleCm": 110.0,
+   "bladeCm": [
+    22.0,
+    28.0
+   ],
+   "massKg": 2.1
+  },
+  "charge": {
+   "kind": "explosive",
+   "spawn": "bet_10lb_pail",
+   "massKg": 5.1,
+   "_doc": "BOOM's 10 lb binary pail, LIVE: a rifle-velocity hit detonates it (in the hands or dropped)"
+  }
+ },
+ "roundsDamageWorld": true,
+ "_roundsDamageWorld_doc": "a hostile round that misses and strikes cover / the ground goes through the normal destruction path (UBRSpawnSubsystem::DispatchBulletHit, then UBRDestructionSubsystem::ApplyBulletHit: holes, chips, dust, digs); false = impact FX only. People are never hit through it (a person in the line collapses without a wound).",
+ "hitFlinchS": [
+  0.45,
+  0.8
+ ],
+ "hitFlinchPerKJ": 0.25,
+ "_hitFlinch_doc": "a round striking an attacker during Telegraph / Drawing / Aiming / Firing delays its next step / shot by hitFlinchS + hitFlinchPerKJ x kJ deposited (startle + stagger; the gun comes off the target); incapacitation itself follows the vitals (WOUND). MISSIONS-A m2 feedback.",
+ "moveStallS": 4.0,
+ "moveTimeoutK": 3.0,
+ "moveTimeoutMinS": 8.0,
+ "_move_doc": "scripted MoveTo stall detector: no 30 cm of progress for moveStallS while the move may run (not held / standing down / knocked over), or longer than max(moveTimeoutMinS, moveTimeoutK x start distance / speed) of active moving -> 'BRHOSTILE move blocked <who> (...)', IsMoving false, the person stays there (new home). The brain's own boxed-in give-up (3 s) logs the same.",
+ "detailTrustsAgent": true,
+ "_detailTrustsAgent_doc": "role vip / agent: the player's (and agents') aim, presence and gunfire are no threat (a startle / duck at a loud shot or a close impact stays); a scripted move of the VIP wins over fear states (no cower / surrender / flee while it runs). Hostile gunfire still frightens the VIP when she is not being moved. false = the pre-2026-12-06 behaviour (civilian-like brain)."
+}

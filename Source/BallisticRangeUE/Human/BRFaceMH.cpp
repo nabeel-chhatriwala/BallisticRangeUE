@@ -1864,18 +1864,29 @@ void BRFaceMH::FDriver::UpdateBlink(const FInputs& In, float Dt)
 		return;
 	}
 	const float Stress = FMath::Clamp(FMath::Max(K(C.PFear) + K(C.PTerror), FMath::Max(0.7f * In.Affect.Pain, In.Affect.Shock)), 0.f, 1.f);
-	if (In.Affect.Shock - LastShock > C.StartleJump && Now - BlinkStart > 0.3)
+	// A wound and its shock signal share one defensive blink. A second
+	// hit mid-blink can prolong the squeeze without snapping the eyes open.
+	const bool bWound = In.LastWoundAt > LastWoundSeen;
+	const bool bStartle = In.Affect.Shock - LastShock > C.StartleJump && Now - BlinkStart > 0.3;
+	if (bWound || bStartle)
 	{
-		BlinkStart = Now;   // startle blink
+		if (bWound) LastWoundSeen = In.LastWoundAt;
+		const float Severity = bWound ? FMath::Clamp(In.LastWoundSeverity, 0.f, 1.f) : 0.f;
+		const float Age = static_cast<float>(Now - BlinkStart);
+		if (Age < 0.f || Age >= BlinkCloseS + BlinkHoldS)
+		{
+			// Continue from the current lid position if it was opening.
+			const float Closing = C.BlinkClose * FMath::Lerp(0.82f, 0.58f, Severity);
+			const float OpenPhase = (Age - BlinkCloseS - BlinkHoldS) / FMath::Max(0.001f, BlinkOpenS);
+			const float Closed = Age > 0.f ? BlinkAmp * (1.f - Smooth01(OpenPhase)) : 0.f;
+			BlinkStart = Now - Closing * FMath::Sqrt(FMath::Clamp(Closed, 0.f, 1.f));
+			BlinkCloseS = Closing;
+			++St.Blinks;
+		}
 		BlinkAmp = 1.f;
-		++St.Blinks;
-	}
-	if (In.LastWoundAt > LastWoundSeen)
-	{
-		LastWoundSeen = In.LastWoundAt;
-		BlinkStart = Now;   // defensive blink leads the startle (Landis & Hunt 1939)
-		BlinkAmp = 1.f;
-		++St.Blinks;
+		BlinkHoldS = C.BlinkHold + 0.095f * Severity + FMath::Clamp(static_cast<float>(Now - BlinkStart) - BlinkCloseS, 0.f, 0.18f);
+		BlinkOpenS = C.BlinkOpen * (1.f + 0.55f * Severity);
+		bSqueezeBlink = bWound;
 	}
 	LastShock = In.Affect.Shock;
 	if (Now >= NextBlinkAt)

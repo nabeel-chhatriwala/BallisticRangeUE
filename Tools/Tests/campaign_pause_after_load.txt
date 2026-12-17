@@ -1,0 +1,13 @@
+# Start on Range_Main with -BRMission=_test_map -BRMenu=Main -UseFixedTimeStep -FPS=60.
+# Keep normal pausing enabled. Wait for the map, press Escape during placement, then again in play.
+0 br.ui.Quit 200
+0.6 br.ui.Status
+@map Campaign_Test
+@load
+0.1 br.ui.Press Escape
+0.25 br.ui.Status
+@ready
+0.15 br.ui.Status
+0.6 br.ui.RealShot @OUT@/paused.png 0.45
+0.6 br.ui.Quit 4
+0.6 br.ui.Press Escape

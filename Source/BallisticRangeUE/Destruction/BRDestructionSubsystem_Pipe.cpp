@@ -518,6 +518,24 @@ void BRDestPipe::RunJob(FBRJob& J)
 			}
 		}
 	};
+	// W12 DEST diagnostic: a stage that pushes vertices far outside the object (a steel drum became a wedge after its
+	// 3rd hit) is named in the log ("BRDEST shape grew")
+	const UE::Geometry::FAxisAlignedBox3d ShapeB0 = M.GetBounds();
+	// (bullet damage itself is allowed 25 cm: exit splinters / petals stand out of the surface by design)
+	auto ShapeCheck = [&J, &M, &ShapeB0](const TCHAR* Stage, int32 Item, double LimitCm = 2.0)
+	{
+		if (ShapeB0.IsEmpty() || M.TriangleCount() == 0)
+		{
+			return;
+		}
+		const UE::Geometry::FAxisAlignedBox3d B = M.GetBounds();
+		const double G = FMath::Max(FMath::Max3(ShapeB0.Min.X - B.Min.X, ShapeB0.Min.Y - B.Min.Y, ShapeB0.Min.Z - B.Min.Z),
+		                            FMath::Max3(B.Max.X - ShapeB0.Max.X, B.Max.Y - ShapeB0.Max.Y, B.Max.Z - ShapeB0.Max.Z));
+		if (G > LimitCm && J.ShapeLog.Len() < 400)
+		{
+			J.ShapeLog += FString::Printf(TEXT(" %s#%d +%.1f cm (%d tris);"), Stage, Item, G, M.TriangleCount());
+		}
+	};
 	for (int32 I = 0; I < J.Items.Num() && !J.bInvalidMesh; ++I)
 	{
 		const FBRWorkItem It = J.Items[I];   // copy: tears append to Items
@@ -532,6 +550,7 @@ void BRDestPipe::RunJob(FBRJob& J)
 			Dp.TargetTris = FMath::Max(64, static_cast<int32>(J.TriCap * J.DecimateTarget));
 			Dp.MaxTris = J.TriCap;
 			Dp.LockRadiusCm = J.DecimateLockCm;
+			Dp.MaxErrorCm = J.DecimateMaxErrorCm;   // W12 DEST
 			for (const FBRWorkItem& Li : J.Items)
 			{
 				if (Li.Kind == EBRWork::Damage || Li.Kind == EBRWork::Tear)
@@ -540,8 +559,9 @@ void BRDestPipe::RunJob(FBRJob& J)
 				}
 			}
 			const int32 Before = M.TriangleCount();
-			if (BRMeshOps::Decimate(M, Dp))
+			if (BRMeshOps::DecimateWith(M, Dp, J.DecimateFlags, -1.0))   // W12 DEST: flags from data (shape-safe default)
 			{
+				ShapeCheck(TEXT("decimate"), I);
 				++J.NumDecimated;
 				J.TrisBeforeDecimate = FMath::Max(J.TrisBeforeDecimate, Before);
 				J.bChanged = true;
@@ -603,6 +623,7 @@ void BRDestPipe::RunJob(FBRJob& J)
 				LH.bSkipDish = bDented;
 				R = BRMeshOps::ApplyDamage(M, J.Params, LH, J.InteriorId);
 				J.OpsMs += MsSince(O0);
+				ShapeCheck(TEXT("damage"), I, 25.0);
 			}
 			if (bDented && !R.bDestroyed)
 			{
@@ -613,6 +634,7 @@ void BRDestPipe::RunJob(FBRJob& J)
 				{
 					J.bChanged = true;
 					J.bOpsChanged = true;
+					ShapeCheck(TEXT("dent"), I, 10.0);
 				}
 				J.bPlasticMoving = !BRPlastic::IsSettled(*J.Plastic);
 				J.PlasticMs += MsSince(P0);
@@ -670,6 +692,7 @@ void BRDestPipe::RunJob(FBRJob& J)
 			const double O0 = Sec();
 			R = BRMeshOps::TearAt(M, J.Params, It.LH.Point, It.LH.Dir.GetSafeNormal(), It.LenCm, J.InteriorId, It.LH.Seed);
 			J.OpsMs += MsSince(O0);
+			ShapeCheck(TEXT("tear"), I, 10.0);
 			++J.NumTears;
 			break;
 		}
@@ -691,6 +714,7 @@ void BRDestPipe::RunJob(FBRJob& J)
 			{
 				J.bChanged = true;
 				J.bOpsChanged = true;
+				ShapeCheck(TEXT("plasticstep"), I, 10.0);
 			}
 			TArray<BRPlastic::FTear> Tears;
 			BRPlastic::TakeTears(*J.Plastic, Tears);
@@ -734,6 +758,21 @@ void BRDestPipe::RunJob(FBRJob& J)
 		for (const BRStress::FFailure& F : Fails)
 		{
 			ApplyStressFailure(F, J.Items.Num() - 1, J.Items.Num() > 0 ? J.Items.Last().LH.Seed + 17 : 17);
+		}
+		ShapeCheck(TEXT("stress"), J.Items.Num(), 25.0);
+	}
+	// W12 DEST (FLOAT long1 / long2): a loose prop that lost a whole band of itself without a separated piece (a steel drum's
+	// lower third torn / pulverised away) kept its whole-drum hull and slept 33 cm up on it: a hull face more than
+	// HullShrinkCm outside the edited mesh's bounds rebuilds the hull (destruction.json collision.hullShrinkCm, 0 = old)
+	if (J.bHullIfPieces && !bTopology && J.HullShrinkCm > 0.0 && J.HullBox.IsValid && !J.bDestroyed && M.VertexCount() >= 4)
+	{
+		const FAxisAlignedBox3d Bm = M.GetBounds();
+		const double Gap = FMath::Max(FMath::Max3(Bm.Min.X - J.HullBox.Min.X, Bm.Min.Y - J.HullBox.Min.Y, Bm.Min.Z - J.HullBox.Min.Z),
+		                              FMath::Max3(J.HullBox.Max.X - Bm.Max.X, J.HullBox.Max.Y - Bm.Max.Y, J.HullBox.Max.Z - Bm.Max.Z));
+		if (Gap > J.HullShrinkCm)
+		{
+			bTopology = true;
+			J.bHullShrunk = true;
 		}
 	}
 	(void)bTopology;
@@ -1212,9 +1251,16 @@ void UBRDestructionSubsystem::LaunchJob(int32 DIdx)
 		J->TriCap = FMath::Max(J->TriCap, FMath::Max(Cfg.DamageMaxTrisAbs, D.BaseTris * 6));
 	}
 	J->DecimateLockCm = Cfg.DecimateLockCm;
+	J->DecimateFlags = Cfg.DecimateFlags;   // W12 DEST
+	J->DecimateMaxErrorCm = Cfg.DecimateMaxErrorCm;
 	J->TreeMinTris = Cfg.QueryTreeMinTris;
 	J->bWantHull = ((D.bLoose || D.bWasSimulating) && !D.bSimulating) || bHullOnly;
 	J->bHullIfPieces = D.bSimulating;
+	if (D.bSimulating && D.Hull.IsValid())
+	{
+		J->HullBox = D.Hull->CalcAABB(FTransform::Identity);   // W12 DEST
+		J->HullShrinkCm = Cfg.HullShrinkCm;
+	}
 	J->HullMaxPts = Cfg.HullMaxPoints;
 	J->PieceHullMaxPts = BRDestPipe::PiecePhysBit(2) ? Cfg.PieceHullPoints : Cfg.HullMaxPoints;
 	J->SmallHullPts = Cfg.SmallHullPoints;
@@ -1458,8 +1504,21 @@ void UBRDestructionSubsystem::ApplyJob(int32 DIdx, FBRJob& J, double& OutSetMesh
 	}
 	// CORE follow-up: a replacement on its source's simple shapes that lost a real part of itself (a chunk cut off /
 	// severed) goes back to its mesh for physics too, or pieces would rest on the missing part
-	if (D.bSimplePhysics && !D.bSimulating && D.Mat != EBRDestMat::Soil && J.bClosedIn && ((J.VolIn > 1e-3 && J.VolOut > 1e-3 && J.VolOut < 0.92 * J.VolIn) || (D.VolCm3 > 1e-3 && J.PiecesVolCm3 > 0.08 * D.VolCm3)))
+	// W12 DEST: the same for an ADOPTED spawned static (melon table, stands, posts: the spawner's simple boxes are its
+	// physics shape): FLOAT found the released table top asleep 85 cm up on the table's original box collision. From its
+	// first lost part on (stress failure or any piece) its physics follows the edited mesh (complex as simple, recooked
+	// after edits like its query collision). destruction.json collision.adoptedMeshPhysics false = the old behaviour.
+	bool bExtLoss = false;
+	if (D.bExternal && !D.bSimulating && D.Mat != EBRDestMat::Soil && BRDestCfg::Get().bAdoptedMeshPhysics && (J.NumStressFailures > 0 || J.Pieces.Num() > 0))
 	{
+		if (const UDynamicMeshComponent* Mx = D.Comp.Get())
+		{
+			bExtLoss = Mx->CollisionType != CTF_UseComplexAsSimple && Mx->bEnableComplexCollision;
+		}
+	}
+	if (bExtLoss || (D.bSimplePhysics && !D.bSimulating && D.Mat != EBRDestMat::Soil && J.bClosedIn && ((J.VolIn > 1e-3 && J.VolOut > 1e-3 && J.VolOut < 0.92 * J.VolIn) || (D.VolCm3 > 1e-3 && J.PiecesVolCm3 > 0.08 * D.VolCm3))))
+	{
+		UE_CLOG(bExtLoss, LogBRPipe, Log, TEXT("BRPIPE %s: adopted static lost a part -> its physics follows its mesh"), *D.Name);
 		if (UDynamicMeshComponent* Mc = D.Comp.Get())
 		{
 			Mc->ClearSimpleCollisionShapes(false);
@@ -1536,12 +1595,14 @@ void UBRDestructionSubsystem::ApplyJob(int32 DIdx, FBRJob& J, double& OutSetMesh
 				}
 				else
 				{
-					S->SetVisibility(false);
-					S->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					if (D.bWasSimulating)
+					// W12 DEST: simulation off BEFORE collision off (the other order logs "Invalid Simulate Options: Body
+					// ... is set to simulate physics but Collision Enabled is incompatible" twice per shattered prop)
+					if (D.bWasSimulating || S->IsSimulatingPhysics())
 					{
 						S->SetSimulatePhysics(false);
 					}
+					S->SetVisibility(false);
+					S->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				}
 			}
 			D.bConverted = true;
@@ -1591,8 +1652,9 @@ void UBRDestructionSubsystem::ApplyJob(int32 DIdx, FBRJob& J, double& OutSetMesh
 			{
 				D.bCollDirty = true;
 			}
-			if (D.bSimulating && J.Hull.IsValid() && J.Pieces.Num() > 0)
+			if (D.bSimulating && J.Hull.IsValid() && (J.Pieces.Num() > 0 || J.bHullShrunk))
 			{
+				UE_CLOG(J.bHullShrunk && J.Pieces.Num() == 0, LogBRPipe, Log, TEXT("BRPIPE %s: hull rebuilt (the mesh shrank away from its old hull)"), *D.Name);
 				C->SetSimpleCollisionShapes(*J.Hull, true);   // what is left of a loose prop
 			}
 		}
@@ -1611,8 +1673,8 @@ void UBRDestructionSubsystem::ApplyJob(int32 DIdx, FBRJob& J, double& OutSetMesh
 			OnFragmentReplaced.Broadcast(DC, nullptr);
 		}
 		DC->SetVisibility(false);
+		DC->SetSimulatePhysics(false);   // W12 DEST: before collision off (see above)
 		DC->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		DC->SetSimulatePhysics(false);
 		Uncooked.Remove(DIdx);
 	}
 	// pieces -> rigid bodies (capped per frame by ProcessDebrisQueue)
@@ -2711,6 +2773,10 @@ void UBRDestructionSubsystem::EmitHitLogs(const FBRJob& J, double ApplyShareMs)
 			       J.Pieces.Num(), Lg.Depth, Lg.bPromo ? 1 : 0, Lg.Class, Lg.Conv, Lg.Thick, Lg.Pen, Lg.Fx, Lg.Enq, J.OpsMs, J.ConvMs, J.RenderMs, J.QueryMs, J.HullMs, J.StressMs,
 			       J.PlasticMs, J.NumCapped, J.NumTears, J.NumDecimated);
 		}
+	}
+	if (!J.ShapeLog.IsEmpty() && Damaged.IsLive(J.Rec))
+	{
+		UE_LOG(LogBRPipe, Warning, TEXT("BRDEST shape grew %s (mat %s):%s"), *Damaged[J.Rec.Idx].Name, *Damaged[J.Rec.Idx].MatId.ToString(), *J.ShapeLog);
 	}
 }
 

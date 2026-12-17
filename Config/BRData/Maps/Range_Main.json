@@ -1,0 +1,19 @@
+{
+  "_doc": "W14 CORE: map profile of Range_Main (the boot / menu / Free Range map). Schema: ~/.cache/ue_destruction/wave14/MAPS_CONTRACT.md section 2 + Config/BRData/Campaign/SCHEMA.md Additions 'CORE, 2026-12-11'. This file reproduces today's behaviour exactly: keys left out here (levels.prepare, levels.labDrop, terrain.farCenterM) fall back to the files that held them before (destruction.json prepare.levels, testlab.json dropLevels, terrain.json mask.farCenterCm); \"lake\": \"water.json\" keeps water.json lake.* authoritative. Read by Data/BRMapProfile.cpp (re-read when it changes; most systems read it at map load).",
+  "map": "/Game/Maps/Range_Main",
+  "title": "Ballistic Range",
+  "menuMap": true,
+  "freeRange": true,
+  "posts": {},
+  "groundWindowM": [30, 30],
+  "targets": "range",
+  "layout": ["boom.json", "melee.json"],
+  "freeHumans": "humans_default.json",
+  "lake": "water.json",
+  "terrain": {"dig": true},
+  "levels": {"clutter": ["Range_Clutter", "Range_Detail", "Range_Veg"], "veg": ["Range_Veg"]},
+  "lighting": null,
+  "dress": [],
+  "flyby": null,
+  "timeOfDay": true
+}

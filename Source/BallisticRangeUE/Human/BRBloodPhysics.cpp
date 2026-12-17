@@ -258,7 +258,7 @@ float TerminalVelocity(const FFluid& F, float DiamM)
 float DropVolumeMl(float DiamM) { return static_cast<float>(UE_DOUBLE_PI / 6.0 * DiamM * DiamM * DiamM * 1e6); }
 float DropDiamForVolume(float Ml) { return static_cast<float>(FMath::Pow(FMath::Max(Ml, 0.f) * 1e-6 * 6.0 / UE_DOUBLE_PI, 1.0 / 3.0)); }
 
-int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDrop* OutSplit, bool* bOutSplit)
+int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDrop* OutSplit, bool* bOutSplit, int32 MaxSteps)
 {
 	if (bOutSplit)
 	{
@@ -277,7 +277,10 @@ int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDr
 	const FVector3f G(0.f, 0.f, -F.Gravity);
 	float Left = Dt;
 	int32 Steps = 0;
-	while (Left > 1e-7f && Steps < 48)
+	// W11 BLOOD: MaxSteps (W4: 48) bounds the work per drop per frame; with fewer steps the minimum step grows to Dt / MaxSteps
+	// (semi-implicit: stable at any step, a little more damping for the finest drops in that frame)
+	const float MinH = MaxSteps >= 48 ? 2.5e-4f : FMath::Max(2.5e-4f, Dt / static_cast<float>(FMath::Max(MaxSteps, 1)));   // 48 = W4 exactly
+	while (Left > 1e-7f && Steps < FMath::Max(MaxSteps, 1))
 	{
 		const FVector3f Rel = D.V - WindMs;
 		const float Sp = Rel.Size();
@@ -288,7 +291,7 @@ int32 StepDrop(const FFluid& F, FDrop& D, float Dt, const FVector3f& WindMs, FDr
 			K *= D.CloudK;
 		}
 		// adaptive: half the drag time scale 1 / (k |v|), clamped [0.25 ms, frame]
-		const float H = FMath::Min(Left, FMath::Clamp(0.5f / FMath::Max(K * Sp, 1e-6f), 2.5e-4f, 1.f / 30.f));
+		const float H = FMath::Min(Left, FMath::Clamp(0.5f / FMath::Max(K * Sp, 1e-6f), MinH, FMath::Max(MinH, 1.f / 30.f)));
 		// semi-implicit (backward Euler in v with the frozen |v_rel|): stable at any step, exact terminal velocity
 		const float Den = 1.f + K * Sp * H;
 		D.V = (D.V + G * H + WindMs * (K * Sp * H)) / Den;
@@ -428,6 +431,20 @@ float PuddleHeightM(const FFluid& F, float ContactAngleDeg)
 {
 	const float Lc = FMath::Sqrt(F.Sigma / (F.RhoBlood * F.Gravity));   // capillary length ~2.24 mm
 	return 2.f * Lc * FMath::Sin(FMath::DegreesToRadians(ContactAngleDeg) * 0.5f);
+}
+
+float WetRadiusCm(const FPoolState& P, float FilmMm, float MaxFringeCm)
+{
+	const double Core = FMath::Sqrt(FMath::Max(P.AreaM2, 0.0) / UE_DOUBLE_PI) * 100.0;
+	if (FilmMm <= 0.f || MaxFringeCm <= 0.f)
+	{
+		return static_cast<float>(Core);
+	}
+	// Use the footprint of all landings, including those already absorbed into the surface.
+	const double AreaCm2 = P.AddedMl * 10.0 / FMath::Max(0.1f, FilmMm);
+	const double Edge = FMath::Min(FMath::Sqrt(AreaCm2 / UE_DOUBLE_PI), static_cast<double>(MaxFringeCm));
+	const double Growth = 1.0 - FMath::Exp(-P.AgeS / 1.25);
+	return static_cast<float>(FMath::Lerp(Core, FMath::Max(Core, Edge), Growth));
 }
 
 void StepPool(const FConfig& C, const FSurface& S, FPoolState& P, double AddMl, double Dt)

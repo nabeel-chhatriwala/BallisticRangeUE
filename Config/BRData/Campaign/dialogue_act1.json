@@ -1,0 +1,290 @@
+{
+ "_doc": "W13 MISSIONS-A: extra lines / overrides for m1-m3 (same format as dialogue.json; an id here REPLACES the base one). Generator: ~/.cache/ue_destruction/wave13/missa/tools/gen_dialogue_act1.py",
+ "lines": {
+  "mendel_m1_10": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Rules of my line. On 'standby' you wait for the beep. Nothing leaves the gun before it, and anything after the par time doesn't count."
+  },
+  "mendel_m1_11": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Reload's on R. Eyes stay on the target. The magazine finds the gun on its own."
+  },
+  "mendel_m1_12": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Clean string. That's how it's done."
+  },
+  "mendel_m1_13": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "You dropped points there. Shake it off. Next string."
+  },
+  "mendel_m1_14": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Fresh magazine. Top off and come back to the line."
+  },
+  "mendel_m1_15": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Middle mouse, Six. Or Y, if you're one of those."
+  },
+  "mendel_m1_16": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "That's the course. Let's see the card."
+  },
+  "mendel_m1_17": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "And Six? Every one of those plates was a decision. Out there they'll come with faces."
+  },
+  "varga_m2_10": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "Good to see you. Thank you for coming out, all of you."
+  },
+  "varga_m2_11": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "A photo? Go on, then. Quickly, before they move me along."
+  },
+  "varga_m2_12": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "You'll want my left side. The right one's been campaigning since six this morning."
+  },
+  "hollis_m2_10": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "Warden Two. Package is working the rope line, right to left."
+  },
+  "reyes_m2_20": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six, he's yours. Challenge him. Now."
+  },
+  "reyes_m2_21": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Hollis, take him. Now, before he does something stupid."
+  },
+  "hollis_m2_11": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "Moving. I've got eyes on him. Hands where I can see them, friend."
+  },
+  "reyes_m2_22": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Cease fire! He'd dropped it, Six. He was on his knees."
+  },
+  "reyes_m2_23": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six! He never drew. Hold your fire!"
+  },
+  "reyes_m2_24": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Good shot. Hold your post. Eyes on the crowd, there may be another."
+  },
+  "reyes_m2_25": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six, the shooter in the front row. Was there a gun in her hand when you fired? Think about it."
+  },
+  "reyes_m2_26": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Cease fire! That's Hollis! Check your target, Six!"
+  },
+  "reyes_m2_27": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He's pulling it! Back of the crowd, he's pulling it! Command him, Six!"
+  },
+  "reyes_m2_28": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He had it out. That was your call to make. Now he's never going to tell us who paid him."
+  },
+  "hollis_m2_12": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "Decoy's cuffed. He's crying. Says it was supposed to be a prank."
+  },
+  "anchor_m2_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "A gunman opened fire at a veterans' open day at the Ridgeline Federal Training Range this afternoon, where Senator Elena Varga was greeting supporters."
+  },
+  "anchor_m2_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "A Protective Service agent stopped the attacker within seconds. The Senator was unhurt, and was back on the campaign trail within the hour."
+  },
+  "anchor_m2_03": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "A second armed man was detained at the scene. Sources close to the investigation say he is cooperating."
+  },
+  "anchor_m2_04": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "A second armed man was also shot by the agent. The Protective Service has not said whether the two men were connected."
+  },
+  "anchor_m2_05": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Witnesses say at least one bystander was struck by gunfire. The Protective Service has opened a review of its agent's conduct."
+  },
+  "anchor_m2_07": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Witnesses say the agent fired before the woman had drawn. The Protective Service has convened a review board."
+  },
+  "anchor_m2_06": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The Interior Security Directorate called the attack exactly the kind of threat its emergency powers exist to prevent."
+  },
+  "okafor_m3_10": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Impact. Cold bore, centre. Your rifle's honest, and so are you."
+  },
+  "okafor_m3_11": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Miss. That's why we shoot one cold every morning. Write it in your book."
+  },
+  "okafor_m3_u1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "First plate. Right of the distance boards, in front of the near treeline. White square, the closest one out there."
+  },
+  "okafor_m3_u2": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Next. Go right from the last one, almost to the end of the trees. Same plate, smaller in your glass."
+  },
+  "okafor_m3_u3": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Next plate. Back left, just right of the boards, past the end of the trees. Range it before you send it."
+  },
+  "okafor_m3_u4": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Far one now. Right of the last plate and well past it. Give the wind some respect."
+  },
+  "okafor_m3_u5": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Last unknown. Farthest plate on the field, between the last two you shot. Take your time."
+  },
+  "okafor_m3_u1r": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "I make that four-fifty-five. Three and a half up, a hair right."
+  },
+  "okafor_m3_u2r": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Five-forty-five. Four point eight up, hold a little right."
+  },
+  "okafor_m3_u3r": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Six-sixty-five. Six point three up, one point eight right for the wind."
+  },
+  "okafor_m3_u4r": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Seven-ninety. Eight point eight up, two right, near enough."
+  },
+  "okafor_m3_u5r": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Nine-twenty-five. Twelve point two up, two and a half right. That's a long way."
+  },
+  "okafor_m3_12": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "First round. That's the one that counts."
+  },
+  "okafor_m3_13": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Moving on. We'll come back to that one in your book."
+  },
+  "okafor_m3_14": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Three for three, inside the minute. Good."
+  },
+  "okafor_m3_15": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Time. Ammunition's cheaper than the lesson. Next drill."
+  },
+  "okafor_m3_16": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "No tab on that one. Find the glint first, then send it."
+  },
+  "okafor_m3_17": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "That's the glint. Hit. Remember how it looked. Next week it might be a scope."
+  },
+  "okafor_m3_18": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Look for the flash, not the plate. Middle of the fan, a little low. Six-thirty: six up, one and a half right."
+  },
+  "okafor_m3_19": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Time's up on the glint. It was the fourth plate. Next week there won't be a second look."
+  },
+  "anchor_m1_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Senator Elena Varga's lead held at six points this week. The Interior Security Directorate has raised the threat level for every public campaign event."
+  },
+  "anchor_m1_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The Protective Service says each candidate's detail has been reinforced with newly qualified agents."
+  },
+  "anchor_m3_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The Interior Security Directorate has awarded perimeter security for Senator Varga's lakeside rally to the private contractor Cardinal Group."
+  },
+  "anchor_m3_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The contract was let without tender under the emergency rules. Cardinal Group did not respond to questions."
+  },
+  "mendel_m1_06": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Last one. The plate rack. Six plates, six rounds, eight seconds. Every round has to ring."
+  },
+  "okafor_m3_01": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Cold bore. Steel at three hundred. One point seven on your card. One round. Take your time."
+  },
+  "okafor_m3_04": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Snap string. Four, six, eight hundred. Two point six, five point four, nine up. A mil of wind, two at eight hundred. Sixty seconds. Go."
+  }
+ }
+}

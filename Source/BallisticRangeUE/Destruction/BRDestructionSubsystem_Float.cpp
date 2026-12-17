@@ -38,6 +38,59 @@ static TAutoConsoleVariable<int32> CVarFloatFix(TEXT("br.dest.FloatFix"), 1,
 static TAutoConsoleVariable<int32> CVarFloatVerbose(TEXT("br.dest.FloatVerbose"), 0, TEXT("FLOAT: FloatCheck also logs every supported resting piece and what holds it up (BRFLOAT ok ...)."));
 static TAutoConsoleVariable<float> CVarFloatTol(TEXT("br.dest.FloatTol"), 3.f, TEXT("FLOAT: FloatCheck calls a resting piece supported when something is within this many cm under it (default 3)."));
 
+// W11 FLOAT: what rides on a piece (hair cards of a severed head, bullet-hole decals / crack quads, plugs) goes with it.
+// A destroyed scene component hands its children to its parent at their world pose (engine SceneComponent), so without
+// this they stay hanging where the piece was dusted / baked / reset. Children tagged BRRideOnPiece are destroyed, every
+// other primitive child is hidden. Called before a piece is destroyed (DeferredKill, ResetAll) and when it is hidden.
+static TAutoConsoleVariable<int32> CVarFloatRiders(TEXT("br.dest.FloatRiders"), 1, TEXT("W11 FLOAT: 1 (default) = children of a dusted / destroyed piece go with it; 0 = old behaviour (they stay where the piece was)."));
+
+static TAutoConsoleVariable<int32> CVarFloatWakeSkel(TEXT("br.dest.FloatWakeSkel"), 1, TEXT("W11 FLOAT: 1 (default) = WakeRegion (removed / dug support) also wakes sleeping ragdolls; 0 = old behaviour (skeletal meshes skipped)."));
+
+void BRFloatDropRiders(USceneComponent* C, bool bDestroyTagged)
+{
+	if (!C || CVarFloatRiders.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	TArray<USceneComponent*> Ch;
+	C->GetChildrenComponents(true, Ch);
+	static const FName Ride(TEXT("BRRideOnPiece"));
+	for (USceneComponent* X : Ch)
+	{
+		if (!X || X->IsBeingDestroyed())
+		{
+			continue;
+		}
+		if (bDestroyTagged && X->ComponentHasTag(Ride))
+		{
+			X->DestroyComponent();
+		}
+		else
+		{
+			X->SetVisibility(false, false);
+		}
+	}
+}
+
+// W11 FLOAT: a piece being hidden (dusted, broken up, killed under the ground): its tagged riders (hair grooms / cards of a
+// severed head) are hidden with it right away (they are destroyed with it a moment later by BRFloatDropRiders)
+void BRFloatHideRiders(USceneComponent* C)
+{
+	if (!C || CVarFloatRiders.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	TArray<USceneComponent*> Ch;
+	C->GetChildrenComponents(true, Ch);
+	for (USceneComponent* X : Ch)
+	{
+		if (X && !X->IsBeingDestroyed() && X->ComponentHasTag(FName(TEXT("BRRideOnPiece"))))
+		{
+			X->SetVisibility(false, true);
+		}
+	}
+}
+
 bool UBRDestructionSubsystem::FloatFixOn()
 {
 	return CVarFloatFix.GetValueOnGameThread() != 0;
@@ -140,6 +193,17 @@ int32 UBRDestructionSubsystem::WakeRegion(const FBox& WorldBox, float MarginCm)
 	for (const FOverlapResult& R : Ov)
 	{
 		UPrimitiveComponent* C = R.GetComponent();
+		if (USkeletalMeshComponent* Sk = Cast<USkeletalMeshComponent>(C); Sk && CVarFloatWakeSkel.GetValueOnGameThread() != 0 && !Sk->IsBeingDestroyed())
+		{
+			// W11 FLOAT: a sleeping ragdoll (or any simulating skeletal mesh) on the removed / dug support falls again;
+			// kinematic (animated, standing) bodies and frozen GORE parts are not touched here
+			if (Sk->IsSimulatingPhysics() && !Sk->IsAnyRigidBodyAwake())
+			{
+				Sk->WakeAllRigidBodies();
+				++N;
+			}
+			continue;
+		}
 		if (!C || C->IsA<USkeletalMeshComponent>() || C->IsBeingDestroyed())
 		{
 			continue;

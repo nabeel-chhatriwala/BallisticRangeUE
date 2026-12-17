@@ -1,0 +1,28 @@
+# Range_Main with melee and boom placements. Use -BRNoMenu -BRScriptWorld.
+1.5 br.input.Key Five
+2.6 br.melee.Status
+2.8 br.LookAt 387 -400 136 500 -400 136
+3.1 br.input.Key LeftMouseButton 0.07
+3.85 br.melee.Status
+4.1 br.LookAt 377 -560 133 500 -560 133
+4.4 br.melee.Swing yoko power=1
+5.1 br.melee.Status
+5.3 br.input.Key RightMouseButton 0.35
+5.5 br.melee.Status
+5.9 br.LookAt 1375 460 98 1500 460 98
+6.3 br.input.Key LeftMouseButton 0.07
+7 br.melee.Status
+7.2 br.input.Key RightMouseButton 0.12
+7.65 br.LookAt 377 -480 89 500 -480 89
+8 br.input.Key F
+8.65 br.melee.Status
+9 br.LookAt 387 -400 39 500 -400 39
+9.35 br.melee.Swing kesa power=1
+10 br.melee.Status
+10.3 br.Reset
+11.7 br.LookAt 352 -400 130 500 -400 130
+12.1 br.input.Key LeftMouseButton 0.08
+12.95 br.melee.Status
+13.25 br.input.Key Five
+14.3 br.melee.Status
+14.8 quit

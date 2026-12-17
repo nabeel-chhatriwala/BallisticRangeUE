@@ -1,0 +1,9 @@
+{
+  "map": "/Game/BRMaps/Kit/_Test/KitTest", "title": "QA kit bounds",
+  "menuMap": false, "freeRange": false, "posts": {"A":[0,0,0]}, "groundWindowM":[20,30],
+  "layout": [], "targets":"none", "freeHumans": null, "lake": null,
+  "terrain": {"dig":false,"farCenterM":[0,0]},
+  "levels": {"prepare": [], "clutter": [], "veg": [], "labDrop": []},
+  "lighting":{"default":"","presets":[]}, "dress":[],
+  "timeOfDay": false
+}

@@ -1,0 +1,18 @@
+# Start on /Game/Maps/Campaign/_Test/Campaign_Test with -BRMenu=Main -UseFixedTimeStep -FPS=60.
+# Keep normal menu pausing enabled. The escape during placement must not stop the world clock.
+1 br.campaign.TravelReadyCapS 12
+3.6 br.travel.Menu Briefing m1_qualification
+@map Range_Main
+@load
+0 br.ui.Quit 45
+0.08 br.ui.Press Escape
+0.20 br.ui.Status
+@ready
+0 br.travel.Info
+0.2 br.ui.Status
+0.3 br.ui.RealShot @OUT@/briefing.png 0.1
+1.5 br.ui.Press Escape
+1.7 br.ui.Status
+2 br.ui.Press Escape
+2.2 br.ui.Status
+2.4 br.ui.Quit 1

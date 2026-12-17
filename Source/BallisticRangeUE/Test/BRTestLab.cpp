@@ -1,5 +1,6 @@
 // BRTestLab.cpp -- see BRTestLab.h (TOOLS).
 #include "Test/BRTestLab.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "CoreGlobals.h"
 #include "Data/BRGameData.h"
@@ -98,6 +99,16 @@ void UBRTestLabSubsystem::PostInitialize()
 		for (const TCHAR* D : DefaultDrops)
 		{
 			Drops.AddUnique(D);
+		}
+	}
+	// W14 CORE: a map profile with levels.labDrop names this map's heavy sublevels (else levels.veg + levels.clutter)
+	{
+		const FBRMapProfile& Prof = BRMap::Profile(W);
+		if (Prof.bHasLabDrop || ((Prof.bHasClutter || Prof.bHasVeg) && !Prof.IsLegacy()))
+		{
+			Drops.Reset();
+			for (const FString& D : Prof.bHasLabDrop ? Prof.LabDropLevels : Prof.VegLevels) { Drops.AddUnique(D); }
+			if (!Prof.bHasLabDrop) { for (const FString& D : Prof.ClutterLevels) { Drops.AddUnique(D); } }
 		}
 	}
 	TArray<FString> Keep, More;

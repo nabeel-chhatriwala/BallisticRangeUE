@@ -1,0 +1,19 @@
+{
+  "_doc": "W14 LAKE: map profile of Map C 'Elstrand Lake' (spa-hotel park + promenade on a lake, lido / pier / meadow / boathouse / forested far shore; mission m4). Built by ue_scripts/maps/lake/rebuild_lake.sh. World metres, X = toward the stage / far shore (post faces +X). Near landscape 0.25 m (x -30..224, y -127..127), far landscape 1 m (x -330..1308, y -620..1018). Lake surface -4.5 m, promenade -3.0 m, hotel terrace top 16.0 m.",
+  "map": "/Game/Maps/Campaign/Lake/Campaign_Lake",
+  "title": "Elstrand Lake",
+  "menuMap": false,
+  "freeRange": false,
+  "posts": {"L0": [0, 0, 16]},
+  "groundWindowM": [30, 30],
+  "targets": "none",
+  "layout": [],
+  "freeHumans": null,
+  "lake": {"box": [106, 340, -130, 90], "level": -4.5, "probe": [155, 10]},
+  "terrain": {"dig": true, "farCenterM": [450, 150], "patchMaterial": "/Game/BRMaps/Lake/Terrain/M_BRTerrain_Patch_Lake.M_BRTerrain_Patch_Lake"},
+  "levels": {"prepare": ["Lake_Structures", "Lake_Clutter", "Lake_Veg"], "clutter": ["Lake_Clutter", "Lake_Veg"], "veg": ["Lake_Veg"], "labDrop": ["Lake_Veg", "Lake_Clutter"]},
+  "lighting": {"default": "afternoon", "presets": ["afternoon"]},
+  "dress": [],
+  "flyby": {"centerCm": 9000, "radiusCm": 6000, "heightCm": 2200, "lookCm": 25000, "speed": 0.035, "sweepRad": 0.5, "fov": 50},
+  "timeOfDay": false
+}

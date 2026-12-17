@@ -1,0 +1,241 @@
+{
+ "_doc": "W13 MISSIONS-B: props of Acts II-III (m4_lakeside, m5_custody, m6_article_nine). Spawned by the missions (Config/BRData/Campaign/missions/m4-m6), never by a layout. Stand-ins: no vehicle asset exists in /Game/Imported or the CC0 sets used so far, so every car is the Poly Haven covered_car; the boathouse / lake shed are the range's shipping container. All static.",
+ "spawnables": [
+  {
+   "id": "act23_stage",
+   "_doc": "m4 rally stage: low plywood riser 3 x 8 m, 22 cm (people snap onto it; a low step for the evacuation)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     300,
+     800,
+     22
+    ]
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.1,
+     0.12,
+     0.16
+    ],
+    "roughness": 0.8
+   }
+  },
+  {
+   "id": "act23_podium",
+   "_doc": "m4 lectern on the stage",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     40,
+     62,
+     102
+    ]
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.62,
+     0.3,
+     0.1
+    ],
+    "roughness": 0.6
+   }
+  },
+  {
+   "id": "act23_banner",
+   "_doc": "m4 campaign banner panel (Civic Renewal orange) at the stage sides, never behind the protectee (the far shore must see her)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     6,
+     300,
+     180
+    ]
+   },
+   "material": "fabric",
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.85,
+     0.42,
+     0.12
+    ],
+    "roughness": 0.9
+   }
+  },
+  {
+   "id": "act23_barrier",
+   "_doc": "crowd-control barrier panel 2.4 m",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     6,
+     240,
+     105
+    ]
+   },
+   "material": "aluminium",
+   "hollow": {
+    "wallCm": 0.2
+   },
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.62,
+     0.64,
+     0.66
+    ],
+    "metallic": 0.6,
+    "roughness": 0.45
+   }
+  },
+  {
+   "id": "act23_pa_speaker",
+   "_doc": "PA speaker stack",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     45,
+     45,
+     125
+    ]
+   },
+   "material": "hdpe",
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.03,
+     0.03,
+     0.035
+    ],
+    "roughness": 0.5
+   }
+  },
+  {
+   "id": "act23_tool_shed",
+   "_doc": "m4 groundskeeper's tool shed on the far shore (also the backstop behind him from the bench)",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     250,
+     300,
+     240
+    ]
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.3,
+     0.26,
+     0.2
+    ],
+    "roughness": 0.9
+   }
+  },
+  {
+   "id": "act23_boathouse",
+   "_doc": "m4 boathouse / m6 lake shed stand-in: the range's shipping container",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/structures/container/StaticMeshes/container.container"
+   },
+   "material": "sheet_steel",
+   "physics": {
+    "mode": "static"
+   }
+  },
+  {
+   "id": "act23_car",
+   "_doc": "vehicle stand-in (team car m4, Hollis' car m5, Directorate vehicles m6)",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/props/covered_car/covered_car/StaticMeshes/covered_car.covered_car"
+   },
+   "material": "sheet_steel",
+   "physics": {
+    "mode": "static"
+   }
+  },
+  {
+   "id": "act23_jersey",
+   "_doc": "concrete jersey barrier (m6 checkpoint line)",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/structures/barrier_jersey/StaticMeshes/barrier_jersey.barrier_jersey"
+   },
+   "material": "concrete",
+   "physics": {
+    "mode": "static"
+   }
+  },
+  {
+   "id": "act23_evidence_locker",
+   "_doc": "m5 evidence locker: steel cabinet against the shed's rear wall",
+   "shape": {
+    "type": "box",
+    "sizeCm": [
+     55,
+     95,
+     190
+    ]
+   },
+   "material": "sheet_steel",
+   "hollow": {
+    "wallCm": 0.15
+   },
+   "physics": {
+    "mode": "static"
+   },
+   "look": {
+    "color": [
+     0.3,
+     0.33,
+     0.3
+    ],
+    "metallic": 0.5,
+    "roughness": 0.5
+   }
+  },
+  {
+   "id": "act23_evidence_crate",
+   "_doc": "m5 the rifle case (evidence) on the table",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/props/old_military_crate/old_military_crate/StaticMeshes/old_military_crate_a.old_military_crate_a"
+   },
+   "material": "plywood",
+   "physics": {
+    "mode": "static"
+   }
+  },
+  {
+   "id": "act23_table",
+   "_doc": "m5 evidence table / m6 broadcast table",
+   "shape": {
+    "type": "mesh",
+    "path": "/Game/Imported/Range/Models/props/WoodenTable_03/WoodenTable_03/StaticMeshes/WoodenTable_03_body.WoodenTable_03_body"
+   },
+   "material": "hardwood",
+   "physics": {
+    "mode": "static"
+   }
+  }
+ ]
+}

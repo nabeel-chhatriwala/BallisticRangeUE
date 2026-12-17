@@ -1,0 +1,845 @@
+{
+ "_doc": "LEAD wave 13: the MANDATE campaign script. Text and channel by LEAD (story) and MISSIONS (extra barks in its own id ranges). Audio fields live in dialogue_audio.json (VOICE). Schema: SCHEMA.md 'dialogue.json'. Story: STORY.md.",
+ "lines": {
+  "anchor_pro_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Good evening. Thirty days from tonight, Arland chooses a president: the first election since President Aldane's stroke left the country in caretaker hands."
+  },
+  "anchor_pro_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Front-runner Senator Elena Varga drew forty thousand people in Halden today, repeating her pledge to let the Interior Security Directorate's emergency powers expire."
+  },
+  "anchor_pro_03": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The Directorate's Deputy Director, Silas Morrow, called the pledge reckless in a dangerous season. Threats against candidates, he said, are the highest in a decade."
+  },
+  "anchor_pro_04": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "This is Arland National News. I'm Priya Sandoval."
+  },
+  "mendel_m1_brief_01": {
+   "speaker": "mendel",
+   "channel": "briefing",
+   "text": "Morning. Today is the Protective Service pistol qualification. Four stages, three to twenty-five metres, from the holster, on the beep."
+  },
+  "mendel_m1_brief_02": {
+   "speaker": "mendel",
+   "channel": "briefing",
+   "text": "Eighty percent passes. Ninety gets your name on my wall. Under eighty, you shoot it again, as many times as it takes."
+  },
+  "mendel_m1_01": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Alright, Six. Eyes and ears on. The range is hot."
+  },
+  "mendel_m1_02": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Stage one. Three metres. Two rounds, centre mass, one and a half seconds. Shooter ready."
+  },
+  "mendel_m1_03": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Stage two. Seven metres. Three rounds in three seconds. Don't rush the first one."
+  },
+  "mendel_m1_04": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Stage three. Fifteen metres. Two rounds, reload, two rounds. Eight seconds."
+  },
+  "mendel_m1_05": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Stage four. Twenty-five metres. Four rounds, ten seconds. Breathe. The target isn't going anywhere."
+  },
+  "mendel_m1_06": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Last one. The plate rack. Six plates, as fast as you can make them ring."
+  },
+  "mendel_m1_cmd_01": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Before you go. Let me hear your command voice. Middle mouse button."
+  },
+  "mendel_m1_cmd_02": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Louder than that. You want them to hear it the first time, not the third."
+  },
+  "mendel_m1_cmd_03": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Better. Most of the fights I've seen ended with words, not rounds. Remember that."
+  },
+  "mendel_m1_pass": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "That's a pass. Clean work."
+  },
+  "mendel_m1_dist": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Ninety plus. Your name goes on the wall, Six. Don't let it go to your head."
+  },
+  "mendel_m1_fail": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Under eighty. Unload, show clear, and we go again."
+  },
+  "reyes_m1_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Gus, is that my rookie? Six, this is Dana Reyes, Candidate Protection. Congratulations. You're on Senator Varga's detail. Your callsign is Warden Six."
+  },
+  "reyes_m1_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Fair warning. The Directorate vetted every name on this detail. Every name but yours. You came straight off Gus's line."
+  },
+  "reyes_m1_03": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "I wanted one person on this team that nobody else picked. Don't make me regret it."
+  },
+  "mendel_m1_end": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Twenty-eight years I've taught people when to pull a trigger. The hard part was always when not to. Go on. Get out of here."
+  },
+  "reyes_m2_brief_01": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "Ridgeline's veterans' open day. Families, old soldiers, a barbecue. The Senator wants to shake hands on the line."
+  },
+  "reyes_m2_brief_02": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "You're on the end of the rope line. Watch hands. Faces lie. Hands don't."
+  },
+  "reyes_m2_brief_03": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "And remember the rules. A gun in someone's belt is not a threat. A gun coming out at someone is."
+  },
+  "hollis_m2_01": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "Warden Two to all posts. The package is on the line. Smile, everybody. You're on camera."
+  },
+  "reyes_m2_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six, eyes on the crowd, not on her. She can shake hands without you."
+  },
+  "varga_m2_01": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "Thank you. Thank you all. My father trained on this range, back when the targets were wood and the coffee was worse."
+  },
+  "varga_m2_02": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "People ask me why I'm running. It's simple. Emergency powers are supposed to end when the emergency does. That's all. That's the whole speech."
+  },
+  "varga_m2_03": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "Now. Who here has a better barbecue than Ridgeline? Nobody. Correct answer."
+  },
+  "reyes_m2_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Hands, Six. Grey jacket, going into his coat."
+  },
+  "reyes_m2_03": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Phone. Just a phone. Easy."
+  },
+  "hollis_m2_02": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "The lady with the big lens is press. She's cleared."
+  },
+  "reyes_m2_04": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six! Back of the crowd, man with a gun in his waistband. Challenge him!"
+  },
+  "reyes_m2_05": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He's down, he's down. Hollis, take him."
+  },
+  "hollis_m2_03": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "I've got him. Easy, friend. Hands where I can see them."
+  },
+  "reyes_m2_06": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Gun! Gun! Front row!"
+  },
+  "reyes_m2_07": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Shots fired, shots fired! Cover and evacuate! Six, hold your post!"
+  },
+  "hollis_m2_04": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "Package secure. Moving to the vehicles. The package is secure."
+  },
+  "reyes_m2_08": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six. The man with the waistband gun. Who sends a decoy to an assassination?"
+  },
+  "reyes_m2_09a": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He's talking. He says a man paid him five hundred marks to wave it around and run. The man had a lanyard. Directorate colours."
+  },
+  "reyes_m2_09b": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "And now he's never going to tell us. Damn it, Six."
+  },
+  "okafor_m3_brief_01": {
+   "speaker": "okafor",
+   "channel": "briefing",
+   "text": "Teo Okafor, Overwatch. I'll be your spotter at the lake next week. If you can shoot."
+  },
+  "okafor_m3_brief_02": {
+   "speaker": "okafor",
+   "channel": "briefing",
+   "text": "Today, one cold-bore shot at three hundred. Then unknown distances. I call the plate, you find it, you range it, you send it."
+  },
+  "okafor_m3_brief_03": {
+   "speaker": "okafor",
+   "channel": "briefing",
+   "text": "I'll call your splash in mils. Dial it or hold it, I don't care. Just don't make me say it twice."
+  },
+  "okafor_m3_01": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Cold bore. Steel at three hundred. One round. Take your time."
+  },
+  "okafor_m3_02": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Now we play. Unknown distance. Find the plate I call, range it, send it."
+  },
+  "okafor_m3_03": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Wind's picking up. Full value from the right. Call it four metres a second."
+  },
+  "okafor_m3_04": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Snap string. Four hundred, six hundred, eight hundred. Sixty seconds. Go."
+  },
+  "reyes_m3_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Teo, Six, quick one. Hollis sent back the advance plan for the lake. He moved the counter-sniper post off the bench tower and onto the boathouse roof. Per Directorate guidance."
+  },
+  "okafor_m3_05": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "The boathouse roof faces the sun after two. You couldn't see a rifle on the far shore from there if it waved at you."
+  },
+  "reyes_m3_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "I moved it back. Humour me."
+  },
+  "okafor_m3_06": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Here's another one for you. Cardinal Group just got the perimeter contract for the rally. A Directorate subcontract."
+  },
+  "okafor_m3_07": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Contractors with Directorate badges, guarding the woman who wants to audit them. That's not irony. That's a plan."
+  },
+  "okafor_m3_08": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Last drill. Six plates, five hundred to seven hundred. One of them has a reflective tab. That's your glint. Find it, hit it, ignore the rest."
+  },
+  "okafor_m3_end": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "That'll do. You see like a spotter. Next week, you'll need to."
+  },
+  "reyes_m4_brief_01": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "The Senator's rally is on the east shore of the lake. Eight hundred people expected. From the tower you'll see a fraction of them."
+  },
+  "reyes_m4_brief_02": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "You and Overwatch are on the bench tower. Your sector is the far shore and the treeline behind it. Anything with a rifle, you call it. Anything pointing a rifle at her, you stop."
+  },
+  "reyes_m4_brief_03": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "There will be photographers on the far shore, and groundskeepers. At five hundred metres a long lens looks like a rifle. Know the difference before you press."
+  },
+  "reyes_m4_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "All posts, Warden Actual. The package is moving to the stage."
+  },
+  "varga_m4_01": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "Arland! Look at this. A Tuesday, at a lake, in the wind, and you came."
+  },
+  "varga_m4_02": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "They tell us this is a dangerous season. That's true. Every season is dangerous when the people in charge stop answering to you."
+  },
+  "varga_m4_03": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "Thirty years ago this country wrote a rule. Emergency powers end. They don't renew themselves in a back office. We are going to enforce that rule."
+  },
+  "varga_m4_04": {
+   "speaker": "varga",
+   "channel": "world",
+   "text": "And to the people who have grown comfortable in that back office: this isn't personal. It's the law."
+  },
+  "okafor_m4_01": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Glint. Far shore, two o'clock. Something reflective."
+  },
+  "okafor_m4_02": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "I've got three people out there. Somebody's lying in the grass by the treeline."
+  },
+  "okafor_m4_03": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Photographer on the shore, about three-fifty. Big lens. That's a camera."
+  },
+  "okafor_m4_04": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Man by the shed with a radio. Groundskeeper's vest."
+  },
+  "okafor_m4_05": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Treeline, five-forty. Prone. Rifle, scope. That's our man. He's settling."
+  },
+  "okafor_m4_06": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Wind three from the right. Hold a mil and a half. Send it when you're sure."
+  },
+  "reyes_m4_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Overwatch, confirm. Is he on the package?"
+  },
+  "okafor_m4_07": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "He's on her. Six, it's your shot."
+  },
+  "okafor_m4_08": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Shooter down."
+  },
+  "reyes_m4_03": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Cover and evacuate! Move her, move her!"
+  },
+  "okafor_m4_09": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Movement! Boathouse, two men. Rifles coming up!"
+  },
+  "okafor_m4_10": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Third man by the car. His hands are up. Hands up. Don't take him."
+  },
+  "reyes_m4_04": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Package secure. The package is in the vehicle. Moving."
+  },
+  "reyes_m4_05": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six. The rifleman had a Directorate credential in his vest. A real one. Not a forgery."
+  },
+  "okafor_m4_11": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Then this didn't come from the fringe."
+  },
+  "reyes_m4_06": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "No. It came from inside."
+  },
+  "reyes_m5_brief_01": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "The rifleman's weapon and his credential are in the Ridgeline evidence locker. Morrow's office wants them transferred to Directorate custody tonight."
+  },
+  "reyes_m5_brief_02": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "I said no. Chain of custody stays with us until a judge says otherwise. So now we sit on a locker and see who's angry about that."
+  },
+  "reyes_m5_brief_03": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "Range staff are still working the field. Don't shoot the groundskeepers. They've had a long week."
+  },
+  "hollis_m5_01": {
+   "speaker": "hollis",
+   "channel": "radio",
+   "text": "I'll walk the perimeter. Quiet night. Probably nothing."
+  },
+  "cardinal_m5_01": {
+   "speaker": "cardinal",
+   "channel": "radio",
+   "text": "Magpie to all teams. The locker's in the shed by the bench. Our friend says one shooter on overwatch. Go on my mark."
+  },
+  "reyes_m5_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Our friend?"
+  },
+  "okafor_m5_01": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Contacts. Field, two hundred and closing. Three, maybe four. Rifles."
+  },
+  "reyes_m5_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "They're Cardinal. You're clear on anyone presenting a weapon. Watch the staff. They're running right through it."
+  },
+  "okafor_m5_02": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Staff crossing, left to right! Hold, hold!"
+  },
+  "okafor_m5_03": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Left treeline! Two more. One's carrying a pack. A charge, maybe."
+  },
+  "reyes_m5_03": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Don't let that pack reach the shed."
+  },
+  "cardinal_m5_02": {
+   "speaker": "cardinal",
+   "channel": "radio",
+   "text": "Magpie. Overwatch is awake. Our friend said he'd be asleep."
+  },
+  "okafor_m5_04": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Their radios are on our encryption. Somebody gave them our key."
+  },
+  "reyes_m5_04": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Hollis has the key cards. Hollis. Warden Two, respond."
+  },
+  "okafor_m5_05": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "He's running. Car park, ninety metres. Pistol in his hand."
+  },
+  "reyes_m5_05": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six, stop him. Alive, if he lets you."
+  },
+  "hollis_m5_02": {
+   "speaker": "hollis",
+   "channel": "world",
+   "text": "Don't! Don't! I've got debts, alright? They said nobody would get hurt!"
+  },
+  "hollis_m5_03": {
+   "speaker": "hollis",
+   "channel": "world",
+   "text": "Okay. Okay! It's down. I'm done."
+  },
+  "reyes_m5_06a": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "We have him. Mark, what is Quiet Ballot?"
+  },
+  "hollis_m5_04": {
+   "speaker": "hollis",
+   "channel": "world",
+   "text": "Ask Morrow. It's his. All of it is his."
+  },
+  "reyes_m5_06b": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Hollis is dead. And everything he knew went with him."
+  },
+  "reyes_m5_06c": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He's gone, and so is the car. Put out a call, and assume the Directorate hears it before we do."
+  },
+  "anchor_m6_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Breaking tonight. Deputy Director Silas Morrow has invoked Article Nine of the Constitution, citing what he called credible intelligence of an insurrectionist cell inside the Protective Service."
+  },
+  "anchor_m6_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Tomorrow's presidential election is postponed. Warrants have been issued for the head of Senator Varga's protective detail, Dana Reyes, and two agents."
+  },
+  "morrow_m6_brief": {
+   "speaker": "morrow",
+   "channel": "news",
+   "text": "No one takes this step lightly. But a democracy that cannot protect itself from its own protectors is not a democracy at all."
+  },
+  "anchor_m6_03": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The Senator is said to be in protective custody at an undisclosed location."
+  },
+  "reyes_m6_brief_01": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "She's not in custody. She's in the range office with a camera and everything we've got. In two hours she goes live."
+  },
+  "reyes_m6_brief_02": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "Every Directorate team in the district is coming here. Most of them believe we're traitors. Some of them are Cardinal in borrowed jackets."
+  },
+  "reyes_m6_brief_03": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "The ones who think they're arresting criminals, talk to them. Command them. Give them the chance to be wrong. The ones who start shooting, stop."
+  },
+  "okafor_m6_01": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Vehicles at the gate. Six, maybe eight. They're dismounting."
+  },
+  "isd_m6_01": {
+   "speaker": "isd",
+   "channel": "world",
+   "text": "Directorate! Armed agents on the range! Come out with your hands where we can see them!"
+  },
+  "reyes_m6_01": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Command them, Six. Loud."
+  },
+  "okafor_m6_02": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "That one's lowering. He's listening. The two on the left aren't. Rifles up!"
+  },
+  "cardinal_m6_01": {
+   "speaker": "cardinal",
+   "channel": "radio",
+   "text": "Magpie. Clean it up. No witnesses on the tower."
+  },
+  "varga_m6_01": {
+   "speaker": "varga",
+   "channel": "radio",
+   "text": "Officers of the Directorate. My name is Elena Varga. You were told I'm a hostage. I'm not. Put your weapons down and listen to me."
+  },
+  "varga_m6_02": {
+   "speaker": "varga",
+   "channel": "radio",
+   "text": "I have the credential of the man who tried to kill me at the lake. It's one of yours. Ask yourselves who sent you here tonight, and why."
+  },
+  "isd_m6_02": {
+   "speaker": "isd",
+   "channel": "radio",
+   "text": "All Directorate units, stand down. Stand down. Hold your fire."
+  },
+  "okafor_m6_03": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Lake shed. Another car. Two bodyguards, and a man in a long coat."
+  },
+  "reyes_m6_02": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "That's Morrow. He came himself."
+  },
+  "morrow_m6_01": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "Agent. You're the one Gus Mendel trained. He always did produce the stubborn ones."
+  },
+  "morrow_m6_02": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "Do you know what this country looks like without someone willing to do what I do? I do. I've seen thirty years of it."
+  },
+  "morrow_m6_03": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "She will open every door I've kept shut. And the things behind them won't care about your rules of engagement."
+  },
+  "morrow_m6_04": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "But you won't shoot an old man with his gun pointed at the ground, will you? No. Of course you won't."
+  },
+  "morrow_m6_05": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "Very well. Very well. Here."
+  },
+  "morrow_m6_06": {
+   "speaker": "morrow",
+   "channel": "world",
+   "text": "Then let's see what Mendel taught you."
+  },
+  "reyes_m6_03": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Package secure. The count is secure. The broadcast is out."
+  },
+  "okafor_m6_04": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "It's out. Every channel. They're watching."
+  },
+  "anchor_end_mandate_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Silas Morrow was arraigned this morning on charges of conspiracy against the Commonwealth. Article Nine was lifted at midnight."
+  },
+  "anchor_end_mandate_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Arland votes in eleven days. Turnout is projected to be the highest in the Commonwealth's history."
+  },
+  "reyes_end_mandate": {
+   "speaker": "reyes",
+   "channel": "briefing",
+   "text": "There's a permanent place on this detail, Six. If you want it."
+  },
+  "anchor_end_closed_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Officials describe the Ridgeline incident as the work of a rogue faction, now dismantled. Cardinal Group has announced a new name and a new board."
+  },
+  "anchor_end_closed_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "The election proceeds next week. Questions about the Directorate's role remain unanswered."
+  },
+  "varga_end_closed": {
+   "speaker": "varga",
+   "channel": "briefing",
+   "text": "We got the vote back. We didn't get the truth. Not yet."
+  },
+  "anchor_end_emergency_01": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Footage released by the Directorate shows a Protective Service agent firing on unarmed people at Ridgeline. The Senator's broadcast is being called the statement of a coup plotter."
+  },
+  "anchor_end_emergency_02": {
+   "speaker": "anchor",
+   "channel": "news",
+   "text": "Article Nine remains in force. The election has been postponed until conditions allow."
+  },
+  "mendel_end_emergency": {
+   "speaker": "mendel",
+   "channel": "briefing",
+   "text": "When not to, kid. I told you."
+  },
+  "reyes_fail_vip": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Package down! Package down!"
+  },
+  "okafor_fail_vip": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "She's hit. The package is down."
+  },
+  "reyes_fail_civ": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Cease fire! Cease fire! We have a civilian down!"
+  },
+  "reyes_fail_agent": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six is down! Agent down!"
+  },
+  "reyes_fail_evidence": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "The shed's gone. The evidence is gone."
+  },
+  "reyes_bark_shots_1": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Shots fired!"
+  },
+  "reyes_bark_shots_2": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Shots fired, shots fired!"
+  },
+  "reyes_bark_check_1": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Check your target, Six."
+  },
+  "reyes_bark_unjust_1": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Six, what the hell was that?"
+  },
+  "reyes_bark_unjust_2": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "He was down! Cease fire!"
+  },
+  "reyes_bark_good_1": {
+   "speaker": "reyes",
+   "channel": "radio",
+   "text": "Good shot."
+  },
+  "okafor_bark_hit_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Hit."
+  },
+  "okafor_bark_hit_2": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Good hit."
+  },
+  "okafor_bark_hit_3": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Impact."
+  },
+  "okafor_bark_miss_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Miss."
+  },
+  "okafor_bark_miss_2": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Miss. Watch your splash."
+  },
+  "okafor_bark_short_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Short. Come up."
+  },
+  "okafor_bark_long_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Long. Come down."
+  },
+  "okafor_bark_left_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Left. Hold right."
+  },
+  "okafor_bark_right_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Right. Hold left."
+  },
+  "okafor_bark_down_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "He's down."
+  },
+  "okafor_bark_hold_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Hold! That's a civilian."
+  },
+  "okafor_bark_send_1": {
+   "speaker": "okafor",
+   "channel": "radio",
+   "text": "Send it."
+  },
+  "mendel_bark_beep_1": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Shooter ready. Standby."
+  },
+  "mendel_bark_good_1": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Good."
+  },
+  "mendel_bark_slow_1": {
+   "speaker": "mendel",
+   "channel": "radio",
+   "text": "Too slow. Shots after the beep count, shots after the par don't."
+  },
+  "player_cmd_drop_1": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Protective Service! Drop the weapon!"
+  },
+  "player_cmd_drop_2": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Drop it! Drop it now!"
+  },
+  "player_cmd_hands_1": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Show me your hands!"
+  },
+  "player_cmd_hands_2": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Hands! Let me see your hands!"
+  },
+  "player_cmd_down_1": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Get down! On the ground!"
+  },
+  "player_cmd_down_2": {
+   "speaker": "player",
+   "channel": "player",
+   "text": "Down! Get down, now!"
+  }
+ }
+}

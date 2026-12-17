@@ -4,6 +4,7 @@
 #include "Game/Modes/BRModeRuntime.h"
 
 #include "Data/BRGameData.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 #include "Dom/JsonValue.h"
 #include "Game/BRModeSubsystem.h"
 #include "Human/BRHumanTarget.h"
@@ -68,7 +69,14 @@ private:
 			for (const FHumanSpot& S : Spots) { SpawnHuman(World, S, Props); }
 			return;
 		}
-		TSharedPtr<FJsonObject> J = LoadModeJson(TEXT("humans_default.json"));
+		// W14 CORE: the map profile's "freeHumans" (Range_Main: humans_default.json; campaign maps: null = nobody)
+		const FString File = BRMap::Profile(World).FreeHumans;
+		if (File.IsEmpty())
+		{
+			UE_LOG(LogTemp, Log, TEXT("modes: W14 CORE Free Range on %s: no default humans (profile freeHumans null)"), *BRMap::ShortName(World));
+			return;
+		}
+		TSharedPtr<FJsonObject> J = LoadModeJson(File);
 		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
 		if (!J.IsValid() || !J->TryGetArrayField(TEXT("place"), Arr))
 		{

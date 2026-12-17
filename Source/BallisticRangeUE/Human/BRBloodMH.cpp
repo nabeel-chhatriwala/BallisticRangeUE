@@ -253,8 +253,14 @@ void UBRBloodComponent::AddMHSet()
 	{
 		In.BodyBones.Add(BodyRef.GetBoneName(I));
 	}
-	const FVector At = MHAlign.GetTranslation();
-	const FRotator Ar = MHAlign.Rotator();
+	// W11 BLOOD: the align comes from the face's first pose and differs by float noise between spawns of the same person
+	// ("-0.00" vs "0.00" in the key): every respawn baked a new 1024^2 position map (CPU + GPU ~16 MB each, never freed) and
+	// hitched on the texture name. Quantised (1 mm, 0.5 deg; -0 folded) the key is stable per variant and the bake is shared.
+	auto Q = [](double V, double Step) { const double R = FMath::RoundToDouble(V / Step) * Step; return FMath::IsNearlyZero(R) ? 0.0 : R; };
+	const FVector At0 = MHAlign.GetTranslation();
+	const FRotator Ar0 = MHAlign.Rotator();
+	const FVector At(Q(At0.X, 0.1), Q(At0.Y, 0.1), Q(At0.Z, 0.1));
+	const FRotator Ar(Q(Ar0.Pitch, 0.5), Q(Ar0.Yaw, 0.5), Q(Ar0.Roll, 0.5));
 	N.Key = FString::Printf(TEXT("mhskin|%s:%s|lod %d|body:%s|align %.2f,%.2f,%.2f %.1f,%.1f,%.1f"), *GetPathNameSafe(In.Mesh), *FString::JoinBy(MHSlots, TEXT(","), [](int32 X) { return FString::FromInt(X); }),
 	                        In.Lod, *GetPathNameSafe(T->GetBody()->GetSkinnedAsset()), At.X, At.Y, At.Z, Ar.Pitch, Ar.Yaw, Ar.Roll);
 	UTexture2D* Tex = nullptr;

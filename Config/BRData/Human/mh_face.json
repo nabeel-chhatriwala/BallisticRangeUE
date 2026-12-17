@@ -241,13 +241,13 @@
   },
   "lod": {
     "distM": [
-      2.5,
-      4.5,
-      8.0,
-      13.0,
-      20.0,
-      30.0,
-      45.0
+      4.0,
+      7.0,
+      11.0,
+      16.0,
+      24.0,
+      34.0,
+      48.0
     ],
     "_distM": "LOD i up to distM[i] m from the camera (LOD 7 beyond). MetaHuman face LODs 0..7 = 34.7k / 19.3k / 9.7k / 4.1k / 2.0k / 0.9k / 0.5k / 0.24k vertices (SKM_Face); RigLogic evaluates the DNA LOD that matches the mesh LOD (fewer joints / blend shapes)",
     "hysteresisM": 0.4,
@@ -257,12 +257,12 @@
     "_rigLogicMaxM": "beyond: post-process AnimBP (RigLogic) off = neutral face, pose copy only",
     "distMByLodCount": {
       "4": [
-        4.0,
-        9.0,
-        18.0
+        6.5,
+        14.0,
+        26.0
       ]
     },
-    "_distMByLodCount": "per face LOD count: MHGEN's 'Optimized' builds have 4 LODs (m01h: 18.2k / 3.8k / 0.8k / 0.2k verts). The rig's animated maps (wrinkle / blood-flow material curves) exist only at LOD0 of that DNA, so LOD0 is kept to 4 m; joint expressions run at every LOD."
+    "_distMByLodCount": "per face LOD count: MHGEN's 'Optimized' builds have 4 LODs (m01h: 18.2k / 3.8k / 0.8k / 0.2k verts). The rig's animated maps (wrinkle / blood-flow material curves) exist only at LOD0 of that DNA, so LOD0 is kept to 6.5 m of apparent distance; joint expressions run at every LOD."
   },
   "rate": {
     "fullM": 8.0,
@@ -273,9 +273,19 @@
   },
   "hair": {
     "strandsMaxM": 3.0,
-    "maxM": 60.0,
+    "maxM": 200.0,
+    "_maxM": "W13 HAIR: 60 -> 200 (FOV-scaled metres: at the 102 deg hip view 60 hid every person's hair beyond 48 m; the groom's own LOD 7 helmet mesh is ~200-350 triangles)",
     "cardsLod": -1,
-    "_doc": "groom strands within strandsMaxM, cards beyond (a separate 'cards' mesh of the entry, or the groom LOD 'cardsLod' of the entry / this default via ILODSyncInterface), hidden beyond maxM"
+    "_doc": "groom strands within strandsMaxM, cards beyond (a separate 'cards' mesh of the entry, or the groom LOD 'cardsLod' of the entry / this default via ILODSyncInterface), hidden beyond maxM",
+    "groomDir": "Grooms_W13",
+    "_groomDir": "W13 HAIR: load each groom + its binding from <MH_x>/<groomDir>/<name> when that copy exists. The W9 'Optimized' grooms have cards only at groom LOD 1/3 and helmets only at LOD 5/7 while the LOD table picks S S C C C M M M by screen size: LOD 2/4/6 rendered nothing = bald bands (6-9 m at 55-90 deg, 30 m ...). The copies carry every generated cards / helmet LOD (the files next to each groom); the m02 buzz cut (no cards / helmets) is all strands with auto LOD (curve count follows screen size); eyelash / eyebrow far LODs stay hidden as MetaHuman made them. \"\" (or cvar br.mh.HairGroomDir 0) = the W9 grooms (rollback; new people only, key H).",
+    "helmetParams": {
+      "Hair_M_BobStraight": {"WhiteAmount": 1.0},
+      "Hair_S_Clean": {"WhiteAmount": 1.0}
+    },
+    "_helmetParams": "W13 HAIR: material overrides on the helmet MIDs (groom LOD 5-7 meshes, MI_*_Hair_Helmet) per groom asset name; scalars (number) or vectors ([r, g, b]). The gray-haired grooms (f02 WhiteAmount 0.55, m03 0.7) rendered brown on the helmet because M_hair_v4's whiteness picks white strands by a per-strand seed the helmet mesh does not have; WhiteAmount 1 there matches their cards LODs (wave13/hair/shots/helmet_gray_zoom.jpg). Cvar br.mh.HairHelmet 0 = off (new people only).",
+    "scopeMarginDeg": 1.0,
+    "_scopeMarginDeg": "W13 HAIR: a head within the scope lens' half FOV + this (deg) uses the scope's FOV for strandsMaxM / maxM (before: the eye's FOV, so hair was hidden in the scope beyond ~60 m effective); cvar br.mh.HairScope 0 = eye only"
   },
   "bridge": {
     "enabled": true,

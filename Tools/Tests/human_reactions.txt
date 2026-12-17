@@ -1,0 +1,13 @@
+# Range_Main, -BRLab -BRNoMenu -BRScriptWorld with freeHumans=null.
+# Controlled contacts keep the motor test independent of wound simulation.
+1 br.human.SpawnTest count=1 variant=m01 at=550,0,0 yaw=90
+2.5 br.LookAt 222 -65 142 550 0 104
+3 br.human.TestHit upperarm_l p17 dir=1,0,0
+3 br.human.TestHit upperarm_r p17 dir=1,0,0
+3.08 br.human.TestHit spine_03 p17 dir=0,-1,0
+4 br.human.TestHit calf_l p17 dir=0,1,0
+5.5 br.human.TestHit head p17 dir=1,0,0 cns=1 incap=cns
+7.5 br.human.TestHit upperarm_r p17 dir=1,0,0
+9 br.human.TestHit head p17 dir=1,0,0 cns=1 incap=cns
+10.5 br.human.PhysInfo
+11 quit

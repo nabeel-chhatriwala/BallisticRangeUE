@@ -1,0 +1,59 @@
+#!/bin/bash
+# br-game (ASK) — talk to the RUNNING Ballistic Range game (live inbox, see ~/tools/bin/br-live). Used by the in-game
+# Claude session (br-ask-bridge sets BR_PROJECT) and handy in a terminal.
+#   br-game "<console command>" ["<command>" ...]   run game console commands, print the game's replies
+#   br-game --shot [WxH]                            screenshot of the player's current view (no UI); prints the PNG path
+#   br-game --check                                 validate all data JSON + compile all Lua (= "br.lua.check")
+#   br-game --errors                                recent Lua / data errors (= "br.lua.errors")
+#   br-game --log [N]                               last N lines of script / data / ask log output
+# Lua one-liners:  br-game "lua for _,o in ipairs(br.objects('steel_drum')) do o:add_vel(br.vec(0,0,500)) end"
+# Longer Lua: write Config/BRData/Scripts/oneoff/<name>.lua and run  br-game "lua.run Scripts/oneoff/<name>.lua"
+P=${BR_PROJECT:-$PWD}
+[ -d "$P/Config/BRData" ] || { echo "br-game: set BR_PROJECT to your game directory" >&2; exit 2; }
+LIVE=$(dirname "$(readlink -f "$0")")/br-live
+[ -x "$LIVE" ] || LIVE=br-live
+case "$1" in
+  --shot)
+    res=${2:-1280x720}
+    dir=$P/Saved/Screenshots/WindowsEditor
+    [ -d "$P/Content/Paks" ] && dir=$P/Saved/Screenshots/Windows   # W12 SHIP: a packaged (cooked) game writes Windows/
+    mkdir -p "$dir"
+    before=$(ls -t "$dir"/*.png 2>/dev/null | head -1)
+    # W12 STUTTER: br.perf.Shot = the engine screenshot with the PNG encode on a worker thread (HighResShot froze the game
+    # ~1.2 s, a plain shot ~0.5 s). Older game builds do not know it: then HighResShot as before. BR_SHOT_HIGHRES=1 forces it.
+    w=${res%x*}
+    if [ -z "${BR_SHOT_HIGHRES:-}" ]; then
+      "$LIVE" --project "$P" "br.perf.Shot $w" > /dev/null || exit $?
+      for i in $(seq 1 24); do
+        cand=$(ls -t "$dir"/*.png 2>/dev/null | head -1)
+        if [ -n "$cand" ] && [ "$cand" != "$before" ]; then
+          s1=$(stat -c %s "$cand" 2>/dev/null)
+          if [ -n "$s1" ] && [ "$s1" -gt 1000 ]; then echo "$cand"; exit 0; fi
+        fi
+        sleep 0.25
+      done
+    fi
+    "$LIVE" --project "$P" "HighResShot $res" > /dev/null || exit $?
+    new=""
+    for i in $(seq 1 80); do
+      cand=$(ls -t "$dir"/*.png 2>/dev/null | head -1)
+      if [ -n "$cand" ] && [ "$cand" != "$before" ]; then
+        s1=$(stat -c %s "$cand" 2>/dev/null); sleep 0.3; s2=$(stat -c %s "$cand" 2>/dev/null)
+        if [ -n "$s1" ] && [ "$s1" = "$s2" ] && [ "$s1" -gt 1000 ]; then new=$cand; break; fi
+      fi
+      sleep 0.25
+    done
+    if [ -z "$new" ]; then echo "br-game: no screenshot appeared in $dir (is the game running?)" >&2; exit 4; fi
+    echo "$new"
+    ;;
+  --check) exec "$LIVE" --project "$P" "br.lua.check" ;;
+  --errors) exec "$LIVE" --project "$P" "br.lua.errors" ;;
+  --log)
+    n=${2:-60}
+    log=$(ls -t "$P"/Saved/Logs/*.log 2>/dev/null | head -1)
+    [ -n "$log" ] || { echo "br-game: no log in $P/Saved/Logs" >&2; exit 5; }
+    grep -aE "LogBRScript|LogBRData|LogBRAsk|LogBRSpawn|LogBRShot.*br\.Fire|Error" "$log" | tail -n "$n" | sed 's/^\[[^]]*\]\[[^]]*\]//'
+    ;;
+  ""|-h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) exec "$LIVE" --project "$P" "$@" ;;
+esac

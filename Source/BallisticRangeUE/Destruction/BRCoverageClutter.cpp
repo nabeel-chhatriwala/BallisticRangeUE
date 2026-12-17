@@ -4,6 +4,7 @@
 // br.cov.ClutterBench. A hit kicks the item (UBRDestructionSubsystem::SpawnFragment with the momentum the bullet left in it)
 // or, for brittle stone hit hard enough (frag.crushJPerKg of energy per kg at rifle speed), pulverises it (dust + chips).
 #include "Destruction/BRCoverageImpl.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 #include "Destruction/BRDestructionSubsystem.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -20,6 +21,13 @@
 #include "Weapon/BRFxSubsystem.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRCovClutter, Log, All);
+
+// W11 FLOAT: small level clutter (stones, rocks, plants, ground-cover planes, litter of Range_Clutter / Range_Detail) was
+// placed against an older ground: some of it hangs 3-65 cm above today's terrain (rocks over the berm, cover planes over
+// the firing line). At level start each such instance with nothing under its footprint is lowered onto what is under it.
+static TAutoConsoleVariable<int32> CVarBRCovClutterSnap(TEXT("br.cov.ClutterSnap"), 0, TEXT("W11 FLOAT: 1 = level clutter placed above the ground is lowered onto it at level start; 0 (default: the flagged instances could not be confirmed floating in renders) = as placed."));
+static TAutoConsoleVariable<float> CVarBRCovClutterSnapVegR(TEXT("br.cov.ClutterSnapVegM"), 250.f, TEXT("W11 FLOAT: Range_Veg instances within this many metres of the origin are snapped too (ground cover, small plants)."));
+static TAutoConsoleVariable<float> CVarBRCovClutterSnapMax(TEXT("br.cov.ClutterSnapMaxCm"), 120.f, TEXT("W11 FLOAT: largest gap (cm) the clutter snap closes (bigger gaps are left alone: hung on purpose)."));
 
 namespace BRCoverage
 {
@@ -178,7 +186,127 @@ void UBRCoverageSubsystem::BuildClutterIndex()
 		CoreMinVeg = BRData::Num(Dj, TEXT("prepare.minExtentVegCm"), CoreMinVeg);
 	}
 	const double MinExt = CovCNum(TEXT("minExtentCm"), 0.5);   // half extent: items >= 1 cm
+	// W14 CORE: the map profile's levels.clutter / levels.veg (absent: Range_Main's three levels, today)
+	const FBRMapProfile& Prof = BRMap::Profile(W);
 	TArray<FString> Levels = {TEXT("Range_Clutter"), TEXT("Range_Detail"), TEXT("Range_Veg")};
+	TArray<FString> VegLevels = {TEXT("Range_Veg")};
+	if (Prof.bHasClutter || Prof.bHasVeg)
+	{
+		Levels = Prof.ClutterLevels;
+		for (const FString& V : Prof.VegLevels) { Levels.AddUnique(V); }
+		VegLevels = Prof.VegLevels;
+	}
+	auto IsVegLevel = [&VegLevels](const FString& Lvl) { return BRMap::LevelIn(Lvl, VegLevels); };
+	if (CVarBRCovClutterSnap.GetValueOnGameThread() != 0)
+	{
+		// W11 FLOAT: before the pristine transforms / the index are captured (key H keeps the snapped placement)
+		if (UBRDestructionSubsystem* Ds = W->GetSubsystem<UBRDestructionSubsystem>())
+		{
+			Ds->PrepareWorld();   // the bigger clutter's query collision first: it can hold smaller things
+		}
+		const double Ts = FPlatformTime::Seconds();
+		const double MaxGap = FMath::Max(2.0, static_cast<double>(CVarBRCovClutterSnapMax.GetValueOnGameThread()));
+		int32 NChecked = 0, NMoved = 0;
+		double SumGap = 0.0, MaxSeen = 0.0;
+		TMap<FString, int32> MovedByMesh;
+		FCollisionObjectQueryParams Obj(FCollisionObjectQueryParams::AllObjects);
+		FCollisionQueryParams Qs(SCENE_QUERY_STAT(BRCovClutterSnap), true);
+		// highest blocking thing under (X, Y) between Top and Bottom - MaxGap, other than instance K of I (-1e9: none)
+		auto GroundAt = [&](UInstancedStaticMeshComponent* I, int32 K, double X, double Y, double Top, double Bottom) -> double
+		{
+			TArray<FHitResult> Hs;
+			W->LineTraceMultiByObjectType(Hs, FVector(X, Y, Top), FVector(X, Y, Bottom - MaxGap - 5.0), Obj, Qs);
+			for (const FHitResult& H : Hs)
+			{
+				const UPrimitiveComponent* Hc = H.GetComponent();
+				if (!Hc || (Hc == I && H.Item == K) || Hc->GetCollisionEnabled() == ECollisionEnabled::NoCollision)
+				{
+					continue;
+				}
+				if (Hc->GetCollisionResponseToChannel(ECC_Visibility) != ECR_Block && Hc->GetCollisionResponseToChannel(ECC_PhysicsBody) != ECR_Block)
+				{
+					continue;
+				}
+				return H.ImpactPoint.Z;
+			}
+			return -1e9;
+		};
+		for (TActorIterator<AActor> It(W); It; ++It)
+		{
+			const ULevel* L = It->GetLevel();
+			const FString Lvl = L ? L->GetOutermost()->GetName() : FString();
+			const bool bVegLvl = IsVegLevel(Lvl);   // W14 CORE (was Range_Veg / Range_Clutter / Range_Detail)
+			if (!(BRMap::LevelIn(Lvl, Levels) || bVegLvl))
+			{
+				continue;
+			}
+			TInlineComponentArray<UInstancedStaticMeshComponent*> Isms(*It);
+			for (UInstancedStaticMeshComponent* I : Isms)
+			{
+				UStaticMesh* M = I ? I->GetStaticMesh() : nullptr;
+				if (!M || I->GetInstanceCount() == 0 || IsTreeComponent(I) || M->GetBounds().SphereRadius > 150.0)
+				{
+					continue;
+				}
+				const FBoxSphereBounds Mb = M->GetBounds();
+				bool bAny = false;
+				for (int32 K = 0; K < I->GetInstanceCount(); ++K)
+				{
+					FTransform Xf;
+					if (!I->GetInstanceTransform(K, Xf, true) || Xf.GetScale3D().GetMin() < 0.02)
+					{
+						continue;
+					}
+					if (bVegLvl && FVector2D(Xf.GetLocation()).SizeSquared() > FMath::Square(CVarBRCovClutterSnapVegR.GetValueOnGameThread() * 100.0))
+					{
+						continue;   // vegetation: only around the range the player walks (cost)
+					}
+					++NChecked;
+					const FBox Ib = Mb.TransformBy(Xf).GetBox();
+					const FVector C = Ib.GetCenter(), E = Ib.GetExtent();
+					double G = GroundAt(I, K, C.X, C.Y, Ib.Max.Z + 5.0, Ib.Min.Z);
+					if (G < -1e8 || Ib.Min.Z - G <= 1.5)
+					{
+						continue;   // on its support (or nothing within reach: hung / off the ground on purpose)
+					}
+					// footprint: the highest support under it (it rests on that: a slope, a neighbour)
+					static const FVector2D Pts[4] = {{-0.6, -0.6}, {0.6, -0.6}, {-0.6, 0.6}, {0.6, 0.6}};
+					for (const FVector2D& P : Pts)
+					{
+						G = FMath::Max(G, GroundAt(I, K, C.X + P.X * E.X, C.Y + P.Y * E.Y, Ib.Max.Z + 5.0, Ib.Min.Z));
+					}
+					const double Gap = Ib.Min.Z - G;
+					if (Gap <= 1.5 || Gap > MaxGap)
+					{
+						continue;
+					}
+					Xf.AddToTranslation(FVector(0.0, 0.0, -(Gap - 0.3)));
+					I->UpdateInstanceTransform(K, Xf, true, false, true);
+					bAny = true;
+					++NMoved;
+					MovedByMesh.FindOrAdd(M->GetName()) += 1;
+					SumGap += Gap;
+					MaxSeen = FMath::Max(MaxSeen, Gap);
+				}
+				if (bAny)
+				{
+					I->MarkRenderStateDirty();
+				}
+			}
+		}
+		MovedByMesh.ValueSort([](int32 A, int32 B) { return A > B; });
+		FString ByMesh;
+		int32 Shown = 0;
+		for (const TPair<FString, int32>& Kv : MovedByMesh)
+		{
+			if (Shown++ < 24)
+			{
+				ByMesh += FString::Printf(TEXT(" %s=%d"), *Kv.Key, Kv.Value);
+			}
+		}
+		UE_LOG(LogBRCovClutter, Log, TEXT("BRCOV clutter snap (W11 FLOAT): %d of %d level clutter instances lowered onto the ground (mean gap %.1f cm, max %.1f cm), %.1f ms |%s"),
+		       NMoved, NChecked, NMoved > 0 ? SumGap / NMoved : 0.0, MaxSeen, (FPlatformTime::Seconds() - Ts) * 1000.0, *ByMesh);
+	}
 	int32 NComp = 0;
 	for (TActorIterator<AActor> It(W); It; ++It)
 	{
@@ -188,7 +316,7 @@ void UBRCoverageSubsystem::BuildClutterIndex()
 		{
 			continue;
 		}
-		const bool bVeg = Lvl.Contains(TEXT("Range_Veg"));
+		const bool bVeg = IsVegLevel(Lvl);   // W14 CORE
 		TInlineComponentArray<UInstancedStaticMeshComponent*> Isms(*It);
 		for (UInstancedStaticMeshComponent* I : Isms)
 		{
@@ -570,7 +698,10 @@ int32 UBRCoverageSubsystem::CountHiddenClutter(FString* OutReport) const
 	for (TActorIterator<AActor> It(W); It; ++It)
 	{
 		const ULevel* L = It->GetLevel();
-		if (!L || !L->GetOutermost()->GetName().Contains(TEXT("Range_")) || It->HasAnyFlags(RF_Transient))
+		// W14 CORE: the map's own sublevels too (any streamed level, not only Range_*)
+		const FString LvlName = L ? L->GetOutermost()->GetName() : FString();
+		const bool bMapLevel = LvlName.Contains(TEXT("Range_")) || (L && !L->IsPersistentLevel() && !BRMap::Profile(W).IsLegacy());
+		if (!L || !bMapLevel || It->HasAnyFlags(RF_Transient))
 		{
 			continue;   // (runtime actors: FX instance pools keep idle instances hidden)
 		}

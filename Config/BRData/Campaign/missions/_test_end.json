@@ -1,0 +1,11 @@
+{
+ "_doc": "W13 CORE test mission: a last mission (no next): bCampaignComplete + the ending from campaign.json. Not a chapter.",
+ "id": "_test_end",
+ "title": "Test End",
+ "act": 3,
+ "briefing": {"summary": "The end."},
+ "actors": {},
+ "phases": [
+  {"id": "a", "do": [{"flag": "ev_end", "value": "1"}, {"wait": 0.5}, {"end": "success"}]}
+ ]
+}

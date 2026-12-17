@@ -1,5 +1,6 @@
 // BRDestructionTest.cpp — see BRDestructionTest.h (agent FXTEST).
 #include "Destruction/BRDestructionTest.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "Boom/BRBoomSubsystem.h"
 #include "Data/BRGameData.h"
@@ -118,7 +119,8 @@ bool UBRDestructionTestSubsystem::WorldReady() const
 			return false;   // layout objects (melons, explosives, data-defined props) not spawned yet
 		}
 	}
-	return W->GetStreamingLevels().Num() > 0 || W->GetTimeSeconds() > 20.0;
+	// W14 CORE: a map without sublevels is ready as soon as the loop above passes (was: wait 20 s)
+	return W->GetStreamingLevels().Num() > 0 || !BRMap::Profile(W).IsLegacy() || W->GetTimeSeconds() > 20.0;
 }
 
 void UBRDestructionTestSubsystem::Deinitialize()

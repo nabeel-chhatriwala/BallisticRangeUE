@@ -1,5 +1,8 @@
 {
   "_doc": "QA (wave 3): quality governor UBRPerfGovernor (Perf/BRPerfGovernor.h). User 2026-11-27: under heavy destruction quality may drop to MEDIUM and the frame rate to 30 FPS, never lower. Frame-time percentiles over windows (never single frames) step the scalability groups 4 Cinematic -> 3 Epic -> 2 High -> 1 Medium by the measured bottleneck (GPU-bound -> tracks.gpu, render/game-thread-bound -> tracks.cpu; the two tracks stay within maxTrackSplit levels), then at the Medium floor an optional screen-percentage step (GPU-bound only), then the destruction budget scale (budgetSteps; CORE scales awake bodies / live pieces / promotions by it). Up steps in reverse order after upWindowS of headroom (x2 backoff when a step up does not hold for probationS). Frames while shaders compile (uncooked -game) / while loading are ignored. A scalability change the governor did not make pauses it (br.perf.enable 1 resumes). Console: br.perf.status | br.perf.enable 0|1 | br.perf.force <1..4> (0 = auto) | br.perf.budget <0.25..1> (-1 = auto) | br.perf.log 1. Command line: -BRPerf=0, -BRPerfForce=N, -BRPerfBudget=S, -BRPerfLog. Hot-reloaded.",
+  "_w11_doc": "W11 STUTTER (2026-11-29) policy v2 - the user's session went Cinematic -> Medium in 2 min through game-thread spikes after shots, each costly switch a 1-2 s render-thread stall. v2: game-thread-bound -> destruction budget only (no quality group saves GT time); render-thread-bound -> tracks.renderThread (view distance / foliage / landscape draw calls) then budget, never GI / reflections / shadows; GPU-bound -> engine dynamic resolution (TSR, dynamicRes) first, the cheap GPU groups only when it is below dynamicRes.stepBelowFrac, the costly bundle last. A down step needs frame p90 > down.ms over down.windowS AND down.sustainS; automatic levels stop at autoMaxLevel (3 = Epic, taken at world init = no switch); br.perf.force 4 / the settings menu still pin Cinematic. GPU groups come back only with dynamic resolution >= dynamicRes.upAtFrac. Frames spanning a pause are ignored (excludePause). hideEngineScreenMessages: engine debug text (VSM overflow, map warnings) off the screen, still in the log. ROLLBACK: \"policy\": \"v1\" = the wave-3 governor exactly; dynamicRes.enabled false; autoMaxLevel 4.",
+  "policy": "v2",
+  "autoMaxLevel": 3,
   "enabled": true,
   "targetFps": 30,
   "down": {
@@ -12,7 +15,10 @@
     "hitchMs": 250,
     "jumpRatio": 1.6,
     "floorRatio": 2.5,
-    "costlySettleS": 20
+    "costlySettleS": 20,
+    "sustainS": 8.0,
+    "costlySeverity": 1.35,
+    "_costlySeverity_doc": "W11 STUTTER v2: the costly bundle (shadows / GI / AA / effects) steps down only at frame p90 >= costlySeverity x ms over windowS and sustainS (soak3: each costly switch = 1.5-2 s of render-thread stall), and comes back after up.costlyHoldV2S at the earliest."
   },
   "up": {
     "ms": 22,
@@ -27,7 +33,8 @@
     "costlyMaxHoldS": 1800,
     "costlyResetS": 300,
     "levelMemoryS": 600,
-    "levelHeadroomRatio": 0.8
+    "levelHeadroomRatio": 0.8,
+    "costlyHoldV2S": 300
   },
   "tail": {
     "_doc": "Tail trigger (LEAD after F1, 2026-11-27): the 1 % low missed 30 FPS at Medium while p90 was fine (F1: p90 26.9 ms, p99 34.8 ms, worst-1 % mean 45.5 ms = 1 % low 23 fps; render-thread cost of ~1,600 pieces). When the tail statistic of the usable frames over windowS exceeds ms, step the destruction budget down (budgetSteps), and once it is at its minimum the costly quality bundle (qualityAfterBudget). One step per full window after the last change. Hysteresis: no step up at all (budget, screen, quality) until the tail is below upMs over upWindowS. stat: 'low1' = mean of the slowest 1 % of frames (exactly what the benches call the 1 % low, as a frame time: 40 ms = 25 fps), 'percentile' = the percentile below (p99 is gentler: in F1 it never reached 40 ms). Frames ignored by the governor (hitches > down.hitchMs, settle after a change, shader compiling, warm-up) are not counted.",
@@ -62,7 +69,6 @@
       "GlobalIlluminationQuality",
       "ReflectionQuality",
       "PostProcessQuality",
-      "ShadingQuality",
       "AntiAliasingQuality"
     ],
     "cpu": [
@@ -70,7 +76,18 @@
       "FoliageQuality",
       "EffectsQuality",
       "LandscapeQuality"
-    ]
+    ],
+    "renderThread": [
+      "ViewDistanceQuality",
+      "FoliageQuality",
+      "LandscapeQuality"
+    ],
+    "_gpu_w11_doc": "W11 STUTTER: ShadingQuality is no longer stepped (its r.AnisotropicMaterials toggle swaps material shader permutations: an 876 ms render-thread stall measured on a GPU-group step in the uncooked game). It stays at its start level."
+  },
+  "_autoGroupCaps_doc": "W12 STUTTER (GPU budget on the user's laptop: RTX 4090 Laptop held at an 80 W power limit, 1600x900): in AUTOMATIC mode these scalability groups never go above the given level, whatever level the governor runs at; a level the player pins (br.perf.force / settings menu) is not capped. Windowed in-run A/Bs (same run, same view, wave12/stutter/STATUS.md): Shadow 3 -> 2 = GPU -2.1 ms, GI 3 -> 2 = GPU -2.2 ms, frame -1.6..-6 ms, no visible change at play distances (wave12/stutter/shots/ab_shd.jpg, ab_gi.jpg, ab_combo.jpg). Not capped (measured): Reflection (-0.5 ms, no frame gain), PostProcess + Effects (0), Foliage + ViewDistance (-0.8 ms but visibly thinner near grass). Rollback: delete autoGroupCaps or br.perf.AutoGroupCaps 0.",
+  "autoGroupCaps": {
+    "ShadowQuality": 2,
+    "GlobalIlluminationQuality": 2
   },
   "costlyGroups": [
     "ShadowQuality",
@@ -100,5 +117,63 @@
   "onScreenSeconds": 3,
   "onScreenStyle": "game",
   "_onScreen_doc": "onScreen: show a notice when the governor changes the level (false = off). onScreenStyle 'game': a small game-styled text top-left (Roboto caps like the HUD, soft shadow, 0.15 s fade-in, onScreenSeconds hold, 0.6 s fade-out; Perf/SBRPerfNotice), 'debug': the old engine debug message.",
-  "statLogS": 0
+  "statLogS": 0,
+  "dynamicRes": {
+    "_doc": "W11 STUTTER: GPU-bound frames lower the TSR screen percentage before any visual group (engine dynamic resolution, set SetByCode: r.DynamicRes.OperationMode 2, FrameTimeBudget, Min/MaxScreenPercentage; off while a level is pinned). budgetMs = GPU frame budget (22.2 = 45 fps).",
+    "enabled": true,
+    "_w12_lead": "W12 LEAD 2026-11-30: budgetMs 22.2 -> 16.7 (60 fps GPU target). The user's priority is smoothness. User-style session at 150 W: 54.5 -> 59.1 fps, 1 % low 28-30 -> 30.6, resolution p50 89 % (TSR). At 80 W it sits near the 75 % floor (softer). minPct 67 -> 75 = the configuration STUTTER measured (dyn60). ROLLBACK: budgetMs 22.2, minPct 67.",
+    "budgetMs": 16.7,
+    "minPct": 75,
+    "maxPct": 100,
+    "stepBelowFrac": 0.72,
+    "upAtFrac": 0.97
+  },
+  "excludePause": true,
+  "hideEngineScreenMessages": true,
+  "warmup": {
+    "_doc": "W11 STUTTER (Perf/BRPerfWarmup): the uncooked game loads assets on first use with a synchronous FlushAsyncLoading (user 11-29: first m700 / ar15 / m82 0.6-1.1 s, katana 0.28 s, casings 0.4 s, respawn 0.3-0.8 s). At world begin play these folders (assets of these classes) + packages + the sync loads remembered from earlier sessions (Saved/BRPerf/warmup_learned.json) load asynchronously and stay resident. Every sync load still seen in play is logged 'BRWARM sync load <pkg>' and remembered. Rollback: enabled false / br.perf.Warmup 0 / -BRWarmup=0.",
+    "enabled": true,
+    "startDelayS": 0.5,
+    "_prewarmCaptures_doc": "W12 STUTTER: prewarmCaptures renders every idle scene capture (the scope: render target set, not capturing every frame) ONCE at engine frame prewarmCaptureFrame (the start-up: layout spawn, first humans), so its first frame (PSO compiles + a new view family: 152-253 ms frames on the first ADS) is not paid on the player's first ADS. Rollback: prewarmCaptures false.",
+    "prewarmCaptures": true,
+    "prewarmCaptureFrame": 30,
+    "maxInFlight": 16,
+    "learn": true,
+    "logSyncLoads": true,
+    "maxLearned": 1500,
+    "folders": [
+      "/Game/BRWeapons",
+      "/Game/Melee",
+      "/Game/Imported/Guns",
+      "/Game/Characters/Mannequins/Anims",
+      "/Game/BRHuman/Blood",
+      "/Game/BRHuman/Slice",
+      "/Game/BRHuman/Materials",
+      "/Game/Guns",
+      "/Game/BRDestruction/Audio",
+      "/Game/BRBoom/Audio",
+      "/Game/BRWater/Audio"
+    ],
+    "classes": [
+      "StaticMesh",
+      "SkeletalMesh",
+      "SoundWave",
+      "SoundCue",
+      "MetaSoundSource",
+      "SoundAttenuation",
+      "Material",
+      "MaterialInstanceConstant",
+      "NiagaraSystem",
+      "AnimSequence",
+      "AnimMontage",
+      "BlendSpace",
+      "PhysicsAsset"
+    ],
+    "packages": [],
+    "exclude": [
+      "/Game/Characters/Mannequins/Meshes"
+    ],
+    "learnAfterS": 15,
+    "_folders_doc": "weapons (hero meshes, materials, audio, FX), katana, ammo / casings, the humans' hit-react + locomotion anims, gore / slice materials. Not the voice lines (BRVoiceComponent preloads its own) and not textures (they stream with their materials)."
+  }
 }

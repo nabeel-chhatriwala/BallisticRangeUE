@@ -88,6 +88,15 @@ public:
 		}
 		if (O->IsChatOpen())
 		{
+			if (E.GetKey() == EKeys::F6)
+			{
+				if (!E.IsRepeat())
+				{
+					const int32 N = UE_ARRAY_COUNT(BRChatModels);
+					O->SelectModel((O->ModelIndex() + (E.IsShiftDown() ? N - 1 : 1)) % N);
+				}
+				return true;
+			}
 			if (E.GetKey() == EKeys::Escape)
 			{
 				O->CloseChat();
@@ -152,7 +161,8 @@ public:
 
 namespace
 {
-	FString GSessionId;          // one Claude session per game run (ask.new starts another)
+	FString GSessionId;
+	int32 GAskModelIndex = 0;   // shared across map travel, reset when the game exits
 	int32 GRequestSerial = 0;
 
 	FString NewSessionId()
@@ -368,7 +378,7 @@ void UBRAskSubsystem::AddLine(EBRChatRole Role, const FString& Text)
 	{
 		Chat->AddLine(Role, T);
 	}
-	static const TCHAR* Names[] = {TEXT("you"), TEXT("claude"), TEXT("tool"), TEXT("error"), TEXT("system"), TEXT("script")};
+	static const TCHAR* Names[] = {TEXT("you"), TEXT("assistant"), TEXT("tool"), TEXT("error"), TEXT("system"), TEXT("script")};
 	UE_LOG(LogBRAsk, Display, TEXT("chat %s: %s"), Names[static_cast<int32>(Role)], *T);
 	FFileHelper::SaveStringToFile(FString::Printf(TEXT("[%s] %s: %s\n"), *FDateTime::Now().ToString(TEXT("%H:%M:%S")), Names[static_cast<int32>(Role)], *T),
 	                              *(AskDir() / TEXT("chat.log")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
@@ -414,6 +424,8 @@ void UBRAskSubsystem::OpenChat()
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->FlushPressedKeys();
+		bRestoreCursor = PC->bShowMouseCursor;
+		PC->SetShowMouseCursor(true);
 		FInputModeUIOnly M;
 		M.SetWidgetToFocus(Chat->GetInput());
 		M.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
@@ -434,6 +446,7 @@ void UBRAskSubsystem::CloseChat()
 	Chat->SetOpen(false);
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
+		PC->SetShowMouseCursor(bRestoreCursor);
 		PC->SetInputMode(FInputModeGameOnly());
 		PC->FlushPressedKeys();
 	}
@@ -451,8 +464,31 @@ FString UBRAskSubsystem::StatusLine() const
 	}
 	const int32 S = static_cast<int32>(FPlatformTime::Seconds() - ActiveStart);
 	const TCHAR* Dots[] = {TEXT("."), TEXT(".."), TEXT("...")};
-	const FString What = !LastStatus.IsEmpty() ? LastStatus : ActiveAccepted > 0.0 ? FString(TEXT("thinking")) : FString(TEXT("waiting for the Claude bridge"));
+	const FString What = !LastStatus.IsEmpty() ? LastStatus : ActiveAccepted > 0.0 ? FString(TEXT("thinking")) : FString(TEXT("waiting for the model bridge"));
 	return FString::Printf(TEXT("%s%s  %d s   (/cancel to stop)%s"), *What, Dots[S % 3], S, Queue.Num() > 0 ? *FString::Printf(TEXT("  +%d queued"), Queue.Num()) : TEXT(""));
+}
+
+int32 UBRAskSubsystem::ModelIndex() const
+{
+	return GAskModelIndex;
+}
+
+void UBRAskSubsystem::SelectModel(int32 Index)
+{
+	if (Index < 0 || Index >= static_cast<int32>(UE_ARRAY_COUNT(BRChatModels))) return;
+	if (Index == GAskModelIndex) return;
+	// An enqueued message must never move to a different provider.
+	if (IsBusy() || !Queue.IsEmpty())
+	{
+		AddLine(EBRChatRole::System, TEXT("Wait for the current request or use /cancel before switching models."));
+		return;
+	}
+	GAskModelIndex = Index;
+	NewSession();
+	if (FCString::Strcmp(BRChatModels[Index].Alias, TEXT("deepseek")) == 0)
+	{
+		AddLine(EBRChatRole::System, TEXT("Refuseless will receive new prompts and game context. Your OpenCode provider account is used for billing."));
+	}
 }
 
 void UBRAskSubsystem::Submit(const FString& InText)
@@ -471,7 +507,28 @@ void UBRAskSubsystem::Submit(const FString& InText)
 			Cmd = Text;
 		}
 		Cmd = Cmd.ToLower();
-		if (Cmd == TEXT("/cancel") || Cmd == TEXT("/stop"))
+		if (Cmd == TEXT("/model") || Cmd == TEXT("/models"))
+		{
+			Rest = Rest.TrimStartAndEnd().ToLower();
+			if (Rest.IsEmpty())
+			{
+				AddLine(EBRChatRole::System, FString::Printf(TEXT("Using %s. Choose /model default, haiku, sonnet, opus or deepseek. F6 cycles models."), BRChatModels[ModelIndex()].Label));
+				return;
+			}
+			for (int32 I = 0; I < static_cast<int32>(UE_ARRAY_COUNT(BRChatModels)); ++I)
+			{
+				const FBRChatModel& M = BRChatModels[I];
+				if (Rest == M.Id || Rest == M.Alias || Rest.Equals(M.Label, ESearchCase::IgnoreCase) ||
+				    (FString(M.Id).StartsWith(TEXT("claude-")) && Rest == FString(M.Alias) + TEXT("-5.5")) ||
+				    (Rest == TEXT("refuseless") && FString(M.Alias) == TEXT("deepseek")))
+				{
+					SelectModel(I);
+					return;
+				}
+			}
+			AddLine(EBRChatRole::Error, TEXT("Unknown model. Use /model to list choices."));
+		}
+		else if (Cmd == TEXT("/cancel") || Cmd == TEXT("/stop"))
 		{
 			Cancel();
 		}
@@ -497,13 +554,13 @@ void UBRAskSubsystem::Submit(const FString& InText)
 		{
 			FString Ev;
 			const bool bRead = !ActiveId.IsEmpty() && ReadShared(AskDir() / (ActiveId + TEXT(".events.jsonl")), Ev);
-			AddLine(EBRChatRole::System, FString::Printf(TEXT("bridge: %s %s | session %s | world %s | active '%s' accepted %d events read %d (file read %d, %d chars)"),
-			                                             *BridgeState, *BridgeMessage, *GSessionId.Left(8), *GetWorld()->GetName(), *ActiveId, ActiveAccepted > 0.0 ? 1 : 0,
+			AddLine(EBRChatRole::System, FString::Printf(TEXT("model %s | bridge %s %s | session %s | world %s | active '%s' accepted %d events read %d (file read %d, %d chars)"),
+			                                             BRChatModels[ModelIndex()].Id, *BridgeState, *BridgeMessage, *GSessionId.Left(8), *GetWorld()->GetName(), *ActiveId, ActiveAccepted > 0.0 ? 1 : 0,
 			                                             EventLines, bRead ? 1 : 0, Ev.Len()));
 		}
 		else
 		{
-			AddLine(EBRChatRole::System, TEXT("Type what you want changed and press Enter; Claude edits the game's data / Lua scripts live. ")
+			AddLine(EBRChatRole::System, TEXT("Enter sends a request to the selected model. /model lists choices. ")
 				TEXT("/cancel stops the current request, /new starts a fresh conversation, /lua <code> runs Lua directly, /status shows the bridge."));
 		}
 		return;
@@ -517,7 +574,7 @@ void UBRAskSubsystem::Submit(const FString& InText)
 	if (!ActiveId.IsEmpty())
 	{
 		Queue.Add(Text);
-		AddLine(EBRChatRole::System, TEXT("(queued: Claude is still working on the previous request)"));
+		AddLine(EBRChatRole::System, TEXT("(queued: the previous request is still running)"));
 		return;
 	}
 	Send(Text);
@@ -535,11 +592,12 @@ void UBRAskSubsystem::Send(const FString& Text)
 	ActiveAccepted = 0.0;
 	EventLines = 0;
 	LastStatus.Reset();
-	LastClaudeText.Reset();
+	LastReplyText.Reset();
 
 	TSharedPtr<FJsonObject> Req = MakeShared<FJsonObject>();
 	Req->SetStringField(TEXT("id"), ActiveId);
 	Req->SetStringField(TEXT("session"), GSessionId);
+	Req->SetStringField(TEXT("model"), BRChatModels[ModelIndex()].Id);
 	Req->SetStringField(TEXT("text"), Text);
 	Req->SetStringField(TEXT("time"), FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M:%S")));
 	Req->SetStringField(TEXT("projectWin"), FPaths::ConvertRelativePathToFull(FPaths::ProjectDir()));
@@ -574,7 +632,7 @@ void UBRAskSubsystem::Cancel()
 void UBRAskSubsystem::NewSession()
 {
 	GSessionId = NewSessionId();
-	AddLine(EBRChatRole::System, FString::Printf(TEXT("new Claude conversation (%s) - Claude forgets the earlier requests"), *GSessionId.Left(8)));
+	AddLine(EBRChatRole::System, FString::Printf(TEXT("%s selected. New conversation %s."), BRChatModels[ModelIndex()].Label, *GSessionId.Left(8)));
 }
 
 void UBRAskSubsystem::FinishActive(bool bOk, const FString& Text)
@@ -586,15 +644,15 @@ void UBRAskSubsystem::FinishActive(bool bOk, const FString& Text)
 	}
 	else if (bOk)
 	{
-		if (!Text.IsEmpty() && Text.TrimStartAndEnd() != LastClaudeText.TrimStartAndEnd())
+		if (!Text.IsEmpty() && Text.TrimStartAndEnd() != LastReplyText.TrimStartAndEnd())
 		{
-			AddLine(EBRChatRole::Claude, Text);
+			AddLine(EBRChatRole::Assistant, Text);
 		}
 		AddLine(EBRChatRole::Tool, FString::Printf(TEXT("done in %.0f s"), Took));
 	}
 	else
 	{
-		AddLine(EBRChatRole::Error, Text.IsEmpty() ? FString(TEXT("Claude request failed")) : Text);
+		AddLine(EBRChatRole::Error, Text.IsEmpty() ? FString(TEXT("model request failed")) : Text);
 	}
 	UE_LOG(LogBRAsk, Log, TEXT("ASKLAT %s %s %.1f s (bridge pickup %.1f s): %s"), *ActiveId, bOk ? TEXT("ok") : TEXT("FAILED"), Took,
 	       ActiveAccepted > 0.0 ? ActiveAccepted - ActiveStart : -1.0, *ActiveText);
@@ -623,7 +681,7 @@ void UBRAskSubsystem::PollEvents()
 	if (!bRead && !bReadWarned && IFileManager::Get().FileExists(*Path))
 	{
 		bReadWarned = true;
-		UE_LOG(LogBRAsk, Warning, TEXT("cannot read %s yet (in use?)"), *Path);
+		UE_LOG(LogBRAsk, Log, TEXT("cannot read %s yet (in use?)"), *Path);   // W12 SWEEP: benign (the bridge is writing; the next poll reads it): Log, not Warning
 	}
 	if (bRead)
 	{
@@ -673,8 +731,8 @@ void UBRAskSubsystem::PollEvents()
 			}
 			else if (T == TEXT("text"))
 			{
-				AddLine(EBRChatRole::Claude, Msg);
-				LastClaudeText = Msg;
+				AddLine(EBRChatRole::Assistant, Msg);
+				LastReplyText = Msg;
 			}
 			else if (T == TEXT("error"))
 			{
@@ -701,7 +759,7 @@ void UBRAskSubsystem::PollEvents()
 	}
 	if (ActiveAccepted > 0.0 && !IsBridgeAlive() && NowS - LastBridgeAlive > 30.0)
 	{
-		FinishActive(false, TEXT("the Claude bridge stopped while working on this request - ask again"));
+		FinishActive(false, TEXT("the model bridge stopped while working on this request - ask again"));
 		return;
 	}
 	// no bridge picked it up
@@ -709,7 +767,7 @@ void UBRAskSubsystem::PollEvents()
 	if (ActiveAccepted <= 0.0 && Wait > 75.0)
 	{
 		IFileManager::Get().Delete(*(AskDir() / (ActiveId + TEXT(".req.json"))), false, true, true);
-		FinishActive(false, FString::Printf(TEXT("the Claude bridge did not pick up the request (%s). It is started through wsl.exe with %s; check ~/.cache/br-ask/*.log in WSL."),
+		FinishActive(false, FString::Printf(TEXT("the model bridge did not pick up the request (%s). It is started through wsl.exe with %s; check ~/.cache/br-ask/*.log in WSL."),
 		                                    BridgeMessage.IsEmpty() ? TEXT("bridge not running") : *BridgeMessage, *BridgePath));
 	}
 }
@@ -742,7 +800,7 @@ void UBRAskSubsystem::PollBridgeStatus()
 	{
 		if (State == TEXT("ready") && BridgeState != TEXT("busy"))
 		{
-			AddLine(EBRChatRole::System, FString::Printf(TEXT("Claude connected: %s"), *Msg));
+			AddLine(EBRChatRole::System, FString::Printf(TEXT("Connected · %s"), *Msg));
 		}
 		else if (State == TEXT("auth_error") || State == TEXT("error"))
 		{
@@ -750,7 +808,7 @@ void UBRAskSubsystem::PollBridgeStatus()
 		}
 		else if (State == TEXT("down") && bBridgeWasAlive)
 		{
-			AddLine(EBRChatRole::System, TEXT("Claude bridge stopped"));
+			AddLine(EBRChatRole::System, TEXT("model bridge stopped"));
 		}
 		BridgeState = State;
 		BridgeMessage = Msg;
@@ -785,24 +843,24 @@ void UBRAskSubsystem::LaunchBridge(const TCHAR* Why)
 	FProcHandle H = FPlatformProcess::CreateProc(*Wsl, *Args, true, true, true, &Pid, 0, nullptr, nullptr, nullptr);
 	if (H.IsValid())
 	{
-		UE_LOG(LogBRAsk, Log, TEXT("launched the Claude bridge (%s): %s %s (pid %u)"), Why, *Wsl, *Args, Pid);
+		UE_LOG(LogBRAsk, Log, TEXT("launched the model bridge (%s): %s %s (pid %u)"), Why, *Wsl, *Args, Pid);
 		FPlatformProcess::CloseProc(H);
 		if (BridgeState.IsEmpty() || BridgeState == TEXT("down"))
 		{
-			AddLine(EBRChatRole::System, TEXT("starting the Claude bridge (WSL)..."));
+			AddLine(EBRChatRole::System, TEXT("starting the model bridge (WSL)..."));
 		}
 	}
 	else
 	{
 		UE_LOG(LogBRAsk, Error, TEXT("could not start %s %s"), *Wsl, *Args);
-		AddLine(EBRChatRole::Error, FString::Printf(TEXT("could not start the Claude bridge (%s). Is WSL installed?"), *Wsl));
+		AddLine(EBRChatRole::Error, FString::Printf(TEXT("could not start the model bridge (%s). Is WSL installed?"), *Wsl));
 	}
 #else
-	AddLine(EBRChatRole::Error, TEXT("the Claude bridge needs Windows + WSL"));
+	AddLine(EBRChatRole::Error, TEXT("the model bridge needs Windows + WSL"));
 #endif
 }
 
-// ─── context snapshot for Claude ────────────────────────────────────────────────────────────────────────────────────
+// ─── context snapshot for the selected model ────────────────────────────────────────────────────────────────────────────────────
 TSharedPtr<FJsonObject> UBRAskSubsystem::BuildContext() const
 {
 	TSharedPtr<FJsonObject> C = MakeShared<FJsonObject>();
@@ -1033,9 +1091,14 @@ namespace
 	}
 	FStaticSelfRegisteringExec GAskExec(&AskExec);
 
-	FAutoConsoleCommandWithWorldAndArgs GAskCancel(TEXT("ask.cancel"), TEXT("Stop the running Claude request"),
+	FAutoConsoleCommandWithWorldAndArgs GAskModel(TEXT("ask.model"), TEXT("Select a model or list choices"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
+		{
+			if (UBRAskSubsystem* A = AskOf(W)) A->Submit(TEXT("/model ") + FString::Join(Args, TEXT(" ")));
+		}));
+	FAutoConsoleCommandWithWorldAndArgs GAskCancel(TEXT("ask.cancel"), TEXT("Stop the running model request"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* W) { if (UBRAskSubsystem* A = AskOf(W)) A->Cancel(); }));
-	FAutoConsoleCommandWithWorldAndArgs GAskNew(TEXT("ask.new"), TEXT("Start a fresh Claude conversation"),
+	FAutoConsoleCommandWithWorldAndArgs GAskNew(TEXT("ask.new"), TEXT("Start a fresh conversation"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* W) { if (UBRAskSubsystem* A = AskOf(W)) A->NewSession(); }));
 	// Self-test of the real input path (key-down through the preprocessor, the chord's own char, a focus steal by the
 	// viewport, typed characters through Slate's routing): logs "ask.typetest ..." lines, then closes with Esc.
@@ -1091,6 +1154,6 @@ namespace
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* W) { if (UBRAskSubsystem* A = AskOf(W)) A->OpenChat(); }));
 	FAutoConsoleCommandWithWorldAndArgs GAskClose(TEXT("ask.close"), TEXT("Close the chat box"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* W) { if (UBRAskSubsystem* A = AskOf(W)) A->CloseChat(); }));
-	FAutoConsoleCommandWithWorldAndArgs GAskStatus(TEXT("ask.status"), TEXT("Claude bridge / request status"),
+	FAutoConsoleCommandWithWorldAndArgs GAskStatus(TEXT("ask.status"), TEXT("model bridge / request status"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>&, UWorld* W) { if (UBRAskSubsystem* A = AskOf(W)) A->Submit(TEXT("/status")); }));
 }

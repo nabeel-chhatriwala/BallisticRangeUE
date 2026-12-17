@@ -16,6 +16,7 @@
 #include "Engine/SkinnedAsset.h"
 #include "Engine/Texture.h"
 #include "Engine/World.h"
+#include "Engine/OverlapResult.h"
 #include "HAL/PlatformTime.h"
 #include "Human/BRHumanTarget.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -35,6 +36,44 @@
 #include <atomic>
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRGore, Log, All);
+
+// W11 FLOAT: a severed part was frozen (kinematic, never simulated again) after 8 s of flight or by the simulating-part
+// budget even when it was still in the air or lying on something that later went away (a ragdoll, a piece, a dug patch of
+// ground). Now a part is frozen only while something holds it up; an unsupported one is handed to the destruction budget
+// (a simulating CORE piece: falls, sleeps only on support, woken by FLOAT) and a frozen part is re-checked every 0.5 s.
+static TAutoConsoleVariable<int32> CVarBRGoreFloatFix(TEXT("br.gore.FloatFix"), 1, TEXT("W11 FLOAT: 1 (default) = severed parts freeze only on support and fall again when it goes; 0 = old behaviour (A/B)."));
+
+static bool BRGoreFloat_PartSupported(UWorld* W, const AActor* Part, const USkeletalMeshComponent* L, float TolCm = 3.f)
+{
+	if (!W || !L)
+	{
+		return true;
+	}
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(BRGorePartSupport), false);
+	Q.AddIgnoredActor(Part);
+	int32 NBodies = 0;
+	for (const FBodyInstance* Bi : L->Bodies)
+	{
+		if (!Bi || !Bi->IsValidBodyInstance())
+		{
+			continue;
+		}
+		++NBodies;
+		const FBox B = Bi->GetBodyBounds();
+		const FVector E = B.GetExtent();
+		const double H = FMath::Clamp(E.Z * 0.5, 0.5, 4.0);
+		const FVector Ext(FMath::Max(E.X * 0.9, 0.5), FMath::Max(E.Y * 0.9, 0.5), (H + TolCm) * 0.5);
+		// anything that blocks traces or bodies (ground, props, pieces, a ragdoll: whatever its object type) under one body
+		// holds the part (lying / draped)
+		const FVector Cen(B.GetCenter().X, B.GetCenter().Y, B.Min.Z - TolCm + Ext.Z);
+		if (W->OverlapBlockingTestByChannel(Cen, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeBox(Ext), Q) ||
+		    W->OverlapBlockingTestByChannel(Cen, FQuat::Identity, ECC_PhysicsBody, FCollisionShape::MakeBox(Ext), Q))
+		{
+			return true;
+		}
+	}
+	return NBodies == 0;
+}
 
 using UE::Geometry::FDynamicMesh3;   // (no using-directive: unity builds would leak it into the next files)
 
@@ -2187,18 +2226,41 @@ void UBRGoreComponent::TickParts(double Now, float Dt)
 			}
 			const bool bSlow = !L->IsAnyRigidBodyAwake() || (MaxV < C.SettleCmS && MaxW < C.SettleAngRadS);
 			P.SettleClock = bSlow ? P.SettleClock + Dt : 0.0;
-			if (P.SettleClock >= C.SettleS)
+			const bool bFloatFix = CVarBRGoreFloatFix.GetValueOnGameThread() != 0;
+			if (P.SettleClock >= C.SettleS && (!bFloatFix || BRGoreFloat_PartSupported(GetWorld(), A, L)))
 			{
 				SettlePart(P, TEXT("settled"));
 			}
 			else if (Age >= C.MaxFlightS)
 			{
-				SettlePart(P, TEXT("max flight time"));
+				// W11 FLOAT: frozen only on support; else it goes on as a simulating destruction piece (or keeps flying
+				// until its posed mesh is there; 3x the max flight time is the hard stop)
+				if (!bFloatFix || BRGoreFloat_PartSupported(GetWorld(), A, L) || Age >= C.MaxFlightS * 3.0)
+				{
+					SettlePart(P, TEXT("max flight time"));
+				}
+				else if (P.Mesh.IsValid() && P.RegJob == 0)
+				{
+					HandOffPart(P, TEXT("max flight time, nothing under it"));
+					continue;
+				}
+				else if (P.RegJob == 0 && Now - P.LastRegT >= C.RefreshS)
+				{
+					RequestPartMesh(P);
+				}
 			}
 			else if (P.Bodies > 1 && P.RegJob == 0 && Now - P.LastRegT >= C.RefreshS)
 			{
 				RequestPartMesh(P);   // jointed part: keep the latent fragment's pose current while it flops
 			}
+			continue;
+		}
+		// W11 FLOAT: a frozen part whose support went (a ragdoll moved, a piece broke, the ground was dug) falls again: as a
+		// simulating destruction piece (each part every 0.5 s, staggered by its spawn time)
+		if (CVarBRGoreFloatFix.GetValueOnGameThread() != 0 && P.RegJob == 0 && P.Mesh.IsValid() &&
+		    FMath::FloorToInt64((Now - P.SpawnT) * 2.0) != FMath::FloorToInt64((Now - Dt - P.SpawnT) * 2.0) && !BRGoreFloat_PartSupported(GetWorld(), A, L))
+		{
+			HandOffPart(P, TEXT("support lost"));
 			continue;
 		}
 		// static: re-register if the destruction subsystem dropped it (its reset)
@@ -2246,7 +2308,20 @@ void UBRGoreComponent::EnforceBudgets(UWorld* World, double Now)
 		}
 		if (R.State < 2)
 		{
-			R.G->SettlePart(R.G->Parts[R.I], TEXT("simulating-part budget"));
+			FPart& Pr = R.G->Parts[R.I];
+			ABRGorePart* Pa = Pr.Actor.Get();
+			if (CVarBRGoreFloatFix.GetValueOnGameThread() != 0 && Pa && !BRGoreFloat_PartSupported(World, Pa, Pa->Limb))
+			{
+				// W11 FLOAT: never frozen in the air: an unsupported part leaves the simulating-part budget as a destruction
+				// piece (CORE's own budget / dust take it), or stays in flight until its mesh is ready
+				if (Pr.Mesh.IsValid() && Pr.RegJob == 0)
+				{
+					R.G->HandOffPart(Pr, TEXT("simulating-part budget, in the air"));
+					--Sim;
+				}
+				continue;
+			}
+			R.G->SettlePart(Pr, TEXT("simulating-part budget"));
 			--Sim;
 		}
 	}

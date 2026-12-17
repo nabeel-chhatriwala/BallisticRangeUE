@@ -10,8 +10,15 @@
 #include "HAL/PlatformTime.h"
 #include "Math/RandomStream.h"
 #include "Operations/MeshPlaneCut.h"
+#include "Async/ParallelFor.h"   // W12 STUTTER
+#include "HAL/IConsoleManager.h"   // W12 STUTTER
+
+static TAutoConsoleVariable<int32> CVarSliceParallelCapTex(TEXT("br.slice.ParallelCapTex"), 1,
+	TEXT("W12 STUTTER: 1 = the katana cut-face texture tissue pass runs its rows in parallel (same pixels, ~5x shorter worker time); 0 = one thread (W11)."));
 
 using namespace UE::Geometry;
+
+DEFINE_LOG_CATEGORY_STATIC(LogBRSliceGeom, Log, All);   // W11 FLOAT: cap diagnostics
 
 namespace BRSliceGeom
 {
@@ -134,6 +141,7 @@ namespace BRSliceGeom
 			O2.bWeld = false;
 			bRest = BRGore::BuildPosedMesh(In.RestIn, Rest, O2) && Rest.TriangleCount() > 0;
 		}
+		const double TPosed = FPlatformTime::Seconds();   // W11 FLOAT diagnostics
 		// the cut: keep the far side. FMeshPlaneCut removes the +N side, so cut with -FarN.
 		const FVector3d P = In.PlaneP;
 		const FVector3d N = In.FarN.GetSafeNormal();
@@ -151,6 +159,7 @@ namespace BRSliceGeom
 			// own cap: chain the boundary edges that lie on the plane into loops, ear-clip each (FMeshPlaneCut::HoleFill returned a
 			// polygon with zero triangles on these welded limb meshes)
 			FString LoopInfo;
+			int32 NPlane = 0, NOdd = 0;   // W11 FLOAT diagnostics
 			TArray<int32> Cap;
 			{
 				FVector3d U0v = FVector3d::CrossProduct(N, FVector3d::ZAxisVector);
@@ -166,6 +175,7 @@ namespace BRSliceGeom
 					Adj.FindOrAdd(Ev.A).Add(Ev.B);
 					Adj.FindOrAdd(Ev.B).Add(Ev.A);
 				}
+				for (const TPair<int32, TArray<int32>>& KV : Adj) { NPlane += KV.Value.Num(); NOdd += KV.Value.Num() != 2 ? 1 : 0; }
 				TSet<int32> Used;
 				for (const TPair<int32, TArray<int32>>& KV : Adj)
 				{
@@ -191,6 +201,14 @@ namespace BRSliceGeom
 					TArray<FIndex3i> Tris;
 					PolygonTriangulation::TriangulateSimplePolygon<double>(Pts, Tris, true);
 					LoopInfo += FString::Printf(TEXT(" loop%d->%d tris"), Loop.Num(), Tris.Num());
+					{
+						// W11 FLOAT diagnostics: is the chain closed, how much of its area did the ear-clip cover
+						double Ap = 0.0, At = 0.0;
+						for (int32 I = 0; I < Pts.Num(); ++I) { const FVector2d& A0 = Pts[I]; const FVector2d& A1 = Pts[(I + 1) % Pts.Num()]; Ap += A0.X * A1.Y - A1.X * A0.Y; }
+						for (const FIndex3i& Tr : Tris) { At += FMath::Abs((Pts[Tr.B] - Pts[Tr.A]).X * (Pts[Tr.C] - Pts[Tr.A]).Y - (Pts[Tr.C] - Pts[Tr.A]).X * (Pts[Tr.B] - Pts[Tr.A]).Y) * 0.5; }
+						const bool bClosedLoop = Adj[Loop.Last()].Contains(Loop[0]);
+						LoopInfo += FString::Printf(TEXT("%s area %.1f/%.1f cm2;"), bClosedLoop ? TEXT("") : TEXT(" OPEN"), At, FMath::Abs(Ap) * 0.5);
+					}
 					for (const FIndex3i& Tr : Tris)
 					{
 						int32 A = Loop[Tr.A], B2 = Loop[Tr.B], C2 = Loop[Tr.C];
@@ -204,6 +222,14 @@ namespace BRSliceGeom
 						}
 					}
 				}
+			}
+			{
+				const FVector3d Ctr = Skin->GetBounds().Center();
+				int32 NOut = 0, NSkinOut = 0, NSkin = 0;
+				for (int32 T : Cap) { NOut += Skin->GetTriNormal(T).Dot(Skin->GetTriCentroid(T) - Ctr) > 0.0 ? 1 : 0; }
+				for (int32 T : Skin->TriangleIndicesItr()) { if (Skin->Attributes()->GetMaterialID()->GetValue(T) != In.CapSlot) { ++NSkin; NSkinOut += Skin->GetTriNormal(T).Dot(Skin->GetTriCentroid(T) - Ctr) > 0.0 ? 1 : 0; } }
+				UE_LOG(LogBRSliceGeom, Log, TEXT("BRSLICE geom cap: %d plane boundary edges, %d verts of degree != 2, %d cap tris, %d facing out (skin %d of %d), N.(centre-P) %.1f, posed %.1f ms (%d tris before the cut), cut+cap %.1f ms:%s"), NPlane / 2, NOdd, Cap.Num(), NOut, NSkinOut, NSkin,
+				       N.Dot(Ctr - P), (TPosed - T0) * 1000.0, TrisBefore, (FPlatformTime::Seconds() - TPosed) * 1000.0, *LoopInfo);
 			}
 			if (Cap.Num() == 0)
 			{
@@ -303,6 +329,31 @@ namespace BRSliceGeom
 					A2->GetMaterialID()->SetValue(Nt, 0);
 				}
 				Out.SurvivorCap = Sc;
+				// W11 FLOAT: the stump cap (a flipped copy of the piece cap, which was wound inward) faced INTO the body too: back-face
+				// culled, the player looked into an open neck / trouser leg. Turn it out of the stump (+N); br.slice.StumpCapOut 0 = old.
+				int32 NScOut = 0, NScFlip = 0;
+				for (int32 T : Sc->TriangleIndicesItr())
+				{
+					if (Sc->GetTriNormal(T).Dot(N) > 0.0) { ++NScOut; }
+					else if (In.bStumpCapOut && Sc->ReverseTriOrientation(T) == EMeshResult::Ok) { ++NScFlip; }
+				}
+				UE_LOG(LogBRSliceGeom, Log, TEXT("BRSLICE geom stump cap: %d of %d tris were wound out of the stump, %d turned"), NScOut, Sc->TriangleCount(), NScFlip);
+			}
+			// W11 FLOAT: the piece's own cap was wound with (B-A)x(C-A) against -N, but FDynamicMesh3 (UE, left-handed) takes the
+			// opposite cross product as the triangle normal: every severed piece's cap faced INTO the piece and was back-face
+			// culled -- a katana-severed head showed its hollow face shell from the neck, limbs an open sleeve. The stump cap
+			// (a flipped copy, built above) is unchanged. br.slice.PieceCapOut 0 = old.
+			if (In.bPieceCapOut)
+			{
+				int32 NFlip = 0;
+				for (int32 T : Cap)
+				{
+					if (Skin->GetTriNormal(T).Dot(-N) < 0.0 && Skin->ReverseTriOrientation(T) == EMeshResult::Ok)
+					{
+						++NFlip;
+					}
+				}
+				UE_LOG(LogBRSliceGeom, Log, TEXT("BRSLICE geom piece cap: %d of %d tris turned to face out of the piece"), NFlip, Cap.Num());
 			}
 			// cap texture: coverage by rasterising the cap triangles, distance to the rim, tissue by the anatomy at each texel
 			const int32 W = Out.W, H = Out.H;
@@ -362,10 +413,13 @@ namespace BRSliceGeom
 			Out.Pix.Init(FColor(120, 20, 20, 255), W * H);
 			TArray<float> Hgt;
 			Hgt.Init(0.f, W * H);
-			TArray<FBRAnatInterval> Iv;
 			const float Texel = float(EU / W);
-			for (int32 Y = 0; Y < H; ++Y)
+			// W12 STUTTER: the tissue pass (one anatomy query per covered texel, ~100 of the 174 ms worker time per MetaHuman cut,
+			// wave11/float) runs its rows in parallel: each row writes only its own texels and every helper is a pure function of
+			// (texel, seed), so the pixels are the same. br.slice.ParallelCapTex 0 = one thread (W11).
+			auto TissueRow = [&](int32 Y)
 			{
+				TArray<FBRAnatInterval> Iv;
 				for (int32 X = 0; X < W; ++X)
 				{
 					const int32 I = Y * W + X;
@@ -394,6 +448,17 @@ namespace BRSliceGeom
 					Out.Pix[I] = TissueColor(Tis, Str, Ucm, Vcm, In.Seed);
 					Hgt[I] = TissueHeight(Tis, Ucm, Vcm, In.Seed);
 				}
+			};
+			if (CVarSliceParallelCapTex.GetValueOnAnyThread() != 0)
+			{
+				ParallelFor(H, TissueRow);
+			}
+			else
+			{
+				for (int32 Y = 0; Y < H; ++Y)
+				{
+					TissueRow(Y);
+				}
 			}
 			// relief -> tangent-space normal map (finite differences of the height, texel size in cm)
 			Out.NormPix.Init(FColor(128, 128, 255, 255), W * H);
@@ -410,7 +475,9 @@ namespace BRSliceGeom
 			}
 			(void)Cut;
 		}
+		const double TTex = FPlatformTime::Seconds();   // W11 FLOAT diagnostics
 		Out.VolCm3 = BRGore::VolumeArea(*Skin).X;
+		const double TVol = FPlatformTime::Seconds();
 		if (bRest)
 		{
 			FMeshPlaneCut Cut2(&Rest, P, -N);
@@ -426,6 +493,8 @@ namespace BRSliceGeom
 		Out.SeveredTris = Skin->TriangleCount();
 		Out.bOk = true;
 		Out.WorkerMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+		UE_LOG(LogBRSliceGeom, Log, TEXT("BRSLICE geom done: %.1f ms total (to the end of the cap texture %.1f, volume %.1f, rest cut + append %.1f), %d piece tris, rest %d tris"), Out.WorkerMs,
+		       (TTex - T0) * 1000.0, (TVol - TTex) * 1000.0, (FPlatformTime::Seconds() - TVol) * 1000.0, Out.SeveredTris, bRest ? Rest.TriangleCount() : 0);   // W11 FLOAT diagnostics
 	}
 
 	void BuildBowelLoop(FDynamicMesh3& M, double LenCm, double RadiusCm, uint32 Seed, int32 MatId)

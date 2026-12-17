@@ -1,5 +1,5 @@
 // BRMeleeComponent.h -- W7 MELEE: the katana. A UBRCharacterExtension (priority 100) on the player: key 5 draws / sheathes,
-// LMB hold = wind-up (mouse direction picks the cut line), release = cut, LMB tap / push forward = tsuki, RMB = guard.
+// LMB hold = wind-up (mouse direction picks the cut line), release = cut, LMB tap = alternating cut, F = tsuki, RMB = guard.
 // Swing = torque-limited servo of two joints (arm angle about the shoulder pivot, wrist angle of the blade) chasing a
 // minimum-jerk path (Flash & Hogan 1985), blade edge swept every substep with line traces; contacts become FBRBladeCut.
 // Data: Config/BRData/Melee/katana.json (+ katana_geometry.json from the Blender asset). Console: br.melee.Equip / Swing / Status.
@@ -89,6 +89,31 @@ private:
 	FVector HandBackR = FVector(0, 0.6, 0.8), HandFingR = FVector(0, -0.8, 0.6), HandBackL = FVector(0, -0.6, -0.8), HandFingL = FVector(0, 0.8, -0.6);
 	float TsukaRadiusCm = 1.6f;
 	FVector PivotCm = FVector(-5, 0, -14);   // camera space
+	// W12 SWEEP: the arm pivot during a wind-up / cut (katana.json swingPivotCm; camera space). The stance keeps PivotCm (+6 cm, tuned
+	// for the guard view); with that eye-high pivot the hands swept through the eye line ~40 cm out and the right sleeve passed
+	// ~10 cm from the lens, covering ~60 % of the view mid-cut. SwingPivotBlend: 0 = stance pivot, 1 = swing pivot.
+	FVector SwingPivotCm = FVector(-5, 0, -14);
+	bool bSwingPivotData = false;
+	float SwingPivotBlend = 0.f, SwingPivotRate = 22.f;
+	float SwingReachAddCm = 0.f;   // W12 SWEEP: added to a cut's end hand reach (arms extend into the cut; katana.json swingReachAddCm)
+	float SwingReachLead = 1.f;    // W12 SWEEP: the reach extension runs this many times faster than the arc (arms extended at the strike)
+	float CutDistCm = 90.f;        // W12 SWEEP: where the cut plane crosses the aim line (the target under the crosshair, set per cut)
+	float StuckFreeCm = 12.f;      // W12 SWEEP: a stuck blade comes free when what holds it moves this far (a body falling off the blade)
+	FName StuckBone = NAME_None;
+	FVector StuckRef = FVector::ZeroVector;
+	void UpdateCutDist();
+	float CutYawDeg = 0.f;
+	FQuat CutFrame = FQuat::Identity;   // shoulder-to-aim rotation in view space
+	float StepInCm = 0.f;              // small forward weight shift at the strike
+	FTransform PrevView = FTransform::Identity;
+	FVector StuckEye = FVector::ZeroVector;
+	FTransform StuckXf = FTransform::Identity;
+	float PendingSlashS = 0.f;         // one buffered press during draw or follow-through
+	bool bCutYawSolved = false;
+	float StanceRate = 7.f, StanceTarget = 1.f;   // W12 SWEEP: StanceBlend integrated per substep
+	float CutBlendRate = 7.f;      // W12 SWEEP: how fast the guard's blade yaw / plane yaw give way to the cut plane once a cut starts (1/s)
+	float AimMissCm = 1e9f, AimMissAlongCm = 0.f;   // W12 SWEEP diagnostics: closest approach of the edge to the aim point this swing
+	void SolveCutYaw();
 
 	// state
 	bool bEquipped = false;
@@ -106,7 +131,7 @@ private:
 	float SwingScale = 1.f;   // velocity scale after losing energy in cuts
 	float PullAccum = 0.f;
 	float RecoilT = 0.f;
-	float DrawT = 0.f;
+	float PrepS = 0.f;
 	float SwingEnergyUsed = 0.f;
 	FPose Wind;   // wind-up pose (target)
 	FTransform SwordXf = FTransform::Identity, PrevSwordXf = FTransform::Identity;

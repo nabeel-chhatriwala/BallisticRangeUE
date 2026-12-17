@@ -1,16 +1,7 @@
-// BRAskSubsystem (ASK) — the in-game "ask Claude" console.
-//
-// Press Enter (Config/BRData/ask.json "openKey") to open the chat box, type a request in plain language, Enter sends it,
-// Esc closes. Console: `ask <text>`, ask.cancel, ask.new (fresh Claude session), ask.open, ask.status. Chat commands:
-// /lua <code>, /cancel, /new, /help.
-//
-// Plumbing: a request (+ a snapshot of the game state: player position / view, what the crosshair is on, recent shots,
-// spawned objects, recent script / data errors) is written to Saved/BRLive/ask/<id>.req.json. The WSL bridge
-// (~/tools/bin/br-ask-bridge, started by the game itself through wsl.exe, hidden, one per project, exits when the game
-// stops writing Saved/BRLive/ask/game.alive) runs headless Claude Code on the user's own Claude Code (Max plan) login and
-// streams progress to <id>.events.jsonl, which is shown in the chat panel. One Claude session per game run, so follow-ups
-// ("make them bigger") work. Claude edits Config/BRData/** (JSON + Lua, hot reloaded) and drives the game through the
-// live inbox (br-game / br-live). See Ask/ASK_GUIDE.md (Claude's system prompt) and Script/BRScriptSubsystem.h.
+// Shift+C opens the live range assistant. Local commands include /model, /new,
+// /cancel, /status and /lua. Saved/BRLive/ask carries requests and events
+// between the game and the WSL worker in Tools/Ask. Each provider uses its
+// own login and receives a fresh conversation when the model changes.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -29,11 +20,26 @@ BALLISTICRANGEUE_API DECLARE_LOG_CATEGORY_EXTERN(LogBRAsk, Log, All);
 enum class EBRChatRole : uint8
 {
 	You,
-	Claude,
+	Assistant,
 	Tool,
 	Error,
 	System,
 	Script,
+};
+
+struct FBRChatModel
+{
+	const TCHAR* Id;
+	const TCHAR* Label;
+	const TCHAR* Alias;
+};
+
+inline constexpr FBRChatModel BRChatModels[] = {
+	{TEXT("default"), TEXT("Default"), TEXT("default")},
+	{TEXT("claude-haiku-5-5"), TEXT("Haiku 5.5"), TEXT("haiku")},
+	{TEXT("claude-sonnet-5-5"), TEXT("Sonnet 5.5"), TEXT("sonnet")},
+	{TEXT("claude-opus-5-5"), TEXT("Opus 5.5"), TEXT("opus")},
+	{TEXT("refuseless/deepseek-v4.1-flash-abliterated"), TEXT("DeepSeek V4.1 Flash 1214"), TEXT("deepseek")}
 };
 
 UCLASS()
@@ -52,6 +58,8 @@ public:
 
 	/** Chat box / `ask` console command. Lines starting with "/" are local commands (/lua, /cancel, /new, /help). */
 	void Submit(const FString& Text);
+	int32 ModelIndex() const;
+	void SelectModel(int32 Index);
 	void Cancel();
 	void NewSession();
 	void OpenChat();
@@ -93,6 +101,7 @@ private:
 	void PullLogLines();
 	FString AskDir() const;
 
+	bool bRestoreCursor = false;
 	TSharedPtr<SBRAskChat> Chat;
 	TSharedPtr<SWidget> Root;
 	TSharedPtr<FBRAskInput> Input;
@@ -107,7 +116,7 @@ private:
 	double ActiveAccepted = 0.0;
 	int32 EventLines = 0;
 	FString LastStatus;
-	FString LastClaudeText;
+	FString LastReplyText;
 	double CancelAt = 0.0;
 	bool bReadWarned = false;
 	double LastBridgeAlive = 0.0;

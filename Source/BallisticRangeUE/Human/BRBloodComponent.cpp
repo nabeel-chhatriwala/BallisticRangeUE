@@ -23,6 +23,7 @@
 #include "Human/BRHumanTarget.h"
 #include "Human/BRMHFaceComponent.h"
 #include "Kismet/KismetRenderingLibrary.h"
+#include "Misc/App.h"
 #include "Misc/ScopeExit.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -325,10 +326,22 @@ bool UBRBloodComponent::EnsureMasks(FMaskSet& S)
 		return true;
 	}
 	// first hit on this atlas: 2 x RGBA8 masks (report budget: 2 x 1024^2 ~ 8 MB per damaged character)
+	const double AllocT0 = FPlatformTime::Seconds();   // W11 BLOOD: first-hit cost breakdown (the b0 run logged 16-108 ms first flushes)
+	ON_SCOPE_EXIT
+	{
+		if (S.bAllocated)
+		{
+			UE_LOG(LogBRBloodC, Log, TEXT("BRBLOOD W11 %s: atlas %s masks allocated + bound in %.2f ms"), *GetOwner()->GetName(), *S.Atlas.ToString(), (FPlatformTime::Seconds() - AllocT0) * 1000.0);
+		}
+	};
 	// cleared to A = 1: AlphaComposite (the only canvas blend that adds RGB and writes A) stores A as transmittance, so
 	// the burn / stipple channel is 1 - A (A' = A (1 - stipple))
 	S.Wound = UKismetRenderingLibrary::CreateRenderTarget2D(this, S.Res, S.Res, RTF_RGBA8, FLinearColor(0, 0, 0, 1), false);
-	S.Blood = UKismetRenderingLibrary::CreateRenderTarget2D(this, S.Res, S.Res, RTF_RGBA8, FLinearColor(0, 0, 0, 1), false);
+	// W11 BLOOD: the BloodMask's alpha is never written by the splats (blood-mask splats have Op = 0): its clear value tags
+	// the shading style for MF_BRB_ClothLayers. masks.clothStyleA < 0.75 = the W11 soak (soft-edged, darker toward the
+	// wound, light plasma-pink fringe); 1 = the W5 look (uniform dark soak, dark wicking front). Data rollback, per mask.
+	const float StyleA = S.bCloth ? FMath::Clamp(static_cast<float>(Sub->Num(TEXT("masks.clothStyleA"), 1.0)), 0.f, 1.f) : 1.f;
+	S.Blood = UKismetRenderingLibrary::CreateRenderTarget2D(this, S.Res, S.Res, RTF_RGBA8, FLinearColor(0, 0, 0, StyleA), false);
 	if (!S.Wound || !S.Blood)
 	{
 		return false;
@@ -555,10 +568,18 @@ void UBRBloodComponent::HandleWound(const FBRWoundEvent& W)
 	                                   static_cast<float>(BRData::Num(J, TEXT("spatter.scale.max"), 2.5)));
 	const float RegionK = static_cast<float>(BRData::Num(J, FString(TEXT("spatter.scale.region.")) + BRBRegionOf(W.EntryBone).ToString(), 0.6));
 	const float ClothK = bClothed ? static_cast<float>(BRData::Num(J, TEXT("spatter.scale.clothed"), 0.55)) : 1.f;
+	// W11 BLOOD: cranial burst (a rifle through the skull: the "explosive" high-velocity head wound, DiMaio & DiMaio, Forensic
+	// Pathology, gunshot wounds of the head): far more blood, brain / bone flecks and a large mist cloud than the clamped energy
+	// scale gave (LEAD int1_C f_m03: "fragments fly, the mist and spatter are weak"). spatter.cranial.minJ = 0 disables it.
+	const float CranialMinJ = static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.minJ"), 0.0));
+	const bool bCranial = CranialMinJ > 0.f && BRBRegionOf(W.EntryBone) == FName(TEXT("head")) && W.DepositedJ >= CranialMinJ;
+	const float CrK = bCranial ? FMath::Clamp(FMath::Sqrt(W.DepositedJ / CranialMinJ), 1.f, 2.f) : 1.f;
 	USkeletalMeshComponent* Body = T->GetBody();
 	const FVector BodyVel = Body ? Body->GetPhysicsLinearVelocity(W.EntryBone) : FVector::ZeroVector;
+	const double TSnap0 = FPlatformTime::Seconds();   // W11 BLOOD: OnWound cost breakdown (b0: 4-8 ms handlers)
 	const FVector EntrySkin = SnapToSkin(W.EntryBone, W.EntryWorld, W.DirWorld, false);
 	const FVector ExitSkin = W.bExit ? SnapToSkin(W.ExitBone, W.ExitWorld, W.DirWorld, true) : W.ExitWorld;
+	const double TSnap1 = FPlatformTime::Seconds();
 	if (MHSet != INDEX_NONE)
 	{
 		// W9 MHGORE: the wounds on the MetaHuman face must sit on the bullet's path (distance of the snapped skin points from it)
@@ -568,12 +589,20 @@ void UBRBloodComponent::HandleWound(const FBRWoundEvent& W)
 		       *T->GetName(), W.Id, *W.EntryBone.ToString(), *EntrySkin.ToCompactString(), Off(EntrySkin), FVector::Dist(EntrySkin, W.EntryWorld),
 		       W.bExit ? *W.ExitBone.ToString() : TEXT("-"), *ExitSkin.ToCompactString(), W.bExit ? Off(ExitSkin) : 0.0, W.bExit ? FVector::Dist(ExitSkin, W.ExitWorld) : 0.0);
 	}
+	// W11 BLOOD: a blade (katana) cut is not a ballistic impact: no back-spatter cone / mist toward the attacker and no bullet-channel
+	// plug (b1n: a dark round plug disc sat on the hair after a katana head cut). The cut opens and bleeds; only a few drops fly
+	// out of it. spatter.blade.countK (0 = none) / plugs.blade (0 = no plug); W4 behaviour: countK 1, plugs.blade 1.
+	const bool bBlade = W.Cartridge == FName(TEXT("blade"));
+	const float BladeK = bBlade ? static_cast<float>(BRData::Num(J, TEXT("spatter.blade.countK"), 1.0)) : 1.f;
+	if (BladeK > 0.f)
 	{
 		UBRBloodSubsystem::FSpatterReq R;
 		R.OriginCm = EntrySkin + W.EntryNormal * 0.5;
-		R.Axis = -W.DirWorld;
+		R.Axis = -W.DirWorld;   // out of the wound (a blade's "push" axis points into the body)
 		R.Kind = UBRBloodSubsystem::SpBack;
-		R.CountScale = EnergyK * RegionK * ClothK;
+		R.CountScale = EnergyK * RegionK * ClothK * BladeK * (bCranial ? static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.backK"), 1.0)) : 1.f);
+		R.PuffK = bCranial ? static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.puffK"), 1.0)) * CrK : 1.f;
+		R.VisualK = bCranial ? static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.visualK"), 1.0)) : 1.f;
 		R.BaseVelCms = BodyVel;
 		R.Ignore = T;
 		R.Ledger = LedgerId;
@@ -590,14 +619,24 @@ void UBRBloodComponent::HandleWound(const FBRWoundEvent& W)
 		R.Kind = UBRBloodSubsystem::SpForward;
 		R.CountScale = EnergyK * FMath::Clamp(RegionK * 1.4f, 0.5f, 1.2f) * ExitClothK * FMath::Clamp(FMath::Sqrt(FMath::Max(W.ExitSpeedMs, 50.f) / VRef), 0.6f, 1.6f);
 		R.SpeedScale = FMath::Clamp(0.85f + 0.15f * W.ExitSpeedMs / VRef, 0.8f, 1.3f);
-		R.TissueScale = FMath::Clamp((W.ExitSpeedMs - 350.f) / 250.f, 0.f, 1.5f) * FMath::Clamp(W.DepositedJ / 800.f, 0.3f, 2.f);   // rifle exits only (9 mm exits at ~240 m/s: none)
+		// A fragmented projectile can leave slowly after depositing substantial energy.
+		// Its exit can still carry tissue even when it missed the old speed threshold.
+		const float Disruption = W.bFragmented || W.bBoneStrike ? FMath::Clamp((W.DepositedJ - 650.f) / 1800.f, 0.f, 1.f) : 0.f;
+		R.TissueScale = bBlade ? 0.f : FMath::Max(Disruption, FMath::Clamp((W.ExitSpeedMs - 350.f) / 250.f, 0.f, 1.5f)) * FMath::Clamp(W.DepositedJ / 800.f, 0.3f, 2.f);
+		if (bCranial)
+		{
+			R.CountScale *= static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.forwardK"), 1.0));
+			R.TissueScale = FMath::Max(R.TissueScale, 1.f) * static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.tissueK"), 1.0));
+			R.PuffK = static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.puffK"), 1.0)) * CrK;
+			R.VisualK = static_cast<float>(BRData::Num(J, TEXT("spatter.cranial.visualK"), 1.0));
+		}
 		R.BaseVelCms = BodyVel;
 		R.Ignore = T;
 		R.Ledger = LedgerId;
 		Sub->EmitSpatter(R);
 	}
 	const float MaxMuzzle = static_cast<float>(BRData::Num(J, TEXT("spatter.muzzle.maxMuzzleCm"), 40.0));
-	if (MuzzleCm < MaxMuzzle)
+	if (MuzzleCm < MaxMuzzle && !(bBlade && BladeK < 1.f))
 	{
 		UBRBloodSubsystem::FSpatterReq R;
 		R.OriginCm = W.EntryWorld + W.EntryNormal * 0.5;
@@ -609,8 +648,10 @@ void UBRBloodComponent::HandleWound(const FBRWoundEvent& W)
 		Sub->EmitSpatter(R);
 	}
 	// ─── masks, plugs, bleeds ───────────────────────────────────────────────────────────────────────────────────────
+	const double TSpat1 = FPlatformTime::Seconds();
 	QueueWoundSplats(W, MuzzleCm < static_cast<float>(BRData::Num(J, TEXT("masks.stippleMaxCm"), 60.0)), MuzzleCm);
-	if (BRData::Bool(J, TEXT("plugs.enabled"), true))
+	const double TSplat1 = FPlatformTime::Seconds();
+	if (BRData::Bool(J, TEXT("plugs.enabled"), true) && !(bBlade && BRData::Num(J, TEXT("plugs.blade"), 1.0) < 0.5))
 	{
 		const float EntryMm = W.EntryWoundMm > 0.f ? W.EntryWoundMm : 6.f;
 		SpawnPlug(EntrySkin, W.DirWorld, W.EntryBone, EntryMm * 0.05f, false);
@@ -620,7 +661,16 @@ void UBRBloodComponent::HandleWound(const FBRWoundEvent& W)
 			SpawnPlug(ExitSkin, W.DirWorld, W.ExitBone, ExitMm * 0.05f, true);
 		}
 	}
+	const double TPlug1 = FPlatformTime::Seconds();
 	AddSites(W);
+	{
+		const double TEnd = FPlatformTime::Seconds();
+		if ((TEnd - HitT0) * 1000.0 > 3.0)
+		{
+			UE_LOG(LogBRBloodC, Log, TEXT("BRBLOOD W11 %s #%d OnWound %.2f ms: setup %.2f, skin snaps %.2f, spatter %.2f, splats %.2f, plugs %.2f, sites %.2f"), *T->GetName(), W.Id,
+			       (TEnd - HitT0) * 1000.0, (TSnap0 - HitT0) * 1000.0, (TSnap1 - TSnap0) * 1000.0, (TSpat1 - TSnap1) * 1000.0, (TSplat1 - TSpat1) * 1000.0, (TPlug1 - TSplat1) * 1000.0, (TEnd - TPlug1) * 1000.0);
+		}
+	}
 	if (MHSet != INDEX_NONE)
 	{
 		MHLastWoundT = Sub->BloodTime();   // W9 MHGORE: the face's blood at this wound is fresh (drying clock)
@@ -727,7 +777,9 @@ void UBRBloodComponent::Queue(int32 SetIdx, const FSplat& S)
 	if (Sets.IsValidIndex(SetIdx) && Sets[SetIdx].Pending.Num() < 256)
 	{
 		Sets[SetIdx].Pending.Add(S);
-		if (S.Target == 1 || (S.Target == 0 && S.Chan.B > 0.f))
+		// W11 BLOOD (perf): spatter dots landing on a person (type 5) are not mirrored: the CPU mirror (16k coarse samples per set,
+		// scanned per splat) only feeds the drip spawner, and a burst landed 40-70 dots per frame on bodies (5-9 ms "landings")
+		if ((S.Target == 1 && S.Type != 5) || (S.Target == 0 && S.Chan.B > 0.f))
 		{
 			MirrorSplat(Sets[SetIdx], S);
 		}
@@ -856,6 +908,15 @@ void UBRBloodComponent::FlushSplats()
 	{
 		return;
 	}
+	if (!FApp::CanEverRender())
+	{
+		// W11 BLOOD: no RHI (-nullrhi tests): there is no canvas, the splats stayed pending and were re-queried every frame
+		for (FMaskSet& S : Sets)
+		{
+			S.Pending.Reset();
+		}
+		return;
+	}
 	UMaterialInterface* SplatM = Sub->LoadMat(TEXT("splatMaterial"));
 	if (!SplatM)
 	{
@@ -870,6 +931,8 @@ void UBRBloodComponent::FlushSplats()
 	const int32 Pad = static_cast<int32>(Sub->Num(TEXT("masks.dilateTexels"), 6)) + 2;
 	int32 MidIdx = 0;
 	double Texels = 0.0;
+	double QueryMs = 0.0;   // W11: QueryRects share of the flush
+	const double FlushBudgetMs = Sub->Num(TEXT("masks.flushBudgetMs"), 0.0);   // W11: 0 = no budget (W4)
 	// the MID pool: one per splat in a frame (parameters reach the render thread in order, so reuse across frames is safe)
 	auto GetMid = [&]() -> UMaterialInstanceDynamic* {
 		static const FName Tag(TEXT("BRBSplatMid"));
@@ -891,8 +954,12 @@ void UBRBloodComponent::FlushSplats()
 		++MidIdx;
 		return M;
 	};
-	for (FMaskSet& S : Sets)
+	// W11 BLOOD: the per-frame query budget (masks.flushBudgetMs) is spent round-robin over the sets: a fixed order starved
+	// the last set (the MetaHuman face) while the body / cloth sets kept getting soak / run splats - no face wounds in b5n / b6n
+	++FlushRound;
+	for (int32 SetK = 0; SetK < Sets.Num(); ++SetK)
 	{
+		FMaskSet& S = Sets[(SetK + FlushRound) % Sets.Num()];
 		if (S.Pending.Num() == 0)
 		{
 			continue;
@@ -932,14 +999,17 @@ void UBRBloodComponent::FlushSplats()
 			TArray<FIntRect> Rects;
 			for (int32 Oi : Order)
 			{
-				if (MidIdx >= MaxPerFrame)
+				if (MidIdx >= MaxPerFrame || (FlushBudgetMs > 0.0 && QueryMs > FlushBudgetMs))
 				{
-					break;
+					break;   // W11: the rest next frame (a .50 exit / soak step queued 9-16 splats = 8-11 ms of rect queries in one frame)
 				}
 				FSplat& Sp = S.Pending[Oi];
 				const float Reach = FMath::Max(Sp.R * (1.f + Sp.Ragged * 1.5f), Sp.Ring) * 1.05f + 0.3f;
 				const TArray<bool>* MhSkip = MHSkipInputs(static_cast<int32>(&S - Sets.GetData()));   // W9 MHGORE: not the hidden head
-				if ((MhSkip ? Map.QueryRectsSkip(Sp.A, Sp.B, Reach, Pad, Rects, *MhSkip) : Map.QueryRects(Sp.A, Sp.B, Reach, Pad, Rects)) == 0)
+				const double Tq0 = FPlatformTime::Seconds();
+				const int32 NRects = MhSkip ? Map.QueryRectsSkip(Sp.A, Sp.B, Reach, Pad, Rects, *MhSkip) : Map.QueryRects(Sp.A, Sp.B, Reach, Pad, Rects);
+				QueryMs += (FPlatformTime::Seconds() - Tq0) * 1000.0;
+				if (NRects == 0)
 				{
 					Sp.Type = 255;   // touches nothing of this mesh: done
 					continue;
@@ -983,6 +1053,10 @@ void UBRBloodComponent::FlushSplats()
 	LastTexelsDrawn = Texels;
 	FlushMs = static_cast<float>((FPlatformTime::Seconds() - T0) * 1000.0);
 	MaxFlushMs = FMath::Max(MaxFlushMs, FlushMs);
+	if (FlushMs > 8.f)
+	{
+		UE_LOG(LogBRBloodC, Log, TEXT("BRBLOOD W11 %s: slow mask flush %.2f ms (rect queries %.2f ms, %d splat MIDs, %.0f texels)"), *GetOwner()->GetName(), FlushMs, QueryMs, MidIdx, Texels);
+	}
 }
 
 void UBRBloodComponent::SpawnPlug(const FVector& Pos, const FVector& Axis, FName Bone, float RadiusCm, bool bExit)
@@ -1103,6 +1177,7 @@ void UBRBloodComponent::AddSites(const FBRWoundEvent& W)
 	{
 		return;
 	}
+	int32 EntrySite = INDEX_NONE, ExitSite = INDEX_NONE;
 	auto MakeSite = [&](FName Bone, const FVector& LocalPos, bool bAtExit, EBRBleedKind Kind, float AreaMm2, float Baseline, bool bTrans, int32 BleedIdx) {
 		FSite S;
 		S.WoundId = W.Id;
@@ -1135,7 +1210,12 @@ void UBRBloodComponent::AddSites(const FBRWoundEvent& W)
 			S.FlowSet = MHFlowSet(S.FlowSet, S.RefPos, 5.f);   // W9 MHGORE: an opening on the MetaHuman face runs down the face
 		}
 		RehomeIfSevered(S);   // GORE may have handled this event first
-		Sites.Add(S);
+		int32& Opening = bAtExit ? ExitSite : EntrySite;
+		const int32 Idx = Sites.Add(MoveTemp(S));
+		if (Opening == INDEX_NONE || Sites[Idx].AreaMm2 > Sites[Opening].AreaMm2)
+		{
+			Opening = Idx;
+		}
 	};
 	int32 Ext = 0;
 	for (int32 Bi = 0; Bi < W.Bleeds.Num(); ++Bi)
@@ -1155,6 +1235,35 @@ void UBRBloodComponent::AddSites(const FBRWoundEvent& W)
 		{
 			MakeSite(W.ExitBone, FVector::ZeroVector, true, EBRBleedKind::Capillary, 6.f, 20.f, false, -2);
 		}
+	}
+
+	// The spray has a fine airborne fraction and a heavier wash left at the opening.
+	// Release the latter once per hit, even if circulation stops during the fall.
+	// Multiple vessels opening at one wound share the same finite amount.
+	UBRBloodSubsystem* Sub = UBRBloodSubsystem::Get(this);
+	FBRBloodLedger* Lg = Sub ? Sub->Ledger(LedgerId) : nullptr;
+	if (!Lg || W.Bleeds.IsEmpty() || W.DepositedJ <= 0.f || (EntrySite == INDEX_NONE && ExitSite == INDEX_NONE))
+	{
+		return;
+	}
+	const double Limit = Sub->Num(TEXT("bleeding.runoff.maxPerTargetMl"), 360.0);
+	double Available = Limit - Lg->RunoffMl;
+	for (const FSite& S : Sites)
+	{
+		Available -= S.RunoffMl;
+	}
+	const bool bBlade = W.Cartridge == FName(TEXT("blade"));
+	const float Energy = FMath::Clamp((W.DepositedJ - 35.f) / 1800.f, 0.f, 1.f);
+	const float OpeningK = FMath::Clamp(FMath::Max(W.EntryWoundMm, W.ExitWoundMm) / 20.f, 0.45f, 1.25f);
+	const double Amount = FMath::Clamp(Sub->Num(TEXT("bleeding.runoff.perHitMl"), 95.0) *
+		FMath::Sqrt(Energy) * OpeningK * (bBlade ? 0.65 : 1.0), 0.0, FMath::Max(0.0, Available));
+	if (Amount > 0.0)
+	{
+		const double AtExit = ExitSite == INDEX_NONE ? 0.0 : (EntrySite == INDEX_NONE ? Amount : Amount * 0.68);
+		if (EntrySite != INDEX_NONE) Sites[EntrySite].RunoffMl = Amount - AtExit;
+		if (ExitSite != INDEX_NONE) Sites[ExitSite].RunoffMl = AtExit;
+		UE_LOG(LogBRBloodC, Log, TEXT("BRBLOOD runoff %s #%d %.1f mL at entry, %.1f at exit"),
+		       *T->GetName(), W.Id, Amount - AtExit, AtExit);
 	}
 }
 
@@ -1455,6 +1564,15 @@ void UBRBloodComponent::Walk(FSite& S)
 	const float Step = static_cast<float>(Sub ? Sub->Num(TEXT("bleeding.venous.stepCm"), 1.0) : 1.0);
 	const float MaxLen = static_cast<float>(Sub ? Sub->Num(TEXT("bleeding.venous.maxPathCm"), 60.0) : 60.0);
 	const TArray<bool>* Gone = GoneFor(Set);   // rivulets never run onto a severed limb (it is on GORE's part now)
+	// W11 BLOOD: re-walk only when the pose turned gravity (at the opening's bone) by more than walkTurnDeg: the 0.5 s re-walks
+	// of a standing, swaying body picked neighbouring vertex lines and re-painted the run each time (thick, zig-zag tracks)
+	const float TurnDeg = static_cast<float>(Sub ? Sub->Num(TEXT("bleeding.venous.walkTurnDeg"), 0.0) : 0.0);
+	const FVector3f G0 = GravityRef(S.Bone);
+	if (TurnDeg > 0.f && S.Path.Num() > 0 && !S.WalkG.IsNearlyZero() && FVector3f::DotProduct(G0, S.WalkG) > FMath::Cos(FMath::DegreesToRadians(TurnDeg)))
+	{
+		return;
+	}
+	S.WalkG = G0;
 	int32 V = M.NearestVertex(S.RefPos, S.bStump ? static_cast<float>(Sub ? Sub->Num(TEXT("masks.stump.searchCm"), 15.0) : 15.0) : 6.f, nullptr, Gone);
 	if (V == INDEX_NONE)
 	{
@@ -1524,9 +1642,47 @@ void UBRBloodComponent::Walk(FSite& S)
 	{
 		MHWalkOn(S, Path, MaxLen - Len);   // W9 MHGORE: from the bottom of the MetaHuman neck down the body (set 0)
 	}
+	// W11 BLOOD: smooth the vertex-hopping path (moving average over +-smoothPts): runs on skin are smooth meandering curves,
+	// not the zig-zag of the nearest-vertex walk (offset from the surface < 1.5 mm for a 15 cm limb radius)
+	const int32 SmoothN = static_cast<int32>(Sub ? Sub->Num(TEXT("bleeding.venous.smoothPts"), 0.0) : 0.0);
+	if (SmoothN > 0 && Path.Num() > 2)
+	{
+		TArray<FVector3f> Sm = Path;
+		for (int32 I = 1; I < Path.Num() - 1; ++I)
+		{
+			const int32 A0 = FMath::Max(0, I - SmoothN), A1 = FMath::Min(Path.Num() - 1, I + SmoothN);
+			FVector3f Acc = FVector3f::ZeroVector;
+			for (int32 K = A0; K <= A1; ++K)
+			{
+				Acc += Path[K];
+			}
+			Sm[I] = Acc / static_cast<float>(A1 - A0 + 1);
+		}
+		Path = MoveTemp(Sm);
+	}
 	// rivulet splats for the new path (blood mask R: wet film), only where it differs from the drawn one
 	const float W = static_cast<float>(Sub ? Sub->Num(TEXT("masks.rivuletWidthCm"), 0.5) : 0.5);
 	bool bSame = S.Path.Num() == Path.Num() && Path.Num() > 0 && FVector3f::DistSquared(S.Path.Last(), Path.Last()) < 1.f;
+	// W11 BLOOD: growing runs (bleeding.venous.growCmS > 0) are painted by PaintRun as the front advances; on clothing no thin
+	// rivulet at all (bleeding.clothing.rivulet 0): the blood wicks into the weave (soak), a broad run only while it overflows
+	const bool bGrow = (Sub ? Sub->Num(TEXT("bleeding.venous.growCmS"), 0.0) : 0.0) > 0.0;
+	const bool bClothNoRiv = Set.bCloth && (Sub ? Sub->Num(TEXT("bleeding.clothing.rivulet"), 1.0) : 1.0) < 0.5;
+	if (!bSame && ((bGrow && !Set.bCloth) || bClothNoRiv))
+	{
+		// shared prefix with the drawn run: the run keeps what it already covers, a new direction starts from where it departs
+		float Shared = 0.f;
+		for (int32 I = 1; I < Path.Num() && I < S.Path.Num(); ++I)
+		{
+			if (FVector3f::DistSquared(Path[I], S.Path[I]) > 0.6f * 0.6f)
+			{
+				break;
+			}
+			Shared += FVector3f::Dist(Path[I - 1], Path[I]);
+		}
+		S.RunDrawnCm = FMath::Min(S.RunDrawnCm, Shared);
+		S.RunLenCm = FMath::Min(S.RunLenCm, FMath::Max(Shared, S.RunDrawnCm));
+		bSame = true;   // painted progressively (PaintRun)
+	}
 	if (!bSame)
 	{
 		for (int32 I = 1; I < Path.Num(); ++I)
@@ -1544,6 +1700,7 @@ void UBRBloodComponent::Walk(FSite& S)
 		}
 	}
 	S.Path = Path;
+	S.PathMain = NMain;
 	S.DripRef = Path.Last();
 	S.DripBone = (M.VertBone.IsValidIndex(V) && M.BoneNames.IsValidIndex(M.VertBone[V]) && M.BoneNames[M.VertBone[V]] != NAME_None) ? M.BoneNames[M.VertBone[V]] : S.Bone;
 	if (Path.Num() > NMain && MHWalkBone != NAME_None)
@@ -1557,6 +1714,106 @@ void UBRBloodComponent::Walk(FSite& S)
 	}
 	const float FilmPerCm2 = static_cast<float>(Sub ? Sub->Num(TEXT("bleeding.venous.filmMlPerCm2"), 0.008) : 0.008);
 	S.FilmCap = FMath::Min(static_cast<double>(L * W * FilmPerCm2 + 0.2f), Sub ? Sub->Num(TEXT("bleeding.venous.skinFilmMaxMl"), 12.0) : 12.0);
+}
+
+void UBRBloodComponent::PaintRun(FSite& S, bool bCloth)
+{
+	// W11 BLOOD: the run front advances along the walked path (TickBleeding grows RunLenCm); paint whole segments from the
+	// painted length to the front, each once
+	if (S.Path.Num() < 2 || S.RunLenCm < S.RunDrawnCm + 0.5f)
+	{
+		return;
+	}
+	UBRBloodSubsystem* Sub = UBRBloodSubsystem::Get(this);
+	if (!Sub)
+	{
+		return;
+	}
+	const float W = bCloth ? static_cast<float>(Sub->Num(TEXT("bleeding.clothing.runWidthCm"), 3.0)) * FMath::Clamp(FMath::Sqrt(S.ClothRunMlS / 0.4f), 0.6f, 1.6f)
+	                       : static_cast<float>(Sub->Num(TEXT("masks.rivuletWidthCm"), 0.5));
+	const float Amt = bCloth ? static_cast<float>(Sub->Num(TEXT("bleeding.clothing.runAmount"), 0.12)) : 0.35f;
+	const int32 N = S.Path.Num();
+	// W11 BLOOD (LEAD review): on fabric the overflow streak is several wandering fingers of different widths, saturation and
+	// length (gravity streaks through the weave) instead of one smooth capsule chain (the "pill"); bleeding.clothing.runFingers
+	const int32 Fingers = bCloth ? FMath::Clamp(static_cast<int32>(Sub->Num(TEXT("bleeding.clothing.runFingers"), 1.0)), 1, 5) : 1;
+	float PathLen = 0.f;
+	for (int32 I = 1; I < N; ++I)
+	{
+		PathLen += FVector3f::Dist(S.Path[I - 1], S.Path[I]);
+	}
+	struct FFinger { float Base, Amp, Phase, End, Wk, Ak, Seed; };
+	TArray<FFinger, TInlineAllocator<5>> Fs;
+	{
+		FRandomStream Fr(S.WoundId * 7919 + S.BleedIndex * 131 + 17);
+		for (int32 F = 0; F < Fingers; ++F)
+		{
+			FFinger Fi;
+			Fi.Base = Fingers > 1 ? W * ((F + 0.5f) / Fingers - 0.5f) * 0.9f : 0.f;
+			Fi.Amp = Fingers > 1 ? W * Fr.FRandRange(0.08f, 0.3f) : 0.f;
+			Fi.Phase = Fr.FRandRange(0.f, 6.28f);
+			Fi.End = Fingers > 1 ? Fr.FRandRange(0.45f, 1.f) : 1.f;
+			Fi.Wk = Fingers > 1 ? Fr.FRandRange(0.8f, 1.6f) / Fingers : 1.f;
+			Fi.Ak = Fingers > 1 ? Fr.FRandRange(0.7f, 1.f) : 1.f;
+			Fi.Seed = Fr.FRandRange(0.f, 1000.f);
+			Fs.Add(Fi);
+		}
+	}
+	const BRBlood::FPosMap* Fm = (Fingers > 1 && Sets.IsValidIndex(S.FlowSet) && Sets[S.FlowSet].Map.IsValid() && Sets[S.FlowSet].Map->bReady.load()) ? Sets[S.FlowSet].Map.Get() : nullptr;
+	float Cum = 0.f, Drawn = S.RunDrawnCm;
+	for (int32 I = 1; I < N; ++I)
+	{
+		const float C0 = Cum;
+		Cum += FVector3f::Dist(S.Path[I - 1], S.Path[I]);
+		if (C0 < S.RunDrawnCm - 0.01f)
+		{
+			continue;   // painted
+		}
+		if (C0 >= S.RunLenCm)
+		{
+			break;
+		}
+		if (Fingers <= 1 || !Fm)
+		{
+			FSplat Sp;
+			Sp.A = S.Path[I - 1];
+			Sp.B = S.Path[I];
+			Sp.R = W * 0.5f * FMath::Lerp(1.3f, 0.8f, static_cast<float>(I) / N);
+			Sp.Ring = Sp.R;
+			Sp.Type = bCloth ? 3 : 2;
+			Sp.Target = 1;
+			Sp.Chan = FLinearColor(Amt, 0.f, 0.f, 0.f);
+			Sp.Seed = static_cast<float>(I);
+			Queue(I < S.PathMain ? S.FlowSet : 0, Sp);   // W9 MHGORE: the face -> body continuation runs on the body
+		}
+		else
+		{
+			const FVector3f Seg = (S.Path[I] - S.Path[I - 1]).GetSafeNormal();
+			const int32 Vn = Fm->NearestVertex(S.Path[I], 3.f);
+			const FVector3f Nrm = Vn != INDEX_NONE ? Fm->Normals[Vn].GetSafeNormal() : FVector3f(0, 0, 1);
+			FVector3f Lat = FVector3f::CrossProduct(Seg, Nrm);
+			Lat = Lat.SizeSquared() > 1e-4f ? Lat.GetSafeNormal() : FVector3f::ZeroVector;
+			for (const FFinger& Fi : Fs)
+			{
+				if (C0 > Fi.End * PathLen)
+				{
+					continue;   // this finger stopped higher up
+				}
+				auto Off = [&](float C) { return Lat * (Fi.Base + Fi.Amp * FMath::Sin(C * 0.35f + Fi.Phase)); };
+				FSplat Sp;
+				Sp.A = S.Path[I - 1] + Off(C0);
+				Sp.B = S.Path[I] + Off(Cum);
+				Sp.R = FMath::Max(0.45f, W * 0.5f * Fi.Wk * FMath::Lerp(1.2f, 0.7f, C0 / FMath::Max(Fi.End * PathLen, 1.f)));
+				Sp.Ring = Sp.R;
+				Sp.Type = 3;
+				Sp.Target = 1;
+				Sp.Chan = FLinearColor(Amt * Fi.Ak, 0.f, 0.f, 0.f);
+				Sp.Seed = Fi.Seed;   // one edge-noise field per finger: per-segment seeds made a string of beads (b7n)
+				Queue(I < S.PathMain ? S.FlowSet : 0, Sp);
+			}
+		}
+		Drawn = Cum;
+	}
+	S.RunDrawnCm = Drawn;
 }
 
 void UBRBloodComponent::TickFakeVitals(float Dt)
@@ -1597,8 +1854,9 @@ void UBRBloodComponent::TickBleeding(float Dt)
 	const BRBlood::FConfig& C = Sub->Cfg();
 	const TSharedPtr<FJsonObject> J = Sub->Raw();
 	const FBRVitals& V = T->Vitals;
-	const float Q = V.ExternalBleedMlMin;
-	if (Q < static_cast<float>(BRData::Num(J, TEXT("bleeding.minFlowMlMin"), 0.05)))
+	const float Q = FMath::Max(0.f, V.ExternalBleedMlMin);
+	if (Q < static_cast<float>(BRData::Num(J, TEXT("bleeding.minFlowMlMin"), 0.05)) &&
+	    !Sites.ContainsByPredicate([](const FSite& S) { return S.RunoffMl > 0.0; }))
 	{
 		return;
 	}
@@ -1673,13 +1931,15 @@ void UBRBloodComponent::TickBleeding(float Dt)
 	const float DropMl = static_cast<float>(BRData::Num(J, TEXT("bleeding.drip.dropMl"), 0.05));
 	const float DropD = BRBlood::DropDiamForVolume(DropMl);
 	const float StreamMlS = static_cast<float>(BRData::Num(J, TEXT("bleeding.drip.streamMlS"), 3.0));
+	const double Tau = FMath::Max(0.2, BRData::Num(J, TEXT("bleeding.runoff.tauS"), 3.5));
+	const double StreamHz = FMath::Clamp(BRData::Num(J, TEXT("bleeding.drip.streamHz"), 18.0), 5.0, 60.0);
 	const float CapPerCm2 = static_cast<float>(BRData::Num(J, TEXT("bleeding.clothing.capacityMlPerCm2"), 0.035));
 	const float WickTau = static_cast<float>(BRData::Num(J, TEXT("bleeding.clothing.wickTauS"), 60.0));
 	USkeletalMeshComponent* Body = T->GetBody();
 	for (FSite& S : Sites)
 	{
 		const double Dv = S.QMlMin / 60.0 * Dt;
-		if (Dv <= 0.0)
+		if (Dv <= 0.0 && S.RunoffMl <= 0.0)
 		{
 			continue;
 		}
@@ -1706,7 +1966,7 @@ void UBRBloodComponent::TickBleeding(float Dt)
 			}
 		}
 		double OnBody = Dv;   // what runs onto skin / clothing this frame
-		if (S.Kind == EBRBleedKind::Arterial)
+		if (S.Kind == EBRBleedKind::Arterial && Dv > 0.0)
 		{
 			// pulsatile jet: flow ~ sqrt(P(t)), exit speed Cv sqrt(2 P / rho) (Bernoulli; report: 5.5 m/s at 120 mmHg before losses)
 			S.Phase += HR / 60.f * Dt;
@@ -1763,6 +2023,16 @@ void UBRBloodComponent::TickBleeding(float Dt)
 				}
 			}
 		}
+		if (S.RunoffMl > 0.0)
+		{
+			// Drain faster from a downward-facing opening. A surface facing up
+			// retains some of the liquid until the body rolls over.
+			const double Rate = FMath::Clamp(1.0 - 0.55 * N.Z, 0.45, 1.55);
+			const double Runoff = S.RunoffMl < 0.03 ? S.RunoffMl : S.RunoffMl * (1.0 - FMath::Exp(-Dt * Rate / Tau));
+			S.RunoffMl -= Runoff;
+			OnBody += Runoff;
+			if (Lg) Lg->RunoffMl += Runoff;
+		}
 		if (OnBody <= 0.0)
 		{
 			continue;
@@ -1785,26 +2055,89 @@ void UBRBloodComponent::TickBleeding(float Dt)
 			ToDrip = OnBody - Absorb;
 			const float Target = FMath::Sqrt(static_cast<float>(S.ClothMl) / (CapPerCm2 * UE_PI));
 			S.SoakVisCm += (Target - S.SoakVisCm) * (1.f - FMath::Exp(-Dt / FMath::Max(WickTau, 1.f)));
-			if (S.SoakVisCm > S.SoakDrawnCm + 0.7f)
+			// W11 BLOOD: soak profile. "flat" (W5): every 0.7 cm of growth one capsule of 0.25 (a hard-edged disc of uniform
+			// amount). "log": every soakStepCm one capsule whose amount is soakK x growth / radius, so a point at distance d from
+			// the wound collects ~soakK ln(R / d): saturated core, soft fringe that fades to nothing at the wet front (blood in
+			// cotton: the core holds the most, the advancing front carries little; soakDownK elongates it downward (drainage)
+			const bool bLog = Sub->Num(TEXT("bleeding.clothing.soakLog"), 0.0) > 0.5;
+			const float StepCm = bLog ? static_cast<float>(Sub->Num(TEXT("bleeding.clothing.soakStepCm"), 0.5)) : 0.7f;
+			if (S.SoakVisCm > S.SoakDrawnCm + StepCm)
 			{
+				const float Grow = S.SoakVisCm - S.SoakDrawnCm;
 				S.SoakDrawnCm = S.SoakVisCm;
 				FSplat Sp;
 				const FVector3f Cref = ToRef(S.Cover, S.Bone, P);
 				const FVector3f Gr = GravityRef(S.Bone);
 				Sp.A = Cref;
-				Sp.B = Cref + Gr * (S.SoakVisCm * 0.6f);   // fabric drains downward: elongated soak
+				Sp.B = Cref + Gr * (S.SoakVisCm * (bLog ? static_cast<float>(Sub->Num(TEXT("bleeding.clothing.soakDownK"), 0.6)) : 0.6f));   // fabric drains downward: elongated soak
 				Sp.R = S.SoakVisCm;
 				Sp.Ring = Sp.R;
 				Sp.Type = 3;
 				Sp.Target = 1;
-				Sp.Chan = FLinearColor(0.25f, 0.f, 0.f, 0.f);
+				Sp.Chan = FLinearColor(bLog ? FMath::Clamp(static_cast<float>(Sub->Num(TEXT("bleeding.clothing.soakK"), 0.45)) * Grow / FMath::Max(S.SoakVisCm, 0.5f), 0.02f, 0.3f) : 0.25f, 0.f, 0.f, 0.f);
 				Sp.Seed = static_cast<float>(S.AreaMm2);
+				// W11 BLOOD (LEAD review: "a smooth, uniformly dense, perfectly rounded pill"): soakIrregular breaks the nested
+				// capsules up. Every growth step gets its own noise seed (the splat's 3D edge noise no longer lines up ring
+				// after ring), a lobe offset sideways (wicking along the weave), a random drainage length, and now and then a
+				// narrow gravity finger below the front plus a wetter, darker blot near the hole (uneven saturation).
+				const float Irr = static_cast<float>(Sub->Num(TEXT("bleeding.clothing.soakIrregular"), 0.0));
+				FVector3f Side = FVector3f::ZeroVector;
+				if (Irr > 0.f)
+				{
+					Side = FVector3f::CrossProduct(Gr, FVector3f(0, 0, 1));
+					if (Side.SizeSquared() < 0.01f)
+					{
+						Side = FVector3f::CrossProduct(Gr, FVector3f(1, 0, 0));
+					}
+					Side.Normalize();
+					const float R0 = S.SoakVisCm;
+					const FVector3f Lobe = Side * (Rng.FRandRange(-0.35f, 0.35f) * R0 * Irr);
+					Sp.A = Cref + Lobe * 0.5f;
+					Sp.B = Cref + Lobe + Gr * (R0 * Rng.FRandRange(0.5f, 1.25f) * (bLog ? static_cast<float>(Sub->Num(TEXT("bleeding.clothing.soakDownK"), 0.6)) : 0.6f));
+					Sp.R = R0 * Rng.FRandRange(1.f - 0.25f * Irr, 1.f + 0.1f * Irr);
+					Sp.Ring = Sp.R;
+					Sp.Seed = Rng.FRandRange(0.f, 1000.f);
+				}
 				Queue(S.Cover, Sp);
+				if (Irr > 0.f)
+				{
+					if (Rng.FRand() < 0.6f * Irr)
+					{
+						// a gravity finger: starts inside the lower front, runs down 0.3-0.9 R, 12-25 % of R wide
+						FSplat Fg = Sp;
+						const float R0 = S.SoakVisCm;
+						Fg.A = Cref + Gr * (R0 * Rng.FRandRange(0.5f, 0.9f)) + Side * (Rng.FRandRange(-0.6f, 0.6f) * R0);
+						Fg.B = Fg.A + Gr * (R0 * Rng.FRandRange(0.3f, 0.9f)) + Side * (Rng.FRandRange(-0.12f, 0.12f) * R0);
+						Fg.R = FMath::Max(0.3f, R0 * Rng.FRandRange(0.12f, 0.25f));
+						Fg.Ring = Fg.R;
+						Fg.Chan = FLinearColor(Sp.Chan.R * Rng.FRandRange(0.8f, 1.6f), 0.f, 0.f, 0.f);
+						Fg.Seed = Rng.FRandRange(0.f, 1000.f);
+						Queue(S.Cover, Fg);
+					}
+					// wetter, uneven core near the hole
+					FSplat Core = Sp;
+					Core.A = Cref + Side * (Rng.FRandRange(-0.15f, 0.15f) * S.SoakVisCm);
+					Core.B = Core.A + Gr * (S.SoakVisCm * Rng.FRandRange(0.1f, 0.45f));
+					Core.R = S.SoakVisCm * Rng.FRandRange(0.25f, 0.45f);
+					Core.Ring = Core.R;
+					Core.Chan = FLinearColor(Sp.Chan.R * 0.6f * Irr, 0.f, 0.f, 0.f);
+					Core.Seed = Rng.FRandRange(0.f, 1000.f);
+					Queue(S.Cover, Core);
+				}
 				FSplat Under = Sp;   // the skin under it gets wet too
 				Under.R *= 0.6f;
 				Under.Type = 2;
-				Under.Chan = FLinearColor(0.2f, 0.f, 0.f, 0.f);
+				Under.Chan = FLinearColor(bLog ? FMath::Min(0.2f, Sp.Chan.R) : 0.2f, 0.f, 0.f, 0.f);
 				Queue(0, Under);
+			}
+			// W11 BLOOD: what the fabric cannot take up runs down its outside (a broad wet streak, bleeding.clothing.run*)
+			const float RunNow = static_cast<float>(ToDrip / FMath::Max(Dt, 1e-3f));
+			S.ClothRunMlS += (RunNow - S.ClothRunMlS) * (1.f - FMath::Exp(-Dt / 1.f));
+			if (Sub->Num(TEXT("bleeding.clothing.rivulet"), 1.0) < 0.5 && S.ClothRunMlS > static_cast<float>(Sub->Num(TEXT("bleeding.clothing.runMinMlS"), 0.15)))
+			{
+				const float FrontCmS = FMath::Clamp(static_cast<float>(Sub->Num(TEXT("bleeding.venous.growCmS"), 4.0)) * FMath::Sqrt(S.ClothRunMlS / 0.1f), 1.f, 12.f);
+				S.RunLenCm += FrontCmS * Dt;
+				PaintRun(S, true);
 			}
 		}
 		else
@@ -1813,22 +2146,31 @@ void UBRBloodComponent::TickBleeding(float Dt)
 			const double ToFilm = FMath::Min(Room, OnBody);
 			S.FilmMl += ToFilm;
 			ToDrip = OnBody - ToFilm;
+			// W11 BLOOD: the run front advances down the walked path at a finite speed (viscous film on skin, faster with more
+			// flow: growCmS at 6 mL/min, x sqrt(flow)), not the whole 60 cm path in one frame
+			const float GrowCmS = static_cast<float>(Sub->Num(TEXT("bleeding.venous.growCmS"), 0.0));
+			if (GrowCmS > 0.f)
+			{
+				const float Qs = static_cast<float>(S.QMlMin / 60.0);
+				S.RunLenCm += FMath::Clamp(GrowCmS * FMath::Sqrt(FMath::Max(Qs, 1e-4f) / 0.1f), 0.5f, GrowCmS * 3.f) * Dt;
+				PaintRun(S, false);
+			}
 		}
 		S.DripAcc += ToDrip;
 		// drips from the low point (passive drops ~0.05 mL; a stream above ~3 mL/s pours as bigger parcels)
 		const FVector Dp = (S.Path.Num() > 0 || S.bDripFromMask) ? FromRef(S.FlowSet, S.DripBone, S.DripRef) : P;
 		const double FlowMlS = ToDrip / FMath::Max(Dt, 1e-3f);
-		const double Parcel = FlowMlS > StreamMlS ? FMath::Max<double>(DropMl, S.DripAcc / 6.0) : DropMl;
-		int32 Nd = 0;
-		while (S.DripAcc >= Parcel && Nd < 12)
+		// Batch a continuous stream into traced parcels, keeping its volume
+		// independent of frame rate. Slow passive drips remain individual.
+		const bool bStream = FlowMlS > StreamMlS || S.DripAcc >= DropMl * 3.0;
+		if (S.DripAcc >= DropMl && (Now >= S.NextDrip || !bStream))
 		{
+			const double Parcel = bStream ? S.DripAcc : static_cast<double>(DropMl);
 			S.DripAcc -= Parcel;
-			if (Lg)
-			{
-				Lg->OnBodyMl -= Parcel;
-			}
-			Sub->EmitBleedDrop(Dp + FMath::VRand() * 0.2, BodyVel + FVector(0, 0, -10), DropD, static_cast<float>(Parcel), T, LedgerId, 3);
-			++Nd;
+			S.NextDrip = Now + 1.0 / StreamHz;
+			if (Lg) Lg->OnBodyMl -= Parcel;
+			const FVector Velocity = BodyVel.GetClampedToMaxSize(450.0) + FVector(0, 0, bStream ? -45.0 : -10.0);
+			Sub->EmitBleedDrop(Dp + FVector(Rng.GetUnitVector()) * 0.2, Velocity, DropD, static_cast<float>(Parcel), T, LedgerId, 3);
 		}
 	}
 }
@@ -1983,7 +2325,7 @@ void UBRBloodComponent::HandleFragmentReplaced(UPrimitiveComponent* Old, UPrimit
 	}
 }
 
-void UBRBloodComponent::AddSurfaceBlood(const FVector& WorldPos, FName Bone, float Ml)
+void UBRBloodComponent::AddSurfaceBlood(const FVector& WorldPos, FName Bone, float Ml, const FVector& VelCms, const FVector& NormalWorld)
 {
 	ABRHumanTarget* T = Target();
 	if (!T || Sets.Num() == 0)
@@ -1996,11 +2338,33 @@ void UBRBloodComponent::AddSurfaceBlood(const FVector& WorldPos, FName Bone, flo
 	{
 		B = T->GetBody()->GetParentBone(Sj);   // the nearest bone was on the cut limb (hidden under the stump): the stump
 	}
+	// W11 BLOOD: a drop that hits a body at a glancing angle leaves an elongated stain like on any surface (BPA: width / length =
+	// sin(impact angle)): the dot becomes a capsule along the drop's tangential travel (stains.bodyEllipse 0 = W4 round dots)
+	FVector Half = FVector::ZeroVector;
+	const float R0 = FMath::Clamp(FMath::Sqrt(Ml / 0.01f) * 0.35f, 0.15f, 3.f);
+	if (!VelCms.IsNearlyZero() && !NormalWorld.IsNearlyZero())
+	{
+		UBRBloodSubsystem* Sub = UBRBloodSubsystem::Get(this);
+		if (Sub && Sub->Num(TEXT("stains.bodyEllipse"), 0.0) > 0.5)
+		{
+			const FVector Nn = NormalWorld.GetSafeNormal();
+			const FVector Vt = VelCms - Nn * FVector::DotProduct(VelCms, Nn);
+			const float SinA = FMath::Clamp(static_cast<float>(FMath::Abs(FVector::DotProduct(VelCms.GetSafeNormal(), Nn))), 0.2f, 1.f);
+			if (Vt.SizeSquared() > 1.0 && SinA < 0.97f)
+			{
+				Half = Vt.GetSafeNormal() * (R0 * (1.f / SinA - 1.f));   // capsule length 2 R / sin(a)
+			}
+		}
+	}
 	for (int32 I = 0; I < Sets.Num(); ++I)
 	{
 		FSplat Sp;
 		Sp.A = Sp.B = ToRef(I, B, WorldPos);
-		Sp.R = FMath::Clamp(FMath::Sqrt(Ml / 0.01f) * 0.35f, 0.15f, 3.f);
+		if (!Half.IsNearlyZero())
+		{
+			Sp.B = ToRef(I, B, WorldPos + Half);   // the tail end downstream (the leading edge stays at the impact point)
+		}
+		Sp.R = R0;
 		Sp.Ring = Sp.R;
 		Sp.Type = 5;
 		Sp.Target = 1;
@@ -2091,14 +2455,14 @@ FString UBRBloodComponent::Describe() const
 		}
 	}
 	const ABRHumanTarget* T = Target();
-	const double Acc = L.OnBodyMl + L.InFlightMl + L.StainMl + L.PoolMl + L.LostMl - L.PartDrainMl;   // part drain: its own source
+	const double Acc = L.OnBodyMl + L.InFlightMl + L.StainMl + L.PoolMl + L.LostMl - L.PartDrainMl - L.RunoffMl;
 	FString S = FString::Printf(TEXT("%s: Q %.1f mL/min (HR %.0f MAP %.0f), sites %d, ledger emitted %.2f (+ part drain %.2f) = body %.2f + air %.2f + stains %.2f + pools %.2f + lost %.2f (err %.3f) spatter %.3f mL; masks %d sets, splats %d, last flush %.3f ms (max %.3f), %.0f texels; OnWound handler %.2f ms (max %.2f)"),
 	                            T ? *T->GetName() : TEXT("?"), T ? T->Vitals.ExternalBleedMlMin : 0.f, T ? T->Vitals.HeartRate : 0.f, T ? T->Vitals.MAPmmHg : 0.f, Sites.Num(),
 	                            L.EmittedMl, L.PartDrainMl, L.OnBodyMl, L.InFlightMl, L.StainMl, L.PoolMl, L.LostMl, L.EmittedMl - Acc, L.SpatterMl, Sets.Num(), TotalSplats, FlushMs, MaxFlushMs,
 	                            LastTexelsDrawn, LastWoundMs, MaxWoundMs);
 	{
 		// wound plugs: on the body (bone, world position) and on GORE's severed parts
-		S += FString::Printf(TEXT(" | plugs on body %d:"), Plugs.Num());
+		S += FString::Printf(TEXT(" | impact runoff %.2f mL | plugs on body %d:"), L.RunoffMl, Plugs.Num());
 		for (const UStaticMeshComponent* P : Plugs)
 		{
 			if (P)

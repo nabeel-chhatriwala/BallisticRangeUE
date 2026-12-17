@@ -16,7 +16,10 @@
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"   // W12 SWEEP
 #include "HAL/PlatformTime.h"
+#include "Human/BRBodyPhysComponent.h"   // W12 SWEEP: a person's forward axis (facing yaw)
+#include "Human/BRHumanTarget.h"   // W12 SWEEP
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/StringOutputDevice.h"
@@ -160,6 +163,31 @@ namespace
 	bool IsRootBody(AActor* A, UPrimitiveComponent* B)
 	{
 		return !B || B == A->GetRootComponent();
+	}
+
+	// W12 SWEEP: rollback switches of the Lua object fixes (default 1; 0 = the old behaviour)
+	TAutoConsoleVariable<int32> CVarLuaDespawnRecord(TEXT("br.lua.DespawnRecord"), 1,
+		TEXT("W12 SWEEP: 1 (default) = br.despawn(obj) / br.despawn({objs}) also drop the spawn record, so key H does not bring the object back; 0 = old (key H re-created it)."));
+	TAutoConsoleVariable<int32> CVarLuaActorRot(TEXT("br.lua.ActorRot"), 1,
+		TEXT("W12 SWEEP: 1 (default) = obj:rot() / set_rot / forward use the object's own transform (a person: its facing, the yaw br.spawn takes); 0 = old (the first visible collision component: a person read turned 180 deg)."));
+
+	// W12 SWEEP: a person's facing = the yaw br.spawn / the layouts give (the brain turns the actor by the mesh's forward offset
+	// once: UE5-mannequin meshes face +Y = actor yaw + 90). False for every other actor.
+	bool LuaSweepHumanFacing(const AActor* A, double& OutYaw)
+	{
+		const ABRHumanTarget* H = Cast<ABRHumanTarget>(A);
+		if (!H)
+		{
+			return false;
+		}
+		const UBRBodyPhysComponent* Bp = H->FindComponentByClass<UBRBodyPhysComponent>();
+		FVector F = Bp ? Bp->GetForwardCS() : FVector(0.0, 1.0, 0.0);
+		if (F.IsNearlyZero())
+		{
+			F = FVector(0.0, 1.0, 0.0);
+		}
+		OutYaw = FRotator::NormalizeAxis(A->GetActorRotation().Yaw + FMath::RadiansToDegrees(FMath::Atan2(F.Y, F.X)));
+		return true;
 	}
 
 	UPrimitiveComponent* CheckPhysics(lua_State* L, AActor* A, const char* What)
@@ -318,7 +346,23 @@ namespace
 	{
 		AActor* A = CheckObj(L);
 		UPrimitiveComponent* B = Prim(A);
-		const FRotator R = IsRootBody(A, B) ? A->GetActorRotation() : B->GetComponentRotation();
+		FRotator R = IsRootBody(A, B) ? A->GetActorRotation() : B->GetComponentRotation();
+		if (CVarLuaActorRot.GetValueOnGameThread() != 0)
+		{
+			// W12 SWEEP: the user's "revive all humans" ask re-spawned everyone with br.spawn{yaw = o:rot().yaw} and they came
+			// out turned 180 deg: rot() read the first visible collision component (a person: a section mesh at actor - 90)
+			// while br.spawn's yaw is the facing (actor + 90). Now: a person -> its facing; an attached (non-simulating)
+			// body -> the actor's rotation; a simulating body (moves on its own) -> its own rotation, as before.
+			double Face = 0.0;
+			if (LuaSweepHumanFacing(A, Face))
+			{
+				R = FRotator(0.0, Face, 0.0);
+			}
+			else if (!IsRootBody(A, B) && !B->IsSimulatingPhysics())
+			{
+				R = A->GetActorRotation();
+			}
+		}
 		lua_createtable(L, 0, 3);
 		lua_pushnumber(L, R.Pitch);
 		lua_setfield(L, -2, "pitch");
@@ -347,9 +391,17 @@ namespace
 			R = FRotator(luaL_checknumber(L, 2), luaL_checknumber(L, 3), luaL_optnumber(L, 4, 0.0));
 		}
 		UPrimitiveComponent* B = Prim(A);
-		if (IsRootBody(A, B))
+		double Face = 0.0;
+		if (CVarLuaActorRot.GetValueOnGameThread() != 0 && LuaSweepHumanFacing(A, Face))
 		{
-			A->SetActorRotation(R, ETeleportType::TeleportPhysics);
+			// W12 SWEEP: the yaw is the facing (as rot() / br.spawn); a living person's brain keeps turning itself afterwards
+			const double Off = Face - A->GetActorRotation().Yaw;
+			A->SetActorRotation(FRotator(0.0, R.Yaw - Off, 0.0), ETeleportType::TeleportPhysics);
+			return 0;
+		}
+		if (IsRootBody(A, B) || (CVarLuaActorRot.GetValueOnGameThread() != 0 && !B->IsSimulatingPhysics()))
+		{
+			A->SetActorRotation(R, ETeleportType::TeleportPhysics);   // W12 SWEEP: an attached body turns with its actor
 		}
 		else
 		{
@@ -361,6 +413,12 @@ namespace
 	int O_forward(lua_State* L)
 	{
 		AActor* A = CheckObj(L);
+		double Face = 0.0;
+		if (CVarLuaActorRot.GetValueOnGameThread() != 0 && LuaSweepHumanFacing(A, Face))
+		{
+			Sys(L)->PushVec(L, FRotator(0.0, Face, 0.0).Vector());   // W12 SWEEP: a person's forward = where it faces
+			return 1;
+		}
 		Sys(L)->PushVec(L, A->GetActorForwardVector());
 		return 1;
 	}
@@ -1129,10 +1187,14 @@ namespace
 	int B_despawn(lua_State* L)
 	{
 		UBRScriptSubsystem* S = Sys(L);
+		// W12 SWEEP: despawning an object also drops its spawn record (like br.despawn('<id>')): before, key H re-created every
+		// object a script had despawned (the user's revive script + H = 12 humans, 6 of them twice in one spot)
+		UBRSpawnSubsystem* SpRec = CVarLuaDespawnRecord.GetValueOnGameThread() != 0 && World(L) ? World(L)->GetSubsystem<UBRSpawnSubsystem>() : nullptr;
 		if (lua_type(L, 1) == LUA_TUSERDATA)
 		{
 			if (AActor* A = S->ToActor(L, 1))
 			{
+				if (SpRec) { SpRec->DespawnActor(A, false); }
 				S->DestroyLater(A);
 				lua_pushinteger(L, 1);
 				return 1;
@@ -1149,6 +1211,7 @@ namespace
 				lua_rawgeti(L, 1, static_cast<lua_Integer>(I));
 				if (AActor* A = S->ToActor(L, -1))
 				{
+					if (SpRec) { SpRec->DespawnActor(A, false); }
 					S->DestroyLater(A);
 					++N;
 				}
@@ -1569,10 +1632,15 @@ namespace
 	int B_cmd(lua_State* L)
 	{
 		const FString Cmd = FString(UTF8_TO_TCHAR(luaL_checkstring(L, 1))).TrimStartAndEnd();
-		if (!Cmd.StartsWith(TEXT("br."), ESearchCase::IgnoreCase) || Cmd.StartsWith(TEXT("br.lua.reset"), ESearchCase::IgnoreCase) ||
+		// A script must not queue a second console command or give the screenshot writer a path.
+		int32 End = 0;
+		while (End < Cmd.Len() && !FChar::IsWhitespace(Cmd[End])) ++End;
+		const FString Verb = Cmd.Left(End).ToLower();
+		if (!Verb.StartsWith(TEXT("br.")) || Verb == TEXT("br.at") || Verb == TEXT("br.lua.reset") ||
+		    Verb == TEXT("br.shot") || Verb == TEXT("br.perf.shot") ||
 		    Cmd.Contains(TEXT("|")) || Cmd.Contains(TEXT("\n")) || Cmd.Contains(TEXT("\r")))
 		{
-			return luaL_error(L, "br.cmd: only single br.* game commands are allowed");
+			return luaL_error(L, "br.cmd: expected a single game command without scheduling, screenshots or Lua reset");
 		}
 		FStringOutputDevice Out;
 		const bool bOk = GEngine && GEngine->Exec(World(L), *Cmd, Out);

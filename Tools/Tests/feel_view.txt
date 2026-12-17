@@ -1,0 +1,21 @@
+# Range_Main, -BRNoMenu -BRScriptWorld. Uses local chat commands only.
+1 br.Spawn human_m01h at=740,0,0 yaw=180
+3 br.LookAt 445 -130 160 740 0 100
+3.7 br.Shot @OUT@/standing.png
+4 br.audio.Log 1
+4.4 br.human.ShootBone m700 near=740,0 spine_04 from=340,0,142
+4.62 br.Shot @OUT@/response.png
+8 br.LookAt 515 -190 184 740 0 20
+10 br.blood.Stats
+10.3 br.Shot @OUT@/ground.png
+11 br.player.Fire
+11.1 br.input.Key R
+11.86 br.Shot @OUT@/reload.png
+13 ask /model haiku-5.5
+13.3 ask /status
+13.6 ask.model deepseek
+13.75 ask /status
+14 ask
+14.7 br.Shot @OUT@/models.png
+15 ask /model default
+15.5 quit

@@ -1,4 +1,5 @@
 #include "Weapon/BRArmsComponent.h"
+#include "Perf/BRPerfLoad.h"   // W11 STUTTER: no FlushAsyncLoading for assets that do not exist
 
 #include "AnimationRuntime.h"
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -32,10 +33,38 @@ USkeletalMesh* FindHeroArms()
 	{
 		return nullptr;
 	}
+	// W12 STUTTER: this ran on every arms init (gun / katana draw): GetAssetsByPath also walks every loaded object in the editor
+	// -game = 265 ms in the katana-draw frame (Insights). The found mesh is remembered (the engine keeps it while the arms use
+	// it); the query is on-disk + skeletal meshes only. br.vm.ArmsQueryCache 0 = the old query every time.
+	static IConsoleVariable* GArmsCacheCVar = IConsoleManager::Get().RegisterConsoleVariable(TEXT("br.vm.ArmsQueryCache"), 1,
+		TEXT("W12 STUTTER: 1 = the hero arms mesh is found once (on-disk registry query, cached); 0 = the old in-memory query on every arms init."), ECVF_Default);
+	static TWeakObjectPtr<USkeletalMesh> GHeroArms;
+	const bool bCache = GArmsCacheCVar && GArmsCacheCVar->GetInt() != 0;
+	if (bCache && GHeroArms.IsValid())
+	{
+		return GHeroArms.Get();
+	}
 	FAssetRegistryModule& Arm = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
 	const FString Dir = TEXT("/Game/BRWeapons/ArmsHero");
 	TArray<FAssetData> Assets;
-	Arm.Get().GetAssetsByPath(FName(*Dir), Assets, true);
+	if (bCache)
+	{
+		FARFilter Filter;
+		Filter.PackagePaths.Add(FName(*Dir));
+		Filter.bRecursivePaths = true;
+		Filter.ClassPaths.Add(USkeletalMesh::StaticClass()->GetClassPathName());
+		Filter.bIncludeOnlyOnDiskAssets = true;
+		Arm.Get().GetAssets(Filter, Assets);
+		if (Assets.Num() == 0)
+		{
+			Arm.Get().ScanPathsSynchronous({Dir}, false);
+			Arm.Get().GetAssets(Filter, Assets);
+		}
+	}
+	else
+	{
+		Arm.Get().GetAssetsByPath(FName(*Dir), Assets, true);
+	}
 	if (Assets.Num() == 0)
 	{
 		Arm.Get().ScanPathsSynchronous({Dir}, false);
@@ -48,6 +77,7 @@ USkeletalMesh* FindHeroArms()
 		{
 			if (USkeletalMesh* M = Cast<USkeletalMesh>(A.GetAsset()))
 			{
+				GHeroArms = M;   // W12 STUTTER
 				return M;
 			}
 		}
@@ -248,14 +278,15 @@ bool UBRArmsComponent::InitArms()
 		const FString Src = Sm.MaterialInterface ? Sm.MaterialInterface->GetName() : Slot;
 		// round 4: hero arms MIs (MI_ArmsHero_<slot>) first; round 2: dedicated arms masters (skeletal usage), then the gun
 		// master MIs (watch parts)
-		UMaterialInterface* Mi = bHero ? LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_ArmsHero_%s.MI_ArmsHero_%s"), *Src, *Src), nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+		// W11 STUTTER: BRPerfLoad::LoadIfExists = LoadObject without the FlushAsyncLoading of a name that does not exist
+		UMaterialInterface* Mi = bHero ? BRPerfLoad::LoadIfExists<UMaterialInterface>(FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_ArmsHero_%s.MI_ArmsHero_%s"), *Src, *Src)) : nullptr;
 		if (!Mi)
 		{
-			Mi = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_Arms_%s.MI_Arms_%s"), *Src, *Src), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			Mi = BRPerfLoad::LoadIfExists<UMaterialInterface>(FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_Arms_%s.MI_Arms_%s"), *Src, *Src));
 		}
 		if (!Mi)
 		{
-			Mi = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_Gun_%s.MI_Gun_%s"), *Src, *Src), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			Mi = BRPerfLoad::LoadIfExists<UMaterialInterface>(FString::Printf(TEXT("/Game/BRWeapons/Materials/MI_Gun_%s.MI_Gun_%s"), *Src, *Src));
 		}
 		if (Mi)
 		{

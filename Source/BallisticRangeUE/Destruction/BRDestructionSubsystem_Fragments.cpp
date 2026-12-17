@@ -114,6 +114,9 @@ void UBRDestructionSubsystem::RemoveDebrisAt(int32 I)
 	}
 }
 
+void BRFloatDropRiders(USceneComponent* C, bool bDestroyTagged);   // W11 FLOAT (BRDestructionSubsystem_Float.cpp)
+void BRFloatHideRiders(USceneComponent* C);                         // W11 FLOAT (BRDestructionSubsystem_Float.cpp)
+
 void UBRDestructionSubsystem::DeferDestroy(UPrimitiveComponent* C, double DelayS)
 {
 	if (C)
@@ -123,6 +126,7 @@ void UBRDestructionSubsystem::DeferDestroy(UPrimitiveComponent* C, double DelayS
 			QueueWake(C->Bounds.GetBox(), 4.f);   // FLOAT: whatever rests on this piece must not hang where it was
 		}
 		C->SetVisibility(false);
+		BRFloatHideRiders(C);   // W11 FLOAT: the hair of a severed head (BRRideOnPiece) goes out with the piece at once
 		if (C->IsSimulatingPhysics())
 		{
 			C->SetSimulatePhysics(false);   // first: NoCollision on a simulating body logs "Invalid Simulate Options" twice
@@ -170,9 +174,15 @@ bool UBRDestructionSubsystem::LandscapeZ(const FVector& XY, double ZFrom, double
 	TArray<FHitResult> Hits;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(BRPieceGround), false);
 	W->LineTraceMultiByObjectType(Hits, FVector(XY.X, XY.Y, ZFrom), FVector(XY.X, XY.Y, ZTo), FCollisionObjectQueryParams(ECC_WorldStatic), Q);
+	// W12 DEST: a dug crater is a terrain-dig patch (trimesh) over a landscape collision HOLE. Small fast pieces tunnel
+	// through the thin patch surface, and this trace went through the hole too: no ground found -> never flagged
+	// underground (a laminated-glass piece fell to z -343 m, still simulating, with the pane's parts attached; long1 S1).
+	// The patch surface counts as the ground. destruction.json fragments.groundPatches false = landscape only (old).
+	const bool bPatches = BRDestCfg::Get().bGroundPatches;
 	for (const FHitResult& H : Hits)
 	{
-		if (H.GetActor() && H.GetActor()->IsA<ALandscapeProxy>())
+		const AActor* Ha = H.GetActor();
+		if (Ha && (Ha->IsA<ALandscapeProxy>() || (bPatches && Ha->ActorHasTag(TEXT("BRTerrainPatch")))))
 		{
 			OutZ = H.ImpactPoint.Z;
 			return true;
@@ -195,7 +205,9 @@ void UBRDestructionSubsystem::CheckUnderground()
 	{
 		const FVector P = C->Bounds.Origin;
 		double Gz = 0.0;
-		const bool bUnder = LandscapeZ(P, P.Z + 50000.0, P.Z - 1.0, Gz) && Gz > P.Z + FMath::Max(15.0, static_cast<double>(SizeCm));
+		// W12 DEST: + a floor far below any ground (fragments.lostBelowZ, cm): whatever fell that deep is lost for sure
+		const double LostZ = BRDestCfg::Get().LostBelowZ;
+		const bool bUnder = (LostZ < 0.0 && P.Z < LostZ) || (LandscapeZ(P, P.Z + 50000.0, P.Z - 1.0, Gz) && Gz > P.Z + FMath::Max(15.0, static_cast<double>(SizeCm)));
 		if (bUnder && Lost < 40)
 		{
 			const FBodyInstance* Bi = C->GetBodyInstance();
@@ -451,6 +463,7 @@ void UBRDestructionSubsystem::TickFragments()
 		{
 			continue;
 		}
+		BRFloatDropRiders(C, true);   // W11 FLOAT: hair cards / marks on it go too (not left hanging where it was)
 		C->DestroyComponent();
 		DeferredKill.RemoveAtSwap(K, EAllowShrinking::No);
 	}
@@ -676,11 +689,11 @@ UDynamicMeshComponent* UBRDestructionSubsystem::ReplaceLatent(UPrimitiveComponen
 	}
 	QueueWake(Body->Bounds.GetBox(), 6.f);   // FLOAT: its shape changes (BOOM's box / sphere -> the piece's hull): what rests on it must re-settle
 	Body->SetVisibility(false);
-	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	if (bSim)
 	{
-		Body->SetSimulatePhysics(false);
+		Body->SetSimulatePhysics(false);   // W11 FLOAT: physics off BEFORE collision off (else "Invalid Simulate Options" x2)
 	}
+	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	OnFragmentReplaced.Broadcast(Body, New);
 	Body->DestroyComponent();
 	++LatentReplaced;
@@ -1635,7 +1648,7 @@ void UBRDestructionSubsystem::PreloadAssets()
 	Keep(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Range/Materials/M_BR_PBR.M_BR_PBR"), nullptr, LOAD_NoWarn | LOAD_Quiet));
 	Keep(LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/BRWeapons/Materials/M_BR_ImpactDecal.M_BR_ImpactDecal"), nullptr, LOAD_NoWarn | LOAD_Quiet));
 	const IAssetRegistry& Ar = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-	int32 N = 0;
+	int32 N = 0, NSkip = 0;
 	for (const TCHAR* Dir : {TEXT("/Game/BRDestruction/FX"), TEXT("/Game/BRDestruction/Surface")})
 	{
 		TArray<FAssetData> As;
@@ -1644,6 +1657,20 @@ void UBRDestructionSubsystem::PreloadAssets()
 		{
 			if (A.AssetClassPath.GetAssetName().ToString().Contains(TEXT("Material")))
 			{
+				// W12 DEST: not the superseded v1 damage wraps (M_BRS_Wrap_* / MI_BRS_WrapDef*: surface.json maps every wrap
+				// to the v2 set). Loading them only made them fail to compile on SM6 (16 LogMaterial warnings per run).
+				// destruction.json preload.skipPrefixes [] = load every material again (old).
+				const FString Nm = A.AssetName.ToString();
+				bool bSkip = false;
+				for (const FString& Pre : BRDestCfg::Get().PreloadSkip)
+				{
+					bSkip |= !Pre.IsEmpty() && Nm.StartsWith(Pre);
+				}
+				if (bSkip)
+				{
+					++NSkip;
+					continue;
+				}
 				Keep(A.GetAsset());
 				++N;
 			}
@@ -1654,7 +1681,8 @@ void UBRDestructionSubsystem::PreloadAssets()
 	{
 		DebrisPhysMaterial(BRData::ResolveMaterial(NAME_None, static_cast<EBRDestMat>(K)));
 	}
-	UE_LOG(LogBRFrag, Log, TEXT("BRDEST preload: %d assets kept (%d destruction FX / surface materials), %.1f ms"), Preloaded.Num(), N, (FSec() - T0) * 1000.0);
+	UE_LOG(LogBRFrag, Log, TEXT("BRDEST preload: %d assets kept (%d destruction FX / surface materials, %d superseded skipped), %.1f ms"), Preloaded.Num(), N, NSkip,
+	       (FSec() - T0) * 1000.0);
 }
 
 // ─── round 4: settled crumbs -> one render-only mesh per cell ──────────────────────────────────────────────────────────

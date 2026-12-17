@@ -1,15 +1,18 @@
 // BRModeSubsystem.cpp — W6 MODES: the range-mode manager. Owns the active FBRModeRuntime (Game/Modes/BRMode*.cpp), feeds it
 // the shot events, answers the UI (modes, HUD lines, centre prompt, human setup) and implements the br.mode.* console.
 #include "Game/BRModeSubsystem.h"
+#include "Campaign/BRCampaignTravel.h"   // W14 CORE
 
 #include "Data/BRGameData.h"
 #include "Data/BRSpawnSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Game/Modes/BRModeRuntime.h"
+#include "Game/Modes/BRModeSupport.h"   // W12 SWEEP
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Weapon/BRShotSubsystem.h"
+#include "Campaign/BRCampaignSubsystem.h"   // LEAD wave 13: BRMakeCampaignMode
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRModes, Log, All);
 
@@ -59,6 +62,7 @@ void UBRModeSubsystem::Tick(float DeltaTime)
 		PendingOpts.Reset();
 		StartMode(Id, Opts);
 	}
+	BRModes::ResolveHumanStacks(GetWorld());   // W12 SWEEP: no person spawned onto a mode person's head (br.mode.HumanSpotClear)
 	if (Active.IsValid())
 	{
 		Active->Tick(DeltaTime);
@@ -115,6 +119,12 @@ void UBRModeSubsystem::SetLayoutPresent(bool bOn)
 bool UBRModeSubsystem::StartMode(FName Id, const TMap<FName, FString>& Options)
 {
 	const FBRModeInfo* Info = Modes.FindByPredicate([Id](const FBRModeInfo& M) { return M.Id == Id; });
+	// LEAD wave 13 CAMPAIGN: "campaign" is started from the Campaign screens (UBRCampaignSubsystem), never listed in Modes.
+	static FBRModeInfo CampaignInfo = []() { FBRModeInfo I; I.Id = "campaign"; I.Name = FText::FromString(TEXT("Campaign")); I.Category = FText::FromString(TEXT("Campaign")); return I; }();
+	if (!Info && Id == "campaign")
+	{
+		Info = &CampaignInfo;
+	}
 	if (!Info)
 	{
 		UE_LOG(LogBRModes, Warning, TEXT("StartMode: unknown mode '%s'"), *Id.ToString());
@@ -146,6 +156,7 @@ bool UBRModeSubsystem::StartMode(FName Id, const TMap<FName, FString>& Options)
 	else if (Id == "humans") Rt = BRMakeHumansMode(this, GetWorld(), Opts);
 	else if (Id == "demolition") Rt = BRMakeDemolitionMode(this, GetWorld(), Opts);
 	else if (Id == "zeroing") Rt = BRMakeZeroingMode(this, GetWorld(), Opts);
+	else if (Id == "campaign") Rt = BRMakeCampaignMode(this, GetWorld(), Opts);   // LEAD wave 13 (Campaign/Runtime, CORE)
 	if (!Rt.IsValid())
 	{
 		return false;
@@ -189,6 +200,15 @@ void UBRModeSubsystem::EndMode(bool bShowResults)
 	if (bWasFree)
 	{
 		return;   // Free Range has no end: it stays the idle mode
+	}
+	if (UBRCampaignTravel::IsLeaving())
+	{
+		// W14 CORE: a campaign map travel is leaving this world: the mode ends (a mission restores the loadout, wind, combat)
+		// and Free Range does not restart here (the next map boots its own)
+		const FName Was = ActiveMode;
+		TeardownActive();
+		UE_LOG(LogBRModes, Display, TEXT("MODE end %s (map travel: no Free Range restart on this map)"), *Was.ToString());
+		return;
 	}
 	StartMode("free", TMap<FName, FString>());
 }

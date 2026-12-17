@@ -98,7 +98,12 @@ private:
 		bool bSnap = true;
 		bool bLayout = false;
 		TWeakObjectPtr<AActor> Actor;
+		bool bPendingRespawn = false;   // W11 STUTTER (ADD): a human waiting for its staggered respawn after ResetAll
+		bool bPendingHuman = false;     // W12 STUTTER: that pending record is a human (decided before its actor went)
 	};
+	/** W11 STUTTER (ADD): respawns pending human records, about one per frame (Tick). */
+	void PumpPendingRespawns();
+	bool bAnyPendingRespawn = false;
 	AActor* SpawnInternal(FName Id, const FTransform& Xf, const TSharedPtr<FJsonObject>& Overrides, bool bSnap, FString* OutInfo);
 	AActor* SpawnClassActor(FName Id, const FTransform& Xf, const TSharedPtr<FJsonObject>& Spec, const FBRMaterialDef& Mat, bool bSnap, FString* OutInfo);
 	void AddSpecTagsAndBehaviours(AActor* A, FName Id, const TSharedPtr<FJsonObject>& Spec, const FBRMaterialDef& Mat);

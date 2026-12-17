@@ -1,0 +1,10 @@
+# Use a test copy on /Game/Maps/Range_Main with -BRMission=_test_map_home -BRMenu=Main -UseFixedTimeStep -FPS=60.
+# The main menu must not cover the mission. The real-time exit also works on a paused debrief.
+0 br.ui.Quit 40
+0.4 br.ui.Press Escape
+0.6 br.campaign.Screens _test_map_home
+0.7 br.ui.Status
+2.8 br.campaign.State
+2.9 br.ui.Status
+3 br.ui.RealShot @OUT@/boot.png 0.1
+3.1 br.ui.Quit 4

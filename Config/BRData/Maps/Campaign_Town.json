@@ -1,0 +1,19 @@
+{
+  "_doc": "W14 TOWN: map profile of Map B 'Vellmont' (arcaded market square, town hall + clock tower, Station Avenue to the station, Mill Street, Lime Walk; missions m2 Veterans' Day fair 10:30 = lighting day + dress fair, m6 election eve curfew 22:30 = lighting night + dress curfew). Built by ue_scripts/maps/town/rebuild_town.sh. World metres = the m2 bench frame: post T0 at the origin on the town-hall steps, facing +X down the square and the avenue (station facade x = 230). One landscape 1017^2 verts at 0.5 m (x -150..358, y -242..266) = dig slot 0 'near'; no far landscape (farCenterM unused).",
+  "map": "/Game/Maps/Campaign/Town/Campaign_Town",
+  "title": "Vellmont",
+  "menuMap": false,
+  "freeRange": false,
+  "posts": {"T0": [0, 0, 0]},
+  "groundWindowM": [40, 60],
+  "targets": "none",
+  "layout": [],
+  "freeHumans": null,
+  "lake": null,
+  "terrain": {"dig": true, "farCenterM": [300, 0], "patchMaterial": "/Game/BRMaps/Town/Terrain/M_BRTerrain_Patch_Town.M_BRTerrain_Patch_Town"},
+  "levels": {"prepare": ["Town_Structures", "Town_Clutter", "Town_Veg"], "clutter": ["Town_Clutter", "Town_Veg"], "veg": ["Town_Veg"], "labDrop": ["Town_Veg", "Town_Clutter"]},
+  "lighting": {"default": "day", "presets": ["day", "night"]},
+  "dress": ["fair", "curfew"],
+  "flyby": {"centerCm": 3000, "radiusCm": 4500, "heightCm": 1800, "lookCm": 12000, "speed": 0.035, "sweepRad": 0.5, "fov": 50},
+  "timeOfDay": false
+}

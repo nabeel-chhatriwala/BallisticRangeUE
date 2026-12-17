@@ -426,3 +426,6 @@ Three Sonnet agents. Common brief: ~/.cache/ue_destruction/wave5/BRIEF_COMMON.md
   - bone and wood can stop the blade;
   - cite the sources.
 - Human innards are anatomically accurate (WOUND's anatomy model and the research report) and generated fictional bodies only.
+
+# WAVE 13 (2026-12-05): CAMPAIGN "MANDATE"
+See Source/BallisticRangeUE/Campaign/CAMPAIGN_CONTRACT.md (headers, ownership, binding rules), Config/BRData/Campaign/{STORY,SCHEMA}.md and ~/.cache/ue_destruction/wave13/BRIEF_COMMON.md.

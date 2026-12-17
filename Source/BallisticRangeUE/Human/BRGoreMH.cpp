@@ -24,8 +24,12 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "HAL/IConsoleManager.h"
+#include "UObject/UnrealType.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRGoreMH, Log, All);
+// W11 FLOAT: pose the MetaHuman face for gore / slice from the full bone-space pose (see BRGoreMH::PoseMatrices); 0 = old
+static TAutoConsoleVariable<int32> CVarBRMHGoreFullPose(TEXT("br.mhgore.FullPose"), 1, TEXT("W11 FLOAT: 1 (default) = a severed / burst MetaHuman head is skinned with the whole face pose rebuilt from the bone-space transforms (LOD0-only joints follow their parents); 0 = old (stale joints: crumpled face)."));
 
 namespace BRGoreMHImpl
 {
@@ -89,13 +93,40 @@ bool BRGoreMH::PoseMatrices(const BRGore::FSkinSource& Src, const USkeletalMeshC
 	{
 		return false;
 	}
+	// W11 FLOAT: the component-space transforms are only refreshed for the bones REQUIRED by the face's current LOD (MHRIG
+	// drops the face to LOD1-3 beyond a few metres): the hundreds of LOD0-only face joints keep a stale component-space
+	// transform (the spawn / reference place), so a head piece baked from LOD0 skin was torn between the posed head and
+	// those stale joints: crumpled face skin, eyes bulging out. Rebuild the whole component-space pose from the local
+	// (bone-space) transforms down the hierarchy: required bones come out identical, the others follow their parents.
+	TArray<FTransform> Full;
+	const USkinnedAsset* Asset = Face->GetSkinnedAsset();
+	const TArray<FTransform> Local = const_cast<USkeletalMeshComponent*>(Face)->GetBoneSpaceTransforms();   // (non-const getter, returns a copy)
+	const bool bFullPose = CVarBRMHGoreFullPose.GetValueOnGameThread() != 0;
+	if (Asset && Local.Num() == CS.Num() && Asset->GetRefSkeleton().GetNum() == CS.Num())
+	{
+		const FReferenceSkeleton& RS = Asset->GetRefSkeleton();
+		Full.SetNum(CS.Num());
+		int32 NStale = 0;
+		double MaxDev = 0.0;
+		for (int32 I = 0; I < Full.Num(); ++I)
+		{
+			const int32 P = RS.GetParentIndex(I);
+			Full[I] = P >= 0 && P < I ? Local[I] * Full[P] : Local[I];
+			const double Dev = FVector::Dist(Full[I].GetLocation(), CS[I].GetLocation());
+			NStale += Dev > 0.5 ? 1 : 0;
+			MaxDev = FMath::Max(MaxDev, Dev);
+		}
+		UE_LOG(LogBRGoreMH, Log, TEXT("BRMHGORE pose %s: %d of %d face joints had a stale component-space pose (max %.1f cm off), predicted LOD %d, %s"), *GetNameSafe(Asset), NStale, Full.Num(),
+		       MaxDev, Face->GetPredictedLODLevel(), bFullPose ? TEXT("rebuilt from the bone-space pose") : TEXT("used as is (br.mhgore.FullPose 0)"));
+	}
+	const TArray<FTransform>& Use = bFullPose && Full.Num() == CS.Num() ? Full : CS;
 	// face component -> body component (identity when MHRIG attaches the face at the body's origin)
 	const FTransform F2B = Face->GetComponentTransform().GetRelativeTransform(Body->GetComponentTransform());
 	Out.SetNum(Src.BoneNames.Num());
 	for (int32 I = 0; I < Src.BoneNames.Num(); ++I)
 	{
 		const int32 Bi = Face->GetBoneIndex(Src.BoneNames[I]);
-		const FTransform Pose = CS.IsValidIndex(Bi) ? CS[Bi] : Src.BoneRefCS[I];
+		const FTransform Pose = Use.IsValidIndex(Bi) ? Use[Bi] : Src.BoneRefCS[I];
 		Out[I] = FMatrix44f((Src.BoneRefCS[I].Inverse() * Pose * F2B).ToMatrixWithScale());
 	}
 	return true;
@@ -437,7 +468,110 @@ bool BRGoreMH::HeadRel(const USkeletalMeshComponent* Face, const USkeletalMeshCo
 	return true;
 }
 
-int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponent* Face, USceneComponent* Piece, const FTransform& HeadRel)
+FName BRGoreMH::HairSlotOf(const UPrimitiveComponent* HairComp)
+{
+	if (!HairComp)
+	{
+		return NAME_None;
+	}
+	// "MHGroom_<slot>[_N]" / "MHCards_<slot>[_N]" (BRMHFaceComponent names them so)
+	FString N = HairComp->GetName();
+	if (!N.RemoveFromStart(TEXT("MHGroom_")) && !N.RemoveFromStart(TEXT("MHCards_")))
+	{
+		return NAME_None;
+	}
+	static const TCHAR* const Slots[] = {TEXT("eyebrows"), TEXT("eyelashes"), TEXT("mustache"), TEXT("beard"), TEXT("fuzz"), TEXT("hair")};
+	for (const TCHAR* S : Slots)
+	{
+		if (N.StartsWith(S))
+		{
+			return FName(S);
+		}
+	}
+	return NAME_None;
+}
+
+namespace BRGoreMHPieceHair
+{
+	// W11 FLOAT: the severed head piece keeps the person's hair: each strand groom that leaves with the head is duplicated onto
+	// the rigid piece WITHOUT its skin binding (a groom without binding renders its rest pose rigidly in its component frame =
+	// the face's reference space, placed at HeadRel like the cards), simulation off, the body groom's materials (MHGEN's baked
+	// hair colour, the face component's MIDs). Tagged BRRideOnPiece: it goes with the piece (dust, eviction, key H).
+	static TAutoConsoleVariable<int32> CVarPieceGrooms(TEXT("br.mhgore.PieceGrooms"), 1, TEXT("W11 FLOAT: 1 (default) = a severed MetaHuman head piece takes the person's hair / brows / lashes / beard grooms with it (rigid); 0 = old (bald piece)."));
+
+	static bool SetObjProp(UObject* O, const TCHAR* Name, UObject* V)
+	{
+		FObjectPropertyBase* P = O ? FindFProperty<FObjectPropertyBase>(O->GetClass(), Name) : nullptr;
+		if (!P)
+		{
+			return false;
+		}
+		P->SetObjectPropertyValue_InContainer(O, V);
+		return true;
+	}
+
+	static UObject* GetObjProp(const UObject* O, const TCHAR* Name)
+	{
+		const FObjectPropertyBase* P = O ? FindFProperty<FObjectPropertyBase>(O->GetClass(), Name) : nullptr;
+		return P ? P->GetObjectPropertyValue_InContainer(O) : nullptr;
+	}
+
+	// SimulationSettings.bOverrideSettings = true, .bSimulationEnable = false (if this engine's groom component has them)
+	static void SimulationOff(UObject* G)
+	{
+		FStructProperty* Sp = G ? FindFProperty<FStructProperty>(G->GetClass(), TEXT("SimulationSettings")) : nullptr;
+		if (!Sp)
+		{
+			return;
+		}
+		void* Sv = Sp->ContainerPtrToValuePtr<void>(G);
+		if (FBoolProperty* Ov = FindFProperty<FBoolProperty>(Sp->Struct, TEXT("bOverrideSettings")))
+		{
+			Ov->SetPropertyValue_InContainer(Sv, true);
+		}
+		if (FBoolProperty* En = FindFProperty<FBoolProperty>(Sp->Struct, TEXT("bSimulationEnable")))
+		{
+			En->SetPropertyValue_InContainer(Sv, false);
+		}
+	}
+
+	static UPrimitiveComponent* DuplicateOntoPiece(UPrimitiveComponent* Src, AActor* PieceOwner, USceneComponent* Piece, const FTransform& HeadRel, const AActor* Human)
+	{
+		UObject* Groom = GetObjProp(Src, TEXT("GroomAsset"));
+		if (!Groom || !PieceOwner || !Piece)
+		{
+			return nullptr;
+		}
+		UPrimitiveComponent* G = NewObject<UPrimitiveComponent>(PieceOwner, Src->GetClass(), MakeUniqueObjectName(PieceOwner, Src->GetClass(), *(TEXT("PieceGroom_") + Src->GetName())));
+		SetObjProp(G, TEXT("GroomAsset"), Groom);   // no BindingAsset: rigid, rest pose
+		SimulationOff(G);
+		G->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		G->SetCastShadow(Src->CastShadow);
+		G->SetMobility(EComponentMobility::Movable);
+		G->ComponentTags.AddUnique(FName(TEXT("BRRideOnPiece")));
+		if (Human)
+		{
+			G->ComponentTags.AddUnique(FName(*(TEXT("BRPieceOf_") + Human->GetName())));   // tests: whose head this is
+		}
+		G->LDMaxDrawDistance = 6000.f;   // like the body's hair (mh_face.json hair.maxM 60): not drawn beyond 60 m
+		G->RegisterComponent();
+		G->SetCachedMaxDrawDistance(6000.f);
+		for (int32 I = 0; I < Src->GetNumMaterials(); ++I)
+		{
+			if (UMaterialInterface* Mi = Src->GetMaterial(I))
+			{
+				G->SetMaterial(I, Mi);
+			}
+		}
+		G->SetWorldTransform(HeadRel);
+		G->AttachToComponent(Piece, FAttachmentTransformRules::KeepWorldTransform);
+		PieceOwner->AddInstanceComponent(G);
+		G->SetVisibility(true, true);
+		return G;
+	}
+}
+
+int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponent* Face, USceneComponent* Piece, const FTransform& HeadRel, const TArray<FName>* OnlySlots)
 {
 	const USkinnedAsset* M = Face ? Face->GetSkinnedAsset() : nullptr;
 	AActor* PieceOwner = Piece ? Piece->GetOwner() : nullptr;
@@ -445,16 +579,32 @@ int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponen
 	{
 		return 0;
 	}
-	// the groom components stay with the face on the body: hide them (the hair leaves with the head)
+	int32 NGrooms = 0;
+	// the groom components stay with the face on the body: hide them (the hair leaves with the head); W11 FLOAT: only the
+	// slots that left with the piece (a skull cut above the brows keeps brows / lashes / beard on the body), and each one is
+	// duplicated onto the piece
 	if (UBRMHFaceComponent* F = Human ? Human->FindComponentByClass<UBRMHFaceComponent>() : nullptr)
 	{
 		TArray<UPrimitiveComponent*> Hair;
 		F->GetHairComponents(Hair);
 		for (UPrimitiveComponent* H : Hair)
 		{
-			if (H)
+			if (!H)
 			{
-				H->SetVisibility(false, true);
+				continue;
+			}
+			const FName Slot = HairSlotOf(H);
+			if (OnlySlots && !Slot.IsNone() && !OnlySlots->Contains(Slot))
+			{
+				continue;   // stays on the body
+			}
+			H->SetVisibility(false, true);
+			// W11 FLOAT: the face's hair-LOD switch (strands / cards / far) must not show it again over the stump
+			H->ComponentTags.AddUnique(FName(TEXT("BRGoreHidden")));
+			if (BRGoreMHPieceHair::CVarPieceGrooms.GetValueOnGameThread() != 0 && H->GetClass()->GetName().Contains(TEXT("Groom")) &&
+			    BRGoreMHPieceHair::DuplicateOntoPiece(H, PieceOwner, Piece, HeadRel, Human))
+			{
+				++NGrooms;
 			}
 		}
 	}
@@ -463,12 +613,12 @@ int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponen
 	if (!FFileHelper::LoadFileToString(Txt, *(FPaths::ProjectConfigDir() / TEXT("BRData/Human/mh_faces.json"))) ||
 	    !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Txt), Root) || !Root.IsValid())
 	{
-		return 0;
+		return NGrooms;
 	}
 	const TSharedPtr<FJsonObject>* Vs = nullptr;
 	if (!Root->TryGetObjectField(TEXT("variants"), Vs) || !Vs)
 	{
-		return 0;
+		return NGrooms;
 	}
 	const FString FacePath = M->GetPathName();
 	int32 N = 0;
@@ -493,6 +643,11 @@ int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponen
 			{
 				continue;
 			}
+			FString CardSlot;
+			if (OnlySlots && H->TryGetStringField(TEXT("slot"), CardSlot) && !OnlySlots->Contains(FName(*CardSlot)))
+			{
+				continue;   // W11 FLOAT: this slot stays on the body
+			}
 			UStaticMesh* Sm = LoadObject<UStaticMesh>(nullptr, *(Cards.Contains(TEXT(".")) ? Cards : Cards + TEXT(".") + FPaths::GetBaseFilename(Cards)));
 			if (!Sm)
 			{
@@ -508,13 +663,14 @@ int32 BRGoreMH::AttachHairCards(const AActor* Human, const USkeletalMeshComponen
 			C->RegisterComponent();
 			C->SetWorldTransform(HeadRel);
 			C->AttachToComponent(Piece, FAttachmentTransformRules::KeepWorldTransform);
+			C->ComponentTags.AddUnique(FName(TEXT("BRRideOnPiece")));   // W11 FLOAT: hidden / destroyed with the piece (dust, key H)
 			PieceOwner->AddInstanceComponent(C);
 			++N;
 		}
 		break;
 	}
-	UE_LOG(LogBRGoreMH, Log, TEXT("BRMHGORE severed head %s: %d hair card meshes on the piece, grooms hidden"), *GetNameSafe(M), N);
-	return N;
+	UE_LOG(LogBRGoreMH, Log, TEXT("BRMHGORE severed head %s: %d groom(s) + %d hair card meshes on the piece, the body's copies hidden"), *GetNameSafe(M), NGrooms, N);
+	return N + NGrooms;
 }
 
 int32 BRGoreMH::MoveHair(const AActor* Human, USceneComponent* NewParent)
@@ -626,6 +782,10 @@ static FAutoConsoleCommandWithWorldAndArgs GGoreMHCut(TEXT("br.mhgore.Cut"), TEX
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "UObject/UObjectIterator.h"
+#include "Components/DynamicMeshComponent.h"
+#include "DynamicMesh/DynamicMesh3.h"
+#include "DynamicMesh/DynamicMeshAttributeSet.h"
 namespace BRGoreMHImpl
 {
 	TWeakObjectPtr<ACameraActor> GFaceCam;
@@ -715,4 +875,216 @@ static FAutoConsoleCommandWithWorldAndArgs GGoreMHCam(TEXT("br.mhgore.Cam"),
 			PC->SetViewTargetWithBlend(C, 0.f);
 		}
 		UE_LOG(LogBRGoreMH, Display, TEXT("br.mhgore.Cam %s: eye %s -> %s (follow %d)"), *T->GetName(), *Eye.ToCompactString(), *P.ToCompactString(), bFollow ? 1 : 0);
+	}));
+
+// W11 FLOAT test: br.mhgore.PieceHair [vis=0|1] [look=i] [dist=cm] [fov=deg]: the hair grooms riding on severed head pieces
+// (count / visible), optionally hides / shows them (cost A/B) or puts the camera on the i-th scalp groom.
+static FAutoConsoleCommandWithWorldAndArgs GGoreMHPieceHair(TEXT("br.mhgore.PieceHair"),
+	TEXT("br.mhgore.PieceHair [vis=0|1] [look=i | at:x,y] [dist=cm] [fov=deg] [face=1] [az=deg]: severed-head hair grooms (count / visible), hide / show (A/B), camera on the i-th scalp groom's head piece or on the head piece of the human nearest x,y (face=1: from the face side)"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
+	{
+		if (!W)
+		{
+			return;
+		}
+		int32 Vis = -1, Look = -1;
+		float Dist = 70.f, Fov = 45.f, Az = 30.f;
+		FString AtTag;
+		FVector AtLoc = FVector::ZeroVector;
+		ABRHumanTarget* AtHuman = nullptr;
+		bool bStump = false;   // stump=1: the stump cap on that human's body, seen from outside (body centre -> cap)
+		FVector LocalDir = FVector::ZeroVector;
+		bool bInfo = false;   // info: per-material triangle counts of the head piece and how many face away from its centre
+		bool bFaceCam = false;   // face=1: look at the face (piece local +Y = the body's forward at the cut), az = yaw offset
+		for (const FString& A : Args)
+		{
+			if (A.StartsWith(TEXT("at:")) || A.StartsWith(TEXT("at=")))
+			{
+				// the scalp groom of the human nearest to x,y
+				if (ABRHumanTarget* H = BRGoreMHImpl::PickAt(W, A.Mid(3)))
+				{
+					AtTag = TEXT("BRPieceOf_") + H->GetName();
+					AtLoc = H->GetActorLocation();
+					AtHuman = H;
+				}
+			}
+			else if (A.StartsWith(TEXT("az="))) { Az = FCString::Atof(*A.Mid(3)); }
+			else if (A.StartsWith(TEXT("face="))) { bFaceCam = FCString::Atoi(*A.Mid(5)) != 0; }
+			else if (A == TEXT("info")) { bInfo = true; }
+			else if (A == TEXT("stump=1")) { bStump = true; }
+			else if (A.StartsWith(TEXT("dir=")))
+			{
+				// camera direction in the piece's local frame (= the body's component frame at the cut): 0,0,-1 = from under the neck
+				TArray<FString> P3;
+				A.Mid(4).ParseIntoArray(P3, TEXT(","));
+				if (P3.Num() == 3) { LocalDir = FVector(FCString::Atof(*P3[0]), FCString::Atof(*P3[1]), FCString::Atof(*P3[2])); }
+			}
+			else if (A == TEXT("off"))
+			{
+				// back to the player's own view
+				if (APlayerController* PC = UGameplayStatics::GetPlayerController(W, 0))
+				{
+					if (PC->GetPawn()) { PC->SetViewTargetWithBlend(PC->GetPawn(), 0.f); }
+				}
+				return;
+			}
+			else if (A.StartsWith(TEXT("vis="))) { Vis = FCString::Atoi(*A.Mid(4)); }
+			else if (A.StartsWith(TEXT("look="))) { Look = FCString::Atoi(*A.Mid(5)); }
+			else if (A.StartsWith(TEXT("dist="))) { Dist = FCString::Atof(*A.Mid(5)); }
+			else if (A.StartsWith(TEXT("fov="))) { Fov = FCString::Atof(*A.Mid(4)); }
+		}
+		TArray<UPrimitiveComponent*> All, Scalp;
+		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+		{
+			UPrimitiveComponent* C = *It;
+			if (C && C->GetWorld() == W && C->IsRegistered() && !C->IsBeingDestroyed() && C->GetName().StartsWith(TEXT("PieceGroom_")))
+			{
+				All.Add(C);
+				if (C->GetName().Contains(TEXT("MHGroom_hair")))
+				{
+					Scalp.Add(C);
+				}
+			}
+		}
+		Scalp.Sort([](const UPrimitiveComponent& A, const UPrimitiveComponent& B) { return A.GetName() < B.GetName(); });
+		if (!AtTag.IsEmpty())
+		{
+			Look = Scalp.IndexOfByPredicate([&AtTag](const UPrimitiveComponent* C) { return C->ComponentHasTag(FName(*AtTag)); });
+		}
+		// a head piece without grooms (old BR head, br.mh.Enable 0): the head-sized dynamic-mesh piece nearest to that human
+		const UPrimitiveComponent* Bare = nullptr;
+		FVector StumpOut = FVector::ZeroVector;
+		if (bStump && AtHuman)
+		{
+			TArray<UDynamicMeshComponent*> Dms;
+			AtHuman->GetComponents<UDynamicMeshComponent>(Dms);
+			for (UDynamicMeshComponent* Dm : Dms)
+			{
+				if (Dm->IsVisible() && Dm->GetMaterial(0) && Dm->GetMaterial(0)->GetName().Contains(TEXT("Cap")))
+				{
+					Bare = Dm;
+				}
+			}
+			const USkeletalMeshComponent* Bd = AtHuman->GetBody();
+			if (Bare && Bd)
+			{
+				const FVector In = Bd->GetBoneIndex(TEXT("spine_03")) != INDEX_NONE ? Bd->GetBoneLocation(TEXT("spine_03")) : Bd->Bounds.Origin;
+				StumpOut = (Bare->Bounds.Origin - In).GetSafeNormal();
+				int32 NOut = 0, NT = 0;
+				Cast<UDynamicMeshComponent>(Bare)->ProcessMesh([&](const UE::Geometry::FDynamicMesh3& M)
+				{
+					const FTransform Xf = Bare->GetComponentTransform();
+					for (int32 T : M.TriangleIndicesItr()) { ++NT; NOut += Xf.TransformVectorNoScale(FVector(M.GetTriNormal(T))).Dot(StumpOut) > 0.0 ? 1 : 0; }
+				});
+				UE_LOG(LogBRGoreMH, Display, TEXT("BRMHGORE stump cap %s of %s: %d of %d tris wound out of the body"), *Bare->GetName(), *AtHuman->GetName(), NOut, NT);
+			}
+			Look = INDEX_NONE;
+		}
+		else if (!AtTag.IsEmpty() && Look == INDEX_NONE)
+		{
+			double BestD = 250.0 * 250.0;
+			for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+			{
+				const UPrimitiveComponent* C = *It;
+				if (C && C->GetWorld() == W && C->IsRegistered() && C->IsVisible() && C->GetClass()->GetName() == TEXT("DynamicMeshComponent") && !Cast<ABRHumanTarget>(C->GetOwner())
+				    && C->Bounds.SphereRadius > 8.0 && C->Bounds.SphereRadius < 30.0)
+				{
+					const double D = FVector::DistSquaredXY(C->Bounds.Origin, AtLoc);
+					if (D < BestD)
+					{
+						BestD = D;
+						Bare = C;
+					}
+				}
+			}
+			UE_LOG(LogBRGoreMH, Warning, TEXT("BRMHGORE piece hair: no groomed head piece of %s, %s"), *AtTag, Bare ? *FString::Printf(TEXT("bare piece %s"), *Bare->GetName()) : TEXT("no bare piece either"));
+		}
+		int32 NVis = 0;
+		for (UPrimitiveComponent* C : All)
+		{
+			if (Vis >= 0)
+			{
+				C->SetVisibility(Vis != 0, true);
+			}
+			NVis += C->IsVisible() ? 1 : 0;
+			const USceneComponent* P = C->GetAttachParent();
+			UPrimitiveComponent* Pq = const_cast<UPrimitiveComponent*>(Cast<UPrimitiveComponent>(P));
+			UE_LOG(LogBRGoreMH, Display, TEXT("BRMHGORE piece hair %s on %s/%s visible %d at %s, piece awake %d v %.1f cm/s w %.1f deg/s"), *C->GetName(), P && P->GetOwner() ? *P->GetOwner()->GetName() : TEXT("-"),
+			       P ? *P->GetName() : TEXT("(detached)"), C->IsVisible() ? 1 : 0, *C->Bounds.Origin.ToCompactString(), Pq && Pq->IsAnyRigidBodyAwake() ? 1 : 0,
+			       Pq ? Pq->GetPhysicsLinearVelocity().Size() : 0.f, Pq ? Pq->GetPhysicsAngularVelocityInDegrees().Size() : 0.f);
+		}
+		UE_LOG(LogBRGoreMH, Display, TEXT("BRMHGORE piece hair: %d groom components on severed head pieces (%d scalp), %d visible"), All.Num(), Scalp.Num(), NVis);
+		if (Scalp.IsValidIndex(Look) || Bare)
+		{
+			// the head piece itself (the groom's parent) is the target: its bounds, not the hair's
+			const UPrimitiveComponent* Pp = Bare ? Bare : Cast<UPrimitiveComponent>(Scalp[Look]->GetAttachParent());
+			const FVector Tgt = Pp ? Pp->Bounds.Origin : Scalp[Look]->Bounds.Origin;
+			const float Ar = FMath::DegreesToRadians(Az);
+			FVector Eye = Tgt + FVector(FMath::Cos(Ar) * Dist, FMath::Sin(Ar) * Dist, Dist * 0.45f);
+			if (bFaceCam && Pp)
+			{
+				const FVector Fwd = Pp->GetComponentTransform().TransformVectorNoScale(FVector(0.0, 1.0, 0.0));
+				FVector H(Fwd.X, Fwd.Y, 0.0);
+				H = H.SizeSquared() > 0.01 ? H.GetSafeNormal() : FVector(FMath::Cos(Ar), FMath::Sin(Ar), 0.0);
+				H = H.RotateAngleAxis(Az, FVector::UpVector);
+				const FVector D = (H + FVector(0.0, 0.0, FMath::Clamp(Fwd.Z, 0.0, 1.0) + 0.45)).GetSafeNormal();
+				Eye = Tgt + D * Dist;
+			}
+			if (bInfo)
+			{
+				if (const UDynamicMeshComponent* Dm = Cast<UDynamicMeshComponent>(Pp))
+				{
+					Dm->ProcessMesh([&](const UE::Geometry::FDynamicMesh3& M)
+					{
+						const UE::Geometry::FDynamicMeshMaterialAttribute* Mid = M.HasAttributes() ? M.Attributes()->GetMaterialID() : nullptr;
+						const FVector3d Ctr = M.GetBounds().Center();
+						TMap<int32, FIntVector3> Per;   // tris, outward, open edges
+						for (int32 T : M.TriangleIndicesItr())
+						{
+							const int32 Mi = Mid ? Mid->GetValue(T) : 0;
+							FIntVector3& E = Per.FindOrAdd(Mi);
+							++E.X;
+							const FVector3d Tn = M.GetTriNormal(T);
+							E.Y += Tn.Dot(M.GetTriCentroid(T) - Ctr) > 0.0 ? 1 : 0;
+							const UE::Geometry::FIndex3i Te = M.GetTriEdges(T);
+							for (int32 K = 0; K < 3; ++K) { E.Z += M.IsBoundaryEdge(Te[K]) ? 1 : 0; }
+						}
+						for (const TPair<int32, FIntVector3>& KV : Per)
+						{
+							UE_LOG(LogBRGoreMH, Display, TEXT("BRMHGORE piece info %s mat %d %s: %d tris, %d facing out (geom normal vs centre), %d open edges"), *Pp->GetName(), KV.Key,
+							       *GetNameSafe(Pp->GetMaterial(KV.Key)), KV.Value.X, KV.Value.Y, KV.Value.Z);
+						}
+					});
+				}
+			}
+			if (!StumpOut.IsNearlyZero())
+			{
+				FVector D = StumpOut;
+				D.Z = FMath::Max(D.Z, 0.2);
+				Eye = Tgt + D.GetSafeNormal() * Dist;
+			}
+			if (!LocalDir.IsNearlyZero() && Pp)
+			{
+				FVector D = Pp->GetComponentTransform().TransformVectorNoScale(LocalDir.GetSafeNormal());
+				D.Z = FMath::Max(D.Z, 0.2);   // never from under the ground
+				Eye = Tgt + D.GetSafeNormal() * Dist;
+			}
+			if (APlayerController* PC = UGameplayStatics::GetPlayerController(W, 0))
+			{
+				if (!BRGoreMHImpl::GFaceCam.IsValid())
+				{
+					FActorSpawnParameters Sp;
+					Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+					BRGoreMHImpl::GFaceCam = W->SpawnActor<ACameraActor>(FVector::ZeroVector, FRotator::ZeroRotator, Sp);
+				}
+				if (ACameraActor* Cam = BRGoreMHImpl::GFaceCam.Get())
+				{
+					Cam->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+					Cam->SetActorLocationAndRotation(Eye, (Tgt - Eye).Rotation());
+					Cam->GetCameraComponent()->SetFieldOfView(Fov);
+					PC->SetViewTargetWithBlend(Cam, 0.f);
+				}
+			}
+			UE_LOG(LogBRGoreMH, Display, TEXT("BRMHGORE piece hair look #%d %s at %s"), Look, Bare ? *Bare->GetName() : *Scalp[Look]->GetName(), *Tgt.ToCompactString());
+		}
 	}));

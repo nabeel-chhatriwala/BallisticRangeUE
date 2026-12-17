@@ -1,0 +1,847 @@
+{
+ "_doc": "W13 CORE test mission: exercises every verb and condition of SCHEMA.md (+ CORE Additions). Run: br.campaign.Start _test (tests in ~/.cache/ue_destruction/wave13/core/tests/). Not a chapter.",
+ "id": "_test",
+ "title": "Test Range",
+ "subtitle": "Interpreter self-test",
+ "act": 1,
+ "date": "Test day",
+ "location": "Ridgeline, near bay",
+ "briefing": {
+  "summary": "Self-test of the mission interpreter.\n\nEvery verb and condition runs once.",
+  "objectives": [
+   "Shoot the course",
+   "Judge the people"
+  ],
+  "facts": [
+   [
+    "Range",
+    "7-35 m"
+   ],
+   [
+    "Wind",
+    "2 m/s from 3 o'clock"
+   ]
+  ],
+  "lines": [
+   "mendel_m1_brief_01"
+  ],
+  "intel": [
+   "isd"
+  ]
+ },
+ "variants": [
+  {
+   "when": "flag:test_flag=yes",
+   "summary_append": "VARIANT: the test flag is set."
+  }
+ ],
+ "loadout": {
+  "slots": [
+   {
+    "gun": "p17",
+    "ammo": "9x19_jhp147",
+    "zero": 25
+   },
+   {
+    "gun": "ar15",
+    "optic": "lpvo_1_6",
+    "ammo": "556_m855",
+    "zero": 100
+   }
+  ],
+  "locked": true
+ },
+ "start": {
+  "at": "bench",
+  "yaw": 15,
+  "pitch": 0
+ },
+ "env": {
+  "wind": 2,
+  "windFrom": 90,
+  "gust": 0.2,
+  "layout": false
+ },
+ "combat": false,
+ "actors": {
+  "q1": {
+   "spawn": "mode_ipsc_paper",
+   "at": {
+    "dist": 7,
+    "bearing": 8
+   },
+   "label": "Paper, 7 m"
+  },
+  "q2": {
+   "spawn": "mode_ipsc_steel",
+   "at": {
+    "dist": 9,
+    "bearing": 13
+   },
+   "label": "Steel, 9 m"
+  },
+  "p1": {
+   "spawn": "mode_plate_8",
+   "at": {
+    "dist": 10,
+    "bearing": 18
+   },
+   "label": "Plate, 10 m"
+  },
+  "box1": {
+   "spawn": "box",
+   "at": {
+    "near": "q1",
+    "dx": 0,
+    "dy": -2.5
+   },
+   "face": 90
+  },
+  "box2": {
+   "spawn": "cinder_block",
+   "at": {
+    "target": "steel-15",
+    "dy": 4.0
+   },
+   "face": "player"
+  },
+  "civ1": {
+   "spawn": "human_m01",
+   "at": {
+    "dist": 14,
+    "bearing": 42
+   },
+   "role": "civilian",
+   "group": "crowd",
+   "label": "Man with a phone",
+   "arm": {
+    "weapon": "none",
+    "prop": "phone"
+   },
+   "state": "calm"
+  },
+  "vip": {
+   "spawn": "human_f02",
+   "at": {
+    "dist": 22,
+    "bearing": 52
+   },
+   "role": "vip",
+   "speaker": "varga",
+   "label": "The Senator (test)"
+  },
+  "h1": {
+   "spawn": "human_m02",
+   "at": {
+    "dist": 15,
+    "bearing": 25
+   },
+   "role": "hostile",
+   "group": "wave1",
+   "auto": false,
+   "label": "Armed man, grey jacket",
+   "arm": {
+    "weapon": "pistol",
+    "carry": "concealed",
+    "target": "player",
+    "behaviour": "attack",
+    "trigger": "manual"
+   }
+  },
+  "s1": {
+   "spawn": "human_m03",
+   "at": {
+    "dist": 20,
+    "bearing": 20,
+    "jitter": 0.3
+   },
+   "face": "player",
+   "role": "suspect",
+   "group": "wave1",
+   "auto": false,
+   "label": "Man with a waistband gun",
+   "arm": {
+    "weapon": "pistol",
+    "carry": "holstered",
+    "behaviour": "standdown",
+    "standdown": 0.9,
+    "trigger": "manual"
+   }
+  },
+  "agent1": {
+   "spawn": "human_m04",
+   "at": {
+    "near": "vip",
+    "dy": -3
+   },
+   "face": "h1",
+   "role": "agent",
+   "auto": false,
+   "label": "Agent (test)",
+   "arm": {
+    "weapon": "pistol",
+    "carry": "low_ready",
+    "behaviour": "passive"
+   }
+  },
+  "jar": {
+   "spawn": "bet_jar",
+   "at": {
+    "dist": 35,
+    "bearing": 70
+   },
+   "auto": false,
+   "label": "Charge"
+  },
+  "barrier": {
+   "spawn": "concrete_barrier",
+   "at": {
+    "dist": 12,
+    "bearing": 70
+   },
+   "label": "Barrier"
+  },
+  "plate_on": {
+   "spawn": "ar500_plate",
+   "at": {
+    "near": "barrier",
+    "onProp": true
+   },
+   "label": "Plate on the barrier"
+  },
+  "plate_off": {
+   "spawn": "ar500_plate",
+   "at": {
+    "near": "barrier"
+   },
+   "label": "Plate on the ground"
+  },
+  "plate_z": {
+   "spawn": "ar500_plate",
+   "at": {
+    "near": "barrier",
+    "z": 1.0
+   },
+   "label": "Plate at z 1 m"
+  },
+  "crate_test": {
+   "spawn": "act23_evidence_crate",
+   "at": {
+    "dist": 10,
+    "bearing": 82
+   },
+   "label": "Crate under the shed roof"
+  },
+  "jersey_test": {
+   "spawn": "a1_cover",
+   "at": {
+    "dist": 15,
+    "bearing": 82
+   },
+   "label": "Jersey barrier (bottom pivot)"
+  },
+  "case_z": {
+   "spawn": "act23_evidence_crate",
+   "at": {
+    "dist": 8,
+    "bearing": 82,
+    "z": 0.92
+   },
+   "label": "Case at z 0.92 under the roof"
+  },
+  "roof_test": {
+   "spawn": "ar500_plate",
+   "at": {
+    "dist": 10,
+    "bearing": 82,
+    "dx": 1.0,
+    "roof": true
+   },
+   "label": "Plate on the shed roof"
+  }
+ },
+ "phases": [
+  {
+   "id": "intro",
+   "do": [
+    {
+     "log": "intro start"
+    },
+    {
+     "say": "varga_m2_01"
+    },
+    {
+     "objective": {
+      "id": "o_course",
+      "text": "Shoot the course"
+     }
+    },
+    {
+     "objective": {
+      "id": "o_people",
+      "text": "Judge the people",
+      "count": 2
+     }
+    },
+    {
+     "objective": {
+      "id": "o_bonus",
+      "text": "Optional bonus",
+      "optional": true
+     }
+    },
+    {
+     "say": "mendel_m1_01"
+    },
+    {
+     "say": [
+      "mendel_m1_02"
+     ],
+     "interrupt": false
+    },
+    {
+     "wait_lines": true
+    },
+    {
+     "prompt": "STANDBY",
+     "s": 1
+    },
+    {
+     "toast": "Test toast",
+     "s": 2
+    },
+    {
+     "tone": "start"
+    },
+    {
+     "timer": {
+      "id": "t1",
+      "s": 1.5,
+      "label": "Intro"
+     }
+    },
+    {
+     "stat": "custom",
+     "set": 2
+    },
+    {
+     "stat": "custom",
+     "add": 1
+    },
+    {
+     "flag": "test_flag",
+     "value": "yes"
+    },
+    {
+     "flag": "ev_test1",
+     "value": "1"
+    },
+    {
+     "flag": "ev_test2",
+     "value": "0"
+    },
+    {
+     "wind": 3,
+     "from": 45,
+     "gust": 0.1
+    },
+    {
+     "wait": 0.5
+    },
+    {
+     "wait_until": "timer_done:t1"
+    },
+    {
+     "log": "intro do done"
+    }
+   ],
+   "on": [
+    {
+     "when": "flag:test_flag=yes && flag:test_flag && !flag:nope && flag:test_flag!=no && flags:ev_test>=1 && flags:ev_test<2",
+     "do": [
+      {
+       "log": "COND flags ok"
+      }
+     ]
+    },
+    {
+     "when": "stat:custom==3 && difficulty>=0 && total:shots>=0 && mt>=0 && t >= 0",
+     "do": [
+      {
+       "log": "COND stat ok"
+      }
+     ]
+    },
+    {
+     "when": "line_done:mendel_m1_01 && line_started:mendel_m1_02 && lines_done",
+     "do": [
+      {
+       "log": "COND lines ok"
+      }
+     ]
+    },
+    {
+     "when": "(true || false) && !(false) && !false",
+     "do": [
+      {
+       "log": "COND logic ok"
+      }
+     ]
+    },
+    {
+     "when": "timer_running:t1 && timer:t1>0",
+     "do": [
+      {
+       "log": "COND timer running"
+      }
+     ]
+    },
+    {
+     "when": "phase:intro && visited:intro && !course_live",
+     "do": [
+      {
+       "log": "COND phase ok"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "when": "do_done && timer_done:t1 && t>2",
+     "go": "course"
+    }
+   ]
+  },
+  {
+   "id": "course",
+   "objective": {
+    "id": "o_course",
+    "text": "Shoot the course (4 rounds)"
+   },
+   "do": [
+    {
+     "course": {
+      "id": "s1",
+      "label": "Stage 1 - 7 to 10 m",
+      "targets": [
+       "q1",
+       "q2",
+       "p1"
+      ],
+      "rounds": 3,
+      "par": 30,
+      "start": "now",
+      "from": "holster"
+     }
+    },
+    {
+     "wait_until": "course_done:s1"
+    },
+    {
+     "course": {
+      "id": "s2",
+      "label": "Stage 2 - steel 25 m",
+      "targets": [
+       "steel-25"
+      ],
+      "rounds": 1,
+      "par": 6,
+      "start": "beep",
+      "delay": 0.5
+     }
+    },
+    {
+     "wait_until": "course_done:s2"
+    },
+    {
+     "complete": "o_course"
+    },
+    {
+     "log": "course done"
+    }
+   ],
+   "on": [
+    {
+     "when": "course:s1>=10 && course_pct:s1>=50 && qual>=10",
+     "do": [
+      {
+       "log": "COND course ok"
+      }
+     ]
+    },
+    {
+     "when": "rt_hit:steel-25 && rt_hits:steel-25>=1",
+     "do": [
+      {
+       "log": "COND rt ok"
+      }
+     ]
+    },
+    {
+     "when": "shots>=3 && phase_shots>=3 && hits>=1",
+     "do": [
+      {
+       "log": "COND shots ok"
+      }
+     ]
+    },
+    {
+     "when": "down:p1",
+     "do": [
+      {
+       "log": "COND plate down"
+      }
+     ]
+    },
+    {
+     "when": "course_live",
+     "do": [
+      {
+       "log": "COND course live"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "when": "objective_done:o_course",
+     "go": "people"
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "do": [
+    {
+     "spawn_group": "wave1"
+    },
+    {
+     "spawn": "agent1"
+    },
+    {
+     "combat": true
+    },
+    {
+     "target": "h1",
+     "at": "vip"
+    },
+    {
+     "target": "s1",
+     "at": "player"
+    },
+    {
+     "hold": "h1"
+    },
+    {
+     "release": "h1"
+    },
+    {
+     "hold_prop": "civ1",
+     "value": "phone"
+    },
+    {
+     "state": "civ1",
+     "value": "afraid",
+     "s": 5
+    },
+    {
+     "move": "agent1",
+     "to": {
+      "near": "vip",
+      "dy": -4
+     },
+     "speed": "walk"
+    },
+    {
+     "threat": "h1"
+    },
+    {
+     "hold": "h1"
+    },
+    {
+     "surrender": "s1"
+    },
+    {
+     "hold": "s1"
+    },
+    {
+     "command": "drop"
+    },
+    {
+     "log": "people ready"
+    }
+   ],
+   "on": [
+    {
+     "when": "hit:h1 && ruled:h1=Justified",
+     "do": [
+      {
+       "progress": "o_people"
+      },
+      {
+       "log": "COND judged h1"
+      }
+     ]
+    },
+    {
+     "when": "ruled:s1=Surrendered && stat:surrendered_hits>=1 && stat:unjustified>=1",
+     "do": [
+      {
+       "progress": "o_people",
+       "by": 1
+      },
+      {
+       "log": "COND judged s1"
+      }
+     ]
+    },
+    {
+     "when": "count_hit:group=wave1>=2 && any_hit:group=wave1 && any_hit:h1,s1",
+     "do": [
+      {
+       "log": "COND selectors ok"
+      }
+     ]
+    },
+    {
+     "when": "near:vip<=100 && dist:vip>1 && !vip_hit && !player_down && health>0",
+     "do": [
+      {
+       "log": "COND near ok"
+      }
+     ]
+    },
+    {
+     "when": "!threat:civ1 && !fired:civ1 && !surrendered:civ1 && !aimed:vip && !any_threat:group=crowd && !any_aimed:all",
+     "do": [
+      {
+       "log": "COND negatives ok"
+      }
+     ]
+    },
+    {
+     "when": "spawned:s1 && !moving:civ1 && !commanded",
+     "do": [
+      {
+       "log": "COND spawned ok"
+      }
+     ]
+    },
+    {
+     "when": "stat:excessive>=1 && stat:premature>=1 && stat:justified_late>=1 && stat:civ_hits>=1 && stat:agent_hits>=1",
+     "do": [
+      {
+       "log": "COND all rulings"
+      }
+     ]
+    },
+    {
+     "when": "neutralized:h1 && surrendered:s1 && all_neutralized:h1,s1 && count_neutralized:group=wave1>=2",
+     "do": [
+      {
+       "log": "COND neutralized ok"
+      }
+     ]
+    },
+    {
+     "when": "threat:h1 && any_threat:role=hostile",
+     "do": [
+      {
+       "log": "COND threat ok"
+      }
+     ]
+    },
+    {
+     "when": "down:h1 && all_down:h1 && any_down:group=wave1 && count_down:role=hostile>=1",
+     "do": [
+      {
+       "log": "COND down ok"
+      }
+     ]
+    },
+    {
+     "when": "fired:h1",
+     "do": [
+      {
+       "log": "COND fired ok"
+      }
+     ]
+    },
+    {
+     "when": "moving:agent1 && !spawned:agent1",
+     "do": [
+      {
+       "log": "COND moving while deferred"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "when": "objective_done:o_people && progress:o_people>=2 && t>12",
+     "go": "props"
+    }
+   ]
+  },
+  {
+   "id": "props",
+   "do": [
+    {
+     "spawn": "jar"
+    },
+    {
+     "wait": 0.3
+    },
+    {
+     "boom": "jar"
+    },
+    {
+     "wait": 1.0
+    },
+    {
+     "despawn": "jar"
+    },
+    {
+     "sound": "/Game/BRWeapons/Audio/SW_round_insert_1",
+     "volume": 0.5
+    },
+    {
+     "teleport": {
+      "dist": 2,
+      "bearing": 0
+     },
+     "yaw": 10
+    },
+    {
+     "teleport": "bench",
+     "yaw": 0,
+     "pitch": 0
+    },
+    {
+     "loadout": {
+      "slots": [
+       {
+        "gun": "ar15"
+       },
+       {
+        "gun": "p17"
+       }
+      ]
+     }
+    },
+    {
+     "despawn_group": "crowd"
+    },
+    {
+     "despawn": "agent1"
+    },
+    {
+     "range_reset": true
+    },
+    {
+     "combat": false
+    },
+    {
+     "fail_objective": "o_bonus"
+    },
+    {
+     "timer": {
+      "id": "t2",
+      "s": 30,
+      "label": "Press Enter"
+     }
+    },
+    {
+     "log": "props ready"
+    }
+   ],
+   "on": [
+    {
+     "when": "down:jar && all_down:jar && count_neutralized:jar>=1",
+     "do": [
+      {
+       "log": "COND boom ok"
+      }
+     ]
+    },
+    {
+     "when": "objective_failed:o_bonus && !spawned:civ1",
+     "do": [
+      {
+       "log": "COND despawn ok"
+      }
+     ]
+    },
+    {
+     "when": "key:Enter",
+     "do": [
+      {
+       "log": "COND key ok"
+      },
+      {
+       "timer_stop": "t2"
+      },
+      {
+       "go": "finale"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finale",
+   "do": [
+    {
+     "log": "finale"
+    }
+   ],
+   "next": [
+    {
+     "when": "false",
+     "go": "@fail",
+     "reason": "never"
+    },
+    {
+     "when": "objectives_done && !timer_running:t2 && t>0.5",
+     "go": "@success"
+    }
+   ]
+  }
+ ],
+ "fail": [
+  {
+   "when": "vip_hit || player_down || stat:vip_shot>=1",
+   "reason": "Test fail rule (must not fire)."
+  }
+ ],
+ "score": {
+  "civilianDeathFails": false,
+  "grades": {
+   "S": 2000,
+   "A": 1500,
+   "B": 1000,
+   "C": 100
+  }
+ },
+ "debrief": [
+  {
+   "when": "flag:test_flag=yes && stat:civ_hits>=1",
+   "text": "DEBRIEF VARIANT A: flagged run.",
+   "headline": "TEST HEADLINE",
+   "ticker": "test ticker",
+   "lines": [
+    "mendel_m1_06"
+   ],
+   "news": [
+    "anchor_pro_04"
+   ]
+  },
+  {
+   "text": "DEBRIEF FALLBACK"
+  }
+ ],
+ "unlock": [
+  "cardinal"
+ ],
+ "next": "_test_fail"
+}

@@ -1,4 +1,4 @@
-// SBRAskChat (ASK) — the unobtrusive chat panel of the in-game "ask Claude" console (pure Slate, added to the game
+// SBRAskChat (ASK) — the unobtrusive chat panel of the in-game Shift+C console (pure Slate, added to the game
 // viewport by UBRAskSubsystem). Bottom-left above the weapon panel; fades out when idle and closed.
 #pragma once
 
@@ -9,6 +9,7 @@
 class SEditableTextBox;
 class SScrollBox;
 class SVerticalBox;
+class SHorizontalBox;
 class STextBlock;
 class SBorder;
 
@@ -50,6 +51,7 @@ private:
 	TWeakObjectPtr<UBRAskSubsystem> Owner;
 	FStyleCfg Cfg;
 	TSharedPtr<SBorder> Panel;
+	TSharedPtr<SHorizontalBox> ModelRow;
 	TSharedPtr<SScrollBox> Scroll;
 	TSharedPtr<SVerticalBox> List;
 	TSharedPtr<STextBlock> Status;

@@ -14,6 +14,8 @@ namespace BRSliceGeom
 		FVector3d PlaneP = FVector3d::Zero();         // leader component frame
 		FVector3d FarN = FVector3d::ZAxisVector;      // the removed / severed side is dot(x - P, FarN) > 0
 		int32 CapSlot = 0;
+		bool bPieceCapOut = true;   // W11 FLOAT: wind the piece's own cap to face out of the piece (br.slice.PieceCapOut)
+		bool bStumpCapOut = true;   // W11 FLOAT: wind the stump cap to face out of the stump (br.slice.StumpCapOut)
 		FBRAnatomyModel Anatomy;                      // copy of the WOUND anatomy in the pose of the cut
 		FTransform LeaderToWorld;
 		float TexelCm = 0.16f, SkinCm = 0.2f, FatCm = 1.0f;

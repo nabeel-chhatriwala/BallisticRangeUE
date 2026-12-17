@@ -2,6 +2,8 @@
 // the Slate menu + HUD overlay hosting, and UBRSettingsSubsystem (settings.json, quality / audio / display). See
 // Destruction/CONTRACT.md "WAVE 6" and UI/SBR*.h.
 #include "UI/BRGameFlowSubsystem.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
+#include "Campaign/BRCampaignTravel.h"   // W14 CORE
 
 #include "Ask/BRAskSubsystem.h"
 #include "AudioDevice.h"
@@ -23,6 +25,7 @@
 #include "GameFramework/HUD.h"
 #include "GameFramework/PlayerController.h"
 #include "Game/BRModeSubsystem.h"
+#include "Campaign/BRCampaignSubsystem.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "Kismet/GameplayStatics.h"
@@ -34,6 +37,7 @@
 #include "Serialization/JsonWriter.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
+#include "UI/BRCampaignUi.h"
 #include "UI/SBRGameHud.h"
 #include "UI/SBRMenu.h"
 #include "Weapon/BRWeaponCharacter.h"
@@ -88,6 +92,8 @@ public:
 			if (Ask->IsChatOpen()) { return false; }   // the chat keeps Esc (and every other key) while it is open
 		}
 		if (GEngine && GEngine->GameViewport && GEngine->GameViewport->ViewportConsole && GEngine->GameViewport->ViewportConsole->ConsoleActive()) { return false; }
+		// A key intended for the loading screen must not activate a menu row underneath it.
+		if (UBRCampaignTravel::IsTravelling() && F->IsMenuOpen()) { return true; }
 		const FKey K = E.GetKey();
 		if (F->IsMenuOpen())
 		{
@@ -222,6 +228,19 @@ void UBRGameFlowSubsystem::Back()
 void UBRGameFlowSubsystem::Go(EBRScreen NewScreen)
 {
 	const EBRScreen Old = Screen;
+	// W14 CORE: on a mission map the Main menu, the Campaign screen and a briefing belong to the menu map (Range_Main): travel
+	// back there (loading screen) and open that screen (br.campaign.Travel 0: as before, here)
+	if ((NewScreen == EBRScreen::Main || NewScreen == EBRScreen::Campaign || NewScreen == EBRScreen::Briefing) && UBRCampaignTravel::ShouldReturnToMenu(GetWorld()))
+	{
+		const UBRCampaignUi* Cu = UBRCampaignUi::Get(this);
+		const FName Ms = NewScreen == EBRScreen::Briefing && Cu ? Cu->BriefingMission : NAME_None;
+		UBRCampaignTravel* Tr = UBRCampaignTravel::Get(this);
+		if (Tr && Tr->ReturnToMenu(GetWorld(), NewScreen, Ms))
+		{
+			UE_LOG(LogBRUI, Display, TEXT("BRUI screen %d routed to the menu map (%s)"), static_cast<int32>(NewScreen), *Ms.ToString());
+			return;
+		}
+	}
 	if (!bUiEnabled)
 	{
 		Screen = NewScreen;
@@ -243,14 +262,22 @@ void UBRGameFlowSubsystem::Go(EBRScreen NewScreen)
 		if (!bKeyHintShown)   // LEAD 2026-11-28: first time in play this session: how to reach the menu / swap weapons
 		{
 			bKeyHintShown = true;
-			Toast(FText::FromString(TEXT("Esc  pause menu    F2  controls    1 2 3 4  guns    5  katana    F5  third person    R  reload    H  reset range")), 12.0f);
+			const UBRCampaignUi* Cu = UBRCampaignUi::Get(this);
+			if (Cu && Cu->IsCampaignActive())   // W13 UI: in a campaign mission H does nothing and the verbal command matters
+			{
+				Toast(FText::FromString(TEXT("Esc  pause menu    F2  controls    Middle mouse / Y  verbal command    R  reload    1 2 3 4  guns")), 12.0f);
+			}
+			else
+			{
+				Toast(FText::FromString(TEXT("Esc  pause menu    F2  controls    1 2 3 4  guns    5  katana    F5  third person    R  reload    H  reset range")), 12.0f);
+			}
 		}
 		return;
 	}
 	if (Old == EBRScreen::None)
 	{
 		bMainFlow = (NewScreen == EBRScreen::Main);
-		if (Hud.IsValid()) { Hud->Lines.Reset(); Hud->Prompt.Reset(); }
+		if (Hud.IsValid()) { Hud->Lines.Reset(); Hud->Prompt.Reset(); Hud->Camp.bActive = false; Hud->Camp.bSub = false; }
 		SetInputForMenu(true);
 	}
 	if (NewScreen == EBRScreen::Main && !bMainFlow)
@@ -265,12 +292,31 @@ void UBRGameFlowSubsystem::Go(EBRScreen NewScreen)
 		Menu->SetVisibility(EVisibility::Visible);
 		Menu->ShowScreen(Screen, true);
 	}
-	if (Hud.IsValid()) { Hud->Lines.Reset(); Hud->Prompt.Reset(); }
+	if (Hud.IsValid()) { Hud->Lines.Reset(); Hud->Prompt.Reset(); Hud->Camp.bActive = false; Hud->Camp.bSub = false; }
 	OnScreenChanged.Broadcast(Screen);
 }
 
 void UBRGameFlowSubsystem::ShowResults(const FBRModeResult& Result)
 {
+	if (Result.ModeId == FName(TEXT("campaign")))
+	{
+		// W13 UI: the campaign never shows the Results screen; CORE's OnMissionEnded drives Debrief / MissionFailed. A stray
+		// result (CORE calling NotifyFinished anyway) goes to the Campaign screen unless a mission end is already being shown.
+		UE_LOG(LogBRUI, Display, TEXT("BRUI results for the campaign ignored (OnMissionEnded drives the debrief)"));
+		TWeakObjectPtr<UBRGameFlowSubsystem> Weak = this;
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Weak](float)
+		{
+			UBRGameFlowSubsystem* F = Weak.Get();
+			UBRCampaignUi* Cu = F ? UBRCampaignUi::Get(F) : nullptr;
+			if (F && Cu && F->GetScreen() == EBRScreen::None && !Cu->IsCampaignActive() && !Cu->IsEndPending())
+			{
+				Cu->bCampaignRoot = true;
+				F->Open(EBRScreen::Campaign);
+			}
+			return false;
+		}), 1.0f);
+		return;
+	}
 	LastResult = Result;
 	UE_LOG(LogBRUI, Display, TEXT("BRUI results: %s score=%.2f"), *Result.Title.ToString(), Result.Score);
 	Open(EBRScreen::Results);
@@ -282,6 +328,12 @@ const FBRModeResult& UBRGameFlowSubsystem::GetLastResult() const { return LastRe
 
 void UBRGameFlowSubsystem::GoMainMenu()
 {
+	if (UBRCampaignTravel::ShouldReturnToMenu(GetWorld()))   // W14 CORE: the travel ends the mode (no Free Range restart here first)
+	{
+		Stack.Reset();
+		Go(EBRScreen::Main);
+		return;
+	}
 	if (UBRModeSubsystem* M = UBRModeSubsystem::Get(this)) { M->EndMode(false); }
 	Stack.Reset();
 	if (bUiEnabled)
@@ -302,7 +354,9 @@ bool UBRGameFlowSubsystem::HandleMenuKey(const FKey& Key) { return Menu.IsValid(
 
 bool UBRGameFlowSubsystem::CanOpenPause() const
 {
-	if (!bUiEnabled || Screen != EBRScreen::None) { return false; }
+	if (!bUiEnabled || Screen != EBRScreen::None || UBRCampaignTravel::IsTravelling()) { return false; }
+	const UBRCampaignTravel* Tr = UBRCampaignTravel::Get(this);
+	if (Tr && Tr->IsBootMissionPending()) { return false; }
 	APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 	return PC && Cast<ABRWeaponCharacter>(PC->GetPawn()) != nullptr;
 }
@@ -374,7 +428,9 @@ void UBRGameFlowSubsystem::EnterFlyBy()
 	Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ACameraActor* Cam = W->SpawnActor<ACameraActor>(FlyOrigin, FRotator(0.f, Yaw, 0.f), Sp);
 	if (!Cam) { return; }
-	Cam->GetCameraComponent()->SetFieldOfView(static_cast<float>(BRData::Num(J, TEXT("flyby.fov"), 52.0)));
+	double Fov = BRData::Num(J, TEXT("flyby.fov"), 52.0);
+	if (const TSharedPtr<FJsonObject>& Pf = BRMap::Profile(W).Flyby) { Fov = BRData::Num(Pf, TEXT("fov"), Fov); }   // W14 CORE
+	Cam->GetCameraComponent()->SetFieldOfView(static_cast<float>(Fov));
 	Cam->GetCameraComponent()->bConstrainAspectRatio = false;
 	FlyCam = Cam;
 	FlyT = 0.f;
@@ -398,18 +454,29 @@ void UBRGameFlowSubsystem::UpdateFlyBy(float Dt)
 {
 	if (!FlyCam.IsValid()) { return; }
 	FlyT += Dt;
-	static float Center = 3200.f, Radius = 3000.f, Height = 330.f, Look = 7500.f, Speed = 0.045f, Sweep = 0.62f;
+	static float UiCenter = 3200.f, UiRadius = 3000.f, UiHeight = 330.f, UiLook = 7500.f, UiSpeed = 0.045f, UiSweep = 0.62f;
 	static bool bCfg = false;
 	if (!bCfg)
 	{
 		bCfg = true;
 		const TSharedPtr<FJsonObject> C = BRData::LoadJsonFile(BRData::Root() / TEXT("ui.json"));
-		Center = static_cast<float>(BRData::Num(C, TEXT("flyby.centerCm"), Center));
-		Radius = static_cast<float>(BRData::Num(C, TEXT("flyby.radiusCm"), Radius));
-		Height = static_cast<float>(BRData::Num(C, TEXT("flyby.heightCm"), Height));
-		Look = static_cast<float>(BRData::Num(C, TEXT("flyby.lookCm"), Look));
-		Speed = static_cast<float>(BRData::Num(C, TEXT("flyby.speed"), Speed));
-		Sweep = static_cast<float>(BRData::Num(C, TEXT("flyby.sweepRad"), Sweep));
+		UiCenter = static_cast<float>(BRData::Num(C, TEXT("flyby.centerCm"), UiCenter));
+		UiRadius = static_cast<float>(BRData::Num(C, TEXT("flyby.radiusCm"), UiRadius));
+		UiHeight = static_cast<float>(BRData::Num(C, TEXT("flyby.heightCm"), UiHeight));
+		UiLook = static_cast<float>(BRData::Num(C, TEXT("flyby.lookCm"), UiLook));
+		UiSpeed = static_cast<float>(BRData::Num(C, TEXT("flyby.speed"), UiSpeed));
+		UiSweep = static_cast<float>(BRData::Num(C, TEXT("flyby.sweepRad"), UiSweep));
+	}
+	// W14 CORE: the map profile's "flyby" ({"centerCm", "radiusCm", "heightCm", "lookCm", "speed", "sweepRad", "fov"}) over ui.json
+	float Center = UiCenter, Radius = UiRadius, Height = UiHeight, Look = UiLook, Speed = UiSpeed, Sweep = UiSweep;
+	if (const TSharedPtr<FJsonObject>& Pf = BRMap::Profile(GetWorld()).Flyby)
+	{
+		Center = static_cast<float>(BRData::Num(Pf, TEXT("centerCm"), Center));
+		Radius = static_cast<float>(BRData::Num(Pf, TEXT("radiusCm"), Radius));
+		Height = static_cast<float>(BRData::Num(Pf, TEXT("heightCm"), Height));
+		Look = static_cast<float>(BRData::Num(Pf, TEXT("lookCm"), Look));
+		Speed = static_cast<float>(BRData::Num(Pf, TEXT("speed"), Speed));
+		Sweep = static_cast<float>(BRData::Num(Pf, TEXT("sweepRad"), Sweep));
 	}
 	const FVector Right = FVector::CrossProduct(FVector::UpVector, FlyFwd);
 	const float Phi = Sweep * FMath::Sin(FlyT * Speed * UE_TWO_PI);
@@ -427,7 +494,10 @@ void UBRGameFlowSubsystem::Tick(float DeltaTime)
 	if (!bAutoOpened)
 	{
 		APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
-		if (PC && PC->GetPawn() && ++WaitFrames > 6)
+		UBRCampaignTravel* Tr = UBRCampaignTravel::Get(this);
+		// Scene placement needs world time to advance. Opening a pausing menu or playing its
+		// briefing before travel finishes can strand the load until the readiness timeout.
+		if (PC && PC->GetPawn() && ++WaitFrames > 6 && !UBRCampaignTravel::IsTravelling() && !(Tr && Tr->IsBootMissionPending()))
 		{
 			bAutoOpened = true;
 			if (Cast<ABRWeaponCharacter>(PC->GetPawn()))
@@ -439,6 +509,38 @@ void UBRGameFlowSubsystem::Tick(float DeltaTime)
 					const int64 V = En ? En->GetValueByNameString(StartScreenName) : INDEX_NONE;
 					if (V != INDEX_NONE) { Start = static_cast<EBRScreen>(V); }
 					else if (StartScreenName.Equals(TEXT("none"), ESearchCase::IgnoreCase)) { Start = EBRScreen::None; }
+				}
+				// W14 CORE: back on the menu map after a mission: the screen asked for (Campaign root, a briefing, Main); a mission
+				// map (or a mission arriving through the loading screen) opens no menu
+				EBRScreen Ret = EBRScreen::None;
+				FName RetMission;
+				const UBRCampaignSubsystem* Campaign = UBRCampaignSubsystem::Get(this);
+				if (Tr && Tr->TakeReturnScreen(GetWorld(), Ret, RetMission))
+				{
+					Start = EBRScreen::None;
+					UBRCampaignUi* Cu = UBRCampaignUi::Get(this);
+					if (Ret == EBRScreen::Campaign || Ret == EBRScreen::Briefing)
+					{
+						// Restore the same fly-by and Back stack as Main -> Campaign -> Briefing.
+						if (Cu) { Cu->bCampaignRoot = false; }
+						Open(EBRScreen::Main);
+						Push(EBRScreen::Campaign);
+						if (Ret == EBRScreen::Briefing && Cu && !RetMission.IsNone())
+						{
+							Cu->BriefingMission = RetMission;
+							Push(EBRScreen::Briefing);
+						}
+					}
+					else if (Ret != EBRScreen::None)
+					{
+						Open(Ret);
+					}
+				}
+				else if ((UBRCampaignTravel::Enabled() && !BRMap::Profile(GetWorld()).IsLegacy()) ||
+				         (Campaign && !Campaign->GetActiveMission().IsNone()))
+				{
+					if (Start != EBRScreen::None) { UE_LOG(LogBRUI, Display, TEXT("BRUI no start screen on %s (a mission map / a mission arriving)"), *BRMap::ShortName(GetWorld())); }
+					Start = EBRScreen::None;
 				}
 				if (Start != EBRScreen::None) { Open(Start); }
 			}
@@ -457,12 +559,13 @@ void UBRGameFlowSubsystem::UpdateHud(float Dt)
 	Hud->FpsValue = Fps;
 	Hud->FrameMs = 1000.f / FMath::Max(1.f, Fps);
 	if (UBRSettingsSubsystem* S = UBRSettingsSubsystem::Get(this)) { Hud->bShowFps = S->GetSettings().bShowFps; }
+	if (UBRCampaignUi* Cu = UBRCampaignUi::Get(this)) { Cu->TickUi(static_cast<float>(RealDt), this, Hud.Get()); }   // W13 UI: campaign HUD feed + mission-end hand-off
 	if (Screen != EBRScreen::None) { return; }
 	UBRModeSubsystem* M = UBRModeSubsystem::Get(this);
 	if (!M) { return; }
 	M->GetHudLines(Hud->Lines);
 	Hud->Prompt = M->GetCenterPrompt().ToString();
-	if (bDemo && Hud->Lines.Num() == 0)
+	if (bDemo && Hud->Lines.Num() == 0 && !Hud->Camp.bActive)   // W13 UI: no placeholder drill panel lines under a campaign mission
 	{
 		// -BRMenuTest only: placeholder mode panel while MODES is still a stub (screenshots of the overlay layout)
 		auto L = [](const TCHAR* A, const TCHAR* B, bool bBig = false, FLinearColor C = FLinearColor::White) { FBRHudLine X; X.Label = FText::FromString(A); X.Value = FText::FromString(B); X.bBig = bBig; X.Color = C; return X; };
@@ -472,7 +575,12 @@ void UBRGameFlowSubsystem::UpdateHud(float Dt)
 		return;
 	}
 	static FName LastMode;
-	if (M->GetActiveMode() != LastMode || Hud->ModeName.IsEmpty())
+	if (M->GetActiveMode() == FName(TEXT("campaign")))   // W13 UI: the HUD names the mission, not the mode
+	{
+		LastMode = M->GetActiveMode();
+		if (const UBRCampaignSubsystem* Cs = UBRCampaignSubsystem::Get(this)) { Hud->ModeName = Cs->GetMissionTitle().ToString(); }
+	}
+	else if (M->GetActiveMode() != LastMode || Hud->ModeName.IsEmpty())
 	{
 		LastMode = M->GetActiveMode();
 		Hud->ModeName.Reset();
@@ -520,7 +628,7 @@ bool NeedUi(UBRGameFlowSubsystem* F)
 	return true;
 }
 
-FAutoConsoleCommandWithWorldAndArgs GUiOpen(TEXT("br.ui.Open"), TEXT("br.ui.Open <Main|Modes|Loadout|Humans|Settings|Controls|Pause|Results|None>"),
+FAutoConsoleCommandWithWorldAndArgs GUiOpen(TEXT("br.ui.Open"), TEXT("br.ui.Open <Main|Modes|Loadout|Humans|Settings|Controls|Pause|Results|Campaign|Briefing|Debrief|MissionFailed|Codex|Ending|None>"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)
 	{
 		UBRGameFlowSubsystem* F = Flow(W);
@@ -594,11 +702,11 @@ FAutoConsoleCommandWithWorldAndArgs GUiStatus(TEXT("br.ui.Status"), TEXT("Logs t
 		if (UBRGameFlowSubsystem* F = Flow(W))
 		{
 			const FBRSettings S = UBRSettingsSubsystem::Get(F)->GetSettings();
-			UE_LOG(LogBRUI, Display, TEXT("BRUI %s | settings: sens %.2f ads %.2f invY %d fov %.0f quality %d fps %d metric %d master %.2f fx %.2f gore %d automation=%d"), *F->DebugState(), S.MouseSensitivity,
-			       S.AdsSensitivity, S.bInvertY, S.FovDeg, S.Quality, S.bShowFps, S.bMetricUnits, S.MasterVolume, S.EffectsVolume, S.GoreLevel, UBRSettingsSubsystem::IsAutomationRun());
+			UE_LOG(LogBRUI, Display, TEXT("BRUI %s | settings: sens %.2f ads %.2f invY %d fov %.0f quality %d fps %d metric %d master %.2f fx %.2f gore %d subtitles %d voice %.2f automation=%d"), *F->DebugState(), S.MouseSensitivity,
+			       S.AdsSensitivity, S.bInvertY, S.FovDeg, S.Quality, S.bShowFps, S.bMetricUnits, S.MasterVolume, S.EffectsVolume, S.GoreLevel, S.bSubtitles, S.VoiceVolume, UBRSettingsSubsystem::IsAutomationRun());
 		}
 	}));
-FAutoConsoleCommandWithWorldAndArgs GUiSet(TEXT("br.ui.Set"), TEXT("br.ui.Set <field> <value>: mouse ads invertY fov quality fps shotcard metric master fx gore (settings test hook)"),
+FAutoConsoleCommandWithWorldAndArgs GUiSet(TEXT("br.ui.Set"), TEXT("br.ui.Set <field> <value>: mouse ads invertY fov quality fps shotcard metric master fx gore subtitles voice (settings test hook)"),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& A, UWorld* W)
 	{
 		UBRSettingsSubsystem* St = UBRSettingsSubsystem::Get(W);
@@ -610,6 +718,7 @@ FAutoConsoleCommandWithWorldAndArgs GUiSet(TEXT("br.ui.Set"), TEXT("br.ui.Set <f
 		else if (K == TEXT("fov")) { S.FovDeg = V; } else if (K == TEXT("quality")) { S.Quality = static_cast<int32>(V); } else if (K == TEXT("fps")) { S.bShowFps = V != 0.f; }
 		else if (K == TEXT("shotcard")) { S.bShowShotCard = V != 0.f; } else if (K == TEXT("metric")) { S.bMetricUnits = V != 0.f; } else if (K == TEXT("master")) { S.MasterVolume = V; }
 		else if (K == TEXT("fx")) { S.EffectsVolume = V; } else if (K == TEXT("gore")) { S.GoreLevel = static_cast<int32>(V); }
+		else if (K == TEXT("subtitles")) { S.bSubtitles = V != 0.f; } else if (K == TEXT("voice")) { S.VoiceVolume = V; }
 		St->SetSettings(S);
 	}));
 }
@@ -657,6 +766,8 @@ void UBRSettingsSubsystem::Load()
 	Settings.MasterVolume = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("masterVolume"), D.MasterVolume)), 0.f, 1.f);
 	Settings.EffectsVolume = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("effectsVolume"), D.EffectsVolume)), 0.f, 1.f);
 	Settings.GoreLevel = FMath::Clamp(static_cast<int32>(BRData::Num(J, TEXT("goreLevel"), D.GoreLevel)), 0, 2);
+	Settings.bSubtitles = BRData::Bool(J, TEXT("subtitles"), D.bSubtitles);   // W13 UI
+	Settings.VoiceVolume = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("voiceVolume"), D.VoiceVolume)), 0.f, 1.f);
 	Display.ResX = static_cast<int32>(BRData::Num(J, TEXT("display.resX"), 0));
 	Display.ResY = static_cast<int32>(BRData::Num(J, TEXT("display.resY"), 0));
 	Display.WindowMode = static_cast<int32>(BRData::Num(J, TEXT("display.windowMode"), -1));
@@ -679,6 +790,8 @@ void UBRSettingsSubsystem::FlushSave()
 	J->SetNumberField(TEXT("masterVolume"), Settings.MasterVolume);
 	J->SetNumberField(TEXT("effectsVolume"), Settings.EffectsVolume);
 	J->SetNumberField(TEXT("goreLevel"), Settings.GoreLevel);
+	J->SetBoolField(TEXT("subtitles"), Settings.bSubtitles);   // W13 UI
+	J->SetNumberField(TEXT("voiceVolume"), Settings.VoiceVolume);
 	TSharedRef<FJsonObject> D = MakeShared<FJsonObject>();
 	D->SetNumberField(TEXT("resX"), Display.ResX);
 	D->SetNumberField(TEXT("resY"), Display.ResY);
@@ -714,6 +827,7 @@ void UBRSettingsSubsystem::SetSettings(const FBRSettings& N)
 	Settings.MasterVolume = FMath::Clamp(Settings.MasterVolume, 0.f, 1.f);
 	Settings.EffectsVolume = FMath::Clamp(Settings.EffectsVolume, 0.f, 1.f);
 	Settings.GoreLevel = FMath::Clamp(Settings.GoreLevel, 0, 2);
+	Settings.VoiceVolume = FMath::Clamp(Settings.VoiceVolume, 0.f, 1.f);
 	if (!bAutomation)
 	{
 		ScheduleSave();
@@ -733,8 +847,11 @@ void UBRSettingsSubsystem::ApplyToWorld(UWorld* World)
 	if (bAutomation) { return; }
 	ApplyAudio();
 	// quality: -1 = the perf governor decides (adaptive); 1..4 pins every managed sg.* group at that level through the governor
-	if (World && Settings.Quality != AppliedQuality)
+	// W14 CORE: a pinned quality is re-applied in every world (a campaign map travel brings a new governor; adaptive needs nothing)
+	static TWeakObjectPtr<UWorld> QualityWorld;
+	if (World && (Settings.Quality != AppliedQuality || (Settings.Quality >= 0 && QualityWorld.Get() != World)))
 	{
+		QualityWorld = World;
 		if (UBRPerfGovernor* G = UBRPerfGovernor::Get(World))
 		{
 			if (Settings.Quality < 0) { G->Force(0); G->SetEnabled(true); }
@@ -761,6 +878,8 @@ void UBRSettingsSubsystem::ApplyAudio()
 		AD->PushSoundMixModifier(Mix.Get());
 		AD->SetSoundMixClassOverride(Mix.Get(), Cls.Get(), Settings.EffectsVolume, 1.f, 0.05f, true);
 	}
+	// W13 UI: FBRSettings::VoiceVolume (Settings "Voice and radio volume") is applied by VOICE itself (UBRCampaignDialogue: its
+	// sound class + mix override, polled each tick; board 19:14), so nothing is pushed here.
 }
 
 void UBRSettingsSubsystem::SetDisplay(const FDisplayPrefs& P)

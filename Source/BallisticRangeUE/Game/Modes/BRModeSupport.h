@@ -63,6 +63,9 @@ bool FindFormation(const FVector2D& S, const TArray<FFormationItem>& Items, cons
 /** UBRSpawnSubsystem::Spawn (non-layout record); the actor is tagged "BRModeProp". */
 AActor* SpawnObj(UWorld* W, FName Id, const FVector& PosCm, float YawDeg, bool bSnap, const FRotator* FullRot = nullptr, const TSharedPtr<FJsonObject>& Over = nullptr);
 void Despawn(UWorld* W, TArray<TWeakObjectPtr<AActor>>& List);
+/** W12 SWEEP: a just-spawned person (not a mode prop) standing on a mode person's spot is removed (key-H / mode-start respawns of
+ *  script-spawned people otherwise land on the mode person's head). Called by UBRModeSubsystem::Tick; throttled. */
+void ResolveHumanStacks(UWorld* W);
 /** "human_m01".. ids for a variant option ("mixed" | "male" | "female" | a spawnable id) cycling by Index. */
 FName HumanSpawnId(const FString& VariantOpt, int32 Index);
 

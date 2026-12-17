@@ -72,6 +72,14 @@ struct BALLISTICRANGEUE_API FPosMap : public TSharedFromThis<FPosMap, ESPMode::T
 	int32 QueryRectsSkip(const FVector3f& A, const FVector3f& B, float R, int32 Pad, TArray<FIntRect>& Out, const TArray<bool>& SkipInput, int32 MaxRects = 8) const;
 	/** NearestVertex without the vertices of the inputs flagged in SkipInput. */
 	int32 NearestVertexSkip(const FVector3f& P, float MaxDist, const TArray<bool>& SkipInput, float* OutDist = nullptr, const TArray<bool>* SkipBone = nullptr) const;
+
+	// ─── W11 BLOOD (perf): per-triangle visit stamps for QueryRects (game thread only; replaces a TSet per query: a .50 cranial
+	// burst / stump splat touched ~100k grid entries -> 8-17 ms per query in the T1 log) ───────────────────────────────────
+	mutable TArray<uint32> TriStamp;
+	mutable uint32 TriStampGen = 0;
+	/** True the first time triangle T is seen in the current query (BeginTriVisit starts a query). */
+	void BeginTriVisit() const;
+	bool FirstTriVisit(int32 T) const { if (TriStamp[T] == TriStampGen) { return false; } TriStamp[T] = TriStampGen; return true; }
 };
 
 /** One mesh of an atlas: the material slots whose triangles share the atlas' UV0 space (empty = every slot). */

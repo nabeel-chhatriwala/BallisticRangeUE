@@ -69,6 +69,13 @@ void UBRMeleeComponent::LoadConfig()
 		if (!bStanceLocked)
 		{
 			PivotCm = JVec(K, TEXT("pivotCm"), PivotCm);
+			bSwingPivotData = K->HasField(TEXT("swingPivotCm"));   // W12 SWEEP
+			SwingPivotCm = JVec(K, TEXT("swingPivotCm"), PivotCm);
+			SwingPivotRate = BRData::Num(K, TEXT("swingPivotRate"), SwingPivotRate);
+			SwingReachAddCm = BRData::Num(K, TEXT("swingReachAddCm"), 0.0);
+			SwingReachLead = FMath::Max(1.0, BRData::Num(K, TEXT("swingReachLead"), 1.0));
+			StuckFreeCm = BRData::Num(K, TEXT("stuckFreeCm"), StuckFreeCm);
+			CutBlendRate = BRData::Num(K, TEXT("cutBlendRate"), 7.0);
 			StanceRoll = BRData::Num(K, TEXT("stance.rollDeg"), StanceRoll);
 			StanceBladeYaw = BRData::Num(K, TEXT("stance.bladeYawDeg"), StanceBladeYaw);
 			StanceAlpha = BRData::Num(K, TEXT("stance.alphaDeg"), StanceAlpha);
@@ -244,6 +251,9 @@ void UBRMeleeComponent::SetEquipped(bool bOn)
 		bEquipped = false;
 		Phase = EBRMeleePhase::Holstered;
 		bLmb = bRmb = false;
+		PendingSlashS = 0.f;
+		StuckIn.Reset();
+		LookHist.Reset();
 		if (Katana) { Katana->SetVisibility(false); }
 		if (Saya) { Saya->SetVisibility(false); }
 		if (Arms) { Arms->SetVisibility(false); }
@@ -262,6 +272,11 @@ void UBRMeleeComponent::StartDraw()
 	bEquipped = true;
 	Phase = EBRMeleePhase::Drawing;
 	PhaseT = 0.f;
+	StanceBlend = StanceTarget = 1.f;
+	SwingPivotBlend = StepInCm = RecoilT = 0.f;
+	PendingSlashS = 0.f;
+	YawOfs = PitchOfs = RollOfs = 0.f;
+	bCutYawSolved = false;
 	// start low at the left hip, the servo brings it up to chudan
 	const FPose S = StancePose();
 	Beta = FDof(); Alpha = FDof(); Rh = FDof(); Psi = FDof(); Roll = FDof();
@@ -286,6 +301,7 @@ void UBRMeleeComponent::StartDraw()
 void UBRMeleeComponent::StartSheathe()
 {
 	if (Cam()) { PlaySfx("saya_sheathe", Cam()->GetComponentTransform().TransformPosition(FVector(8, -22, -64)), 0.9f); }
+	PendingSlashS = 0.f;
 	Phase = EBRMeleePhase::Sheathing;
 	PhaseT = 0.f;
 	bLmb = bRmb = false;
@@ -315,6 +331,9 @@ bool UBRMeleeComponent::HandleKey(const FKey& Key, bool bPressed)
 		if (Phase == EBRMeleePhase::Ready || Phase == EBRMeleePhase::Recover || Phase == EBRMeleePhase::Guard)
 		{
 			FSwingPlan P;
+			bScripted = false;
+			YawOfs = PitchOfs = RollOfs = 0.f;
+			PendingSlashS = 0.f;
 			MakePlan(EBRCutKind::Tsuki, 1.f, 0.9f, P);
 			HitThisSwing.Reset();
 			StartSwing(P);
@@ -341,6 +360,14 @@ bool UBRMeleeComponent::HandlePrimary(bool bPressed)
 		{
 			BeginWind();
 		}
+		else if (Phase == EBRMeleePhase::Drawing || Phase == EBRMeleePhase::Cutting)
+		{
+			PendingSlashS = 0.18f;
+		}
+		else if (Phase == EBRMeleePhase::Stuck)
+		{
+			FreeBlade();
+		}
 	}
 	else if (Phase == EBRMeleePhase::Winding)
 	{
@@ -358,6 +385,8 @@ bool UBRMeleeComponent::HandleSecondary(bool bPressed)
 	bRmb = bPressed;
 	if (bPressed)
 	{
+		PendingSlashS = 0.f;
+		if (Phase == EBRMeleePhase::Winding) { Phase = EBRMeleePhase::Guard; PhaseT = 0.f; return true; }
 		if (Phase == EBRMeleePhase::Stuck) { FreeBlade(); }
 		else if (Phase == EBRMeleePhase::Ready || Phase == EBRMeleePhase::Recover) { Phase = EBRMeleePhase::Guard; PhaseT = 0.f; }
 	}
@@ -395,7 +424,7 @@ bool UBRMeleeComponent::HandleLook(FVector2D& Delta)
 	}
 	if (Phase == EBRMeleePhase::Stuck)
 	{
-		PullAccum += FMath::Max(0.f, -static_cast<float>(Delta.Y)) + FMath::Max(0.f, static_cast<float>(Delta.Size()) * 0.0f);
+		PullAccum += FMath::Max(0.f, -static_cast<float>(Delta.Y));
 		if (PullAccum > 60.f) { FreeBlade(); }
 		Delta = FVector2D::ZeroVector;
 		return true;
@@ -423,6 +452,7 @@ float UBRMeleeComponent::GetMoveScale() const
 
 void UBRMeleeComponent::BeginWind()
 {
+	UpdateCutDist();   // W12 SWEEP
 	Phase = EBRMeleePhase::Winding;
 	PhaseT = 0.f;
 	HoldT = 0.f;
@@ -436,6 +466,7 @@ void UBRMeleeComponent::FreeBlade()
 	UE_LOG(LogBRMelee, Log, TEXT("blade freed (pulled back %.0f)"), PullAccum);
 	if (Katana) { PlaySfx("pull_free", Katana->GetComponentLocation(), 0.8f); }
 	StuckIn.Reset();
+	RecoilT = 0.12f;
 	PullAccum = 0.f;
 	Phase = EBRMeleePhase::Recover;
 	PhaseT = 0.f;

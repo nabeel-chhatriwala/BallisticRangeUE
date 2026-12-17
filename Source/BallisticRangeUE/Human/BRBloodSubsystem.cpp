@@ -27,6 +27,7 @@
 #include "Materials/Material.h"
 #include "Materials/MaterialExpression.h"
 #include "Materials/MaterialParameterCollection.h"
+#include "Misc/ScopeExit.h"
 #include "Perf/BRPerfGovernor.h"
 #include "Data/BRSpawnSubsystem.h"
 #include "MaterialShared.h"
@@ -122,6 +123,7 @@ void UBRBloodSubsystem::LoadCfgIfChanged()
 		return;
 	}
 	Json = J;
+	SurfCache.Reset();   // W11: surfaces follow the reloaded materialSurface / fxSurface tables
 	const int32 V = Config.Version + 1;
 	Config.Load(Json);
 	Config.Version = V;
@@ -133,6 +135,12 @@ const BRBlood::FConfig& UBRBloodSubsystem::Cfg()
 {
 	LoadCfgIfChanged();
 	return Config;
+}
+
+void UBRBloodSubsystem::OnRawChanged()
+{
+	Config.Load(Json);   // W11: br.blood.Set (the physics config re-parsed; materials re-resolved)
+	MatCache.Reset();
 }
 
 TSharedPtr<FJsonObject> UBRBloodSubsystem::Raw()
@@ -253,7 +261,7 @@ bool UBRBloodSubsystem::EnsureHost()
 	return true;
 }
 
-UDecalComponent* UBRBloodSubsystem::MakeDecal(UMaterialInterface* M, int32 Sort)
+UDecalComponent* UBRBloodSubsystem::MakeDecal(UMaterialInterface* M, int32 Sort, bool bHidden)
 {
 	if (!EnsureHost())
 	{
@@ -266,6 +274,10 @@ UDecalComponent* UBRBloodSubsystem::MakeDecal(UMaterialInterface* M, int32 Sort)
 	D->SortOrder = Sort;
 	D->FadeScreenSize = 0.0001f;
 	D->bDestroyOwnerAfterFade = false;
+	if (bHidden)
+	{
+		D->SetVisibility(false);   // W11: prewarmed pool decals register hidden (no visible proxy for a frame)
+	}
 	D->RegisterComponent();
 	return D;
 }
@@ -351,6 +363,27 @@ void UBRBloodSubsystem::WarmUp()
 
 // ─── surfaces ───────────────────────────────────────────────────────────────────────────────────────────────────────
 FName UBRBloodSubsystem::SurfaceOf(const FHitResult& Hit) const
+{
+	// W11 BLOOD (perf): every landing classified its surface through name strings / json paths (tens of us each, hundreds of
+	// landings per frame in a burst): cached per (component, physical material), flushed every 20 s and on config reload
+	const UWorld* Wd = GetWorld();
+	const double Now = Wd ? Wd->GetTimeSeconds() : 0.0;
+	if (Now - SurfCacheT > 20.0 || SurfCache.Num() > 1024)
+	{
+		SurfCache.Reset();
+		SurfCacheT = Now;
+	}
+	const TPair<const void*, const void*> Key(Hit.GetComponent(), Hit.PhysMaterial.Get());
+	if (const FName* F = SurfCache.Find(Key))
+	{
+		return *F;
+	}
+	const FName R = SurfaceOfUncached(Hit);
+	SurfCache.Add(Key, R);
+	return R;
+}
+
+FName UBRBloodSubsystem::SurfaceOfUncached(const FHitResult& Hit) const
 {
 	// the BRData material of spawned / attached actors first (BRMat=<id> tag), then classify.json keywords, then the FX
 	// subsystem's name heuristics (landscape = dirt)
@@ -447,6 +480,24 @@ int32 UBRBloodSubsystem::MakeCtx(const FVector& OriginCm, float HalfCm)
 	{
 		Q.AddIgnoredActor(Pc->GetPawn());
 	}
+	// W11 BLOOD (perf): the 7 x 7 ground traces of a new burst cost ~2.3 ms per spatter on the game thread (b0: a new context
+	// 2.48 ms, a reused one 0.09 ms); async (spatter.asyncTraces) they run on workers and the grid fills in the next frame (the
+	// visual drops neither land nor die meanwhile)
+	if (W && W->IsGameWorld() && Num(TEXT("spatter.asyncTraces"), 1.0) > 0.5)
+	{
+		C.PendingTraces.Reserve(C.N * C.N);
+		for (int32 Y = 0; Y < C.N; ++Y)
+		{
+			for (int32 X = 0; X < C.N; ++X)
+			{
+				const FVector A(C.Min.X + X * C.Step, C.Min.Y + Y * C.Step, OriginCm.Z + 80.0);
+				C.PendingTraces.Add(W->AsyncLineTraceByChannel(EAsyncTraceType::Single, A, A - FVector(0, 0, 600.0), ECC_Visibility, Q));
+			}
+		}
+		C.bPending = true;
+		C.ReqFrame = GFrameCounter;
+	}
+	else
 	for (int32 Y = 0; Y < C.N; ++Y)
 	{
 		for (int32 X = 0; X < C.N; ++X)
@@ -483,7 +534,7 @@ void UBRBloodSubsystem::EmitSpatter(const FSpatterReq& R)
 	const double T0 = FPlatformTime::Seconds();
 	const BRBlood::FConfig& C = Cfg();
 	const float Budget = GetBudgetScale();
-	const int32 VisualMax = FMath::RoundToInt(Num(TEXT("spatter.visualMax"), 2000) * Budget);
+	const int32 VisualMax = FMath::RoundToInt(Num(TEXT("spatter.visualMax"), 2000) * Budget * FMath::Max(R.VisualK, 0.1f));
 	const int32 LiveMax = FMath::RoundToInt(Num(TEXT("spatter.liveVisualMax"), 6000) * Budget);
 	const int32 StainLiveMax = static_cast<int32>(Num(TEXT("spatter.liveStainMax"), 400));
 	const int32 StainHitMax = static_cast<int32>(Num(TEXT("spatter.stainPerHitMax"), 64));   // "tens of CPU-collided drops per hit" (report budget)
@@ -521,7 +572,10 @@ void UBRBloodSubsystem::EmitSpatter(const FSpatterReq& R)
 		}
 		const float Kc = R.CountScale * (K == 2 && R.Kind == SpForward ? 0.6f : 1.f);
 		int32 Nv = FMath::Min(FMath::RoundToInt(P->Count * Kc * Budget), FMath::Max(0, VisualMax - NVis));
-		Nv = FMath::Min(Nv, FMath::Max(0, LiveMax - Live.Num()));
+		// W11 BLOOD: the invisible settling mist of an earlier burst (alive for mistSettleS) no longer uses up the budget of the
+		// visible drops: a second head shot within ~3 s got 0 forward drops in b5n. Mist itself is capped at 2 x liveVisualMax.
+		const int32 LiveVis = Live.Num() - (Num(TEXT("spatter.mistOwnCap"), 0.0) > 0.5 ? Stats.LiveMist : 0);
+		Nv = FMath::Min(Nv, FMath::Max(0, (P->bMist && Num(TEXT("spatter.mistOwnCap"), 0.0) > 0.5) ? 2 * LiveMax - Live.Num() : LiveMax - LiveVis));
 		const int32 Ns = FMath::Min(FMath::RoundToInt(P->StainDrops * R.CountScale * FMath::Sqrt(Budget)),
 		                            FMath::Max(0, FMath::Min(StainLiveMax - Stats.LiveStainDrops, StainHitMax) - NStain));
 		Tmp.Reset();
@@ -578,20 +632,73 @@ void UBRBloodSubsystem::EmitSpatter(const FSpatterReq& R)
 	{
 		UBRFxSubsystem::FEmit E;
 		E.Kind = UBRFxSubsystem::KPuff;
-		E.Count = FMath::Clamp(FMath::RoundToInt(Num(TEXT("spatter.mistPuff.count"), 5) * FMath::Sqrt(R.CountScale)), 1, 16);
-		E.Life = static_cast<float>(Num(TEXT("spatter.mistPuff.lifeS"), 0.7));
+		// W11 BLOOD: the visible aerosol does not shrink with the clothing / torso factors as much as the drops do (fine mist passes
+		// the fabric and leaves the exit as a cloud; spatter.mistPuff.minScale), and cranial bursts make a bigger, longer cloud (PuffK)
+		const float PuffS = FMath::Max(R.CountScale, static_cast<float>(Num(TEXT("spatter.mistPuff.minScale"), 0.0)) * (R.Kind == SpForward ? 1.f : 0.7f)) * FMath::Max(R.PuffK, 0.1f);
+		E.Count = FMath::Clamp(FMath::RoundToInt(Num(TEXT("spatter.mistPuff.count"), 5) * FMath::Sqrt(PuffS)), 1, static_cast<int32>(Num(TEXT("spatter.mistPuff.maxCount"), 16)));
+		const bool bBurst = R.PuffK > 1.f;
+		E.Life = static_cast<float>(Num(TEXT("spatter.mistPuff.lifeS"), 0.7)) * (bBurst ? static_cast<float>(Num(TEXT("spatter.cranial.puffLifeK"), 1.6)) : 1.f);
 		E.LifeRand = 0.4f;
 		E.Spread = R.Kind == SpForward ? 0.35f : 0.75f;
 		E.SpeedMin = 0.5f;
 		E.SpeedMax = static_cast<float>(Num(TEXT("spatter.mistPuff.speedMs"), 3.0)) * (R.Kind == SpForward ? 1.6f : 1.f);
-		E.Size0 = 0.02f;
-		E.Size1 = static_cast<float>(Num(TEXT("spatter.mistPuff.sizeM"), 0.18)) * (R.Kind == SpForward ? 1.4f : 1.f) * FMath::Sqrt(R.CountScale);
+		E.Size1 = static_cast<float>(Num(TEXT("spatter.mistPuff.sizeM"), 0.18)) * (R.Kind == SpForward ? 1.4f : 1.f) * FMath::Sqrt(PuffS);
+		// W11 BLOOD: an aerosol burst is at most of its size within tens of ms and then thins out (the W5 puff started at 2 cm and was
+		// biggest when it should have faded: a 1.5 m red cloud still hanging 2 s after a .308 head shot); size0K / sizePow / fadePow
+		E.Size0 = FMath::Max(0.02f, E.Size1 * static_cast<float>(Num(TEXT("spatter.mistPuff.size0K"), 0.0)));
+		E.SizePow = static_cast<float>(Num(TEXT("spatter.mistPuff.sizePow"), 0.5));
 		E.Drag = 7.f;
 		E.Grav = 0.15f;
-		E.C0 = FLinearColor(0.34f, 0.020f, 0.015f);   // W5: brighter (a lit pink-red haze, not dark smoke)
-		E.C1 = FLinearColor(0.22f, 0.025f, 0.018f);
-		E.Alpha = static_cast<float>(Num(TEXT("spatter.mistPuff.alpha"), 0.3)) * FMath::Clamp(R.CountScale, 0.4f, 1.5f);
-		E.FadePow = 1.2f;
+		auto Col = [this](const TCHAR* Key, const FLinearColor& Def) {
+			const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
+			const TSharedPtr<FJsonObject> Mp = BRData::Obj(Json, TEXT("spatter.mistPuff"));
+			if (Mp.IsValid() && Mp->TryGetArrayField(Key, A) && A && A->Num() >= 3)
+			{
+				return FLinearColor(static_cast<float>((*A)[0]->AsNumber()), static_cast<float>((*A)[1]->AsNumber()), static_cast<float>((*A)[2]->AsNumber()));
+			}
+			return Def;
+		};
+		E.C0 = Col(TEXT("color0"), FLinearColor(0.34f, 0.020f, 0.015f));   // W5: brighter (a lit pink-red haze, not dark smoke)
+		E.C1 = Col(TEXT("color1"), FLinearColor(0.22f, 0.025f, 0.018f));
+		E.Alpha = static_cast<float>(Num(TEXT("spatter.mistPuff.alpha"), 0.3)) * FMath::Clamp(PuffS, 0.4f, 1.5f) * (bBurst ? static_cast<float>(Num(TEXT("spatter.cranial.puffAlphaK"), 1.0)) : 1.f);
+		E.FadePow = static_cast<float>(Num(bBurst ? TEXT("spatter.cranial.puffFadePow") : TEXT("spatter.mistPuff.fadePow"), 1.2));
+		// W11 BLOOD (LEAD review): a cranial burst is a FINE, see-through aerosol, not a cloud: the scaled puffs (24 x up to 1 m at
+		// 0.56 alpha) read as an opaque red ball hiding the head through a scope. spatter.cranial.mist gives the burst its own
+		// absolute look: few small, faint puffs jittered around the wound, thrown fast (mostly from the exit side), stretched
+		// along their travel, dark red thinning to pink, gone in ~0.3-0.5 s. Absent block = the scaled puffs above.
+		const TSharedPtr<FJsonObject> Cm = bBurst ? BRData::Obj(Json, TEXT("spatter.cranial.mist")) : nullptr;
+		if (Cm.IsValid() && Cm->HasField(TEXT("count")))
+		{
+			const bool bFwd = R.Kind == SpForward;
+			auto CN = [&Cm](const TCHAR* K, double D) { double V = D; Cm->TryGetNumberField(K, V); return static_cast<float>(V); };
+			auto CC = [&Cm](const TCHAR* K, const FLinearColor& D) {
+				const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
+				if (Cm->TryGetArrayField(K, A) && A && A->Num() >= 3)
+				{
+					return FLinearColor(static_cast<float>((*A)[0]->AsNumber()), static_cast<float>((*A)[1]->AsNumber()), static_cast<float>((*A)[2]->AsNumber()));
+				}
+				return D;
+			};
+			const float SideK = bFwd ? 1.f : CN(TEXT("backK"), 0.35f);
+			E.Count = FMath::Clamp(FMath::RoundToInt(CN(TEXT("count"), 12.f) * SideK), 1, 32);
+			E.Size1 = CN(TEXT("sizeM"), 0.3f) * (bFwd ? 1.f : CN(TEXT("backSizeK"), 0.7f));
+			E.Size0 = E.Size1 * CN(TEXT("size0K"), 0.4f);
+			E.SizePow = CN(TEXT("sizePow"), 0.3f);
+			E.SizeRand = CN(TEXT("sizeRand"), 0.45f);
+			E.Life = CN(TEXT("lifeS"), 0.4f);
+			E.LifeRand = CN(TEXT("lifeRand"), 0.35f);
+			E.Spread = bFwd ? CN(TEXT("spread"), 0.5f) : CN(TEXT("backSpread"), 0.9f);
+			E.SpeedMin = CN(TEXT("speedMinMs"), 1.5f);
+			E.SpeedMax = CN(TEXT("speedMs"), 7.f) * (bFwd ? 1.f : 0.6f);
+			E.Drag = CN(TEXT("drag"), 9.f);
+			E.PosJitter = CN(TEXT("posJitterM"), 0.04f);
+			E.Stretch = CN(TEXT("stretch"), 0.04f);
+			E.Alpha = CN(TEXT("alpha"), 0.16f);
+			E.FadeIn = 0.f;
+			E.FadePow = CN(TEXT("fadePow"), 1.0f);
+			E.C0 = CC(TEXT("color0"), FLinearColor(0.20f, 0.018f, 0.016f));
+			E.C1 = CC(TEXT("color1"), FLinearColor(0.42f, 0.17f, 0.16f));
+		}
 		const FVector Right = FVector::CrossProduct(R.Axis, FVector::UpVector).GetSafeNormal();
 		Fx->EmitFx(E, R.OriginCm, R.Axis, Right.IsNearlyZero() ? FVector::RightVector : Right);
 	}
@@ -620,6 +727,12 @@ void UBRBloodSubsystem::EmitBleedDrop(const FVector& PosCm, const FVector& VelCm
 	L.D.Pop = 5;
 	L.PrevCm = PosCm;
 	L.Kind = Kind;
+	// A wet sleeve or cheek can sink slightly into the collision surface as
+	// the ragdoll settles. Sweep the first drip segment across the contact.
+	if (Kind == 3)
+	{
+		L.TraceFromCm = PosCm + FVector(0, 0, 5.0);
+	}
 	L.Ledger = InLedger;
 	L.Ignore = Ignore;
 	L.Bright = 1.f;
@@ -660,6 +773,33 @@ void UBRBloodSubsystem::SimDrops(float Dt)
 		return;
 	}
 	const double T0 = FPlatformTime::Seconds();
+	// W11 BLOOD: ground grids whose async traces were requested in an earlier frame
+	for (FCtx& C : Ctxs)
+	{
+		if (!C.bPending || GFrameCounter <= C.ReqFrame)
+		{
+			continue;
+		}
+		for (int32 I = 0; I < C.PendingTraces.Num() && I < C.Z.Num(); ++I)
+		{
+			FTraceDatum Td;
+			if (GetWorld()->QueryTraceData(C.PendingTraces[I], Td))
+			{
+				for (const FHitResult& H : Td.OutHits)
+				{
+					if (H.bBlockingHit)
+					{
+						C.Z[I] = static_cast<float>(H.ImpactPoint.Z);
+						C.Nrm[I] = FVector3f(H.ImpactNormal);
+						C.Surf[I] = SurfIndex(SurfaceOf(H));
+						break;
+					}
+				}
+			}
+		}
+		C.PendingTraces.Reset();
+		C.bPending = false;
+	}
 	const BRBlood::FFluid Fl = Config.Fluid;
 	UBRFxSubsystem* Fx = GetWorld()->GetSubsystem<UBRFxSubsystem>();
 	const FVector3f Wind = Fx ? FVector3f(Fx->GetWind(Live[0].PrevCm) * 0.01) : FVector3f::ZeroVector;
@@ -669,6 +809,7 @@ void UBRBloodSubsystem::SimDrops(float Dt)
 	HasSplit.SetNumZeroed(Live.Num());
 	const TArray<FCtx>& Cx = Ctxs;
 	const float MistSettleS = static_cast<float>(Num(TEXT("spatter.mistSettleS"), 3.0));
+	const int32 VisualSteps = FMath::Clamp(static_cast<int32>(Num(TEXT("spatter.visualMaxSubsteps"), 48.0)), 4, 48);   // W11: visual drops only
 	// worker step: pure data (drag / gravity / breakup / height-grid landing of the visual drops)
 	ParallelFor(TEXT("BRBloodDrops"), Live.Num(), 256, [&](int32 I) {
 		FLive& L = Live[I];
@@ -679,14 +820,18 @@ void UBRBloodSubsystem::SimDrops(float Dt)
 		L.PrevCm = BRBToCm(L.D.P);
 		BRBlood::FDrop Sp;
 		bool bSp = false;
-		BRBlood::StepDrop(Fl, L.D, Dt, Wind, L.Kind == 0 ? &Sp : nullptr, L.Kind == 0 ? &bSp : nullptr);
+		BRBlood::StepDrop(Fl, L.D, Dt, Wind, L.Kind == 0 ? &Sp : nullptr, L.Kind == 0 ? &bSp : nullptr, L.Kind == 0 ? VisualSteps : 48);
 		if (bSp)
 		{
 			Splits[I] = L;
 			Splits[I].D = Sp;
 			HasSplit[I] = 1;
 		}
-		if (L.Kind == 0)
+		if (L.Kind == 0 && Cx.IsValidIndex(L.Ctx) && Cx[L.Ctx].bPending)
+		{
+			// W11: its ground grid is still being traced (async): keep flying this frame
+		}
+		else if (L.Kind == 0)
 		{
 			const FVector P = BRBToCm(L.D.P);
 			float Gz;
@@ -729,14 +874,85 @@ void UBRBloodSubsystem::SimDrops(float Dt)
 	}
 	Stats.SimMs = static_cast<float>((FPlatformTime::Seconds() - T0) * 1000.0);
 	// game thread: real traces for stain drops / bleed parcels / drips; landings
+	// W11 BLOOD (perf): the user's session logged 8-15 ms blood ticks ("sim+traces") with 3-6k live drops: up to 2000 traced
+	// stain drops each did a synchronous line trace per frame. spatter.asyncTraces (default on) requests them as async
+	// traces (UWorld::AsyncLineTraceByChannel: run on worker threads, results in the next frame) and lands a drop one frame
+	// later at the traced hit point (a mm drop moves ~8 cm in that frame: invisible). 0 = the old synchronous traces.
 	const double T1 = FPlatformTime::Seconds();
 	UWorld* W = GetWorld();
 	int32 Traces = 0;
+	Stats.LandMs = 0.f;
+	Stats.DecalsNew = 0;
+	const bool bAsync = Num(TEXT("spatter.asyncTraces"), 1.0) > 0.5 && W && W->IsGameWorld();
+	const int32 Stride = FMath::Clamp(static_cast<int32>(Num(TEXT("spatter.traceStride"), 1.0)), 1, 4);
+	auto LoseDrop = [this](FLive& L) {
+		if (FBRBloodLedger* Lg = Ledger(L.Ledger))
+		{
+			Lg->InFlightMl -= L.D.VolumeMl;
+			Lg->LostMl += L.D.VolumeMl;
+		}
+		L.bDead = true;
+	};
+	// W11 BLOOD (perf): at most landPerFrame traced landings (stain decals / pools / body splats) per frame; the rest keep their hit
+	// and land in the next frames (p1n: 6.5-10.5 ms of landings in one frame during a 21-hit burst). 0 = no limit (W4).
+	const int32 LandBudget = static_cast<int32>(Num(TEXT("spatter.landPerFrame"), 0.0));
+	int32 Lands = 0, Held = 0;
+	auto TryLand = [&](FLive& L, const FHitResult& H) -> bool {
+		if (LandBudget > 0 && Lands >= LandBudget)
+		{
+			if (!L.HeldHit.IsValid())
+			{
+				L.HeldHit = MakeShared<FHitResult>(H);
+			}
+			L.Bright = 0.f;   // not drawn while it waits (it is already at / through the surface)
+			L.bDead = false;  // the worker step may have ended it (below its origin): it still lands
+			++Held;
+			return false;
+		}
+		++Lands;
+		Land(L, &H, SurfIndex(SurfaceOf(H)), H.ImpactPoint, H.ImpactNormal);
+		L.bDead = true;
+		L.HeldHit.Reset();
+		return true;
+	};
 	for (int32 I = 0; I < Live.Num(); ++I)
 	{
 		FLive& L = Live[I];
+		if (L.HeldHit.IsValid())
+		{
+			TryLand(L, *L.HeldHit);
+			continue;
+		}
+		if (L.Kind != 0 && bAsync && L.Trace.IsValid() && W)
+		{
+			// the segment requested last frame (even if the worker step just killed the drop below its origin / by age)
+			FTraceDatum Td;
+			const bool bGot = W->QueryTraceData(L.Trace, Td);
+			L.Trace = FTraceHandle();
+			const FHitResult* Hb = nullptr;
+			if (bGot)
+			{
+				for (const FHitResult& H : Td.OutHits)
+				{
+					if (H.bBlockingHit)
+					{
+						Hb = &H;
+						break;
+					}
+				}
+			}
+			if (Hb)
+			{
+				TryLand(L, *Hb);
+				continue;
+			}
+		}
 		if (L.bDead)
 		{
+			if (L.Kind != 0 && bAsync)
+			{
+				LoseDrop(L);   // the worker step ended it (age / far below its origin) and its last segment hit nothing
+			}
 			continue;
 		}
 		if (L.Kind == 0)
@@ -754,41 +970,73 @@ void UBRBloodSubsystem::SimDrops(float Dt)
 			continue;
 		}
 		const FVector B = BRBToCm(L.D.P);
+		// W11 BLOOD (perf): spatter.traceStride N traces each drop every N-th frame over the whole span since its last traced
+		// segment (staggered by index); 1 = every frame (W4). The segment start is kept, so nothing is skipped.
+		if (L.TraceFromCm.Z < -1e8)
+		{
+			L.TraceFromCm = L.PrevCm;
+		}
+		if (Stride > 1 && L.D.Age > 0.03f && ((I + static_cast<int32>(GFrameCounter % 997)) % Stride) != 0 && L.D.Age <= 11.f)
+		{
+			continue;
+		}
+		const FVector From = L.TraceFromCm;
+		L.TraceFromCm = B;
 		FCollisionQueryParams Q(SCENE_QUERY_STAT(BRBloodDrop), false);
 		Q.bReturnPhysicalMaterial = true;
 		if (L.Ignore.IsValid())
 		{
 			Q.AddIgnoredActor(L.Ignore.Get());
 		}
-		FHitResult H;
 		++Traces;
-		if (W && W->LineTraceSingleByChannel(H, L.PrevCm, B, ECC_Visibility, Q))
+		if (bAsync)
 		{
-			Land(L, &H, SurfIndex(SurfaceOf(H)), H.ImpactPoint, H.ImpactNormal);
-			L.bDead = true;
+			if (L.D.Age > 11.f)
+			{
+				LoseDrop(L);
+				continue;
+			}
+			L.Trace = W->AsyncLineTraceByChannel(EAsyncTraceType::Single, From, B, ECC_Visibility, Q);
+			continue;
+		}
+		FHitResult H;
+		if (W && W->LineTraceSingleByChannel(H, From, B, ECC_Visibility, Q))
+		{
+			TryLand(L, H);
 		}
 		else if (L.bDead || L.D.Age > 11.f)
 		{
-			if (FBRBloodLedger* Lg = Ledger(L.Ledger))
-			{
-				Lg->InFlightMl -= L.D.VolumeMl;
-				Lg->LostMl += L.D.VolumeMl;
-			}
-			L.bDead = true;
+			LoseDrop(L);
 		}
 	}
+	Stats.TracesLastFrame = Traces;
+	Stats.TracesAsync = bAsync ? Traces : 0;
 	Live.RemoveAllSwap([](const FLive& L) { return L.bDead; }, EAllowShrinking::No);
 	Stats.TraceMs = static_cast<float>((FPlatformTime::Seconds() - T1) * 1000.0);
+	Stats.LandMaxMs = FMath::Max(Stats.LandMaxMs, Stats.LandMs);
+	Stats.LandsMax = FMath::Max(Stats.LandsMax, Lands);
+	Stats.HeldMax = FMath::Max(Stats.HeldMax, Held);
+	Stats.DecalsNewMax = FMath::Max(Stats.DecalsNewMax, Stats.DecalsNew);
+	Stats.SimMaxMs = FMath::Max(Stats.SimMaxMs, Stats.SimMs);
+	Stats.TraceMaxMs = FMath::Max(Stats.TraceMaxMs, Stats.TraceMs);
+	Stats.TracesMax = FMath::Max(Stats.TracesMax, Traces);
 	Stats.LiveDrops = Live.Num();
 	Stats.LiveStainDrops = 0;
+	Stats.LiveMist = 0;
 	for (const FLive& L : Live)
 	{
 		Stats.LiveStainDrops += L.Kind != 0 ? 1 : 0;
+		Stats.LiveMist += (L.Kind == 0 && L.Bright <= 0.f) ? 1 : 0;
 	}
 }
 
 void UBRBloodSubsystem::Land(FLive& L, const FHitResult* Hit, uint8 SurfIdx, const FVector& PosCm, const FVector& N)
 {
+	const double LandT0 = FPlatformTime::Seconds();   // W11 BLOOD: landing cost (stats)
+	ON_SCOPE_EXIT
+	{
+		Stats.LandMs += static_cast<float>((FPlatformTime::Seconds() - LandT0) * 1000.0);
+	};
 	const BRBlood::FConfig& C = Config;
 	const BRBlood::FSurface& S = C.Surfaces.IsValidIndex(SurfIdx) ? C.Surfaces[SurfIdx] : C.FindSurface(NAME_None);
 	FBRBloodLedger* Lg = Ledger(L.Ledger);
@@ -803,7 +1051,7 @@ void UBRBloodSubsystem::Land(FLive& L, const FHitResult* Hit, uint8 SurfIdx, con
 		{
 			if (UBRBloodComponent* Bc = Ht->FindComponentByClass<UBRBloodComponent>())
 			{
-				Bc->AddSurfaceBlood(Hit->ImpactPoint, Hit->BoneName, FMath::Max(L.D.VolumeMl, BRBlood::DropVolumeMl(L.D.D)));
+				Bc->AddSurfaceBlood(Hit->ImpactPoint, Hit->BoneName, FMath::Max(L.D.VolumeMl, BRBlood::DropVolumeMl(L.D.D)), FVector(L.D.V) * BRBCmPerM, Hit->ImpactNormal);
 			}
 			if (L.Kind >= 2 && Lg)
 			{
@@ -855,6 +1103,7 @@ void UBRBloodSubsystem::AddStain(const FVector& PosCm, const FVector& N, const B
 	// W5: on walls (no height-grid dots there) even small stains are real decals; only floors resolve micro stains into the world RT
 	const float MinMm = static_cast<float>(Num(TEXT("stains.minDecalMm"), 2.0)) * (N.Z > 0.5 ? 1.f : static_cast<float>(Num(TEXT("stains.wallMinDecalK"), 0.9)));
 	float LenMm = St.LengthM * 1000.f * St.FinalScale, WidMm = St.WidthM * 1000.f * St.FinalScale;
+	const float PhysWidMm = WidMm;   // W11: before the visibility exaggeration
 	float WallAlpha = 1.f;
 	if (N.Z <= 0.5f && Kind < 2)
 	{
@@ -907,6 +1156,7 @@ void UBRBloodSubsystem::AddStain(const FVector& PosCm, const FVector& N, const B
 	{
 		FStainDecal Sd;
 		Sd.Decal = MakeDecal(M, 2);
+		++Stats.DecalsNew;
 		Stains.Add(Sd);
 	}
 	// slot: a free one, else the oldest (it was fading)
@@ -938,6 +1188,10 @@ void UBRBloodSubsystem::AddStain(const FVector& PosCm, const FVector& N, const B
 	}
 	StainCursor = (Slot + 1) % FMath::Max(1, Stains.Num());
 	FStainDecal& Sd = Stains[Slot];
+	if (Sd.Decal->GetDecalMaterial() != M)
+	{
+		Sd.Decal->SetDecalMaterial(M);   // W11: a pooled decal follows render.stainMaterial (data rollback applies to new stains at once)
+	}
 	Sd.bFree = false;
 	Sd.T = Now;
 	Sd.FadeStart = -1.0;
@@ -985,7 +1239,21 @@ void UBRBloodSubsystem::AddStain(const FVector& PosCm, const FVector& N, const B
 	Sd.Decal->DecalSize = FVector(2.0, Sd.LenCm * 0.5 / 0.62, Sd.WidCm * 0.5 / 0.62);
 	Sd.Decal->SetWorldLocationAndRotation(PosCm, Rot);
 	// DecalColor: R atlas cell + 16 x soft flag, G deposit time (shader clock), B thickness (um), A opacity
-	Sd.Decal->SetDecalColor(FLinearColor(Sd.Cell + (St.bSoft ? 16.f : 0.f), static_cast<float>(Now), FMath::Clamp(St.ThicknessM * 1e6f, 1.f, 3000.f), N.Z > 0.5 ? 1.f : WallAlpha));   // W5: wall stains below the minimum size are drawn at the minimum, fainter
+	// W11 BLOOD: stains drawn larger than their physical size (the wall visibility exaggeration, the minimum decal size) carry
+	// physical / drawn in the fraction of R: 0.4 (1 - phys / drawn), < 0.5 so floor(R + 0.5) still decodes the cell. The V4 stain
+	// material shrinks the stain toward its true size when the camera is close enough to resolve it (no uniform 1.8 mm "sticker
+	// dots" at inspection range), keeping the exaggeration only where it is sub-pixel (stains.sizeLod 0 = no fraction = V3 look).
+	float Frac = 0.f;
+	const int32 SizeLod = static_cast<int32>(Num(TEXT("stains.sizeLod"), 0.0));
+	Sd.PhysK = FMath::Clamp(FMath::Max(PhysWidMm, 0.2f) / FMath::Max(Sd.WidCm * 10.f, 1e-3f), 0.05f, 1.f);
+	Sd.LodK = 1.f;
+	if (SizeLod == 1)
+	{
+		Frac = 0.4f * (1.f - Sd.PhysK);   // shader LOD (M_BRB_StainV4)
+	}
+	Sd.CodeR = Sd.Cell + (St.bSoft ? 16.f : 0.f) + Frac;
+	Sd.Alpha0 = N.Z > 0.5 ? 1.f : WallAlpha;
+	Sd.Decal->SetDecalColor(FLinearColor(Sd.CodeR, static_cast<float>(Now), FMath::Clamp(St.ThicknessM * 1e6f, 1.f, 3000.f), Sd.Alpha0));   // W5: wall stains below the minimum size are drawn at the minimum, fainter
 	Sd.Decal->SetVisibility(true);
 	// keep a headroom of fading decals: start fading the oldest when the pool is nearly full (report: pool with fade)
 	int32 Used = 0;
@@ -1147,26 +1415,42 @@ void UBRBloodSubsystem::AddPoolVolume(const FVector& PosCm, const FVector& Norma
 	for (int32 I = 0; I < Pools.Num(); ++I)
 	{
 		const FPool& P = Pools[I];
-		const double R = FMath::Sqrt(P.S.AreaM2 / UE_DOUBLE_PI) * BRBCmPerM;
-		const double D = FVector::Dist2D(P.Pos, PosCm);
-		if (D < R + MergeCm && FMath::Abs(P.Pos.Z - PosCm.Z) < 25.0 && D < BestD)
+		const double R = FMath::Max<double>(P.LastRadius, FMath::Sqrt(P.S.AreaM2 / UE_DOUBLE_PI) * BRBCmPerM);
+		const double D = FVector::Dist(P.Pos, PosCm);
+		// A bench, step or sloping bank can be directly above another stain.
+		// Merge only on the same receiving plane and material.
+		const double Offset = FMath::Abs(FVector::DotProduct(PosCm - P.Pos, P.N));
+		if (P.Surf == Surface && Offset < 3.0 && FVector::DotProduct(Normal, P.N) > 0.9 && D < R + MergeCm && D < BestD)
 		{
 			BestD = D;
 			Best = I;
 		}
 	}
-	const int32 MaxPools = static_cast<int32>(Num(TEXT("pools.maxPools"), 48));
+	const int32 MaxPools = FMath::Clamp(static_cast<int32>(Num(TEXT("pools.maxPools"), 48)), 1, 256);
+	UDecalComponent* Reuse = nullptr;
 	if (Best == INDEX_NONE && Pools.Num() >= MaxPools)
 	{
+		// Reuse a small, old patch rather than sending new fluid to a distant
+		// puddle. Preserve the old footprint as a low-cost world-space stain.
+		int32 Victim = 0;
+		double Least = TNumericLimits<double>::Max();
 		for (int32 I = 0; I < Pools.Num(); ++I)
 		{
-			const double D = FVector::Dist(Pools[I].Pos, PosCm);
-			if (D < BestD)
+			const FPool& Old = Pools[I];
+			const double Score = (Old.S.AddedMl + Old.PendingMl + 0.1) / (Old.S.AgeS + 0.25);
+			if (Score < Least)
 			{
-				BestD = D;
-				Best = I;
+				Least = Score;
+				Victim = I;
 			}
 		}
+		const FPool& Old = Pools[Victim];
+		Reuse = Old.Decal.Get();
+		if (Old.LastRadius > 0.0f)
+		{
+			AddDot(Old.Pos, Old.LastRadius * 0.02f, 0.0004f, 0.9f);
+		}
+		Pools.RemoveAtSwap(Victim, EAllowShrinking::No);
 	}
 	if (Best == INDEX_NONE)
 	{
@@ -1176,7 +1460,7 @@ void UBRBloodSubsystem::AddPoolVolume(const FVector& PosCm, const FVector& Norma
 		P.Surf = Surface;
 		P.T0 = BloodTime();
 		P.Ledger = InLedger;
-		P.Decal = MakeDecal(LoadMat(TEXT("poolMaterial")), 1);
+		P.Decal = Reuse ? Reuse : MakeDecal(LoadMat(TEXT("poolMaterial")), 1);
 		if (P.Decal)
 		{
 			// W5 BLOODFX: on a slope the puddle runs downhill (decal Y = the downhill direction, stretched in TickPools)
@@ -1200,6 +1484,8 @@ void UBRBloodSubsystem::TickPools(float Dt)
 	const float Ts = FMath::Max(0.f, CVarBloodTimeScale.GetValueOnGameThread());
 	PoolTickT += Dt;
 	const bool bVisual = PoolTickT > 0.2f;
+	const float FilmMm = bVisual ? static_cast<float>(Num(TEXT("pools.filmMm"), 0.52)) : 0.f;
+	const float FringeCap = bVisual ? static_cast<float>(Num(TEXT("pools.maxFringeCm"), 55.0)) : 0.f;
 	if (bVisual)
 	{
 		PoolTickT = 0.f;
@@ -1217,7 +1503,13 @@ void UBRBloodSubsystem::TickPools(float Dt)
 		Stats.PoolAreaM2 += P.S.AreaM2;
 		if (bVisual && P.Decal)
 		{
-			const float R = static_cast<float>(FMath::Sqrt(P.S.AreaM2 / UE_DOUBLE_PI) * BRBCmPerM);
+			const float R = BRBlood::WetRadiusCm(P.S, FilmMm, FringeCap);
+			// Follow the moving center of incoming volume on the surface.
+			// Small drips still leave individual crown stains behind.
+			if (!P.Decal->GetComponentLocation().Equals(P.Pos, 0.25))
+			{
+				P.Decal->SetWorldLocation(P.Pos);
+			}
 			if (FMath::Abs(R - P.LastRadius) > FMath::Max(0.05f, P.LastRadius * 0.01f))
 			{
 				P.LastRadius = R;
@@ -1235,6 +1527,55 @@ void UBRBloodSubsystem::TickPools(float Dt)
 			P.Decal->SetDecalColor(FLinearColor(static_cast<float>(P.T0), Dry, Abs, bSerum ? 1.f : 0.f));
 		}
 	}
+	// W11 BLOOD: CPU size LOD (stains.sizeLod 2, any stain material): a stain drawn larger than it is (the wall visibility
+	// exaggeration) shrinks toward its true size when the camera comes close enough to resolve it (>= ~2.5 px across), and grows
+	// back at range. Only stains within lodRangeCm of the camera are looked at; a decal is re-sized only on a > 20 % change.
+	if (bVisual && static_cast<int32>(Num(TEXT("stains.sizeLod"), 0.0)) == 2)
+	{
+		FVector Cam = FVector::ZeroVector;
+		float PixRad = 0.0015f;
+		bool bCam = false;
+		if (APlayerController* Pc = GetWorld()->GetFirstPlayerController())
+		{
+			if (Pc->PlayerCameraManager)
+			{
+				Cam = Pc->PlayerCameraManager->GetCameraLocation();
+				bCam = true;
+				if (const UBRFxSubsystem* Fx = GetWorld()->GetSubsystem<UBRFxSubsystem>())
+				{
+					PixRad = FMath::Max(Fx->ViewPixelRad, 1e-5f);
+				}
+				if (Pc->PlayerCameraManager->GetViewTarget() && Pc->PlayerCameraManager->GetViewTarget() != Pc->GetPawn())
+				{
+					int32 Vx = 1600, Vy = 900;
+					Pc->GetViewportSize(Vx, Vy);
+					PixRad = FMath::Max(FMath::DegreesToRadians(Pc->PlayerCameraManager->GetFOVAngle()) / FMath::Max(Vx, 320), 1e-5f);
+				}
+			}
+		}
+		const float RangeCm = static_cast<float>(Num(TEXT("stains.lodRangeCm"), 400.0));
+		const float MinPx = static_cast<float>(Num(TEXT("stains.lodMinPx"), 2.5));
+		for (FStainDecal& Sd : Stains)
+		{
+			if (!bCam || Sd.bFree || !Sd.Decal || Sd.PhysK >= 0.98f || Sd.CodeR - FMath::FloorToFloat(Sd.CodeR + 0.5f) > 0.001f)
+			{
+				continue;   // not exaggerated, or left to the shader LOD (deposited with sizeLod 1)
+			}
+			const float D = static_cast<float>(FVector::Dist(Sd.Pos, Cam));
+			float K = 1.f;
+			if (D < RangeCm)
+			{
+				const float NeedCm = MinPx * D * PixRad;             // the width that covers MinPx pixels at this distance
+				K = FMath::Clamp(NeedCm / FMath::Max(Sd.WidCm, 1e-3f), Sd.PhysK, 1.f);
+			}
+			if (FMath::Abs(K - Sd.LodK) > 0.2f * Sd.LodK)
+			{
+				Sd.LodK = K;
+				Sd.Decal->DecalSize = FVector(2.0, Sd.LenCm * K * 0.5 / 0.62, Sd.WidCm * K * 0.5 / 0.62);
+				Sd.Decal->MarkRenderStateDirty();
+			}
+		}
+	}
 	// stain fades
 	const float FadeS = static_cast<float>(Num(TEXT("stains.fadeS"), 2.5));
 	for (FStainDecal& Sd : Stains)
@@ -1249,7 +1590,8 @@ void UBRBloodSubsystem::TickPools(float Dt)
 			}
 			else
 			{
-				Sd.Decal->SetDecalColor(FLinearColor(Sd.Cell, static_cast<float>(Sd.T), FMath::Clamp(Sd.Thick * 1e6f, 1.f, 3000.f), A));
+				// W11 BLOOD: keep the deposit's code (soft flag, size fraction) and opacity while it fades (it reverted soft stains to hard)
+				Sd.Decal->SetDecalColor(FLinearColor(Sd.CodeR > 0.f ? Sd.CodeR : Sd.Cell, static_cast<float>(Sd.T), FMath::Clamp(Sd.Thick * 1e6f, 1.f, 3000.f), A * Sd.Alpha0));
 			}
 		}
 	}
@@ -1284,6 +1626,7 @@ FString UBRBloodSubsystem::DescribePools() const
 		const FPool& P = Pools[I];
 		S += FString::Printf(TEXT("pool %d %s: added %.1f mL, liquid %.1f, absorbed %.1f, evap %.2f, area %.0f cm2 (r %.1f cm), age %.0f s\n"), I, *P.Surf.ToString(),
 		                     P.S.AddedMl, P.S.VolumeMl, P.S.AbsorbedMl, P.S.EvaporatedMl, P.S.AreaM2 * 1e4, FMath::Sqrt(P.S.AreaM2 / UE_DOUBLE_PI) * 100.0, P.S.AgeS);
+		S += FString::Printf(TEXT("wet footprint %d radius %.1f cm at %s\n"), I, P.LastRadius, *P.Pos.ToCompactString());
 	}
 	return S;
 }
@@ -1308,6 +1651,18 @@ void UBRBloodSubsystem::RenderDrops()
 	if (const UBRFxSubsystem* Fx = GetWorld()->GetSubsystem<UBRFxSubsystem>())
 	{
 		PixRad = FMath::Max(Fx->ViewPixelRad, 1e-5f);
+	}
+	// W11 BLOOD: a view target that is not the player's pawn (a debug / evidence camera such as br.human.Cam at 6 deg) does not
+	// update ViewPixelRad (the pawn keeps writing its own hip / scope value): drops sized for a 90 deg view were 15x too big
+	// there (rows of red balls in the scope-like stills). Use that camera's own field of view.
+	if (APlayerController* Pc = GetWorld()->GetFirstPlayerController())
+	{
+		if (Pc->PlayerCameraManager && Pc->PlayerCameraManager->GetViewTarget() && Pc->PlayerCameraManager->GetViewTarget() != Pc->GetPawn())
+		{
+			int32 Vx = 1600, Vy = 900;
+			Pc->GetViewportSize(Vx, Vy);
+			PixRad = FMath::Max(FMath::DegreesToRadians(Pc->PlayerCameraManager->GetFOVAngle()) / FMath::Max(Vx, 320), 1e-5f);
+		}
 	}
 	const float SizeK = static_cast<float>(Num(TEXT("spatter.visualSizeK"), 2.5));
 	const float Shutter = static_cast<float>(Num(TEXT("spatter.streakShutterS"), 1.0 / 240.0));
@@ -1403,6 +1758,29 @@ void UBRBloodSubsystem::Tick(float DeltaTime)
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Mpc, TEXT("Humidity"), Config.Ageing.Humidity);
 		UKismetMaterialLibrary::SetScalarParameterValue(this, Mpc, TEXT("TempC"), Config.Ageing.TempC);
 	}
+	// W11 BLOOD (perf): create the stain decal pool ahead of time, a few per frame once blood is in use (WarmUp ran = a human
+	// spawned): a burst of 500 stain drops otherwise created (NewObject + RegisterComponent) hundreds of decals in a frame
+	const int32 Prewarm = static_cast<int32>(Num(TEXT("stains.prewarmPerFrame"), 0.0));
+	if (Prewarm > 0 && bWarm && Host)
+	{
+		const int32 PoolN = FMath::Clamp(static_cast<int32>(Num(TEXT("stains.decalPool"), 400) * FMath::Lerp(0.5f, 1.f, GetBudgetScale())), 50, 2000);
+		if (Stains.Num() < PoolN)
+		{
+			if (UMaterialInterface* M = LoadMat(TEXT("stainMaterial")))
+			{
+				for (int32 K = 0; K < Prewarm && Stains.Num() < PoolN; ++K)
+				{
+					FStainDecal Sd;
+					Sd.Decal = MakeDecal(M, 2, true);
+					if (!Sd.Decal)
+					{
+						break;
+					}
+					Stains.Add(Sd);
+				}
+			}
+		}
+	}
 	const double Ta = FPlatformTime::Seconds();
 	SimDrops(Dt);
 	const double Tb = FPlatformTime::Seconds();
@@ -1459,6 +1837,20 @@ bool UBRBloodSubsystem::GetPosMap(const TArray<BRBlood::FBakeInput>& Inputs, con
 	}
 	if (!E)
 	{
+		// W11 BLOOD: MetaHuman face maps are per spawn (MHRIG's align is taken from the face's first pose: 2-7 cm apart between
+		// spawns of one person), so every respawn baked a new 1024^2 map that was never freed (~16 MB CPU + GPU per face per
+		// "revive"). Drop face maps no live human uses any more (only this cache holds them) before adding one.
+		for (auto It = Maps.CreateIterator(); It; ++It)
+		{
+			if (It.Key().StartsWith(TEXT("mhskin|")) && It.Value().Map.IsValid() && It.Value().Map.GetSharedReferenceCount() == 1 && It.Value().Map->bReady.load())
+			{
+				if (It.Value().Tex)
+				{
+					Keep.Remove(It.Value().Tex);
+				}
+				It.RemoveCurrent();
+			}
+		}
 		FMapEntry N;
 		N.Map = BRBlood::StartPosMapBake(Inputs, FName(*Key.Left(120)), Res, static_cast<int32>(Num(TEXT("masks.dilateTexels"), 6)));
 		E = &Maps.Add(Key, N);
@@ -1531,6 +1923,8 @@ static FAutoConsoleCommandWithWorldAndArgs GBloodStats(TEXT("br.blood.Stats"), T
 		       S.LiveDrops, S.LiveStainDrops, S.Decals, S.Pools, S.PoolMl, S.PoolAreaM2 * 1e4, S.Zones, S.LastSpatterVisual, S.LastSpatterStain, S.LastSpatterMs, S.SimMs,
 		       S.TraceMs, S.RenderMs, B->GetBudgetScale(), S.TickMs, S.TickMaxMs, S.FrameMs, S.FrameMaxMs, S.FrameMs > 0.f ? 1000.f / S.FrameMs : 0.f);
 		UE_LOG(LogBRBlood, Display, TEXT("BRBLOOD spatter landings (traced stain drops): wall %d, floor %d, body %d, tissue flecks %d"), S.LandWall, S.LandFloor, S.LandBody, S.LandTissue);
+		UE_LOG(LogBRBlood, Display, TEXT("BRBLOOD W11 peaks since last stats: worker step %.2f ms, trace pass %.2f ms (max %d traces / frame, %s), of it landings %.2f ms (max %d / frame, %d held over), new stain decals %d / frame"),
+		       S.SimMaxMs, S.TraceMaxMs, S.TracesMax, B->Num(TEXT("spatter.asyncTraces"), 1.0) > 0.5 ? TEXT("async") : TEXT("sync"), S.LandMaxMs, S.LandsMax, S.HeldMax, S.DecalsNewMax);
 		B->ResetPeaks();
 		const FString P = B->DescribePools();
 		TArray<FString> Lines;
@@ -1546,6 +1940,52 @@ static FAutoConsoleCommandWithWorldAndArgs GBloodStats(TEXT("br.blood.Stats"), T
 				UE_LOG(LogBRBlood, Display, TEXT("BRBLOOD %s"), *C->Describe());
 			}
 		}
+	}));
+
+// W11 BLOOD (tests): in-memory override of one blood.json value (A/B inside one run; the next file reload drops it)
+static FAutoConsoleCommandWithWorldAndArgs GBloodSet(TEXT("br.blood.Set"), TEXT("br.blood.Set <dotted.path> <number|string|->: overrides a blood.json value in memory until the file is reloaded ('-' removes it: code default) (tests / A-B)."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W) {
+		UBRBloodSubsystem* B = UBRBloodSubsystem::Get(W);
+		TSharedPtr<FJsonObject> J = B ? B->Raw() : nullptr;
+		if (!J.IsValid() || Args.Num() < 2)
+		{
+			return;
+		}
+		TArray<FString> Parts;
+		Args[0].ParseIntoArray(Parts, TEXT("."));
+		TSharedPtr<FJsonObject> O = J;
+		for (int32 I = 0; I + 1 < Parts.Num() && O.IsValid(); ++I)
+		{
+			const TSharedPtr<FJsonObject>* Child = nullptr;
+			if (!O->TryGetObjectField(Parts[I], Child) || !Child)
+			{
+				TSharedPtr<FJsonObject> N = MakeShared<FJsonObject>();
+				O->SetObjectField(Parts[I], N);
+				O = N;
+			}
+			else
+			{
+				O = *Child;
+			}
+		}
+		if (!O.IsValid() || Parts.Num() == 0)
+		{
+			return;
+		}
+		if (Args[1] == TEXT("-"))
+		{
+			O->RemoveField(Parts.Last());   // back to the code default
+		}
+		else if (Args[1].IsNumeric())
+		{
+			O->SetNumberField(Parts.Last(), FCString::Atod(*Args[1]));
+		}
+		else
+		{
+			O->SetStringField(Parts.Last(), Args[1]);
+		}
+		B->OnRawChanged();
+		UE_LOG(LogBRBlood, Display, TEXT("BRBLOOD set %s = %s"), *Args[0], *Args[1]);
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs GBloodClear(TEXT("br.blood.Clear"), TEXT("br.blood.Clear: removes all world blood (drops, stains, pools, zones)."),

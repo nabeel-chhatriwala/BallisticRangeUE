@@ -14,7 +14,7 @@
 //              thick members -> shallow cup-cone.
 //   Brittle    glass / ceramic: a few smooth conchoidal facets.   RoughPlane: plane + fbm roughness.
 // Every clip is a plane clip with a capped section (Local::ClipKeepNegative); a closed input stays closed (the cells'
-// internal faces coincide pairwise inside the solid). A failed cap or the time budget falls back to the rough plane.
+// internal faces coincide pairwise inside the solid). A failed cap falls back to the rough plane. Slow cuts keep coarser strips.
 #include "Destruction/BRMeshOps.h"
 #include "Destruction/BRMeshOpsLocal.h"
 #include "Destruction/BRMeshOpsImpl.h"
@@ -206,7 +206,18 @@ namespace OpsImpl
 		}
 		// cost: every cell is ~4 plane clips of the slab; keep the cell count small, smaller on dense members
 		const int32 Nt = Src.TriangleCount();
-		const int32 MaxCells = Nt > 4000 ? 4 : (Nt > 1500 ? 6 : (Cut.Style == EBreakStyle::Wood ? (Cut.MaxZ > 0.5 ? 8 : 20) : 9));
+		int32 MaxCells = Nt > 4000 ? 4 : (Nt > 1500 ? 6 : 9);
+		if (Cut.Style == EBreakStyle::Wood)
+		{
+			// A round trunk has many more section edges than a rectangular board.
+			// Keep the long splinters, but limit the number of repeated clips on
+			// trunks and on timber with already dense crater geometry.
+			MaxCells = Cut.MaxZ > 0.5 || Prm.Archetype == EBRDestMat::Foliage ? 8 : 20;
+			if (Nt > 600)
+			{
+				MaxCells = FMath::Min(MaxCells, Nt > 1200 ? 4 : 8);
+			}
+		}
 		while (Ku * Kv > MaxCells) { if (Ku >= Kv && Ku > 1) --Ku; else if (Kv > 1) --Kv; else break; }
 		if (Cut.Style == EBreakStyle::RoughPlane || Ku * Kv <= 1 || Src.TriangleCount() > 30000)
 		{
@@ -275,6 +286,7 @@ namespace OpsImpl
 		// ── strips along U, cells along V ──
 		auto WallN = [&](const FVector3d& A, const FVector3d& B) { return (A * 1.0 + B * FMath::Tan(FMath::DegreesToRadians(Rng.FRandRange(-float(WallYaw), float(WallYaw)))) + N * Rng.FRandRange(-float(Slant), float(Slant))).GetSafeNormal(); };
 		TArray<FDynamicMesh3> Strips;
+		Strips.Reserve(Ku);
 		{
 			FDynamicMesh3 Rem = MoveTemp(Mid);
 			for (int32 I = 1; I < Ku && Rem.TriangleCount() > 0; ++I)
@@ -294,6 +306,15 @@ namespace OpsImpl
 		CellMeshes.SetNum(Ku * Kv);
 		for (int32 I = 0; I < Ku; ++I)
 		{
+			// Never abandon the remaining strips when the budget runs low.
+			// Each still needs a matching face on both halves. An untilted
+			// plane stays inside the slab across the full width of the strip.
+			if (Kv > 1 && Ms() >= Cut.BudgetMs * 0.5)
+			{
+				CellMeshes[I * Kv] = MoveTemp(Strips[I]);
+				Cells[I * Kv].K = N;
+				continue;
+			}
 			FDynamicMesh3 Rem = MoveTemp(Strips[I]);
 			for (int32 J = 1; J < Kv && Rem.TriangleCount() > 0; ++J)
 			{
@@ -306,7 +327,6 @@ namespace OpsImpl
 				Rem = MoveTemp(Hi);
 			}
 			CellMeshes[I * Kv + Kv - 1] = MoveTemp(Rem);
-			if (Ms() > Cut.BudgetMs * 0.6) break;
 		}
 		if (Failed > 0)   // (over budget: keep going without slivers / roughness - a full redo would cost more)
 		{
@@ -570,6 +590,9 @@ namespace OpsImpl
 		TArray<FVector3d> LooseVel;
 		if (!MaterialCut(Sub, Mat, Cut, Neg, Pos, Loose, LooseVel)) return R;
 		if (Pos.TriangleCount() == 0 && Neg.TriangleCount() == 0) return R;
+		// Mesh overlays point back at their owning mesh. Reallocating a TArray
+		// of populated meshes can leave those pointers at the old addresses.
+		R.Pieces.Reserve(1 + Loose.Num());
 
 		// 6) put it back. Whole member cut: the +N half is one falling body. Local cut (merged structure): weld the
 		//    region's rim to the rest of the member; the +N side falls only if nothing connects it to the -N side.

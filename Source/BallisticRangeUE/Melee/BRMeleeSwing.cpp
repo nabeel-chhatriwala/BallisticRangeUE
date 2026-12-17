@@ -8,12 +8,14 @@
 //    about the COM, arms ~ 3 kg effective). Logged per cut (br.melee.Status / BRMELEE lines).
 #include "Melee/BRMeleeComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Components/SkinnedMeshComponent.h"   // W12 SWEEP
 #include "Components/StaticMeshComponent.h"
 #include "Data/BRGameData.h"
 #include "Destruction/BRDestructionFx.h"
 #include "Destruction/BRDestructionSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"   // W12 SWEEP
 #include "Human/BRWoundComponent.h"
 #include "Weapon/BRArmsComponent.h"
 #include "Weapon/BRFxSubsystem.h"
@@ -36,6 +38,16 @@ namespace
 }
 
 static float GMeleeKp = 200.f, GMeleeKd = 26.f;   // servo gains set by the caller per phase
+// W12 SWEEP: rollback + test switches of the swing pivot (UBRMeleeComponent::SwingPivotCm)
+static TAutoConsoleVariable<int32> CVarMeleeSwingPivot(TEXT("br.melee.SwingPivot"), 1,
+	TEXT("W12 SWEEP: 1 (default) = a wind-up / cut swings the arms about katana.json swingPivotCm (shoulder height) instead of the eye-high stance pivot (the sleeve covered the lens mid-cut); 0 = old."));
+static TAutoConsoleVariable<float> CVarMeleeSwingPivotZ(TEXT("br.melee.SwingPivotZ"), -999.f, TEXT("W12 SWEEP test: overrides swingPivotCm Z (cm, camera space); -999 = the data value."));
+static TAutoConsoleVariable<float> CVarMeleeSwingReachAdd(TEXT("br.melee.SwingReachAdd"), -999.f, TEXT("W12 SWEEP test: overrides katana.json swingReachAddCm (cm added to a cut's end hand reach); -999 = the data value, 0 = old."));
+static TAutoConsoleVariable<float> CVarMeleeSwingReachLead(TEXT("br.melee.SwingReachLead"), -999.f, TEXT("W12 SWEEP test: overrides katana.json swingReachLead (1 = old: the arms extend with the arc, reaching full extension only at its end)."));
+static TAutoConsoleVariable<int32> CVarMeleeCutAim(TEXT("br.melee.CutAim"), 1, TEXT("W12 SWEEP: 1 (default) = the cut plane crosses the aim line at the distance of what is under the crosshair (<= 2 m); 0 = old (always 90 cm: thin targets at 1.2 m were passed 6-7 cm to the side)."));
+static TAutoConsoleVariable<int32> CVarMeleeStuckAutoFree(TEXT("br.melee.StuckAutoFree"), 1, TEXT("W12 SWEEP: 1 (default) = a stuck blade comes free when its target is gone (key H, despawn) or moves stuckFreeCm away (a body falling off it); 0 = old (stuck until S / RMB / pulling back)."));
+static TAutoConsoleVariable<float> CVarMeleeCutBlendRate(TEXT("br.melee.CutBlendRate"), -999.f, TEXT("W12 SWEEP test: overrides katana.json cutBlendRate (1/s; 7 = old: half the guard's 40 deg blade yaw was still on at the strike, the edge passed 7-13 cm beside the aim point)."));
+static TAutoConsoleVariable<float> CVarMeleeSwingPivotX(TEXT("br.melee.SwingPivotX"), -999.f, TEXT("W12 SWEEP test: overrides swingPivotCm X (cm forward); -999 = the data value."));
 
 void UBRMeleeComponent::StepDof(FDof& D, float AccMax, float H)
 {
@@ -70,7 +82,8 @@ void UBRMeleeComponent::ComputeDraw(float U, FTransform& OutSword, FTransform& O
 	const FTransform SwordRest(RotRest, K + Pull);
 	FVector F, R, Uv, Pv;
 	AimFrame(F, R, Uv, Pv);
-	const FPose Q = StancePoseCant();
+	FPose Q = StancePoseCant();
+	Q.Side = -StanceBladeYaw;
 	const FTransform StanceCam = ComputeSword(Q, F, R, Uv, Pv).GetRelativeTransform(Cam()->GetComponentTransform());
 	OutSword = FTransform(FQuat::Slerp(SwordRest.GetRotation(), StanceCam.GetRotation(), U2), FMath::Lerp(SwordRest.GetLocation(), StanceCam.GetLocation(), U2));
 	OutSaya = FTransform(RotRest, K + Back * (42.f * U1 * (1.f - U2)));
@@ -97,14 +110,28 @@ void UBRMeleeComponent::AimFrame(FVector& F, FVector& R, FVector& U, FVector& Pi
 	const UCameraComponent* C = Cam();
 	FRotator Rot = C ? C->GetComponentRotation() : FRotator::ZeroRotator;
 	Rot.Roll = 0.f;
-	PivotW = (C ? C->GetComponentLocation() : FVector::ZeroVector) + Rot.RotateVector(PivotCm + FVector(0.f, StancePivotY, 0.f));
-	const float CutYaw = FMath::RadiansToDegrees(FMath::Atan2(StancePivotY, 90.f));   // the cut plane crosses the aim line ~90 cm out
-	Rot.Yaw += YawOfs - FMath::Lerp(CutYaw, StanceYaw, StanceBlend);
-	Rot.Pitch += PitchOfs;
-	const FRotationMatrix M(Rot);
-	F = M.GetScaledAxis(EAxis::X);
-	R = M.GetScaledAxis(EAxis::Y);
-	U = M.GetScaledAxis(EAxis::Z);
+	FVector Pc = PivotCm;
+	if (CVarMeleeSwingPivot.GetValueOnGameThread() != 0 && SwingPivotBlend > 0.f)
+	{
+		FVector Sw = SwingPivotCm;
+		const float Zo = CVarMeleeSwingPivotZ.GetValueOnGameThread(), Xo = CVarMeleeSwingPivotX.GetValueOnGameThread();
+		Sw.Z = Zo > -998.f ? Zo : Sw.Z;
+		Sw.X = Xo > -998.f ? Xo : Sw.X;
+		Pc = FMath::Lerp(PivotCm, Sw, SwingPivotBlend);   // W12 SWEEP: shoulder-high pivot while winding / cutting
+	}
+	PivotW = (C ? C->GetComponentLocation() : FVector::ZeroVector) + Rot.RotateVector(Pc + FVector(0.f, StancePivotY, 0.f));
+	const FQuat View = Rot.Quaternion();
+	const FQuat Guard = FRotator(0.f, -StanceYaw, 0.f).Quaternion();
+	const FQuat Strike = bCutYawSolved ? CutFrame : FRotator(0.f, -FMath::RadiansToDegrees(FMath::Atan2(StancePivotY, 90.f)), 0.f).Quaternion();
+	const FQuat Basis = View * FQuat::Slerp(Strike * FRotator(PitchOfs, YawOfs, 0.f).Quaternion(), Guard, StanceBlend);
+	F = Basis.GetAxisX();
+	R = Basis.GetAxisY();
+	U = Basis.GetAxisZ();
+	// Shift the shoulders forward through the first half of a long cut.
+	// The shift changes the visible pose and the collision sweep together.
+	const float Ext = Phase == EBRMeleePhase::Cutting ? MinJerk(SwingT / (Plan.Dur * 0.48f)) :
+	                  (Phase == EBRMeleePhase::Recover ? 1.f - MinJerk(PhaseT / 0.25f) : 0.f);
+	PivotW += View.GetAxisX() * (StepInCm * Ext);
 }
 
 FTransform UBRMeleeComponent::ComputeSword(const FPose& Q, const FVector& F, const FVector& R, const FVector& U, const FVector& PivotW) const
@@ -139,7 +166,14 @@ void UBRMeleeComponent::MakePlan(EBRCutKind K, float Side, float Power, FSwingPl
 	case EBRCutKind::Kesa:    P.Psi = 40.f * Side;    P.Beta0 = 45.f; P.Beta1 = -30.f; P.Wrist0 = 18.f;  P.Wrist1 = 10.f;  P.Rh0 = 40.f; P.Rh1 = 53.f; P.Dir = -1.f; break;
 	case EBRCutKind::Yoko:    P.Psi = 90.f * Side;    P.Beta0 = 45.f; P.Beta1 = -40.f; P.Wrist0 = 18.f;  P.Wrist1 = 8.f;   P.Rh0 = 42.f; P.Rh1 = 54.f; P.Dir = -1.f; break;
 	case EBRCutKind::KiriAge: P.Psi = -35.f * Side;   P.Beta0 = -45.f; P.Beta1 = 60.f; P.Wrist0 = -18.f; P.Wrist1 = -10.f; P.Rh0 = 40.f; P.Rh1 = 52.f; P.Dir = 1.f; break;
-	case EBRCutKind::Tsuki:   P.Psi = 0.f;            P.Beta0 = -6.f; P.Beta1 = -6.f;  P.Wrist0 = 16.f;  P.Wrist1 = 14.f;  P.Rh0 = 28.f; P.Rh1 = 88.f; P.Dir = -1.f; P.Dur = FMath::Lerp(0.30f, 0.15f, Power * Fatigue); break;
+	case EBRCutKind::Tsuki:   P.Psi = 0.f;            P.Beta0 = 0.f; P.Beta1 = 0.f; P.Wrist0 = -0.6f; P.Wrist1 = -0.6f; P.Rh0 = 23.f; P.Rh1 = 72.f; P.Dir = -1.f; P.Dur = FMath::Lerp(0.30f, 0.15f, Power * Fatigue); break;
+	}
+	if (K != EBRCutKind::Tsuki)
+	{
+		// W12 SWEEP: the arms extend into a cut (elbows straighten: hands ~60 cm from the shoulder at the strike). With the end reach
+		// at 53 cm the edge reached only ~1.1-1.15 m from the eye, so a mat or a person at a normal cutting distance was missed.
+		const float Ov = CVarMeleeSwingReachAdd.GetValueOnGameThread();
+		P.Rh1 += Ov > -998.f ? Ov : SwingReachAddCm;
 	}
 }
 
@@ -170,11 +204,6 @@ bool UBRMeleeComponent::ScriptedSwing(EBRCutKind Kind, float Power, float YawDeg
 	bScripted = true;
 	FSwingPlan P;
 	MakePlan(Kind, static_cast<float>(Side), FMath::Clamp(Power, 0.05f, 1.f), P);
-	// jump to the wind-up pose (a scripted swing has no human wind-up)
-	Plan = P;
-	Beta.X = Rad(P.Beta0); Alpha.X = Rad(P.Beta0 + P.Wrist0); Beta.V = Alpha.V = 0.f;
-	Rh.X = P.Rh0; Psi.X = Rad(P.Psi); Roll.X = (P.Dir > 0.f ? PI : 0.f) + Rad(RollOfs);
-	HitThisSwing.Reset();
 	StartSwing(P);
 	return true;
 }
@@ -207,10 +236,7 @@ void UBRMeleeComponent::ReleaseCut()
 			else if (A >= 65.f && A <= 115.f) { MakePlan(EBRCutKind::KiriAge, 0.f, Pw, P); }
 			else { MakePlan(EBRCutKind::KiriAge, 1.f, Pw, P); }
 		}
-		// a click has no wind-up time: bring the joints most of the way to the start of the arc
-		Beta.X = FMath::Lerp(Beta.X, Rad(P.Beta0), 0.7f); Alpha.X = FMath::Lerp(Alpha.X, Rad(P.Beta0 + P.Wrist0), 0.7f);
-		Beta.V = Alpha.V = 0.f;
-		Psi.X = FMath::Lerp(Psi.X, Rad(P.Psi), 0.7f); Rh.X = FMath::Lerp(Rh.X, P.Rh0, 0.7f);
+
 	}
 	else
 	{
@@ -221,18 +247,65 @@ void UBRMeleeComponent::ReleaseCut()
 	StartSwing(P);
 }
 
+void UBRMeleeComponent::UpdateCutDist()
+{
+	// W12 SWEEP: the cut plane is yawed so it crosses the aim line where the target is: with the fixed 90 cm a bamboo culm at
+	// 1.2 m (and any thin target) was passed 6-7 cm to the side by every diagonal cut
+	CutDistCm = 90.f;
+	const UCameraComponent* C = Cam();
+	UWorld* W = GetWorld();
+	if (!C || !W)
+	{
+		return;
+	}
+	FHitResult Hit;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(MeleeCutAim), true, GetOwner());
+	const FVector From = C->GetComponentLocation();
+	if (W->LineTraceSingleByChannel(Hit, From, From + C->GetForwardVector() * 200.f, ECC_Visibility, Q))
+	{
+		CutDistCm = FMath::Clamp(static_cast<float>(Hit.Distance) + 4.f, 60.f, 160.f);
+	}
+}
+
+void UBRMeleeComponent::SolveCutYaw()
+{
+	// A yaw-only solution misses horizontal cuts entirely because the shoulder is
+	// below the eye. Align the centre ray of the arc in both axes, even when
+	// looking down at a low target. Keep the stance camera independent of this.
+	FVector Shoulder = PivotCm;
+	if (CVarMeleeSwingPivot.GetValueOnGameThread() != 0)
+	{
+		Shoulder = SwingPivotCm;
+		const float Z = CVarMeleeSwingPivotZ.GetValueOnGameThread(), X = CVarMeleeSwingPivotX.GetValueOnGameThread();
+		if (Z > -998.f) { Shoulder.Z = Z; }
+		if (X > -998.f) { Shoulder.X = X; }
+	}
+	Shoulder.Y += StancePivotY;
+	const FVector ToAim = FVector(CutDistCm, 0, 0) - Shoulder;
+	const float FullReach = Plan.Rh1 + static_cast<float>((EdgeLocal.Last() - GripRightCm).Size());
+	StepInCm = FMath::Clamp(static_cast<float>(ToAim.Size()) - FullReach + 6.f, 0.f, 25.f) * (0.75f + 0.25f * Plan.Power);
+	CutFrame = FQuat::FindBetweenNormals(FVector::ForwardVector, (ToAim - FVector(StepInCm, 0, 0)).GetSafeNormal());
+	CutYawDeg = -CutFrame.Rotator().Yaw;
+	bCutYawSolved = true;
+}
+
 void UBRMeleeComponent::StartSwing(const FSwingPlan& P)
 {
-	if (P.Kind == EBRCutKind::Tsuki)
-	{
-		// the joints go most of the way to the start of the thrust first (no violent snap from the guard into the path)
-		Beta.X = FMath::Lerp(Beta.X, Rad(P.Beta0), 0.8f); Alpha.X = FMath::Lerp(Alpha.X, Rad(P.Beta0 + P.Wrist0), 0.8f);
-		Beta.V = Alpha.V = 0.f; Rh.X = FMath::Lerp(Rh.X, P.Rh0, 0.8f);
-	}
+	// Re-measure after aiming or walking during a hold. Bring the actual wrist
+	// and hand to the start of the arc instead of snapping there on button-up.
+	UpdateCutDist();
+	PendingSlashS = 0.f;
+	Wind = CurPose();
+	const float Arc = FMath::Max(FMath::Abs(Wind.Beta - P.Beta0), FMath::Abs(Wind.Psi - P.Psi));
+	PrepS = bScripted ? 0.f : FMath::Clamp(Arc * 0.0015f, 0.045f, 0.125f);
+	RecoilT = StepInCm = 0.f;
+	bCutYawSolved = false;
 	Plan = P;
+	AimMissCm = 1e9f;
+	if (CVarMeleeCutAim.GetValueOnGameThread() != 0) { SolveCutYaw(); }   // W12 SWEEP
 	Phase = EBRMeleePhase::Cutting;
 	PhaseT = 0.f;
-	SwingT = 0.f;
+	SwingT = -PrepS;
 	SwingScale = 1.f;
 	SwingEnergyUsed = 0.f;
 	PeakTipSpeed = 0.f;
@@ -276,16 +349,61 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 	Dt = FMath::Min(Dt, 0.1f);
 	StepPhase(Dt);
 	if (!bEquipped) { return; }
+	if (PendingSlashS > 0.f && (Phase == EBRMeleePhase::Ready || Phase == EBRMeleePhase::Recover))
+	{
+		PendingSlashS = 0.f;
+		BeginWind();
+		if (!bLmb) { ReleaseCut(); }
+	}
+	else if (!bLmb)
+	{
+		PendingSlashS = FMath::Max(0.f, PendingSlashS - Dt);
+	}
+	const FTransform View = Cam()->GetComponentTransform();
+	if (Phase == EBRMeleePhase::Stuck && CVarMeleeStuckAutoFree.GetValueOnGameThread() != 0)
+	{
+		// W12 SWEEP: the blade stayed "stuck" in the air when its target went away (key H, despawn) and in a person who had collapsed
+		// off it (the katana hung at the top of the view until S / RMB / a pull back)
+		UPrimitiveComponent* Sc = StuckIn.Get();
+		bool bFree = !Sc || !Sc->IsRegistered();
+		if (!bFree)
+		{
+			const USkinnedMeshComponent* Sk = Cast<USkinnedMeshComponent>(Sc);
+			const FVector Now = (Sk && !StuckBone.IsNone() && Sk->GetBoneIndex(StuckBone) != INDEX_NONE) ? Sk->GetBoneLocation(StuckBone) : Sc->GetComponentLocation();
+			const FVector Drift = Now - StuckRef;
+			bFree = Drift.Size() > StuckFreeCm || FVector::Dist(View.GetLocation(), StuckEye) > StuckFreeCm;
+			if (!bFree)
+			{
+				// An embedded blade belongs to the struck surface, not the camera.
+				SwordXf = StuckXf;
+				SwordXf.AddToTranslation(Drift);
+				Katana->SetWorldTransform(SwordXf);
+				SolveArms(Dt);
+				return;
+			}
+		}
+		if (bFree)
+		{
+			FreeBlade();
+		}
+	}
 	{
 		const bool bStanceLike = Phase == EBRMeleePhase::Ready || Phase == EBRMeleePhase::Drawing || Phase == EBRMeleePhase::Sheathing || Phase == EBRMeleePhase::Recover || Phase == EBRMeleePhase::Guard;
-		StanceBlend += ((bStanceLike ? 1.f : 0.f) - StanceBlend) * (1.f - FMath::Exp(-7.f * Dt));
+		// W12 SWEEP: a cut leaves the guard faster (cutBlendRate): at 7/s half of the guard's 40 deg blade yaw and its plane yaw were
+		// still applied at the strike, so the edge passed 7-13 cm beside the aim point (a thin bamboo was missed by one diagonal)
+		// (per substep below: a per-frame step jumped the blade within the frame's first substep = a false 50 m/s tip speed)
+		const float Ov = CVarMeleeCutBlendRate.GetValueOnGameThread();
+		StanceRate = Phase == EBRMeleePhase::Cutting ? FMath::Max(1.f, Ov > -998.f ? Ov : CutBlendRate) : 7.f;
+		StanceTarget = bStanceLike ? 1.f : 0.f;
 	}
 	const bool bCutting = Phase == EBRMeleePhase::Cutting;
-	const int32 N = bCutting ? FMath::Clamp(FMath::CeilToInt(Dt * 720.f), 1, 24) : 1;
+	const int32 N = FMath::Clamp(FMath::CeilToInt(Dt * (bCutting ? 480.f : 120.f)), 1, 32);
+	if (!bHavePrev) { PrevView = View; }
 	const float H = Dt / N;
 	FVector F, R, U, Pv;
 	for (int32 I = 0; I < N; ++I)
 	{
+		StanceBlend += (StanceTarget - StanceBlend) * (1.f - FMath::Exp(-StanceRate * H));   // W12 SWEEP: per substep
 		// targets
 		FPose T;
 		float Kp = 200.f, Kd = 26.f;
@@ -308,8 +426,33 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 		default: T = StancePoseCant(); break;
 		}
 		PrevSwordXf = SwordXf;
-		if (bPath)
 		{
+			// W12 SWEEP: the arm pivot slides to shoulder height for the wind-up / cut and back for the guard (smooth: the hands move
+			// with it, a jump would read as a pop and as edge speed)
+			const bool bSwingPv = Phase == EBRMeleePhase::Winding || Phase == EBRMeleePhase::Cutting || Phase == EBRMeleePhase::Stuck ||
+			                      (Phase == EBRMeleePhase::Recover && PhaseT < 0.15f);
+			SwingPivotBlend += ((bSwingPv ? 1.f : 0.f) - SwingPivotBlend) * (1.f - FMath::Exp(-SwingPivotRate * H));
+		}
+		if (bPath && SwingT < 0.f)
+		{
+			SwingT = FMath::Min(0.f, SwingT + H);
+			const float UPrep = MinJerk(1.f + SwingT / PrepS);
+			Beta.X = Beta.Target = Rad(FMath::Lerp(Wind.Beta, Plan.Beta0, UPrep));
+			Alpha.X = Alpha.Target = Rad(FMath::Lerp(Wind.Alpha, Plan.Beta0 + Plan.Wrist0, UPrep));
+			Beta.V = Alpha.V = Beta.TargetV = Alpha.TargetV = 0.f;
+			Rh.X = FMath::Lerp(Wind.Rh, Plan.Rh0, UPrep);
+			Psi.X = Rad(FMath::Lerp(Wind.Psi, Plan.Psi, UPrep));
+			Roll.X = Rad(Wind.Roll + FMath::FindDeltaAngleDegrees(Wind.Roll, Plan.Dir > 0.f ? 180.f : 0.f) * UPrep);
+		}
+		else if (bPath)
+		{
+			if (bScripted && SwingT == 0.f)
+			{
+				Beta.X = Rad(Plan.Beta0); Alpha.X = Rad(Plan.Beta0 + Plan.Wrist0);
+				Beta.V = Alpha.V = 0.f;
+				StanceBlend = 0.f;
+				SwingPivotBlend = 1.f;
+			}
 			const float Tau = SwingT / FMath::Max(0.05f, Plan.Dur);
 			const float S = MinJerk(Tau), Sv = MinJerkD(Tau) / Plan.Dur * SwingScale;
 			const float W = MinJerk(Tau * 1.2f), Wv = MinJerkD(Tau * 1.2f) * 1.2f / Plan.Dur * SwingScale;
@@ -317,7 +460,12 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 			Beta.TargetV = Rad(Plan.Beta1 - Plan.Beta0) * Sv;
 			Alpha.Target = Beta.Target + Rad(FMath::Lerp(Plan.Wrist0, Plan.Wrist1, W));
 			Alpha.TargetV = Beta.TargetV + Rad(Plan.Wrist1 - Plan.Wrist0) * Wv;
-			Rh.X = FMath::Lerp(Plan.Rh0, Plan.Rh1, S);
+			{
+				// W12 SWEEP: the arms are extended by the strike (mid-arc), not only at the end of the follow-through
+				const float Lo = CVarMeleeSwingReachLead.GetValueOnGameThread();
+				const float Lead = Plan.Kind == EBRCutKind::Tsuki ? 1.f : FMath::Max(1.f, Lo > -998.f ? Lo : SwingReachLead);
+				Rh.X = FMath::Lerp(Plan.Rh0, Plan.Rh1, Lead > 1.001f ? MinJerk(Tau * Lead) : S);
+			}
 			Psi.X = Rad(Plan.Psi);
 			Roll.X = (Plan.Dir > 0.f ? PI : 0.f) + Rad(RollOfs);
 			SwingT += H * SwingScale;
@@ -333,11 +481,14 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 			Beta.Target = Rad(T.Beta); Alpha.Target = Rad(T.Alpha);
 			Beta.TargetV = Alpha.TargetV = 0.f;
 			const float K = 1.f - FMath::Exp(-14.f * H);
+			RecoilT = FMath::Max(0.f, RecoilT - H);
+			if (RecoilT > 0.f) { T.Rh -= 12.f * FMath::Sin(PI * RecoilT / 0.12f); }
 			Rh.X += (T.Rh - Rh.X) * K;
 			const float PsiT = Phase == EBRMeleePhase::Winding || Phase == EBRMeleePhase::Guard || Phase == EBRMeleePhase::Sheathing ? Rad(T.Psi) : 0.f;
 			Psi.X += (PsiT - Psi.X) * K;
 			const float RollT = Phase == EBRMeleePhase::Winding ? (Plan.Dir > 0.f ? PI : 0.f) : Rad(T.Roll);
-			Roll.X += (RollT - Roll.X) * (1.f - FMath::Exp(-9.f * H));
+			Roll.X += FMath::FindDeltaAngleRadians(Roll.X, RollT) * (1.f - FMath::Exp(-9.f * H));
+			Roll.X = FMath::UnwindRadians(Roll.X);
 		}
 		GMeleeKp = Kp; GMeleeKd = Kd;
 		StepDof(Beta, ArmTorqueAcc, H);
@@ -363,10 +514,27 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 			ComputeDraw(0.f, Sc, Yc);
 			SayaXf = Yc * Cam()->GetComponentTransform();
 		}
+		if (bCutting && N > 1)
+		{
+			// Distribute walking and looking over the same substeps as the edge.
+			// Otherwise an entire frame of camera travel lands in a single trace.
+			FTransform SubView;
+			SubView.Blend(PrevView, View, static_cast<float>(I + 1) / N);
+			SwordXf = SwordXf.GetRelativeTransform(View) * SubView;
+		}
 		if (!bHavePrev) { PrevSwordXf = SwordXf; }
-		if (bCutting || (Phase == EBRMeleePhase::Recover && PhaseT < 0.12f))
+		if (bCutting && SwingT >= 0.f)
 		{
 			SweepContacts(H);
+			if (Phase == EBRMeleePhase::Cutting && Cam())
+			{
+				// W12 SWEEP diagnostics: how close the edge line passes to the aim point (logged at the end of the swing)
+				const FVector AimT = Cam()->GetComponentLocation() + Cam()->GetForwardVector() * CutDistCm;
+				const FVector A0 = SwordXf.TransformPosition(FVector(4.f, 0.f, 0.f)), A1 = SwordXf.TransformPosition(FVector(70.f, 0.f, 0.f));
+				const FVector Cp = FMath::ClosestPointOnSegment(AimT, A0, A1);
+				const float D = static_cast<float>(FVector::Dist(Cp, AimT));
+				if (D < AimMissCm) { AimMissCm = D; AimMissAlongCm = static_cast<float>(FVector::Dist(Cp, A0)); }
+			}
 		}
 		else
 		{
@@ -377,10 +545,12 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 			Phase = EBRMeleePhase::Recover;
 			PhaseT = 0.f;
 			bHavePrev = false;
-			UE_LOG(LogBRMeleeSwing, Log, TEXT("BRMELEE swing %d done: peak tip %.1f m/s, stamina %.2f"), static_cast<int32>(Plan.Kind), PeakTipSpeed, Stamina);
+			UE_LOG(LogBRMeleeSwing, Log, TEXT("BRMELEE swing %d done: peak tip %.1f m/s, stamina %.2f | psi %.0f cut dist %.0f cm yaw %.1f (%s) edge-to-aim %.1f cm at %.0f cm along"), static_cast<int32>(Plan.Kind), PeakTipSpeed, Stamina,
+			       Plan.Psi, CutDistCm, CutYawDeg, bCutYawSolved ? TEXT("solved") : TEXT("atan"), AimMissCm, AimMissAlongCm);
 		}
 		if (Phase != EBRMeleePhase::Cutting && bCutting) { break; }
 	}
+	PrevView = View;
 	Katana->SetWorldTransform(SwordXf);
 	if (Saya) { Saya->SetWorldTransform(SayaXf); }
 	SolveArms(Dt);
@@ -389,16 +559,21 @@ void UBRMeleeComponent::TickComponent(float Dt, ELevelTick Type, FActorComponent
 
 // ───────────────────────────── contacts ─────────────────────────────
 static const int32 GEdgeStep = 3;
+// W12 SWEEP: edge points traced per substep (every Nth of the ~36 edge samples). Every 3rd = ~5.5 cm apart: a bamboo culm (~5 cm)
+// could pass between two traced points and the cut never registered. Rollback: br.melee.EdgeStep 3.
+static TAutoConsoleVariable<int32> CVarMeleeEdgeStep(TEXT("br.melee.EdgeStep"), 1, TEXT("W12 SWEEP: trace every Nth blade edge sample per substep (1 = all, ~1.9 cm apart; 3 = old, ~5.5 cm: thin targets slipped between)."));
 
 void UBRMeleeComponent::SweepContacts(float H)
 {
 	UWorld* W = GetWorld();
 	if (!W) { return; }
 	const int32 NE = EdgeLocal.Num();
-	TArray<int32, TInlineAllocator<16>> Idx;
-	for (int32 I = 0; I < NE; I += GEdgeStep) { Idx.Add(I); }
+	TArray<int32, TInlineAllocator<48>> Idx;
+	const int32 EdgeStep = FMath::Clamp(CVarMeleeEdgeStep.GetValueOnGameThread(), 1, 6);   // W12 SWEEP (was GEdgeStep)
+	if (NE < 2) { return; }
+	for (int32 I = 0; I < NE; I += EdgeStep) { Idx.Add(I); }
 	if (Idx.Last() != NE - 1) { Idx.Add(NE - 1); }
-	TArray<FVector, TInlineAllocator<16>> Cur;
+	TArray<FVector, TInlineAllocator<48>> Cur;
 	for (int32 I : Idx) { Cur.Add(SwordXf.TransformPosition(EdgeLocal[I])); }
 	if (!bHavePrev || PrevEdgeWorld.Num() != Cur.Num())
 	{
@@ -417,14 +592,15 @@ void UBRMeleeComponent::SweepContacts(float H)
 	int32 BestK = INDEX_NONE;
 	for (int32 K = 0; K < Cur.Num(); ++K)
 	{
-		if (FVector::DistSquared(Cur[K], PrevEdgeWorld[K]) < 0.04f) { continue; }
+		if (Plan.Kind == EBRCutKind::Tsuki && K != Cur.Num() - 1) { continue; }
+		if (FVector::DistSquared(Cur[K], PrevEdgeWorld[K]) < 0.0001f) { continue; }
 		FHitResult Hit;
 		if (W->LineTraceSingleByChannel(Hit, PrevEdgeWorld[K], Cur[K], ECC_Visibility, Q) && Hit.GetComponent())
 		{
 			if (Hit.bStartPenetrating) { continue; }   // the edge began inside it (wall at the shoulder): not a contact
 			if (Phase == EBRMeleePhase::Cutting && SwingT / FMath::Max(0.05f, Plan.Dur) < 0.12f) { continue; }   // still behind the arc start
 			if (HitThisSwing.Contains(Hit.GetComponent())) { continue; }
-			if (Hit.GetActor() && Hit.GetActor()->ActorHasTag(TEXT("BRSpawned")) && HitActors.Contains(Hit.GetActor())) { continue; }
+			if (Hit.GetActor() && HitActors.Contains(Hit.GetActor())) { continue; }
 			if (BestK == INDEX_NONE || Hit.Time < Best.Time) { Best = Hit; BestK = K; }
 		}
 	}
@@ -537,9 +713,9 @@ void UBRMeleeComponent::OnContact(const FHitResult& Hit, const FVector& PrevPt, 
 	Cut.SpeedMs = static_cast<float>(Vel.Size()) / 100.f;
 	// edge segment: +-12 cm along the blade around the contact
 	const FVector Pl = SwordXf.InverseTransformPosition(Cut.PointCm);
-	Cut.EdgeStartCm = SwordXf.TransformPosition(FVector(FMath::Max(0.f, Pl.X - 12.f), 0, EdgeLocal[FMath::Clamp(EdgeIdx, 0, EdgeLocal.Num() - 1)].Z));
-	Cut.EdgeEndCm = SwordXf.TransformPosition(FVector(Pl.X + 12.f, 0, EdgeLocal[FMath::Clamp(EdgeIdx, 0, EdgeLocal.Num() - 1)].Z));
-	Cut.PlaneNormal = FVector::CrossProduct(Cut.EdgeDir, Cut.MotionDir).GetSafeNormal();
+	Cut.EdgeStartCm = SwordXf.TransformPosition(FVector(FMath::Max(EdgeLocal[0].X, Pl.X - 12.0), 0, EdgeLocal[FMath::Clamp(EdgeIdx, 0, EdgeLocal.Num() - 1)].Z));
+	Cut.EdgeEndCm = SwordXf.TransformPosition(FVector(FMath::Min(EdgeLocal.Last().X, Pl.X + 12.0), 0, EdgeLocal[FMath::Clamp(EdgeIdx, 0, EdgeLocal.Num() - 1)].Z));
+	Cut.PlaneNormal = bThrust ? Ay : FVector::CrossProduct(Cut.EdgeDir, Cut.MotionDir).GetSafeNormal();
 	// alignment: component of the motion across the blade that points at the edge (-Z), over the whole across-blade part
 	const float My = FVector::DotProduct(Cut.MotionDir, Ay), Mz = FVector::DotProduct(Cut.MotionDir, Az);
 	const float Perp = FMath::Sqrt(My * My + Mz * Mz);
@@ -602,7 +778,7 @@ void UBRMeleeComponent::OnContact(const FHitResult& Hit, const FVector& PrevPt, 
 		Res.StoppedBy = "hard";
 	}
 	HitThisSwing.Add(C);
-	if (A && A->ActorHasTag(TEXT("BRSpawned"))) { HitActors.Add(A); }
+	if (A && (bPerson || A->ActorHasTag(TEXT("BRSpawned")))) { HitActors.Add(A); }
 	++CutsDone;
 	LastCutLog = FString::Printf(TEXT("%s: %.1f m/s %.0f J align %.2f -> cut %d severed %d stuck %d deflected %d depth %.1f cm used %.0f J by %s"), *Who, Cut.SpeedMs, Cut.EnergyJ,
 	                             Cut.EdgeAlignment, Res.bCut, Res.bSevered, Res.bStuck, Res.bDeflected, Res.DepthCm, Res.EnergyUsedJ, *Res.StoppedBy.ToString());
@@ -611,7 +787,8 @@ void UBRMeleeComponent::OnContact(const FHitResult& Hit, const FVector& PrevPt, 
 	{
 		const FBRMaterialDef& Mfx = UBRDestructionSubsystem::HitMaterial(Hit);
 		BladeFx(W, Mfx.Archetype, Mfx.Id, Cut.PointCm, FVector(Hit.ImpactNormal), Cut.MotionDir, Res, bPerson, Cut.EnergyJ);
-		HudLast = FString::Printf(TEXT("%s  %s  %.0f J"), *Mfx.Id.ToString(), Res.bSevered ? TEXT("SEVERED") : (Res.bStuck ? TEXT("STUCK") : (Res.bDeflected && !Res.bCut ? TEXT("GLANCED") : (Res.bCut ? TEXT("CUT") : TEXT("-")))), Res.EnergyUsedJ);
+		// W12 SWEEP: a person read "hdpe STUCK" (the spawn material id of the human actors)
+		HudLast = FString::Printf(TEXT("%s  %s  %.0f J"), bPerson ? TEXT("person") : *Mfx.Id.ToString(), Res.bSevered ? TEXT("SEVERED") : (Res.bStuck ? TEXT("STUCK") : (Res.bDeflected && !Res.bCut ? TEXT("GLANCED") : (Res.bCut ? TEXT("CUT") : TEXT("-")))), Res.EnergyUsedJ);
 	}
 	// blood on the blade (people), sounds by material
 	{
@@ -644,12 +821,23 @@ void UBRMeleeComponent::OnContact(const FHitResult& Hit, const FVector& PrevPt, 
 	const float Left = FMath::Max(0.f, Cut.EnergyJ - Res.EnergyUsedJ);
 	if (Res.bDeflected && !Res.bCut)
 	{
-		Beta.V *= -0.25f; Alpha.V *= -0.25f;
+		RecoilT = 0.12f;
+		const float Bounce = FMath::Clamp(0.12f + Cut.SpeedMs * 0.009f, 0.12f, 0.36f);
+		Beta.V *= -Bounce; Alpha.V *= -Bounce;
 		Phase = EBRMeleePhase::Recover; PhaseT = 0.f; bHavePrev = false;
 	}
 	else if (Res.bStuck && !Res.bSevered)
 	{
+		StuckXf = SwordXf;
+		StuckEye = Cam()->GetComponentLocation();
+		PendingSlashS = 0.f;
 		Phase = EBRMeleePhase::Stuck; PhaseT = 0.f; StuckIn = C; StuckPoint = Cut.PointCm; PullAccum = 0.f;
+		{
+			// W12 SWEEP: where what holds the blade is now (its bone for a body), for the auto-free when it moves away
+			const USkinnedMeshComponent* Sk = Cast<USkinnedMeshComponent>(C);
+			StuckBone = Sk && Sk->GetBoneIndex(Hit.BoneName) != INDEX_NONE ? Hit.BoneName : NAME_None;
+			StuckRef = !StuckBone.IsNone() ? Sk->GetBoneLocation(StuckBone) : C->GetComponentLocation();
+		}
 		Beta.V = Alpha.V = 0.f;
 	}
 	else

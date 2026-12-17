@@ -8,6 +8,7 @@
 // (ECVF_SetByConsole outranks it; we detect that and pause).
 #include "Perf/BRPerfGovernor.h"
 #include "Perf/SBRPerfNotice.h"
+#include "Campaign/BRCampaignTravel.h"   // W14 CORE
 #include "HAL/PlatformMemory.h"
 #if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
@@ -33,6 +34,10 @@
 #include "Scalability.h"
 #include "ShaderCompiler.h"
 #include "UObject/UObjectGlobals.h"
+#include "DynamicResolutionState.h"   // W11 STUTTER: GDynamicPrimaryResolutionFraction
+#include "Components/SceneCaptureComponent2D.h"   // W12 STUTTER: scope lens = a capture rendering every frame
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogBRPerf, Log, All);
 
@@ -54,6 +59,26 @@ static TAutoConsoleVariable<int32> CVarPerfSimSpikeEvery(TEXT("br.perf.SimSpikeE
 
 namespace BRPerfImpl
 {
+// W12 STUTTER: the player's view is scoped when a scene capture on the pawn renders every frame (BRWeaponCharacter's ScopeCapture)
+bool PlayerScoped(UWorld* W)
+{
+	const APlayerController* Pc = W ? W->GetFirstPlayerController() : nullptr;
+	const APawn* P = Pc ? Pc->GetPawn() : nullptr;
+	if (!P)
+	{
+		return false;
+	}
+	TInlineComponentArray<USceneCaptureComponent2D*> Caps(P);
+	for (const USceneCaptureComponent2D* C : Caps)
+	{
+		if (C && C->bCaptureEveryFrame && C->IsRegistered())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 const TCHAR* const GAllGroups[] = {TEXT("ViewDistanceQuality"), TEXT("AntiAliasingQuality"), TEXT("ShadowQuality"), TEXT("GlobalIlluminationQuality"),
                                    TEXT("ReflectionQuality"), TEXT("PostProcessQuality"), TEXT("TextureQuality"), TEXT("EffectsQuality"),
                                    TEXT("FoliageQuality"), TEXT("ShadingQuality"), TEXT("LandscapeQuality")};
@@ -155,6 +180,20 @@ static FAutoConsoleCommandWithWorldAndArgs GBrPerfEnable(TEXT("br.perf.enable"),
 			UE_LOG(LogBRPerf, Display, TEXT("%s"), *G->ShortStatus());
 		}
 	}));
+// W12 STUTTER (GPU budget at the laptop's 80 W): in AUTOMATIC mode some scalability groups stop below the level the governor
+// runs at (perf.json autoGroupCaps, e.g. Shadow + GI at High while everything else is Epic). Measured in windowed in-run A/Bs
+// (wave12/stutter/STATUS.md): sg.ShadowQuality 3 -> 2 = GPU -2.1 ms / frame -1.6..-2.5 ms, sg.GlobalIlluminationQuality 3 -> 2 =
+// GPU -2.2 / frame -1.9..-6 ms, both without a visible change at play distances (shots/ab_shd.jpg, ab_gi.jpg). A level the
+// player pins (br.perf.force / the settings menu) is not capped. br.perf.AutoGroupCaps 0 = off (rollback, or delete the key).
+static TMap<FString, int32> GBRPerfAutoGroupCaps;
+static TAutoConsoleVariable<int32> CVarPerfAutoGroupCaps(TEXT("br.perf.AutoGroupCaps"), 1,
+	TEXT("W12 STUTTER: 1 = perf.json autoGroupCaps limit those scalability groups in automatic mode (not when a level is pinned); 0 = off."));
+
+// W12 STUTTER (see the sample exclusion in Tick)
+static TAutoConsoleVariable<int32> CVarPerfHoldWhileScoped(TEXT("br.perf.HoldWhileScoped"), 1,
+	TEXT("W12 STUTTER: 1 = frames with the scope lens on (a second scene render) are not used for quality level decisions (no step down / up while scoped); 0 = old."));
+static int32 ScopedFrames = 0;
+
 static FAutoConsoleCommandWithWorldAndArgs GBrPerfForce(TEXT("br.perf.force"), TEXT("br.perf.force <1..4> - pin the quality level (1 Medium .. 4 Cinematic); 0 = automatic."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* W)
 	{
@@ -194,6 +233,22 @@ int32 UBRPerfGovernor::GetQualityLevel() const
 }
 
 // ─── lifetime ───────────────────────────────────────────────────────────────────────────────────────────────────────
+// W14 CORE: a campaign map travel keeps the session's true start levels and the governor's current levels (no restore + re-apply:
+// each scalability switch is a render stall); the next world's governor takes them in CaptureStart
+namespace BRGovCarry
+{
+struct FCarry
+{
+	bool bValid = false;
+	TMap<FString, int32> Start;
+	int32 StartScreenPct = 100;
+	int32 Gpu = 4, Cpu = 4, Costly = 4;
+	bool bCostlyDown = false, bChanged = false;
+};
+FCarry G;
+bool bCarriedIn = false;   // the governor being initialized took a carry (CaptureStart)
+}
+
 void UBRPerfGovernor::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
@@ -217,17 +272,54 @@ void UBRPerfGovernor::Initialize(FSubsystemCollectionBase& Collection)
 	bLog = FParse::Param(FCommandLine::Get(), TEXT("BRPerfLog"));
 	ScalabilityHandle = Scalability::OnScalabilitySettingsChanged.AddUObject(this, &UBRPerfGovernor::OnScalabilityChanged);
 	StartT = FPlatformTime::Seconds();
+	if (Cfg.bV2 && FApp::CanEverRender())
+	{
+		// W11 STUTTER: take the start levels now, before the world has any render state, so the automatic top (Epic) costs no
+		// scalability switch (each switch in play is a 0.5-2 s render-thread stall in this uncooked game)
+		CaptureStart();
+		if (ForcedLevel == 0 && !bUserPaused && bEnabled && AutoTop() < TopLevel)
+		{
+			GpuLevel = FMath::Min(GpuLevel, AutoTop());
+			CpuLevel = FMath::Min(CpuLevel, AutoTop());
+			CostlyLevel = BRGovCarry::bCarriedIn ? FMath::Min(CostlyLevel, AutoTop()) : AutoTop();   // W14 CORE: carried levels stay
+			bCostlyDown = CostlyLevel < TopLevel;
+			ApplyLevels(FString::Printf(TEXT("start at the automatic top %s (perf.json autoMaxLevel %d; br.perf.force 4 / the settings menu pin Cinematic)"),
+			                            BRPerfImpl::LevelName(AutoTop()), Cfg.AutoMaxLevel));
+		}
+		ApplyDynRes(Cfg.bDynRes && bEnabled && ForcedLevel == 0);
+	}
+	BRGovCarry::bCarriedIn = false;   // W14 CORE
 }
 
 void UBRPerfGovernor::Deinitialize()
 {
 	Scalability::OnScalabilitySettingsChanged.Remove(ScalabilityHandle);
+	if (bScreenMsgsHidden)
+	{
+		GAreScreenMessagesEnabled = true;   // W11 STUTTER (PIE / next world: back to the engine default)
+		bScreenMsgsHidden = false;
+	}
+	ApplyDynRes(false);
 	if (Notice.IsValid() && NoticeVp.IsValid())
 	{
 		NoticeVp->RemoveViewportWidgetContent(Notice.ToSharedRef());
 	}
 	Notice.Reset();
-	if (bCaptured && bChanged && Cfg.bRestoreOnExit && !bUserPaused && !IsEngineExitRequested())
+	const bool bCarry = bCaptured && !bUserPaused && UBRCampaignTravel::IsTravelling() && !IsEngineExitRequested();   // W14 CORE
+	if (bCarry)
+	{
+		BRGovCarry::G = BRGovCarry::FCarry();
+		BRGovCarry::G.bValid = true;
+		for (const FGroup& G : Groups) { BRGovCarry::G.Start.Add(G.Name, G.Start); }
+		BRGovCarry::G.StartScreenPct = StartScreenPct;
+		BRGovCarry::G.Gpu = GpuLevel;
+		BRGovCarry::G.Cpu = CpuLevel;
+		BRGovCarry::G.Costly = CostlyLevel;
+		BRGovCarry::G.bCostlyDown = bCostlyDown;
+		BRGovCarry::G.bChanged = bChanged;
+		UE_LOG(LogBRPerf, Display, TEXT("BRPERF map travel: levels kept (gpu %d, cpu %d, costly %d%s) for the next world"), GpuLevel, CpuLevel, CostlyLevel, bCostlyDown ? TEXT(" down") : TEXT(""));
+	}
+	else if (bCaptured && bChanged && Cfg.bRestoreOnExit && !bUserPaused && !IsEngineExitRequested())
 	{
 		// leave the session's quality as it was before the governor (PIE ends -> editor viewports at their own levels)
 		bApplying = true;
@@ -293,6 +385,17 @@ void UBRPerfGovernor::LoadConfig(bool bForce)
 	C.GpuGroups = BRPerfImpl::StrList(J, TEXT("tracks.gpu"), {TEXT("ShadowQuality"), TEXT("GlobalIlluminationQuality"), TEXT("ReflectionQuality"), TEXT("PostProcessQuality"),
 	                                              TEXT("ShadingQuality"), TEXT("AntiAliasingQuality")});
 	C.CpuGroups = BRPerfImpl::StrList(J, TEXT("tracks.cpu"), {TEXT("ViewDistanceQuality"), TEXT("FoliageQuality"), TEXT("EffectsQuality"), TEXT("LandscapeQuality")});
+	GBRPerfAutoGroupCaps.Reset();   // W12 STUTTER
+	if (const TSharedPtr<FJsonObject> Caps = BRData::Obj(J, TEXT("autoGroupCaps")); Caps.IsValid())
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Kv : Caps->Values)
+		{
+			if (!Kv.Key.StartsWith(TEXT("_")) && Kv.Value.IsValid() && Kv.Value->Type == EJson::Number)
+			{
+				GBRPerfAutoGroupCaps.Add(Kv.Key, FMath::Clamp(static_cast<int32>(Kv.Value->AsNumber()), 0, 4));
+			}
+		}
+	}
 	C.CostlyGroups = BRPerfImpl::StrList(J, TEXT("costlyGroups"), {TEXT("ShadowQuality"), TEXT("GlobalIlluminationQuality"), TEXT("AntiAliasingQuality"), TEXT("EffectsQuality")});
 	C.CostlyUpHoldS = static_cast<float>(BRData::Num(J, TEXT("up.costlyHoldS"), C.CostlyUpHoldS));
 	C.CostlyMinGapS = FMath::Max(0.f, static_cast<float>(BRData::Num(J, TEXT("up.costlyMinGapS"), C.CostlyMinGapS)));
@@ -362,6 +465,21 @@ void UBRPerfGovernor::LoadConfig(bool bForce)
 	C.TailUpWindowS = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("tail.upWindowS"), C.TailUpWindowS)), 2.f, 60.f);
 	C.TailMinFrames = FMath::Max(20, static_cast<int32>(BRData::Num(J, TEXT("tail.minFrames"), C.TailMinFrames)));
 	C.bTailQuality = BRData::Bool(J, TEXT("tail.qualityAfterBudget"), C.bTailQuality);
+	// W11 STUTTER: policy v2 (see the header); "policy": "v1" = the wave-3 governor unchanged (rollback)
+	C.bV2 = !BRData::Str(J, TEXT("policy"), TEXT("v2")).Equals(TEXT("v1"), ESearchCase::IgnoreCase);
+	C.AutoMaxLevel = FMath::Clamp(static_cast<int32>(BRData::Num(J, TEXT("autoMaxLevel"), C.AutoMaxLevel)), 1, 4);
+	C.SustainS = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("down.sustainS"), C.SustainS)), 0.f, 10.f);
+	C.RtGroups = BRPerfImpl::StrList(J, TEXT("tracks.renderThread"), {TEXT("ViewDistanceQuality"), TEXT("FoliageQuality"), TEXT("LandscapeQuality")});
+	C.bDynRes = BRData::Bool(J, TEXT("dynamicRes.enabled"), C.bDynRes);
+	C.DynResBudgetMs = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("dynamicRes.budgetMs"), C.DynResBudgetMs)), 8.f, 50.f);
+	C.DynResMinPct = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("dynamicRes.minPct"), C.DynResMinPct)), 50.f, 100.f);
+	C.DynResMaxPct = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("dynamicRes.maxPct"), C.DynResMaxPct)), C.DynResMinPct, 100.f);
+	C.DynResMinFrac = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("dynamicRes.stepBelowFrac"), C.DynResMinFrac)), 0.4f, 1.f);
+	C.UpGpuFracMin = FMath::Clamp(static_cast<float>(BRData::Num(J, TEXT("dynamicRes.upAtFrac"), C.UpGpuFracMin)), 0.4f, 1.f);
+	C.bExcludePause = BRData::Bool(J, TEXT("excludePause"), C.bExcludePause);
+	C.bHideScreenMessages = BRData::Bool(J, TEXT("hideEngineScreenMessages"), C.bHideScreenMessages);
+	C.CostlyDownSeverity = FMath::Max(1.f, static_cast<float>(BRData::Num(J, TEXT("down.costlySeverity"), C.CostlyDownSeverity)));
+	C.CostlyUpHoldV2S = FMath::Max(0.f, static_cast<float>(BRData::Num(J, TEXT("up.costlyHoldV2S"), C.CostlyUpHoldV2S)));
 	const bool bGroupsChanged = C.GpuGroups != Cfg.GpuGroups || C.CpuGroups != Cfg.CpuGroups || C.CostlyGroups != Cfg.CostlyGroups;
 	const bool bWasEnabled = Cfg.bEnabled;
 	Cfg = MoveTemp(C);
@@ -380,6 +498,16 @@ void UBRPerfGovernor::LoadConfig(bool bForce)
 	}
 	BudgetIdx = FMath::Clamp(BudgetIdx, 0, FMath::Max(0, Cfg.BudgetSteps.Num() - 1));
 	ScreenStep = FMath::Clamp(ScreenStep, 0, FMath::Max(0, Cfg.FloorScreenPct.Num() - 1));
+	if (bCaptured)
+	{
+		ApplyDynRes(Cfg.bV2 && Cfg.bDynRes && bEnabled);   // W11 STUTTER: hot reload
+	}
+	if (Cfg.bHideScreenMessages != bScreenMsgsHidden && FApp::CanEverRender())
+	{
+		// W11 STUTTER: engine on-screen debug text (VSM overflow, map warnings, "BRData reloaded") stays in the log only
+		GAreScreenMessagesEnabled = !Cfg.bHideScreenMessages;
+		bScreenMsgsHidden = Cfg.bHideScreenMessages;
+	}
 	UE_LOG(LogBRPerf, Log, TEXT("BRPERF config: down p%.0f > %.1f ms for %.1f s, up p%.0f < %.1f ms for %.1f s, floor %d, gpu [%s], cpu [%s], budget steps %d"),
 	       Cfg.DownPct, Cfg.DownMs, Cfg.DownWindowS, Cfg.UpPct, Cfg.UpMs, Cfg.UpWindowS, Cfg.FloorLevel, *FString::Join(Cfg.GpuGroups, TEXT(",")),
 	       *FString::Join(Cfg.CpuGroups, TEXT(",")), Cfg.BudgetSteps.Num());
@@ -419,6 +547,10 @@ void UBRPerfGovernor::CaptureStart()
 		}
 		G.bGpu = !Cfg.CpuGroups.Contains(N);
 		G.bCostly = Cfg.CostlyGroups.Contains(N);
+		if (const int32* Carried = BRGovCarry::G.bValid ? BRGovCarry::G.Start.Find(N) : nullptr)
+		{
+			G.Start = *Carried;   // W14 CORE: the cvar holds the last world's applied level; the session's start is the carried one
+		}
 		TopLevel = FMath::Max(TopLevel, G.Start);
 		Groups.Add(G);
 	}
@@ -434,6 +566,19 @@ void UBRPerfGovernor::CaptureStart()
 	ScreenPctVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 	StartScreenPct = ScreenPctVar ? FMath::Clamp(FMath::RoundToInt(ScreenPctVar->GetFloat()), 10, 400) : 100;
 	CurScreenPct = StartScreenPct;
+	if (BRGovCarry::G.bValid)   // W14 CORE: continue where the last world's governor was
+	{
+		CurScreenPct = StartScreenPct;
+		StartScreenPct = BRGovCarry::G.StartScreenPct;
+		GpuLevel = FMath::Clamp(BRGovCarry::G.Gpu, Cfg.FloorLevel, TopLevel);
+		CpuLevel = FMath::Clamp(BRGovCarry::G.Cpu, Cfg.FloorLevel, TopLevel);
+		CostlyLevel = FMath::Clamp(BRGovCarry::G.Costly, Cfg.FloorLevel, TopLevel);
+		bCostlyDown = BRGovCarry::G.bCostlyDown && CostlyLevel < TopLevel;
+		bChanged = BRGovCarry::G.bChanged;
+		BRGovCarry::G.bValid = false;
+		BRGovCarry::bCarriedIn = true;
+		UE_LOG(LogBRPerf, Display, TEXT("BRPERF map travel: continuing at gpu %d, cpu %d, costly %d (start levels of the session kept)"), GpuLevel, CpuLevel, CostlyLevel);
+	}
 	bCaptured = true;
 	FString Gs;
 	for (const FGroup& G : Groups)
@@ -509,7 +654,14 @@ void UBRPerfGovernor::ApplyLevels(const FString& Reason)
 		// costly groups (render-thread stall on every switch) move only as a bundle: forced level, else floor / top
 		const int32 Lc = CostlyNow();
 		const int32 L = FMath::Max(Cfg.FloorLevel, G.bCostly ? Lc : G.bGpu ? GpuLevel : CpuLevel);
-		const int32 Want = FMath::Min(G.Start, L);
+		int32 Want = FMath::Min(G.Start, L);
+		if (ForcedLevel <= 0 && CVarPerfAutoGroupCaps.GetValueOnGameThread() != 0)
+		{
+			if (const int32* Cap = GBRPerfAutoGroupCaps.Find(G.Name))
+			{
+				Want = FMath::Max(Cfg.FloorLevel, FMath::Min(Want, *Cap));   // W12 STUTTER
+			}
+		}
 		if (G.CVar && G.CVar->GetInt() != Want)
 		{
 			SetGroup(G, Want, bOverride);
@@ -753,10 +905,24 @@ void UBRPerfGovernor::Force(int32 Level)
 	}
 	if (Level <= 0)
 	{
+		const bool bWasForced = ForcedLevel > 0;
 		ForcedLevel = 0;
 		bUserPaused = false;
 		ClearWindow(FPlatformTime::Seconds());
 		UE_LOG(LogBRPerf, Display, TEXT("BRPERF automatic again (level gpu %d cpu %d, costly %s)"), GpuLevel, CpuLevel, bCostlyDown ? TEXT("down") : TEXT("top"));
+		if (Cfg.bV2)
+		{
+			// W11 STUTTER: automatic = at most the automatic top (a pinned Cinematic comes back to Epic once, from the menu)
+			if (bWasForced && (GpuLevel > AutoTop() || CpuLevel > AutoTop() || CostlyNow() > AutoTop()))
+			{
+				GpuLevel = FMath::Min(GpuLevel, AutoTop());
+				CpuLevel = FMath::Min(CpuLevel, AutoTop());
+				CostlyLevel = FMath::Min(CostlyNow(), AutoTop());
+				bCostlyDown = CostlyLevel < TopLevel;
+				ApplyLevels(TEXT("automatic again: capped at the automatic top"));
+			}
+			ApplyDynRes(Cfg.bDynRes && bEnabled);
+		}
 		return;
 	}
 	ForcedLevel = FMath::Clamp(Level, Cfg.FloorLevel, 4);
@@ -766,6 +932,10 @@ void UBRPerfGovernor::Force(int32 Level)
 	bCostlyDown = CostlyLevel < TopLevel;
 	ScreenStep = 0;
 	BudgetIdx = 0;
+	if (Cfg.bV2)
+	{
+		ApplyDynRes(false);   // W11 STUTTER: a pinned level renders at native resolution (benches, the settings menu)
+	}
 	ApplyLevels(FString::Printf(TEXT("forced %d (br.perf.force)"), ForcedLevel));
 }
 
@@ -919,6 +1089,29 @@ void UBRPerfGovernor::Tick(float DeltaTime)
 	LastTickT = Now;
 	S.GtMs = static_cast<float>(FPlatformTime::ToMilliseconds(GGameThreadTime));
 	S.RtMs = static_cast<float>(FMath::Max(FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(GRHIThreadTime)));
+	S.RhiMs = static_cast<float>(FPlatformTime::ToMilliseconds(GRHIThreadTime));
+	if (Cfg.bV2)
+	{
+		// W11 STUTTER: the render thread alone (the RHI thread waits on the GPU / present; v1 called those frames render-bound)
+		S.RtMs = static_cast<float>(FPlatformTime::ToMilliseconds(GRenderThreadTime));
+	}
+	bool bPausedSpan = false;
+	if (Cfg.bExcludePause)
+	{
+		// W11 STUTTER: the governor does not tick while the game is paused (chat / pause menu), so the first frame after a
+		// pause spans it (user's log: an 891 ms "hitch" = the chat screen). Such a frame is neither a sample nor a hitch.
+		if (const UWorld* W = GetWorld())
+		{
+			const double PausedS = W->GetRealTimeSeconds() - W->GetUnpausedTimeSeconds();
+			bPausedSpan = LastPauseRealT >= 0.0 && PausedS - LastPauseRealT > 0.01;
+			LastPauseRealT = PausedS;
+		}
+		if (bPausedSpan)
+		{
+			++PauseFrames;
+			S.FrameMs = 0.f;
+		}
+	}
 	S.GpuMs = static_cast<float>(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles(0)));
 	bGpuTiming |= S.GpuMs > 0.01f;
 	if (const float SimGpu = CVarPerfSimGpu.GetValueOnGameThread(); SimGpu > 0.f)
@@ -973,6 +1166,15 @@ void UBRPerfGovernor::Tick(float DeltaTime)
 	}
 	S.bExcluded = S.FrameMs <= 0.f || bHitch || Now - LastChangeT < Cfg.SettleS || (Cfg.bIgnoreCompiling && bCompiling) || ReadySinceT < 0.0 ||
 	              Now - ReadySinceT < Cfg.WarmupS;
+	// W12 STUTTER: no level decisions from scoped frames. The scope lens is a second full scene render (GPU 40-55 ms while
+	// scoped, windowed user-style sessions); 8 s in the scope stepped the GPU groups down and back up minutes later, and every
+	// quality flip itself hitches (landscape grass regeneration + render flush = 78 ms, PSOs of the new permutations 20-45 ms
+	// each). Scoping is short and deliberate: dynamic resolution still reacts, the quality levels hold. br.perf.HoldWhileScoped 0 = old.
+	if (CVarPerfHoldWhileScoped.GetValueOnGameThread() != 0 && BRPerfImpl::PlayerScoped(GetWorld()))
+	{
+		S.bExcluded = true;
+		++ScopedFrames;
+	}
 	Last = S;
 	if (S.FrameMs > 0.f)
 	{
@@ -1138,6 +1340,133 @@ void UBRPerfGovernor::Evaluate(double Now)
 		return OutGp >= OutG && OutGp >= OutR ? EBottleneck::Gpu : OutR >= OutG ? EBottleneck::Render : EBottleneck::Game;
 	};
 
+	if (Cfg.bV2)
+	{
+		// ─── W11 STUTTER: policy v2 ─────────────────────────────────────────────────────────────────────────────────
+		// down: frame p90 over budget over BOTH the short window and the sustain window (a burst of slow frames right after a
+		// shot / a respawn is not a reason for a scalability switch that itself stalls 0.5-2 s); panic: p50 > panicMs over 1 s
+		// and over 2 s. The bottleneck comes from the sustain window: GPU when the GPU p90 is within 10 % of the slowest.
+		auto BottleneckV2 = [this](TArray<float>& G, TArray<float>& R, TArray<float>& Gp, float& OutG, float& OutR, float& OutGp)
+		{
+			OutG = Pct(G, Cfg.DownPct);
+			OutR = Pct(R, Cfg.DownPct);
+			OutGp = bGpuTiming ? Pct(Gp, Cfg.DownPct) : -1.f;
+			const float M = FMath::Max3(OutG, OutR, OutGp);
+			if (M < Cfg.ExplainFrac * Cfg.DownMs)
+			{
+				return bGpuTiming ? EBottleneck::Stall : EBottleneck::Gpu;
+			}
+			// GPU when the GPU is the slowest, or within 15 % of the render thread: the render thread waits for the GPU's
+			// occlusion-query results of the last frame (wave 11 A/B at forced Epic: RT = GPU + 1 ms in every phase, RT -10.8 ms
+			// with occlusion queries off), so an "RT-bound" frame with the GPU right behind it is a GPU-bound frame
+			if (OutGp >= OutG && OutGp >= 0.85f * OutR)
+			{
+				return EBottleneck::Gpu;
+			}
+			return OutR >= OutG ? EBottleneck::Render : EBottleneck::Game;
+		};
+		const float SusS = FMath::Max(Cfg.DownWindowS, Cfg.SustainS);
+		bool bDownV2 = false;
+		float SevV2 = 1.f;
+		FString WhyV2;
+		if (Covered(Cfg.DownWindowS, DownMinT) && Covered(SusS, DownMinT))
+		{
+			TArray<float> F2, F5;
+			Collect(Cfg.DownWindowS, &F2, nullptr, nullptr, nullptr, DownMinT);
+			Collect(SusS, &F5, nullptr, nullptr, nullptr, DownMinT);
+			const float P2 = Pct(F2, Cfg.DownPct), P5 = Pct(F5, Cfg.DownPct);
+			if (P2 > Cfg.DownMs && P5 > Cfg.DownMs)
+			{
+				bDownV2 = true;
+				SevV2 = FMath::Min(P2, P5) / FMath::Max(1.f, Cfg.DownMs);
+				WhyV2 = FString::Printf(TEXT("frame p%.0f %.1f ms (%.0f s) / %.1f ms (%.0f s) > %.1f"), Cfg.DownPct, P2, Cfg.DownWindowS, P5, SusS, Cfg.DownMs);
+				const int32 Cl = CostlyNow();
+				if (Cl >= 0 && Cl < 5)
+				{
+					SteadyP90[Cl] = P5;
+					SteadyT[Cl] = Now;
+				}
+			}
+		}
+		if (!bDownV2 && Cfg.PanicMs > 0.f && Covered(2.f * Cfg.PanicWindowS, -1e9) && Now - LastChangeT > Cfg.SettleS + 2.f * Cfg.PanicWindowS)
+		{
+			TArray<float> F1, F2;
+			Collect(Cfg.PanicWindowS, &F1, nullptr, nullptr, nullptr, -1e9);
+			Collect(2.f * Cfg.PanicWindowS, &F2, nullptr, nullptr, nullptr, -1e9);
+			const float P1 = Pct(F1, 50.f), P2 = Pct(F2, 50.f);
+			if (P1 > Cfg.PanicMs && P2 > Cfg.PanicMs)
+			{
+				bDownV2 = true;
+				SevV2 = FMath::Min(P1, P2) / FMath::Max(1.f, Cfg.DownMs);
+				WhyV2 = FString::Printf(TEXT("panic: frame p50 %.1f / %.1f ms > %.1f over %.0f / %.0f s"), P1, P2, Cfg.PanicMs, Cfg.PanicWindowS, 2.f * Cfg.PanicWindowS);
+			}
+		}
+		if (bDownV2)
+		{
+			TArray<float> G, R, Gp;
+			Collect(SusS, nullptr, &G, &R, &Gp, -1e9);
+			float Pg = 0.f, Pr = 0.f, Pgp = 0.f;
+			const EBottleneck B = BottleneckV2(G, R, Gp, Pg, Pr, Pgp);
+			LastBottleneck = B;
+			LastDownGpuP90 = Pgp;   // W12 STUTTER
+			const float Fr = DynResFraction();
+			WhyV2 += FString::Printf(TEXT("; game %.1f render %.1f gpu %.1f ms (p%.0f)%s -> %s-bound"), Pg, Pr, Pgp, Cfg.DownPct,
+			                         Fr > 0.f ? *FString::Printf(TEXT(", resolution %.0f %%"), Fr * 100.f) : TEXT(""), BottleneckName(B));
+			if (B == EBottleneck::Stall)
+			{
+				if (Now - LastNoteT > 10.0)
+				{
+					LastNoteT = Now;
+					UE_LOG(LogBRPerf, Log, TEXT("BRPERF over budget but no thread / GPU explains it (stalls): no change | %s"), *WhyV2);
+				}
+				return;
+			}
+			if (StepDownV2(B, WhyV2, SevV2))
+			{
+				if (Now - LastUpT < Cfg.ProbationS)
+				{
+					UpHoldMul = FMath::Min(UpHoldMul * 2.f, Cfg.MaxBackoff);
+				}
+				LastDownT = Now;
+				LastDownBottleneck = B;
+			}
+			return;
+		}
+		// up: p90 comfortably under budget for the (backed-off) hold
+		if (Now - LastDownT > Cfg.BackoffResetS)
+		{
+			UpHoldMul = 1.f;
+		}
+		if (CostlyFailures > 0 && Now - LastCostlyT >= Cfg.CostlyResetS && Now - LastDownT >= Cfg.CostlyResetS)
+		{
+			UE_LOG(LogBRPerf, Display, TEXT("BRPERF costly backoff reset (%d failures; level %s held %.0f s)"), CostlyFailures, BRPerfImpl::LevelName(CostlyNow()), Now - LastCostlyT);
+			CostlyFailures = 0;
+		}
+		const float HoldV2 = Cfg.UpWindowS * UpHoldMul;
+		if (Now - LastChangeT >= HoldV2 && Covered(Cfg.UpWindowS, -1e9))
+		{
+			// per track: each group comes back when ITS thread has headroom (with dynamic resolution the frame p90 sits near the
+			// GPU budget, so a frame-time rule would keep the cheap render-thread groups down for good)
+			TArray<float> F, G, R, Gp;
+			Collect(Cfg.UpWindowS, &F, &G, &R, &Gp, -1e9);
+			const float P = Pct(F, Cfg.UpPct), Pg = Pct(G, Cfg.UpPct), Pr = Pct(R, Cfg.UpPct), Pgp = bGpuTiming ? Pct(Gp, Cfg.UpPct) : -1.f;
+			LastUpP90 = P;
+			if (P >= 0.f && P < Cfg.DownMs)
+			{
+				const int32 Cl = CostlyNow();
+				if (P < Cfg.UpMs && Cl >= 0 && Cl < 5 && Now - LastCostlyT >= Cfg.CostlySettleS + Cfg.UpWindowS)
+				{
+					SteadyP90[Cl] = P;
+					SteadyT[Cl] = Now;
+				}
+				if (StepUpV2(FString::Printf(TEXT("p%.0f over %.0f s: frame %.1f game %.1f render %.1f gpu %.1f ms (up < %.1f)"), Cfg.UpPct, HoldV2, P, Pg, Pr, Pgp, Cfg.UpMs), Pg, Pr, Pgp))
+				{
+					LastUpT = Now;
+				}
+			}
+		}
+		return;
+	}
 	// down: p90 of the frame time over the last ~2 s above the 30 FPS frame (or a panic: p50 over 1 s > 50 ms)
 	bool bDown = false;
 	float Severity = 1.f;
@@ -1464,6 +1793,254 @@ bool UBRPerfGovernor::StepUp(const FString& Why)
 	return true;
 }
 
+// ─── W11 STUTTER: policy v2 steps ───────────────────────────────────────────────────────────────────────────────────
+bool UBRPerfGovernor::StepDownV2(EBottleneck B, const FString& Why, float Severity)
+{
+	const int32 Floor = Cfg.FloorLevel;
+	const double Nw = FPlatformTime::Seconds();
+	const int32 LastBudget = FMath::Max(0, Cfg.BudgetSteps.Num() - 1);
+	auto Note = [this, Nw](const FString& Msg)
+	{
+		if (Nw - LastNoteT > 10.0)
+		{
+			LastNoteT = Nw;
+			UE_LOG(LogBRPerf, Display, TEXT("BRPERF %s"), *Msg);
+		}
+	};
+	// a costly step up that was followed by a GPU / render-thread overload within its probation: undo it first (v1 rule)
+	if (B != EBottleneck::Game && Nw - LastCostlyUpT < Cfg.CostlyProbationS && ForcedLevel == 0)
+	{
+		const int32 Failed = CostlyNow();
+		if (Failed >= 0 && Failed < 5)
+		{
+			SteadyP90[Failed] = WindowPercentile(SFrame, Cfg.DownPct, FMath::Max(Cfg.DownWindowS, Cfg.SustainS), false);
+			SteadyT[Failed] = Nw;
+		}
+		++CostlyFailures;
+		LastCostlyUpT = -1e9;
+		CostlyLevel = FMath::Clamp(LastCostlyUpFrom, Floor, TopLevel);
+		bCostlyDown = CostlyLevel < TopLevel;
+		LastCostlyT = Nw;
+		ApplyLevels(FString::Printf(TEXT("down (costly step to %s undone, failure %d, next costly up in %.0f s): %s"), BRPerfImpl::LevelName(Failed), CostlyFailures,
+		                            CostlyHold(), *Why));
+		return true;
+	}
+	if (B == EBottleneck::Game)
+	{
+		// no scalability group saves game-thread time worth a 0.5-2 s switch stall: only the destruction budget
+		if (BudgetIdx < LastBudget)
+		{
+			++BudgetIdx;
+			ApplyLevels(TEXT("down (destruction budget; game-thread-bound, quality kept): ") + Why);
+			return true;
+		}
+		Note(TEXT("game-thread-bound at the minimum destruction budget: no quality group saves game-thread time, no change | ") + Why);
+		return false;
+	}
+	if (B == EBottleneck::Render)
+	{
+		// draw-call groups only (view distance / foliage / landscape); never GI / reflections / shadows / AA / effects
+		if (CpuLevel > Floor)
+		{
+			--CpuLevel;
+			ApplyLevels(TEXT("down (render-thread groups: view distance / foliage / landscape): ") + Why);
+			return true;
+		}
+		if (BudgetIdx < LastBudget)
+		{
+			++BudgetIdx;
+			ApplyLevels(TEXT("down (destruction budget; render-thread-bound): ") + Why);
+			return true;
+		}
+		Note(TEXT("render-thread-bound at the floor of its groups and the minimum budget: no change | ") + Why);
+		return false;
+	}
+	// GPU-bound: TSR dynamic resolution first (no switch stall); visual groups only once it is near its minimum
+	const float Fr = DynResFraction();
+	if (bDynResOn && Fr > Cfg.DynResMinFrac && Severity < 1.6f)
+	{
+		Note(FString::Printf(TEXT("GPU-bound: dynamic resolution at %.0f %% handles it (groups step below %.0f %%) | %s"), Fr * 100.f, Cfg.DynResMinFrac * 100.f, *Why));
+		return false;
+	}
+	if (GpuLevel > Floor)
+	{
+		--GpuLevel;
+		ApplyLevels(TEXT("down (GPU groups: reflections / post): ") + Why);
+		return true;
+	}
+	// the costly bundle only when far over budget: each of its switches stalls the render thread 1-2 s in this uncooked game
+	// (wave 11 soak3: 1583 + 582 ms on the way down, 1464 + 714 ms on the way up a minute later)
+	if (CostlyNow() > Floor && Severity >= Cfg.CostlyDownSeverity)
+	{
+		CostlyToFloor(Nw);
+		ApplyLevels(TEXT("down (costly groups: shadows / GI / AA / effects to the floor): ") + Why);
+		return true;
+	}
+	// W12 STUTTER: the destruction budget only when the GPU itself is over the line (pieces cost GPU draws); a GPU-bound frame at
+	// ~33 ms with the GPU under it (render thread following the GPU) made the budget flap down / up every ~20 s (wave 11 soak4)
+	if (BudgetIdx < LastBudget && LastDownGpuP90 > Cfg.DownMs)
+	{
+		++BudgetIdx;
+		ApplyLevels(TEXT("down (destruction budget at the Medium floor): ") + Why);
+		return true;
+	}
+	Note(TEXT("at the floor (Medium, minimum budget, lowest resolution): no further step | ") + Why);
+	return false;
+}
+
+bool UBRPerfGovernor::StepUpV2(const FString& Why, float GtP90, float RtP90, float GpuP90)
+{
+	if (bMemPanic)
+	{
+		return false;
+	}
+	// the destruction budget comes back with game-thread headroom while the render thread is clear of the down line
+	// W12 STUTTER: and the GPU clear of it too (else a GPU-bound budget step came straight back up and flapped)
+	const bool bCpuRoom = GtP90 >= 0.f && GtP90 < Cfg.UpMs && RtP90 >= 0.f && RtP90 < 0.8f * Cfg.DownMs && (GpuP90 < 0.f || GpuP90 < 0.8f * Cfg.DownMs);
+	if (BudgetIdx > 0 && bCpuRoom)
+	{
+		--BudgetIdx;
+		ApplyLevels(TEXT("up (destruction budget): ") + Why);
+		return true;
+	}
+	if (ScreenStep > 0 && bCpuRoom)
+	{
+		--ScreenStep;
+		ApplyLevels(TEXT("up (screen percentage): ") + Why);
+		return true;
+	}
+	const int32 Top = AutoTop();
+	if (BudgetIdx > 0 || ScreenStep > 0)
+	{
+		return false;   // the budget / screen steps come back first (they wait for CPU headroom)
+	}
+	// render-thread groups first (cheap switches: ~25 ms grass regeneration, little GPU cost). Their thread has headroom when
+	// its p90 is clear of the down line (0.8 x down.ms): the render thread follows the GPU (dynamic resolution keeps that near
+	// its 22 ms budget), so up.ms alone would keep them down for good
+	if (CpuLevel < Top && RtP90 >= 0.f && RtP90 < FMath::Max(Cfg.UpMs, 0.8f * Cfg.DownMs))
+	{
+		++CpuLevel;
+		ApplyLevels(TEXT("up (render-thread groups): ") + Why);
+		return true;
+	}
+	// GPU groups / the costly bundle only with GPU headroom: dynamic resolution back at (nearly) native and the GPU p90 under up.ms
+	const float Fr = DynResFraction();
+	const bool bGpuRoom = (!bDynResOn || Fr < 0.f || Fr >= Cfg.UpGpuFracMin) && (GpuP90 < 0.f || GpuP90 < Cfg.UpMs);
+	if (!bGpuRoom)
+	{
+		return false;
+	}
+	if (GpuLevel < Top)
+	{
+		++GpuLevel;
+		ApplyLevels(TEXT("up (GPU groups): ") + Why);
+		return true;
+	}
+	const double Nw = FPlatformTime::Seconds();
+	const float Hold = FMath::Max(CostlyHold(), Cfg.CostlyUpHoldV2S);   // W11 STUTTER: rare round trips (each switch stalls 1-2 s)
+	if (bCostlyDown && CostlyLevel < Top && Nw - FMath::Max(LastCostlyT, LastDownT) >= Hold && Nw - LastCostlyT >= Cfg.CostlyMinGapS && Nw - LastChangeT >= Cfg.CostlyMinGapS)
+	{
+		const int32 From = CostlyLevel;
+		const int32 To = FMath::Min(CostlyLevel + 1, Top);
+		if (UpBlockedByCommit(TEXT("costly groups")))
+		{
+			return false;
+		}
+		if (To >= 0 && To < 5 && SteadyP90[To] > Cfg.DownMs && Nw - SteadyT[To] < Cfg.LevelMemoryS &&
+		    !(LastUpP90 > 0.f && SteadyBaseP90[To] > 0.f && LastUpP90 < Cfg.LevelHeadroomRatio * SteadyBaseP90[To]))
+		{
+			if (!bCostlySkipLogged)
+			{
+				bCostlySkipLogged = true;
+				UE_LOG(LogBRPerf, Display, TEXT("BRPERF costly up to %s skipped: its p90 was %.1f ms (> %.1f) %.0f s ago"), BRPerfImpl::LevelName(To), SteadyP90[To], Cfg.DownMs,
+				       Nw - SteadyT[To]);
+			}
+			return false;
+		}
+		bCostlySkipLogged = false;
+		if (To >= 0 && To < 5)
+		{
+			SteadyBaseP90[To] = LastUpP90;
+		}
+		CostlyLevel = To;
+		bCostlyDown = CostlyLevel < TopLevel;
+		LastCostlyT = Nw;
+		LastCostlyUpT = Nw;
+		LastCostlyUpFrom = From;
+		ApplyLevels(FString::Printf(TEXT("up (costly groups %s -> %s, hold was %.0f s, failures %d): %s"), BRPerfImpl::LevelName(From), BRPerfImpl::LevelName(To), Hold,
+		                            CostlyFailures, *Why));
+		return true;
+	}
+	return false;
+}
+
+void UBRPerfGovernor::ApplyDynRes(bool bOn)
+{
+	IConsoleManager& Cm = IConsoleManager::Get();
+	if (bOn)
+	{
+		const TPair<const TCHAR*, FString> Want[] = {
+			{TEXT("r.DynamicRes.OperationMode"), FString(TEXT("2"))},
+			{TEXT("r.DynamicRes.FrameTimeBudget"), FString::SanitizeFloat(Cfg.DynResBudgetMs)},
+			{TEXT("r.DynamicRes.MinScreenPercentage"), FString::SanitizeFloat(Cfg.DynResMinPct)},
+			{TEXT("r.DynamicRes.MaxScreenPercentage"), FString::SanitizeFloat(Cfg.DynResMaxPct)},
+		};
+		bool bAny = false;
+		for (const TPair<const TCHAR*, FString>& Kv : Want)
+		{
+			IConsoleVariable* V = Cm.FindConsoleVariable(Kv.Key);
+			if (!V || BRPerfImpl::PriorityOf(V) > static_cast<uint32>(ECVF_SetByCode))
+			{
+				continue;   // missing, or set by the user in the console: theirs
+			}
+			if (!DynResSaved.Contains(Kv.Key))
+			{
+				DynResSaved.Add(Kv.Key, V->GetString());
+			}
+			if (V->GetString() != Kv.Value)
+			{
+				V->Set(*Kv.Value, ECVF_SetByCode);
+				bAny = true;
+			}
+		}
+		if (!bDynResOn || bAny)
+		{
+			UE_LOG(LogBRPerf, Display, TEXT("BRPERF dynamic resolution ON: GPU budget %.1f ms, %.0f-%.0f %% (TSR)"), Cfg.DynResBudgetMs, Cfg.DynResMinPct, Cfg.DynResMaxPct);
+		}
+		bDynResOn = true;
+		return;
+	}
+	if (!bDynResOn && DynResSaved.Num() == 0)
+	{
+		return;
+	}
+	for (const TPair<FString, FString>& Kv : DynResSaved)
+	{
+		if (IConsoleVariable* V = Cm.FindConsoleVariable(*Kv.Key); V && BRPerfImpl::PriorityOf(V) <= static_cast<uint32>(ECVF_SetByCode))
+		{
+			V->Set(*Kv.Value, ECVF_SetByCode);
+		}
+	}
+	DynResSaved.Reset();
+	bDynResOn = false;
+	UE_LOG(LogBRPerf, Display, TEXT("BRPERF dynamic resolution OFF (restored)"));
+}
+
+float UBRPerfGovernor::DynResFraction() const
+{
+	if (!bDynResOn || !GEngine)
+	{
+		return -1.f;
+	}
+	FDynamicResolutionStateInfos I;
+	GEngine->GetDynamicResolutionCurrentStateInfos(I);
+	if (I.Status != EDynamicResolutionStatus::Enabled && I.Status != EDynamicResolutionStatus::DebugForceEnabled)
+	{
+		return -1.f;
+	}
+	return I.ResolutionFractionApproximations[GDynamicPrimaryResolutionFraction];
+}
+
 float UBRPerfGovernor::TailValue(double Now, float WindowS, int32& OutFrames) const
 {
 	TArray<float> V;
@@ -1544,9 +2121,11 @@ FString UBRPerfGovernor::ShortStatus() const
 {
 	const float F50 = WindowPercentile(SFrame, 50.f, 2.f, true), F90 = WindowPercentile(SFrame, 90.f, 2.f, true);
 	const float G90 = WindowPercentile(SGame, 90.f, 2.f, true), R90 = WindowPercentile(SRender, 90.f, 2.f, true), P90 = WindowPercentile(SGpu, 90.f, 2.f, true);
-	return FString::Printf(TEXT("%s level %d (gpu %d cpu %d costly %s) screen %d %% budget %.2f | frame p50 %.1f p90 %.1f | p90 game %.1f render %.1f gpu %.1f ms | %s"),
+	const float Fr = DynResFraction();
+	return FString::Printf(TEXT("%s level %d (gpu %d cpu %d costly %s) screen %d %% res %.0f %% budget %.2f | frame p50 %.1f p90 %.1f | p90 game %.1f render %.1f gpu %.1f ms | %s%s"),
 	                       bUserPaused ? TEXT("PAUSED(manual)") : ForcedLevel ? TEXT("FORCED") : bEnabled ? TEXT("auto") : TEXT("off"), GetQualityLevel(), GpuLevel,
-	                       CpuLevel, bCostlyDown ? BRPerfImpl::LevelName(CostlyNow()) : TEXT("top"), CurScreenPct, GetBudgetScale(), F50, F90, G90, R90, P90, BottleneckName(LastBottleneck));
+	                       CpuLevel, bCostlyDown ? BRPerfImpl::LevelName(CostlyNow()) : TEXT("top"), CurScreenPct, Fr > 0.f ? Fr * 100.f : 100.f, GetBudgetScale(), F50, F90, G90, R90, P90,
+	                       BottleneckName(LastBottleneck), Cfg.bV2 ? TEXT(" | v2") : TEXT(" | v1"));
 }
 
 FString UBRPerfGovernor::StatusString() const

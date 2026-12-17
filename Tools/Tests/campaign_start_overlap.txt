@@ -1,0 +1,18 @@
+# On Range_Main, -BRMission=_qa_missing must fall back to Main.
+# Two requests in the same frame must count only the trip to Campaign_Test.
+0 br.ui.Quit 80
+0.6 br.ui.Press Escape
+0.8 br.ui.Status
+2.5 br.ui.Status
+2.9 br.campaign.Start _test_map
+2.9 br.campaign.Start _test_map_home
+2.9 br.ui.Press Escape
+2.95 br.travel.Info
+@map Campaign_Test
+@load
+0 br.ui.Quit 50
+0.10 br.ui.Press Escape
+@ready
+0.2 br.ui.Status
+0.3 br.campaign.State
+1.3 br.ui.Quit 1

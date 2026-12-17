@@ -2,6 +2,7 @@
 // world preparation (query collision for clutter), console tools. Geometry: BRDestructionSubsystem_Mesh.cpp,
 // blast: BRDestructionSubsystem_Blast.cpp, classification: BRDestructionClassify.cpp.
 #include "Destruction/BRDestructionSubsystem.h"
+#include "Data/BRMapProfile.h"   // W14 CORE
 
 #include "Components/DynamicMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -210,13 +211,16 @@ void UBRDestructionSubsystem::PrepareWorld()
 	bPrepared = true;
 	const double T0 = FPlatformTime::Seconds();
 	int32 NComp = 0, NInst = 0;
+	// W14 CORE: the map profile's levels.prepare / levels.veg (absent: destruction.json prepare.levels / Range_Veg, today)
+	const FBRMapProfile& Prof = BRMap::Profile(W);
+	const TArray<FString>& PrepNames = Prof.bHasPrep ? Prof.PrepLevels : BRDestCfg::Get().PrepLevels;
 	for (TActorIterator<AActor> It(W); It; ++It)
 	{
 		const ULevel* L = It->GetLevel();
 		const FString Lvl = L ? L->GetOutermost()->GetName() : FString();
-		const bool bVeg = Lvl.Contains(TEXT("Range_Veg"));
+		const bool bVeg = Prof.bHasVeg ? BRMap::LevelIn(Lvl, Prof.VegLevels) : Lvl.Contains(TEXT("Range_Veg"));
 		bool bListed = false;
-		for (const FString& Name : BRDestCfg::Get().PrepLevels)
+		for (const FString& Name : PrepNames)
 		{
 			bListed |= Lvl.Contains(Name);
 		}
@@ -294,11 +298,9 @@ void UBRDestructionSubsystem::Tick(float DeltaTime)
 	if (PrepareCheckT > 1.0)
 	{
 		PrepareCheckT = 0.0;
-		bool bAll = W->GetStreamingLevels().Num() > 0;
-		for (const ULevelStreaming* S : W->GetStreamingLevels())
-		{
-			bAll &= S && S->IsLevelLoaded() && S->IsLevelVisible();
-		}
+		// W14 CORE: BRMap::StreamingSettled (every level that should be loaded is loaded + visible; no sublevels = settled):
+		// the old "every streaming level" test never passed on a map with unloaded light / dress presets or no sublevels
+		const bool bAll = BRMap::StreamingSettled(W);
 		if (bAll && (!bPrepared || W->GetLevels().Num() != PreparedLevels))
 		{
 			PrepareWorld();
@@ -1304,6 +1306,8 @@ void UBRDestructionSubsystem::OnDebrisHit(UPrimitiveComponent* HitComp, AActor* 
 }
 
 // ─── reset / stats ───────────────────────────────────────────────────────────────────────────────────────────────────
+void BRFloatDropRiders(USceneComponent* C, bool bDestroyTagged);   // W11 FLOAT (BRDestructionSubsystem_Float.cpp)
+
 void UBRDestructionSubsystem::ResetAll()
 {
 	const int32 ND = Damaged.LiveNum() + Restores.Num(), NB = Debris.Num();
@@ -1322,6 +1326,7 @@ void UBRDestructionSubsystem::ResetAll()
 	{
 		if (UDynamicMeshComponent* C = D.Comp.Get())
 		{
+			BRFloatDropRiders(C, true);   // W11 FLOAT: hair cards of a severed head etc. go with the piece
 			C->DestroyComponent();
 		}
 	}
@@ -1424,7 +1429,11 @@ void UBRDestructionSubsystem::ResetAll()
 	// action, a GC here is better than a working set that keeps growing over a session)
 	if (GEngine)
 	{
-		GEngine->ForceGarbageCollection(true);
+		// W11 STUTTER: an incremental GC (reachability in gc.IncrementalReachabilityTimeLimit slices, purge spread over frames)
+		// frees the same objects without the 0.4-0.6 s full-purge frame measured on key H; br.dest.ResetFullPurge 1 = the old one
+		static IConsoleVariable* GFullPurgeCVar = IConsoleManager::Get().RegisterConsoleVariable(TEXT("br.dest.ResetFullPurge"), 0,
+			TEXT("W11 STUTTER: 1 = key H forces a full-purge GC in one frame (old); 0 = an incremental GC (default)."), ECVF_Default);
+		GEngine->ForceGarbageCollection(GFullPurgeCVar && GFullPurgeCVar->GetInt() != 0);
 	}
 	UE_LOG(LogBRDest, Log, TEXT("BRDEST reset: %d objects restored, %d debris removed, %d on-demand sources dropped (%d pre-converted kept)"), ND, NB,
 	       NSrcDropped, Sources.Num());

@@ -38,6 +38,7 @@ struct FBRBrainCfg
 	// movement
 	float WalkMs = 1.35f, FleeMs = 3.6f, BackMs = 0.55f, HurtMs = 0.75f, LimpMs = 0.55f, Accel = 2.5f, Decel = 4.f, RunAccel = 4.f;
 	float TurnDegS = 220.f, FaceDegS = 140.f;
+	float TurnAccDegS2 = 900.f, FaceAccDegS2 = 600.f;   // W12 MOTION: move.turnAccDegS2 / faceAccDegS2 (0 = old instant rate)
 	float RadiusCm = 30.f, HalfHeightCm = 70.f, LookaheadS = 0.9f, ProbeS = 0.15f, MaxStepCm = 45.f, MaxDropCm = 70.f;
 	float AvoidHumansCm = 110.f, LakeDepthCm = 15.f;
 	FVector2D BoundsMin = FVector2D(250.0, -6000.0), BoundsMax = FVector2D(25000.0, 9000.0);
@@ -63,6 +64,7 @@ struct FBRBrainCfg
 	float WalkClipMs = 0.f, JogClipMs = 0.f;      // <= 0: measured from the clips
 	float WalkMaxMs = 1.7f, JogFullMs = 2.8f;
 	float PoseRaiseS = 0.22f, PoseLowerS = 0.8f;
+	float GestureStillS = 1.5f;   // W11 MOTION: idle.gestureStillS: an idle gesture starts only after this long standing still (0 = old)
 };
 
 /** The cached config (reloads when BRData::Version() changes). Game thread only. */

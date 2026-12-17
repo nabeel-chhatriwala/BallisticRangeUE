@@ -27,6 +27,9 @@ class UAnimSequence;
 BALLISTICRANGEUE_API bool BRMotionFrozen();
 /** W8 perf: total proxy Evaluate time (ms) and count since the last call (any thread; resets). */
 BALLISTICRANGEUE_API void BRHumanAnimEvalStats(double& OutMs, int32& OutCount);
+/** W11 MOTION A/B switch: cvar br.human.W11Motion -1 (default) returns bData (the fix's reactions.json switch), 0 = every W11
+ *  MOTION fix off (pre-W11 behaviour), 1 = all on. Any thread. */
+BALLISTICRANGEUE_API bool BRW11Motion(bool bData);
 
 /** WAVE 8: what the brain wants the body to do (game thread). Every channel is a TARGET; the anim instance smooths it. */
 struct FBRPoseIntent
@@ -56,6 +59,32 @@ struct FBRPoseIntent
 	float ArmLimp[2] = { 0.f, 0.f };   // an arm that cannot be used hangs
 	float Limp = 0.f;           // a wounded leg: antalgic lean while it carries the weight
 	int8 LimpSide = 0;          // -1 left leg, +1 right leg
+	// W11 MOTION (filled by the anim instance's smoothing, not by the brain): per-arm gesture weights [gesture][0 left, 1 right].
+	// The one-hand gestures used Gesture[g] x (side == this arm): a side change (new gesture, or the gesture cancelled and the
+	// side reset to the default) moved a hand from the face to the hip in ONE frame (W11 probe: 25-36 cm hand pops in idle)
+	float GestureArm[4][2] = { { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f } };
+	bool bGestureArm = false;
+	// ---- W13 HOSTILE (ADD): armed / held-item poses, set only through UBRHostileComponent (the brain's driver hook). All 0 for
+	// every ordinary human: the layer below is skipped and nothing changes. The held item itself is a component attached to
+	// hand_r (the item's grip frame = the hand frame from the knuckles: fingers, index side, palm), so aiming the HAND aims the item.
+	uint8 HeldKind = 0;         // 0 none, 1 pistol, 2 rifle, 3 scoped rifle, 4 phone, 5 long-lens camera, 6 radio, 7 wallet, 8 tool
+	float GunAim = 0.f;         // weapon on AimWorld: pistol two-hand isosceles at eye height / rifle shouldered, cheek on the stock
+	float GunLow = 0.f;         // low ready: pistol two hands ~40 deg down in front / rifle shouldered, muzzle down
+	float GunSide = 0.f;        // pistol in the strong hand hanging at the side / rifle held at the hip, muzzle down
+	float GunSlung = 0.f;       // rifle on its sling across the chest, hands relaxed on it
+	float Waist = 0.f;          // strong hand to the waistband (security check / telegraph / start of the draw)
+	float Blade = 0.f;          // bladed stance: strong side turned back, knees bent, forward lean (pre-attack cue)
+	float Kneel = 0.f;          // kneeling on the strong-side knee
+	float Prone = 0.f;          // lying prone, propped on the elbows (prone rifleman)
+	float PhoneUp = 0.f;        // phone held up in front of the face (filming)
+	float PhoneEar = 0.f;       // phone to the ear
+	float CameraEye = 0.f;      // camera raised to the eye, support hand under the lens
+	float RadioMouth = 0.f;     // radio to the mouth (support hand)
+	float ItemHold = 0.f;       // item carried in the strong hand at the side (wallet, phone, radio, tool)
+	float Settle = 0.f;         // a prone / aiming person working into the stock (small adjustments)
+	float Reach = 0.f;          // strong hand into the jacket (inside pocket, left chest): a civilian's reach for a phone / wallet
+	FVector AimWorld = FVector::ZeroVector;   // where the weapon / camera points (ZeroVector = straight ahead)
+	float HeldTauS = 0.f;       // raise time constant of the weapon channels (0 = 0.08 s): the draw must finish within the Drawing state
 };
 
 struct FBRAnimSnapshot
@@ -93,6 +122,36 @@ struct FBRAnimSnapshot
 	float BreathPh = 0.f, TalkPh = 0.f, Seed = 0.f;
 	bool bProc = false;              // run the procedural layer
 	bool bFrozen = false;
+	// W11 MOTION: per-mesh retarget correction (the clips reach every body through SK_BRHuman's reference pose = m01's;
+	// every other body's spine / neck was bent toward m01's shape). reactions.json anim.meshRetarget / br.human.MeshRetarget
+	bool bMeshFix = true;
+	bool bLookFade = true;           // W11 MOTION: look-at fades out behind the body (no 160 deg flip when the target crosses behind) + rate limit
+	float LookRateDegS = 240.f;      // W11 MOTION: max angular speed of the look-at (head + neck + upper spine)
+	bool bLegIkStable = true;        // W11 MOTION: see FBRHumanAnimProxy::Procedural (leg IK knee pole)
+	// W12 MOTION: relaxed idle arms (anim.armRelax.*): the MM_Idle arms hang ~15 deg out from the body, straight and still
+	float PoleRateDegS = 0.f;        // W12 MOTION: max turn rate of the arm IK elbow side (anim.poleRateDegS, 0 = old)
+	float ArmRelaxW = 0.f, ArmRelaxAbdDeg = 5.f, ArmRelaxMaxDeg = 12.f, ArmRelaxElbowDeg = 8.f, ArmRelaxSwingDeg = 1.5f;
+	float StrideScale = 1.f;         // W11 MOTION: foot offset scale along the motion (natural cadence; 1 = clip's own stride)
+	float StrideW = 0.f;             // ... its weight (locomotion share of the pose)
+	float MoveDirDeg = 0.f;          // ... direction of motion relative to the facing (0 forward, 90 right)
+	// W13 HOSTILE (ADD): the aim point in component space (P.AimWorld) and the pose tuning (hostile.json "poses")
+	FVector AimCS = FVector::ZeroVector;
+	float HstPistolReach = 0.80f, HstSightDropCm = 7.f, HstShoulderFwdCm = 6.f, HstCheekDropCm = 4.f, HstBladeYawDeg = 28.f;
+	float HstLowPitchDeg = -38.f, HstKneelDrop = 0.42f, HstProneLiftDeg = 34.f;
+	FVector HstGripCm = FVector(8.5f, 1.0f, 2.6f);   // hand-local grip offset [fingers, index side, palm]
+	float HstTiltDeg = 18.f;                          // item bore above the knuckle line (pistol grip angle)
+	float HstSupportFwdCm = 30.f;                     // rifle: support hand ahead of the grip along the bore
+	float HstStockCm = 25.f, HstBoreUpCm = 6.f;       // long gun: butt behind the grip along the bore, bore above the grip
+};
+
+/** W13 HOSTILE (ADD): pose tuning pushed by UBRHostileComponent (hostile.json "poses" / "items"); defaults above. */
+struct FBRHeldPoseTuning
+{
+	float PistolReach = 0.80f, SightDropCm = 7.f, ShoulderFwdCm = 6.f, CheekDropCm = 4.f, BladeYawDeg = 28.f;
+	float LowPitchDeg = -38.f, KneelDrop = 0.42f, ProneLiftDeg = 34.f;
+	FVector GripCm = FVector(8.5f, 1.0f, 2.6f);
+	float TiltDeg = 18.f, SupportFwdCm = 30.f;
+	float StockCm = 25.f, BoreUpCm = 6.f;
 };
 
 UCLASS(Transient)
@@ -125,8 +184,12 @@ public:
 	/** The mesh's facing in component space (from BODYPHYS's anatomical frame check). */
 	void SetForwardCS(const FVector& F) { FwdCSIn = F.GetSafeNormal2D().IsNearlyZero() ? FVector(0.0, 1.0, 0.0) : F.GetSafeNormal2D(); }
 	float GetLocoSpeed() const { return SpeedS; }
+	/** W11 MOTION (tests / probe): one-line state of the layers (loco, turn, phase, gestures, look). */
+	FString DebugState() const;
 	float GetStridePhase() const { return Phase; }
 	/** Measured natural speed (cm/s) of a locomotion clip on a mesh, -1 if not measured yet (any thread). */
+	/** W13 HOSTILE (ADD): held-item pose tuning (see FBRHeldPoseTuning). */
+	void SetHeldTuning(const FBRHeldPoseTuning& T) { HeldTuning = T; }
 	static float ClipSpeedCms(const UAnimSequence* Clip, const void* MeshKey);
 	static void SetClipSpeedCms(const UAnimSequence* Clip, const void* MeshKey, float Cms, float RootCms);
 
@@ -172,13 +235,25 @@ private:
 	float SpeedIn = 0.f, DirIn = 0.f, YawRateIn = 0.f;
 	float SpeedS = 0.f;
 	FVector2D DirS = FVector2D(1.0, 0.0);
+	float TurnWS = 0.f;   // W12 MOTION: smoothed in-place stepping weight
+	float SpeedBS = 0.f;  // W12 MOTION: blend speed (0.12 s lag)
+	static bool SpeedTauFast();
 	float Phase = 0.f;
+	double GaitCyc = 0.0;            // W11 MOTION: shared locomotion phase in gait cycles (2 steps)
 	float TurnS = 0.f;
 	// pose
 	FBRPoseIntent IntentIn, IntentS;
+	FBRPoseIntent IntentV;           // W11 MOTION: per-channel velocities of the critically damped smoothing (only the float weights are used)
 	float RaiseTau = 0.22f, LowerTau = 0.8f;
 	FVector LookS = FVector::ZeroVector;
 	float BreathPh = 0.f, TalkPh = 0.f, LifeT = 0.f, Seed = 0.f;
 	bool bHasIntent = false;
 	FVector FwdCSIn = FVector(0.0, 1.0, 0.0);
+	// W11 MOTION: last snapshot values (DebugState)
+	float LastLocoW = 0.f;
+	int32 LastNumLoco = 0;
+	FBRHeldPoseTuning HeldTuning;    // W13 HOSTILE
+	FVector AimS = FVector::ZeroVector;   // W13 HOSTILE: smoothed aim point (world)
+	FString LastLocoDbg;   // W12 MOTION (probe only): clip / time / weight of each locomotion layer
+	double GaitCycDbg = 0.0;
 };

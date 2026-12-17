@@ -1,0 +1,9 @@
+# /Game/Maps/Campaign/Town/Campaign_Town. Test mixed case and restoring daytime.
+3 br.map.CheckBounds
+3.2 br.map.Info
+4 br.map.Light Night
+9 br.map.Info
+10 br.map.Light day
+15 br.map.Info
+15.2 br.map.CheckBounds
+16 quit

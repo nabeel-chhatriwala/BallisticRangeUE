@@ -1,0 +1,56 @@
+{
+ "_doc": "W13 CORE test mission: the fail paths (a fail rule with a line; the default Vip-ruling fail) and br.campaign.Retry. Not a chapter.",
+ "id": "_test_fail",
+ "title": "Test Fail",
+ "act": 1,
+ "briefing": {
+  "summary": "Fail paths."
+ },
+ "actors": {
+  "vip": {
+   "spawn": "human_f02",
+   "at": {
+    "dist": 10,
+    "bearing": 20
+   },
+   "role": "vip",
+   "label": "The Senator (test)"
+  },
+  "civ": {
+   "spawn": "human_m01",
+   "at": {
+    "dist": 12,
+    "bearing": 5
+   },
+   "role": "civilian",
+   "label": "Bystander (test)"
+  }
+ },
+ "phases": [
+  {
+   "id": "wait",
+   "do": [
+    {
+     "timer": {
+      "id": "limit",
+      "s": 3,
+      "label": "Limit"
+     }
+    }
+   ],
+   "next": [
+    {
+     "when": "t>120",
+     "go": "@success"
+    }
+   ]
+  }
+ ],
+ "fail": [
+  {
+   "when": "timer_done:limit && flag:fail_on_timer",
+   "reason": "Time is up (test).",
+   "line": "mendel_m1_01"
+  }
+ ]
+}

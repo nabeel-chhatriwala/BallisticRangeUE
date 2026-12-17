@@ -176,6 +176,31 @@ const FBRMaterialDef& UBRDestructionSubsystem::HitMaterial(const FHitResult& Hit
 	{
 		return BRData::DefaultFor(EBRDestMat::Soil);
 	}
+	// W12 DEST (SWEEP, user play.log 11:19): a debris piece / promoted fragment / converted object is a bare
+	// DynamicMeshComponent on an unnamed actor: classified by names it became 'sheet metal (default)' (a katana-cut
+	// sandbag piece got the steel blade FX + sound). The material this subsystem gave it wins.
+	if (const UWorld* W = BRDestCfg::Get().bPieceHitMaterial ? C->GetWorld() : nullptr)   // destruction.json classify.pieceMaterials false = old
+	{
+		if (const UBRDestructionSubsystem* Ds = W->GetSubsystem<UBRDestructionSubsystem>())
+		{
+			if (const FBRMaterialDef* D = Ds->KnownMaterialOf(C))
+			{
+				return *D;
+			}
+		}
+		// a component that carries its material (coverage structure stubs: "BRMat=<id>" component tag)
+		for (const FName& T : C->ComponentTags)
+		{
+			const FString Ts = T.ToString();
+			if (Ts.StartsWith(TEXT("BRMat=")))
+			{
+				if (const FBRMaterialDef* D = BRData::FindMaterial(FName(*Ts.Mid(6))))
+				{
+					return *D;
+				}
+			}
+		}
+	}
 	const UMaterialInterface* M = FaceMaterial(Hit);
 	const FString MatN = M ? M->GetName() : FString();
 	const FString Obj = ObjectNames(Hit);
@@ -195,6 +220,13 @@ const FBRMaterialDef& UBRDestructionSubsystem::HitMaterial(const FHitResult& Hit
 		UE_LOG(LogBRDestClass, Warning, TEXT("BRDEST unclassified: material '%s' object '%s' -> sheet metal (default)"), *MatN, *Obj);
 	}
 	return BRData::DefaultFor(EBRDestMat::SheetMetal);
+}
+
+const FBRMaterialDef* UBRDestructionSubsystem::KnownMaterialOf(const UPrimitiveComponent* C) const
+{
+	// a debris piece, a record's replacement or a registered (latent) fragment: the material it was made of
+	const FName Id = PieceMaterial(C);
+	return Id.IsNone() ? nullptr : BRData::FindMaterial(Id);
 }
 
 EBRDestMat UBRDestructionSubsystem::Classify(const FHitResult& Hit)

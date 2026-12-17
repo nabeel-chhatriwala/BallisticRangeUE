@@ -1,0 +1,13 @@
+{
+ "_doc": "W13 HOSTILE: items people drop (a surrendering suspect's pistol, a shot attacker's rifle, a phone dropped on a command). Built by the generator 'br_held' (Human/BRHostileItems.cpp) from the same parts as the held item, physics on, destructible through the generic pipeline (own materials in Materials/campaign_held.json: no 'look', so the parts keep their colours). Spawned by UBRHostileComponent at the hand; br.Spawn br_held_rifle dist=5 works too.",
+ "spawnables": [
+  {"id": "br_held_pistol",      "shape": {"type": "generator", "name": "br_held", "item": "pistol"},      "material": "br_gun_metal", "physics": {"massKg": 0.95, "linearDamping": 0.05, "angularDamping": 0.2}, "floats": false, "tags": ["BRHeldProp"]},
+  {"id": "br_held_rifle",       "shape": {"type": "generator", "name": "br_held", "item": "rifle"},       "material": "br_gun_metal", "physics": {"massKg": 3.2,  "linearDamping": 0.05, "angularDamping": 0.2}, "floats": false, "tags": ["BRHeldProp"]},
+  {"id": "br_held_sniper",      "shape": {"type": "generator", "name": "br_held", "item": "sniper"},      "material": "br_gun_metal", "physics": {"massKg": 4.4,  "linearDamping": 0.05, "angularDamping": 0.2}, "floats": false, "tags": ["BRHeldProp"]},
+  {"id": "br_held_phone",       "shape": {"type": "generator", "name": "br_held", "item": "phone"},       "material": "br_polymer",   "physics": {"massKg": 0.19}, "tags": ["BRHeldProp"]},
+  {"id": "br_held_camera_long", "shape": {"type": "generator", "name": "br_held", "item": "camera_long"}, "material": "br_polymer",   "physics": {"massKg": 2.9},  "tags": ["BRHeldProp"]},
+  {"id": "br_held_radio",       "shape": {"type": "generator", "name": "br_held", "item": "radio"},       "material": "br_polymer",   "physics": {"massKg": 0.42}, "tags": ["BRHeldProp"]},
+  {"id": "br_held_wallet",      "shape": {"type": "generator", "name": "br_held", "item": "wallet"},      "material": "br_leather",   "physics": {"massKg": 0.12}, "tags": ["BRHeldProp"]},
+  {"id": "br_held_tool",        "shape": {"type": "generator", "name": "br_held", "item": "tool"},        "material": "br_tool_wood", "physics": {"massKg": 2.1},  "tags": ["BRHeldProp"]}
+ ]
+}

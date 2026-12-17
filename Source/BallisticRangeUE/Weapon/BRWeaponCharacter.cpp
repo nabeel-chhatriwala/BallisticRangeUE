@@ -36,6 +36,11 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "HAL/IConsoleManager.h"
+#include "LODSyncInterface.h"   // W12 SWEEP: scope groom LOD
+#include "UObject/UObjectHash.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Lighting/BRPostFx.h"
@@ -57,6 +62,11 @@ static TAutoConsoleVariable<float> CVarVmRim(TEXT("br.vm.Rim"), 1.2f, TEXT("View
 static TAutoConsoleVariable<float> CVarVmAmbient(TEXT("br.vm.Ambient"), 0.45f, TEXT("Viewmodel exposure-relative ambient floor gain (MPC_BR_Viewmodel)."));
 static TAutoConsoleVariable<float> CVarVmEnv(TEXT("br.vm.Env"), 1.0f, TEXT("Viewmodel fallback sky reflection gain on metals (MPC_BR_Viewmodel)."));
 static TAutoConsoleVariable<float> CVarDofScale(TEXT("br.dof.Scale"), 1.0f, TEXT("ADS depth of field strength (0 = off)."));
+// W12 SWEEP: scope capture cost (STUTTER: scoped play = +6 ms GPU, the second scene render of the 1024^2 lens capture).
+static TAutoConsoleVariable<int32> CVarScopeOpt(TEXT("br.scope.Opt"), 1, TEXT("W12 SWEEP: 1 (default) = scope capture optimisations (br.scope.OptRes / OptHair / OptLumen); 0 = old capture (1024^2, every groom promoted to strands)."));
+static TAutoConsoleVariable<int32> CVarScopeOptRes(TEXT("br.scope.OptRes"), 1, TEXT("W12 SWEEP: the lens capture is sized to the lens's on-screen diameter (x br.scope.RtScale, 256..ScopeRTSize) instead of a fixed ScopeRTSize^2."));
+static TAutoConsoleVariable<float> CVarScopeRtScale(TEXT("br.scope.RtScale"), 1.0f, TEXT("W12 SWEEP: capture texels per on-screen lens pixel (1 = 1:1)."));
+static TAutoConsoleVariable<int32> CVarScopeOptHair(TEXT("br.scope.OptHair"), 1, TEXT("W12 SWEEP: grooms outside the scope's field of view keep the LOD the eye's view gave them (the 2-deg capture made every groom in the world switch to strands: ~5 ms profiled); grooms in the scope view keep their automatic LOD."));
 static TAutoConsoleVariable<float> CVarFeel(TEXT("br.feel.Scale"), 1.0f, TEXT("Camera feel (head bob, landing, handheld) gain."));
 // W2 BODY
 static TAutoConsoleVariable<int32> CVarBody(TEXT("br.body.Enable"), 1, TEXT("Full-body shadow caster (1) or the round-2 arms + gun shadow twins (0); read at BeginPlay."));
@@ -962,7 +972,7 @@ void ABRWeaponCharacter::Reload()
 {
 	if (ExtOwnsHands()) { return; }
 	const FBRGunDef* G = GetGun();
-	if (!G || Viewmodel->IsReloading() || Viewmodel->IsCycling())
+	if (!G || !Viewmodel || Viewmodel->IsReloading())
 	{
 		return;
 	}
@@ -976,9 +986,21 @@ void ABRWeaponCharacter::Reload()
 	// locked back: new magazine, then the action is released or racked)
 	S.bReloadEmpty = S.Rounds <= 0;
 	const FBRGunData* D = BRGunData::Find(G->Id);
-	Viewmodel->StartReload(S.bReloadEmpty ? 1.0f : (D ? D->TacticalReloadRate : 1.3f));
-	Msg(S.bReloadEmpty ? TEXT("Reload (empty)") : TEXT("Tactical reload"));
+	Viewmodel->StartReload(S.bReloadEmpty ? 1.0f : (D ? D->TacticalReloadRate : 1.3f), S.bReloadEmpty);
+	Msg(Viewmodel->IsCycling() ? TEXT("Reload queued") : S.bReloadEmpty ? TEXT("Reload (empty)") : TEXT("Tactical reload"));
 }
+
+// W13 CORE (LEAD 21:12): hip fire met the centred hip crosshair nowhere. The bullet left the viewmodel's HIP muzzle (below / right of
+// the eye) parallel to the line of sight with the ADS sight-height zero, so it landed the muzzle's offset away from the crosshair
+// (real input, jitter off: p17 11 cm low / 4 cm right at 8.7 m, ar15 7 cm low / 9 cm left). At the hip (ADS < 0.9) the bore now converges on the point under the
+// crosshair (the aim ray's first hit, else 300 m), zeroed at that distance from the muzzle (sight height 0), exactly as W7 TPS's shot
+// override does in third person; the hip jitter (12 mrad sigma) and dispersion are unchanged; ADS is unchanged.
+// br.weapon.HipConverge 0 = the old parallel hip shot.
+static TAutoConsoleVariable<int32> CVarBRHipConverge(TEXT("br.weapon.HipConverge"), 1,
+	TEXT("W13 CORE: 1 = hip shots converge on the point under the crosshair (zeroed at that distance); 0 = parallel to the sight line from the hip muzzle (old)."));
+
+static TAutoConsoleVariable<float> CVarBRHipJitterScale(TEXT("br.weapon.HipJitterScale"), 1.0f,
+	TEXT("W13 CORE (tests): scale of the hip-fire jitter (12 mrad sigma). 1 = normal; 0 = none (measures the systematic hip point of impact)."));
 
 void ABRWeaponCharacter::Fire()
 {
@@ -1025,6 +1047,29 @@ void ABRWeaponCharacter::Fire()
 	{
 		if (E && E->GetShotOverride(OvMuzzle, OvTarget)) { bOverride = true; break; }
 	}
+	bool bHipConverge = false;   // W13 CORE
+	if (!bOverride && CVarBRHipConverge.GetValueOnGameThread() != 0 && Viewmodel->GetAds() < 0.9f && Camera)
+	{
+		const FVector Eye = Camera->GetComponentLocation();
+		const FVector Af = FRotationMatrix(AimRotation(false)).GetUnitAxis(EAxis::X);
+		FVector T = Eye + Af * 30000.0;
+		FHitResult Hit;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(BRHipAim), true, this);
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Eye, Eye + Af * 200000.0, ECC_Visibility, Q))
+		{
+			T = Hit.ImpactPoint;
+		}
+		const FVector Muz = Viewmodel->GetMuzzleWorld();
+		const FVector ToT = T - Muz;
+		if (ToT.Size() < 150.0 || FVector::DotProduct(ToT, Af) < 75.0)
+		{
+			T = Eye + Af * 30000.0;   // a wall in the face / an aim point behind the muzzle: converge far along the aim ray
+		}
+		OvMuzzle = Muz;
+		OvTarget = T;
+		bOverride = true;
+		bHipConverge = true;
+	}
 	FMatrix Aim = FRotationMatrix(AimRotation(false));
 	if (bOverride)
 	{
@@ -1044,8 +1089,9 @@ void ABRWeaponCharacter::Fire()
 	}
 	if (Viewmodel->GetAds() < 0.9f)
 	{
-		Elev += BRWeapon::Gauss() * 0.012;
-		Wnd += BRWeapon::Gauss() * 0.012;
+		const double Js = FMath::Max(0.0f, CVarBRHipJitterScale.GetValueOnGameThread());   // W13 CORE (tests; 1 = unchanged)
+		Elev += BRWeapon::Gauss() * 0.012 * Js;
+		Wnd += BRWeapon::Gauss() * 0.012 * Js;
 	}
 	float MvOff = 0.0f;
 	if (Shots->bDispersion)
@@ -1060,10 +1106,18 @@ void ABRWeaponCharacter::Fire()
 	Req.GunName = Info.ShortName.IsEmpty() ? G->Id.ToString() : Info.ShortName;
 	Req.MuzzleCm = bOverride ? OvMuzzle : Viewmodel->GetMuzzleWorld();
 	Req.Dir = (F + U * FMath::Tan(Elev) + R * FMath::Tan(Wnd)).GetSafeNormal();
-	Req.EyeCm = bOverride ? OvMuzzle : Camera->GetComponentLocation();
+	Req.EyeCm = (bOverride && !bHipConverge) ? OvMuzzle : Camera->GetComponentLocation();   // W13 CORE: hip shots keep the eye (shot card LOS)
 	Req.AimF = F;
 	Req.AimR = R;
 	Req.AimU = U;
+	if (bHipConverge)
+	{
+		// W13 CORE: the shot card's LOS offsets stay relative to the line of sight (the eye's aim), not the converged bore
+		const FMatrix EyeAim = FRotationMatrix(AimRotation(false));
+		Req.AimF = EyeAim.GetUnitAxis(EAxis::X);
+		Req.AimR = EyeAim.GetUnitAxis(EAxis::Y);
+		Req.AimU = EyeAim.GetUnitAxis(EAxis::Z);
+	}
 	Req.MvOffsetMs = MvOff;
 	Req.Shooter = this;
 	Req.AmmoId = Ammo;
@@ -1286,6 +1340,8 @@ void ABRWeaponCharacter::UpdateView(float Dt)
 	{
 		UBRViewmodelComponent::FInputs In;
 		In.Dt = Dt;
+		In.bHandsBusy = bExtHands;
+		In.bEmpty = GetRounds() <= 0;
 		In.bWantAds = bAdsHeld;
 		In.bSprint = bSprinting;
 		In.bCrouch = bCrouching;
@@ -1311,6 +1367,7 @@ void ABRWeaponCharacter::UpdateView(float Dt)
 			FGunState& Rs = State();
 			Rs.Rounds = Rs.bReloadEmpty ? GetMagCapacity() : GetCapacityTotal();   // empty: the released action chambers one from the new magazine
 			Msg(FString::Printf(TEXT("Reloaded: %d + %d"), GetMagRounds(), IsChambered() ? 1 : 0));
+			UE_LOG(LogBRWeapon, Log, TEXT("BRHANDLING %s ready mag=%d chamber=%d"), *G->Id.ToString(), GetMagRounds(), IsChambered());
 		}
 	}
 
@@ -1372,6 +1429,243 @@ void ABRWeaponCharacter::UpdateView(float Dt)
 	}
 }
 
+namespace BRScopeOptNS
+{
+	// W12 SWEEP: groom LOD while scoped. UE picks a groom's LOD per rendered view family from its largest screen size over that
+	// family's views, with no frustum test; the 2-deg scope capture makes every human's hair "huge", so every groom in the world
+	// switched to strands (interpolation + voxelisation + shadow visibility) in the capture, and back to cards in the eye's view,
+	// every frame. Grooms outside the scope's view are forced to the LOD the eye's view picks (same formula as GroomManager's
+	// GetHairInstanceLODIndex over the asset's LOD screen sizes); grooms in the scope's view keep the automatic LOD (strands up close).
+	struct FGroomLods
+	{
+		TArray<TArray<float>> Sizes;   // per group: LOD screen sizes
+		TArray<TArray<uint8>> Types;   // per group: EGroomGeometryType per LOD (0 strands, 1 cards, 2 meshes)
+	};
+	struct FGroom
+	{
+		TWeakObjectPtr<UPrimitiveComponent> C;
+		TSharedPtr<const FGroomLods> Lods;   // shared: map values move when the map grows
+		int32 Prev = -1;   // forced LOD the face component set (-1 = automatic)
+		int32 Set = -2;    // what we forced (-2 = untouched)
+	};
+	static TArray<FGroom> GGrooms;
+	static TMap<TWeakObjectPtr<UObject>, TSharedPtr<FGroomLods>> GAssetLods;
+	static bool GActive = false;
+	static double GScanAt = -1.0;
+	static TWeakObjectPtr<UWorld> GWorld;
+
+	static UClass* GroomClass()
+	{
+		static TWeakObjectPtr<UClass> Cls;
+		if (!Cls.IsValid())
+		{
+			Cls = FindObject<UClass>(nullptr, TEXT("/Script/HairStrandsCore.GroomComponent"));
+		}
+		return Cls.Get();
+	}
+
+	// reflection (the module does not link HairStrandsCore): GroomAsset->HairGroupsLOD[g].LODs[i].{ScreenSize, GeometryType}
+	static TSharedPtr<const FGroomLods> AssetLods(UPrimitiveComponent* P)
+	{
+		FObjectPropertyBase* AP = FindFProperty<FObjectPropertyBase>(P->GetClass(), TEXT("GroomAsset"));
+		UObject* A = AP ? AP->GetObjectPropertyValue_InContainer(P) : nullptr;
+		if (!A)
+		{
+			return nullptr;
+		}
+		if (const TSharedPtr<FGroomLods>* F = GAssetLods.Find(A))
+		{
+			return (*F)->Sizes.Num() ? *F : nullptr;
+		}
+		TSharedPtr<FGroomLods> OutP = MakeShared<FGroomLods>();
+		GAssetLods.Add(A, OutP);
+		FGroomLods& Out = *OutP;
+		FArrayProperty* GP = FindFProperty<FArrayProperty>(A->GetClass(), TEXT("HairGroupsLOD"));
+		FStructProperty* GS = GP ? CastField<FStructProperty>(GP->Inner) : nullptr;
+		FArrayProperty* LP = GS ? FindFProperty<FArrayProperty>(GS->Struct, TEXT("LODs")) : nullptr;
+		FStructProperty* LS = LP ? CastField<FStructProperty>(LP->Inner) : nullptr;
+		FFloatProperty* SP = LS ? FindFProperty<FFloatProperty>(LS->Struct, TEXT("ScreenSize")) : nullptr;
+		FProperty* TP = LS ? FindFProperty<FProperty>(LS->Struct, TEXT("GeometryType")) : nullptr;
+		if (!SP)
+		{
+			UE_LOG(LogBRWeapon, Warning, TEXT("W12 SWEEP scope groom LOD: no HairGroupsLOD/ScreenSize on %s (scope keeps automatic groom LODs)"), *A->GetName());
+			return nullptr;
+		}
+		FScriptArrayHelper GH(GP, GP->ContainerPtrToValuePtr<void>(A));
+		FString Desc;
+		for (int32 g = 0; g < GH.Num(); ++g)
+		{
+			const void* G = GH.GetRawPtr(g);
+			FScriptArrayHelper LH(LP, LP->ContainerPtrToValuePtr<void>(G));
+			TArray<float>& Sz = Out.Sizes.AddDefaulted_GetRef();
+			TArray<uint8>& Ty = Out.Types.AddDefaulted_GetRef();
+			for (int32 i = 0; i < LH.Num(); ++i)
+			{
+				const void* L = LH.GetRawPtr(i);
+				Sz.Add(SP->GetPropertyValue_InContainer(L));
+				uint8 T = 0;
+				if (const FEnumProperty* EP = CastField<FEnumProperty>(TP))
+				{
+					T = static_cast<uint8>(EP->GetUnderlyingProperty()->GetSignedIntPropertyValue(EP->ContainerPtrToValuePtr<void>(L)));
+				}
+				else if (const FByteProperty* BP = CastField<FByteProperty>(TP))
+				{
+					T = BP->GetPropertyValue_InContainer(L);
+				}
+				Ty.Add(T);
+				Desc += FString::Printf(TEXT(" g%d.L%d=%.3f/%s"), g, i, Sz.Last(), T == 0 ? TEXT("S") : (T == 1 ? TEXT("C") : TEXT("M")));
+			}
+		}
+		UE_LOG(LogBRWeapon, Log, TEXT("W12 SWEEP scope groom LODs %s:%s"), *A->GetName(), *Desc);
+		return Out.Sizes.Num() ? OutP : nullptr;
+	}
+
+	// GroomManager.cpp GetHairInstanceLODIndex (5.8), no LOD bias
+	static float LodIndex(const TArray<float>& S, float Size)
+	{
+		const int32 N = S.Num();
+		float Out = 0.f;
+		if (N > 1 && Size < S[0])
+		{
+			for (int32 i = 1; i < N; ++i)
+			{
+				if (Size >= S[i])
+				{
+					const float D = FMath::Abs(S[i - 1] - S[i]);
+					const float T = D > 0.f ? FMath::Clamp(FMath::Abs(Size - S[i]) / D, 0.f, 1.f) : 0.f;
+					Out = (i - 1) + (1.f - T);
+					break;
+				}
+				if (i == N - 1)
+				{
+					Out = static_cast<float>(i);
+				}
+			}
+		}
+		return Out;
+	}
+
+	void Restore()
+	{
+		for (FGroom& G : GGrooms)
+		{
+			UPrimitiveComponent* P = G.C.Get();
+			ILODSyncInterface* L = P ? Cast<ILODSyncInterface>(P) : nullptr;
+			if (L && G.Set != -2 && L->GetForceRenderedLOD() == G.Set)
+			{
+				L->SetForceRenderedLOD(G.Prev);
+			}
+		}
+		GGrooms.Reset();
+		GActive = false;
+	}
+
+	void Scan(UWorld* W)
+	{
+		UClass* Cls = GroomClass();
+		if (!Cls)
+		{
+			return;
+		}
+		TArray<UObject*> Objs;
+		GetObjectsOfClass(Cls, Objs, true, RF_ClassDefaultObject, EInternalObjectFlags::Garbage);
+		int32 Added = 0;
+		for (UObject* O : Objs)
+		{
+			UPrimitiveComponent* P = Cast<UPrimitiveComponent>(O);
+			if (!P || P->GetWorld() != W || !P->IsRegistered() || GGrooms.ContainsByPredicate([P](const FGroom& G) { return G.C.Get() == P; }))
+			{
+				continue;
+			}
+			ILODSyncInterface* L = Cast<ILODSyncInterface>(P);
+			if (!L)
+			{
+				continue;
+			}
+			FGroom G;
+			G.C = P;
+			G.Lods = AssetLods(P);
+			G.Prev = L->GetForceRenderedLOD();
+			GGrooms.Add(G);
+			++Added;
+		}
+		UE_LOG(LogBRWeapon, Verbose, TEXT("W12 SWEEP scope grooms: +%d (%d tracked)"), Added, GGrooms.Num());
+	}
+
+	void Update(UWorld* W, const FVector& Eye, const FVector& Fwd, float CapHalfFovDeg, float EyeScreenMultiple)
+	{
+		const double Now = W->GetTimeSeconds();
+		if (!GActive || GWorld.Get() != W)
+		{
+			GGrooms.Reset();
+			Scan(W);
+			GActive = true;
+			GWorld = W;
+			GScanAt = Now;
+		}
+		else if (Now - GScanAt > 1.0 || Now < GScanAt)
+		{
+			Scan(W);   // humans spawned while scoped
+			GScanAt = Now;
+		}
+		// the square capture's corner (x1.42) plus a margin of a full field of view: a groom is back on its automatic LOD (strands up
+		// close) well before it pans into the lens
+		const double Half = FMath::DegreesToRadians(FMath::Min(60.0, CapHalfFovDeg * 2.42 + 0.5));
+		int32 NIn = 0, NForced = 0;
+		for (FGroom& G : GGrooms)
+		{
+			UPrimitiveComponent* P = G.C.Get();
+			ILODSyncInterface* L = P ? Cast<ILODSyncInterface>(P) : nullptr;
+			if (!L)
+			{
+				continue;
+			}
+			const int32 Cur = L->GetForceRenderedLOD();
+			if (G.Set == -2 ? Cur != G.Prev : Cur != G.Set)
+			{
+				G.Prev = Cur;   // the face component changed it (strands / cards / hidden by distance): follow it
+				G.Set = -2;
+			}
+			const FBoxSphereBounds& B = P->Bounds;
+			const FVector D = B.Origin - Eye;
+			const double Dist = D.Size();
+			const double Ang = FMath::Atan2(static_cast<double>(B.SphereRadius), FMath::Max(1.0, Dist));
+			const bool bIn = Dist < B.SphereRadius + 50.0 || FMath::Acos(FMath::Clamp(FVector::DotProduct(D / Dist, Fwd), -1.0, 1.0)) < Half + Ang;
+			int32 Want = G.Prev;
+			if (!bIn && G.Prev < 0 && G.Lods)
+			{
+				// the eye's LOD: finest over the groups (floor: never coarser than what the eye's view picks)
+				const float Size = FMath::Clamp(2.f * EyeScreenMultiple * B.SphereRadius / static_cast<float>(FMath::Max(1.0, Dist)), 0.f, 1.f);
+				int32 Lod = MAX_int32;
+				bool bStrands = false;
+				for (int32 g = 0; g < G.Lods->Sizes.Num(); ++g)
+				{
+					const TArray<float>& S = G.Lods->Sizes[g];
+					if (S.Num() == 0)
+					{
+						continue;
+					}
+					const int32 Li = FMath::Clamp(FMath::FloorToInt(LodIndex(S, Size)), 0, S.Num() - 1);
+					bStrands |= G.Lods->Types[g].IsValidIndex(Li) && G.Lods->Types[g][Li] == 0;
+					Lod = FMath::Min(Lod, Li);
+				}
+				// strands in the eye's view too: leave it automatic (forcing an integer LOD would change the eye's curve count)
+				Want = (Lod == MAX_int32 || bStrands) ? -1 : Lod;
+			}
+			NIn += bIn ? 1 : 0;
+			if (Want != (G.Set == -2 ? G.Prev : G.Set))
+			{
+				L->SetForceRenderedLOD(Want);
+				G.Set = Want;
+				UE_LOG(LogBRWeapon, Verbose, TEXT("W12 SWEEP scope groom %s.%s: %s scope view -> LOD %d"), P->GetOwner() ? *P->GetOwner()->GetName() : TEXT("-"),
+				       *P->GetName(), bIn ? TEXT("in") : TEXT("out of"), Want);
+			}
+			NForced += (G.Set != -2 && G.Set != G.Prev) ? 1 : 0;
+		}
+		UE_LOG(LogBRWeapon, VeryVerbose, TEXT("W12 SWEEP scope grooms: %d tracked, %d in view, %d forced"), GGrooms.Num(), NIn, NForced);
+	}
+}
+
 void ABRWeaponCharacter::UpdateScopeLens(float VFov)
 {
 	if (!ScopeCapture)
@@ -1386,6 +1680,15 @@ void ABRWeaponCharacter::UpdateScopeLens(float VFov)
 	}
 	LensWarm = bOn ? FMath::Max(0, LensWarm - 1) : FMath::Max(LensWarm, 1);
 	ScopeCapture->bCaptureEveryFrame = bOn;
+	const bool bOpt = CVarScopeOpt.GetValueOnGameThread() != 0;
+	if ((!bOn || !bOpt || CVarScopeOptHair.GetValueOnGameThread() == 0) && BRScopeOptNS::GActive && IsLocallyControlled())
+	{
+		BRScopeOptNS::Restore();   // W12 SWEEP: grooms back to the face component's own LOD choice
+	}
+	if ((!bOpt || CVarScopeOptRes.GetValueOnGameThread() == 0) && ScopeRT && ScopeRT->SizeX != ScopeRTSize)
+	{
+		ScopeRT->ResizeTarget(ScopeRTSize, ScopeRTSize);   // W12 SWEEP rollback: the old fixed size
+	}
 	if (!bOn)
 	{
 		return;
@@ -1428,6 +1731,44 @@ void ABRWeaponCharacter::UpdateScopeLens(float VFov)
 	const FVector Perp = D - Axis * FVector::DotProduct(D, Axis);
 	constexpr float EyeboxCm = 1.3f;   // round 3: a little more forgiving (recoil blackout reads, but briefly)
 	LensEyeOffset = FVector2D(FVector::DotProduct(Perp, Camera->GetRightVector()), -FVector::DotProduct(Perp, Up)) / EyeboxCm;
+	if (bOpt)
+	{
+		if (CVarScopeOptHair.GetValueOnGameThread() != 0 && IsLocallyControlled())
+		{
+			// the eye's projection: horizontal FOV, aspect kept on X (P[1][1] = P[0][0] * W / H); ComputeBoundsScreenSize's multiple
+			float EyeFov = Camera->FieldOfView;
+			if (const APlayerController* Pc = Cast<APlayerController>(GetController()))
+			{
+				if (Pc->PlayerCameraManager)
+				{
+					EyeFov = Pc->PlayerCameraManager->GetFOVAngle();
+				}
+			}
+			FVector2D Vp(16.0, 9.0);
+			if (GEngine && GEngine->GameViewport)
+			{
+				GEngine->GameViewport->GetViewportSize(Vp);
+			}
+			const float Aspect = Vp.Y > 1.0 ? static_cast<float>(Vp.X / Vp.Y) : 16.f / 9.f;
+			const float Mult = 0.5f / FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(EyeFov, 5.f, 170.f)) * 0.5f) * FMath::Max(1.f, Aspect);
+			BRScopeOptNS::Update(GetWorld(), Camera->GetComponentLocation(), Camera->GetForwardVector(), 0.5f * GetTrueFovDeg(), Mult);
+		}
+		// W12 SWEEP: the capture is drawn into the lens (radius LensRadiusPx; the true FOV spans the lens diameter): a fixed 1024^2
+		// rendered up to ~3x the pixels the lens can show at 1600x900. Size it to the lens's on-screen diameter (32 px steps) once the
+		// eye is at the ocular (ADS done): grow at once (never upscaled), shrink only when > 12 % too big (a settled lens never
+		// resizes again); the lens material's Texel follows ScopeRT->SizeX.
+		if (CVarScopeOptRes.GetValueOnGameThread() != 0 && ScopeRT && GetAds() > 0.98f)
+		{
+			const float Want = 2.f * LensRadiusPx * FMath::Clamp(CVarScopeRtScale.GetValueOnGameThread(), 0.5f, 2.f);
+			const int32 Size = FMath::Clamp(FMath::DivideAndRoundUp(FMath::CeilToInt(Want), 32) * 32, 256, ScopeRTSize);
+			const int32 Cur = ScopeRT->SizeX;
+			if (Size > Cur || Size < Cur * 0.88f)
+			{
+				ScopeRT->ResizeTarget(Size, Size);
+				UE_LOG(LogBRWeapon, Log, TEXT("W12 SWEEP scope capture %d -> %d px (lens %.0f px across)"), Cur, Size, 2.f * LensRadiusPx);
+			}
+		}
+	}
 }
 
 void ABRWeaponCharacter::Tick(float DeltaSeconds)

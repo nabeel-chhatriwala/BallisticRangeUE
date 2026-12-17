@@ -1,4 +1,5 @@
 #include "Weapon/BRWeaponTypes.h"
+#include "Perf/BRPerfLoad.h"   // W11 STUTTER: no FlushAsyncLoading for assets that do not exist
 
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
@@ -576,7 +577,7 @@ USoundBase* BRWeapon::LoadSound(const FString& Name)
 		}
 	}
 	const FString Path = FString::Printf(TEXT("/Game/BRWeapons/Audio/SW_%s.SW_%s"), *Name, *Name);
-	USoundBase* S = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	USoundBase* S = BRPerfLoad::LoadIfExists<USoundBase>(Path);   // W11 STUTTER (missing variants _5.._8 cost a FlushAsyncLoading each)
 	Cache.Add(Name, S);
 	return S;
 }
@@ -594,6 +595,12 @@ USoundBase* BRWeapon::LoadVariant(const FString& Prefix)
 	static TMap<FString, TArray<TWeakObjectPtr<USoundBase>>> Cache;
 	static TMap<FString, int32> Last;
 	TArray<TWeakObjectPtr<USoundBase>>* Found = Cache.Find(Prefix);
+	// Map changes and garbage collection can invalidate individual variants.
+	if (Found && Found->ContainsByPredicate([](const TWeakObjectPtr<USoundBase>& Sound) { return !Sound.IsValid(); }))
+	{
+		Cache.Remove(Prefix);
+		Found = nullptr;
+	}
 	if (!Found)
 	{
 		TArray<TWeakObjectPtr<USoundBase>> List;

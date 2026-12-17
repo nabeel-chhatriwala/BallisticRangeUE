@@ -1,0 +1,83 @@
+{
+ "_doc": "W13 CORE test mission: the spotter verb at long range (m700, steel-300 hit with hold-over, a deliberate short miss at steel-500). Not a chapter.",
+ "id": "_test_spotter",
+ "title": "Test Spotter",
+ "act": 1,
+ "briefing": {
+  "summary": "Overwatch calls the shots."
+ },
+ "loadout": {
+  "slots": [
+   {
+    "gun": "m700",
+    "optic": "scope_5_25",
+    "ammo": "308_smk175",
+    "zero": 100
+   }
+  ],
+  "locked": true
+ },
+ "env": {
+  "wind": 0,
+  "windFrom": 90,
+  "gust": 0
+ },
+ "actors": {},
+ "phases": [
+  {
+   "id": "glass",
+   "do": [
+    {
+     "spotter": {
+      "targets": [
+       "steel-300",
+       "steel-500"
+      ],
+      "speaker": "okafor"
+     }
+    },
+    {
+     "log": "spotter on"
+    }
+   ],
+   "on": [
+    {
+     "when": "stat:spotter_hits>=1",
+     "do": [
+      {
+       "log": "COND spotter hit"
+      }
+     ]
+    },
+    {
+     "when": "stat:spotter_misses>=1 && stat:spotter_dv<0",
+     "do": [
+      {
+       "log": "COND spotter short"
+      }
+     ]
+    }
+   ],
+   "next": [
+    {
+     "when": "stat:spotter_hits>=1 && stat:spotter_misses>=3 && t>1",
+     "go": "off"
+    }
+   ]
+  },
+  {
+   "id": "off",
+   "do": [
+    {
+     "spotter": false
+    },
+    {
+     "wait": 0.5
+    },
+    {
+     "end": "success"
+    }
+   ]
+  }
+ ]
+}
