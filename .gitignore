@@ -9,8 +9,10 @@ DerivedDataCache/
 *.VC.db
 *.opendb
 
-# Game content (~11 GB of .uasset/.umap) is not in this repo
+# Editor content is stored separately in GitHub release assets.
 Content/
+/BallisticRangeUE-Content-*.zip
+/ContentManifest.json
 
 # Local tool config
 .unrealmcp.json
