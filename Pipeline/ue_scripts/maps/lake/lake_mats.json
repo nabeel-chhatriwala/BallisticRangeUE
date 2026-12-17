@@ -1,0 +1,18 @@
+{
+ "_doc": "W14 LAKE material instances of /Game/Range/Materials/M_BR_PBR (build_lake_mats.py). tex = Poly Haven id under ue_assets_w14/lake/ph (diff / nor_gl / arm 2k), tint = linear multiplier (or the base colour without tex), uv = UVScale (meshes carry 1 UV per metre). Names carry classify.json keywords (timber / plank -> pine, stone, glass, steel / corrug -> sheet_steel, concrete).",
+ "MI_Lake_Timber_Siding_Red":     {"tex": "weathered_plank_siding", "tint": [1.45, 0.36, 0.27], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Siding_Yellow":  {"tex": "white_planks_clean", "tint": [1.0, 0.74, 0.2], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Siding_White":   {"tex": "white_planks_clean", "tint": [0.92, 0.92, 0.9], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Siding_Blue":    {"tex": "white_planks_clean", "tint": [0.22, 0.4, 0.78], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Plank_Deck":     {"tex": "wood_floor_deck", "tint": [0.9, 0.88, 0.85], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Rough_Pile":     {"tex": "rough_wood", "tint": [0.62, 0.58, 0.54], "uv": 1.0, "rough": 1.0},
+ "MI_Lake_Timber_Raw_Board":      {"tex": "raw_plank_wall", "tint": [0.95, 0.92, 0.88], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Roof_Board":     {"tex": "raw_plank_wall", "tint": [0.32, 0.31, 0.3], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Interior_Dark":  {"tex": "raw_plank_wall", "tint": [0.25, 0.22, 0.2], "uv": 0.5, "rough": 1.0},
+ "MI_Lake_Timber_Frame_White":    {"tex": null, "tint": [0.78, 0.78, 0.76], "rough": 0.55},
+ "MI_Lake_Steel_Corrugated_Roof": {"tex": "corrugated_iron_02", "tint": [0.85, 0.85, 0.85], "uv": 0.5, "rough": 1.0, "metal": 1.0},
+ "MI_Lake_Stone_Quay_Sandstone":  {"tex": "large_sandstone_blocks_01", "tint": [0.8, 0.8, 0.78], "uv": 0.33, "rough": 1.0},
+ "MI_Lake_Stone_Coping":          {"tex": "large_sandstone_blocks_01", "tint": [0.95, 0.94, 0.9], "uv": 0.6, "rough": 1.0},
+ "MI_Lake_Glass_Window":          {"tex": null, "tint": [0.015, 0.02, 0.025], "rough": 0.06, "metal": 0.0},
+ "MI_Lake_Concrete_Footing":      {"tex": null, "tint": [0.32, 0.31, 0.29], "rough": 0.92}
+}

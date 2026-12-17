@@ -1,0 +1,20 @@
+{
+ "t0_fwd":       {"eye": [0, 0, 1.65], "target": [30, 12, 1.2], "vfov": 50},
+ "t0_rope":      {"eye": [0, 0, 1.65], "target": [10.0, 2.0, 1.3], "vfov": 36},
+ "t0_press":     {"eye": [0, 0, 1.65], "target": [18, -5, 1.5], "vfov": 36},
+ "t0_memorial":  {"eye": [0, 0, 1.65], "target": [34, 15, 4.0], "vfov": 26},
+ "t0_bandstand": {"eye": [0, 0, 1.65], "target": [14, 30, 2.5], "vfov": 40},
+ "t0_evac":      {"eye": [0, 0, 1.65], "target": [-14, -14, 1.2], "vfov": 50},
+ "t0_isdstops":  {"eye": [0, 0, 1.65], "target": [60, 14, 1.2], "vfov": 20},
+ "t0_crd":       {"eye": [0, 0, 1.65], "target": [66, 4.5, 1.2], "vfov": 14},
+ "t0_vans":      {"eye": [0, 0, 1.65], "target": [102, 21, 1.5], "vfov": 9},
+ "t0_kiosk":     {"eye": [0, 0, 1.65], "target": [136, 19, 1.5], "vfov": 6},
+ "t0_mill":      {"eye": [0, 0, 1.65], "target": [146, 33, 1.5], "vfov": 6},
+ "t0_avenue":    {"eye": [0, 0, 1.65], "target": [230, 14, 6.0], "vfov": 12},
+ "townhall":     {"eye": [24, 10, 1.7], "target": [-6, 14, 11.0], "vfov": 55},
+ "aerial_se":    {"eye": [110, -110, 70], "target": [40, 15, 0], "vfov": 55},
+ "aerial_nw":    {"eye": [-70, 110, 75], "target": [70, 5, 0], "vfov": 55},
+ "avenue_mid":   {"eye": [100, 12, 1.65], "target": [230, 14, 8.0], "vfov": 45},
+ "station":      {"eye": [180, 10, 1.65], "target": [232, 14, 9.0], "vfov": 50},
+ "mill":         {"eye": [132, 14, 1.65], "target": [150, 50, 4.0], "vfov": 50}
+}

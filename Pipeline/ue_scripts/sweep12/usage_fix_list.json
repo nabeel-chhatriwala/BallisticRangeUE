@@ -1,0 +1,51 @@
+[
+ {
+  "mat": "/Game/Imported/Guns/ammo/556_case/Materials/brass.brass",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/556_case/Materials/brass_fired.brass_fired",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/556_case/Materials/sealant_red.sealant_red",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/762x54r_case/Materials/brass_fired.brass_fired",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/50bmg_case/Materials/brass.brass",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/50bmg_case/Materials/brass_fired.brass_fired",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ },
+ {
+  "mat": "/Game/Imported/Guns/ammo/50bmg_case/Materials/sealant_red.sealant_red",
+  "flags": [
+   "InstancedStaticMeshes",
+   "Nanite"
+  ]
+ }
+]

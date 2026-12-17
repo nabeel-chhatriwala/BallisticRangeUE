@@ -1,0 +1,69 @@
+{
+ "shots": [
+  {
+   "light": "midday",
+   "views": [
+    "r0_fwd",
+    "r0_ukd",
+    "aerial_ridge",
+    "scope10_bunker",
+    "scope10_white_boulder",
+    "scope10_lone_pine",
+    "scope10_car_hulk",
+    "scope10_fence_corner",
+    "scope10_stone_pen",
+    "scope10_radio_mast",
+    "scope10_kd100",
+    "scope10_kd200",
+    "scope10_kd300",
+    "scope10_kd400",
+    "scope10_kd500",
+    "scope10_kd600",
+    "scope10_kd700",
+    "scope10_kd800",
+    "scope25_bunker",
+    "scope25_white_boulder",
+    "scope25_lone_pine",
+    "scope25_car_hulk",
+    "scope25_fence_corner",
+    "scope25_stone_pen",
+    "scope25_radio_mast",
+    "scope25_kd100",
+    "scope25_kd200",
+    "scope25_kd300",
+    "scope25_kd400",
+    "scope25_kd500",
+    "scope25_kd600",
+    "scope25_kd700",
+    "scope25_kd800"
+   ]
+  },
+  {
+   "light": "morning",
+   "views": [
+    "p1_fwd",
+    "p1_close",
+    "p1_booth",
+    "p1_bays",
+    "aerial_s"
+   ]
+  },
+  {
+   "light": "dusk",
+   "views": [
+    "p5_fwd",
+    "p5_back",
+    "armoury",
+    "pad_aerial",
+    "village"
+   ]
+  }
+ ],
+ "res": [
+  1600,
+  900
+ ],
+ "frames": 48,
+ "tag": "_t2",
+ "out": "C:/Users/confido_employee/ue_shots/w14academy"
+}

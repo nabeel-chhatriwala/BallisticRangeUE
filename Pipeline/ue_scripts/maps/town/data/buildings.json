@@ -1,0 +1,4437 @@
+{
+ "buildings": [
+  {
+   "type": "C",
+   "width": 12.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     64.0,
+     -19.55,
+     0.0
+    ],
+    [
+     52.0,
+     -19.55,
+     0.0
+    ],
+    [
+     52.0,
+     -34.0,
+     0.0
+    ],
+    [
+     64.0,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     58.0,
+     -23.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     64.0,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "sage",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 100,
+    "label": "Town_sq_south_00_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_00_C",
+   "actors": 105
+  },
+  {
+   "type": "B",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 15.400000000000002,
+   "footprint": [
+    [
+     52.45,
+     -19.55,
+     0.0
+    ],
+    [
+     42.4,
+     -19.55,
+     0.0
+    ],
+    [
+     42.4,
+     -34.0,
+     0.0
+    ],
+    [
+     52.45,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     50.4,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     52.0,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "cream",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 101,
+    "label": "Town_sq_south_01_B",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_01_B",
+   "actors": 99
+  },
+  {
+   "type": "A",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 13.8,
+   "height": 19.130940071180127,
+   "footprint": [
+    [
+     42.85,
+     -19.55,
+     0.0
+    ],
+    [
+     32.8,
+     -19.55,
+     0.0
+    ],
+    [
+     32.8,
+     -34.0,
+     0.0
+    ],
+    [
+     42.85,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     37.599999999999994,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "A",
+    "bays": 3,
+    "storeys": 4,
+    "origin": [
+     42.4,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "greyblue",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 102,
+    "label": "Town_sq_south_02_A",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_02_A",
+   "actors": 122
+  },
+  {
+   "type": "C",
+   "width": 12.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     32.8,
+     -19.55,
+     0.0
+    ],
+    [
+     20.799999999999997,
+     -19.55,
+     0.0
+    ],
+    [
+     20.799999999999997,
+     -34.0,
+     0.0
+    ],
+    [
+     32.8,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     26.799999999999997,
+     -23.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     32.8,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "cream",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 103,
+    "label": "Town_sq_south_03_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_03_C",
+   "actors": 111
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     21.25,
+     -19.55,
+     0.0
+    ],
+    [
+     8.0,
+     -19.55,
+     0.0
+    ],
+    [
+     7.999999999999998,
+     -34.0,
+     0.0
+    ],
+    [
+     21.25,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     19.2,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     20.8,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "ochre",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 104,
+    "label": "Town_sq_south_04_B",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_04_B",
+   "actors": 117
+  },
+  {
+   "type": "C",
+   "width": 12.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     8.0,
+     -19.55,
+     0.0
+    ],
+    [
+     -4.0,
+     -19.55,
+     0.0
+    ],
+    [
+     -4.000000000000002,
+     -34.0,
+     0.0
+    ],
+    [
+     7.999999999999998,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     1.9999999999999996,
+     -23.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     8.0,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "oxide",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 105,
+    "label": "Town_sq_south_05_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_south",
+   "label": "Town_sq_south_05_C",
+   "actors": 111
+  },
+  {
+   "type": "C",
+   "width": 12.0,
+   "depth": 14.0,
+   "eaves": 13.8,
+   "height": 20.8,
+   "footprint": [
+    [
+     -4.0,
+     43.55,
+     0.0
+    ],
+    [
+     8.0,
+     43.55,
+     0.0
+    ],
+    [
+     8.0,
+     58.0,
+     0.0
+    ],
+    [
+     -4.0,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     2.0,
+     47.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 3,
+    "storeys": 4,
+    "origin": [
+     -4.0,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 106,
+    "label": "Town_sq_north_w_00_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_north_w",
+   "label": "Town_sq_north_w_00_C",
+   "actors": 128
+  },
+  {
+   "type": "B",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 13.8,
+   "height": 18.6,
+   "footprint": [
+    [
+     7.55,
+     43.55,
+     0.0
+    ],
+    [
+     17.6,
+     43.55,
+     0.0
+    ],
+    [
+     17.6,
+     58.0,
+     0.0
+    ],
+    [
+     7.55,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     9.6,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 3,
+    "storeys": 4,
+    "origin": [
+     8.0,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "sage",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 107,
+    "label": "Town_sq_north_w_01_B",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_north_w",
+   "label": "Town_sq_north_w_01_B",
+   "actors": 166
+  },
+  {
+   "type": "D",
+   "width": 6.4,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 13.48129294175309,
+   "footprint": [
+    [
+     17.150000000000002,
+     43.55,
+     0.0
+    ],
+    [
+     24.0,
+     43.55,
+     0.0
+    ],
+    [
+     24.0,
+     58.0,
+     0.0
+    ],
+    [
+     17.150000000000002,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     19.200000000000003,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     17.6,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "cream",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 108,
+    "label": "Town_sq_north_w_02_D",
+    "depth": 14.0,
+    "arcade": true,
+    "corner": "right"
+   },
+   "seg": "sq_north_w",
+   "label": "Town_sq_north_w_02_D",
+   "actors": 100
+  },
+  {
+   "type": "D",
+   "width": 6.4,
+   "depth": 14.0,
+   "eaves": 13.8,
+   "height": 16.68129294175309,
+   "footprint": [
+    [
+     32.55,
+     43.55,
+     0.0
+    ],
+    [
+     39.4,
+     43.55,
+     0.0
+    ],
+    [
+     39.4,
+     58.0,
+     0.0
+    ],
+    [
+     32.55,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     34.6,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 2,
+    "storeys": 4,
+    "origin": [
+     33.0,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 109,
+    "label": "Town_sq_north_e_00_D",
+    "depth": 14.0,
+    "arcade": true,
+    "corner": "left"
+   },
+   "seg": "sq_north_e",
+   "label": "Town_sq_north_e_00_D",
+   "actors": 125
+  },
+  {
+   "type": "C",
+   "width": 12.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     39.4,
+     43.55,
+     0.0
+    ],
+    [
+     51.4,
+     43.55,
+     0.0
+    ],
+    [
+     51.4,
+     58.0,
+     0.0
+    ],
+    [
+     39.4,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     45.4,
+     47.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     39.4,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 110,
+    "label": "Town_sq_north_e_01_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_north_e",
+   "label": "Town_sq_north_e_01_C",
+   "actors": 105
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     50.949999999999996,
+     43.55,
+     0.0
+    ],
+    [
+     64.2,
+     43.55,
+     0.0
+    ],
+    [
+     64.2,
+     58.0,
+     0.0
+    ],
+    [
+     50.949999999999996,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     53.0,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     51.4,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 2,
+    "roof": "hip",
+    "seed": 111,
+    "label": "Town_sq_north_e_02_B",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_north_e",
+   "label": "Town_sq_north_e_02_B",
+   "actors": 117
+  },
+  {
+   "type": "D",
+   "width": 6.4,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 13.48129294175309,
+   "footprint": [
+    [
+     63.55,
+     -0.35000000000000003,
+     0.0
+    ],
+    [
+     63.55,
+     -7.2,
+     0.0
+    ],
+    [
+     78.0,
+     -7.199999999999999,
+     0.0
+    ],
+    [
+     78.0,
+     -0.3499999999999992,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     64.0,
+     -2.4000000000000004,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     64.0,
+     -0.8,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "cream",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 112,
+    "label": "Town_sq_east_s_00_D",
+    "depth": 14.0,
+    "arcade": true,
+    "corner": "left"
+   },
+   "seg": "sq_east_s",
+   "label": "Town_sq_east_s_00_D",
+   "actors": 144
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     63.55,
+     -7.2,
+     0.0
+    ],
+    [
+     63.55,
+     -20.0,
+     0.0
+    ],
+    [
+     78.0,
+     -20.0,
+     0.0
+    ],
+    [
+     78.0,
+     -7.199999999999999,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     64.0,
+     -8.8,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     64.0,
+     -7.2,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "white",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 113,
+    "label": "Town_sq_east_s_01_B",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_east_s",
+   "label": "Town_sq_east_s_01_B",
+   "actors": 133
+  },
+  {
+   "type": "C",
+   "width": 8.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     63.55,
+     44.0,
+     0.0
+    ],
+    [
+     63.55,
+     36.0,
+     0.0
+    ],
+    [
+     78.0,
+     36.0,
+     0.0
+    ],
+    [
+     78.0,
+     44.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     67.6,
+     38.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "C",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     64.0,
+     44.0,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "sage",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 114,
+    "label": "Town_sq_east_n_00_C",
+    "depth": 14.0,
+    "arcade": true
+   },
+   "seg": "sq_east_n",
+   "label": "Town_sq_east_n_00_C",
+   "actors": 88
+  },
+  {
+   "type": "D",
+   "width": 6.4,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 13.48129294175309,
+   "footprint": [
+    [
+     63.55,
+     36.45,
+     0.0
+    ],
+    [
+     63.55,
+     29.6,
+     0.0
+    ],
+    [
+     78.0,
+     29.6,
+     0.0
+    ],
+    [
+     78.0,
+     36.45,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     64.0,
+     34.4,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     64.0,
+     36.0,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "ochre",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 115,
+    "label": "Town_sq_east_n_01_D",
+    "depth": 14.0,
+    "arcade": true,
+    "corner": "right"
+   },
+   "seg": "sq_east_n",
+   "label": "Town_sq_east_n_01_D",
+   "actors": 144
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     -3.55,
+     -19.55,
+     0.0
+    ],
+    [
+     -16.8,
+     -19.55,
+     0.0
+    ],
+    [
+     -16.8,
+     -34.0,
+     0.0
+    ],
+    [
+     -3.5500000000000016,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -5.6,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     -4.0,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "sage",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 116,
+    "label": "Town_bell_south_00_B",
+    "depth": 14.0,
+    "shopfronts": []
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_00_B",
+   "actors": 106
+  },
+  {
+   "type": "A",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 7.4,
+   "height": 12.730940071180127,
+   "footprint": [
+    [
+     -16.35,
+     -19.55,
+     0.0
+    ],
+    [
+     -26.400000000000002,
+     -19.55,
+     0.0
+    ],
+    [
+     -26.400000000000002,
+     -34.0,
+     0.0
+    ],
+    [
+     -16.35,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -21.6,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "A",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     -16.8,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "white",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 117,
+    "label": "Town_bell_south_01_A",
+    "depth": 14.0,
+    "shopfronts": [
+     0,
+     2
+    ]
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_01_A",
+   "actors": 84
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 14.0,
+   "eaves": 6.6,
+   "height": 13.599999999999998,
+   "footprint": [
+    [
+     -26.4,
+     -19.55,
+     0.0
+    ],
+    [
+     -34.8,
+     -19.55,
+     0.0
+    ],
+    [
+     -34.8,
+     -34.0,
+     0.0
+    ],
+    [
+     -26.4,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -30.599999999999998,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     -26.4,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "salmon",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 118,
+    "label": "Town_bell_south_02_E",
+    "depth": 14.0,
+    "shopfronts": []
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_02_E",
+   "actors": 88
+  },
+  {
+   "type": "A",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 7.4,
+   "height": 12.730940071180127,
+   "footprint": [
+    [
+     -34.349999999999994,
+     -19.55,
+     0.0
+    ],
+    [
+     -44.4,
+     -19.55,
+     0.0
+    ],
+    [
+     -44.4,
+     -34.0,
+     0.0
+    ],
+    [
+     -34.349999999999994,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -39.599999999999994,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "A",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     -34.8,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "white",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 119,
+    "label": "Town_bell_south_03_A",
+    "depth": 14.0,
+    "shopfronts": []
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_03_A",
+   "actors": 86
+  },
+  {
+   "type": "B",
+   "width": 16.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     -43.949999999999996,
+     -19.55,
+     0.0
+    ],
+    [
+     -60.4,
+     -19.549999999999997,
+     0.0
+    ],
+    [
+     -60.4,
+     -34.0,
+     0.0
+    ],
+    [
+     -43.949999999999996,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -46.0,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 5,
+    "storeys": 3,
+    "origin": [
+     -44.4,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "ochre",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 120,
+    "label": "Town_bell_south_04_B",
+    "depth": 14.0,
+    "shopfronts": [
+     1,
+     2
+    ]
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_04_B",
+   "actors": 183
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 14.0,
+   "eaves": 9.6,
+   "height": 16.599999999999998,
+   "footprint": [
+    [
+     -60.4,
+     -19.55,
+     0.0
+    ],
+    [
+     -68.8,
+     -19.55,
+     0.0
+    ],
+    [
+     -68.8,
+     -34.0,
+     0.0
+    ],
+    [
+     -60.4,
+     -34.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -64.6,
+     -20.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     -60.4,
+     -20.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "greyblue",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 121,
+    "label": "Town_bell_south_05_E",
+    "depth": 14.0,
+    "shopfronts": [
+     2
+    ]
+   },
+   "seg": "bell_south",
+   "label": "Town_bell_south_05_E",
+   "actors": 116
+  },
+  {
+   "type": "A",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 7.4,
+   "height": 12.730940071180127,
+   "footprint": [
+    [
+     -69.25,
+     43.55,
+     0.0
+    ],
+    [
+     -59.199999999999996,
+     43.55,
+     0.0
+    ],
+    [
+     -59.199999999999996,
+     58.0,
+     0.0
+    ],
+    [
+     -69.25,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -64.0,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "A",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     -68.8,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 122,
+    "label": "Town_council_north_00_A",
+    "depth": 14.0,
+    "shopfronts": [
+     0,
+     1
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_00_A",
+   "actors": 85
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 14.0,
+   "eaves": 6.6,
+   "height": 13.599999999999998,
+   "footprint": [
+    [
+     -59.2,
+     43.55,
+     0.0
+    ],
+    [
+     -50.800000000000004,
+     43.55,
+     0.0
+    ],
+    [
+     -50.800000000000004,
+     58.0,
+     0.0
+    ],
+    [
+     -59.2,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -55.0,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     -59.2,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 2,
+    "roof": "gable",
+    "seed": 123,
+    "label": "Town_council_north_01_E",
+    "depth": 14.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_01_E",
+   "actors": 104
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 14.0,
+   "eaves": 7.4,
+   "height": 13.8,
+   "footprint": [
+    [
+     -51.25,
+     43.55,
+     0.0
+    ],
+    [
+     -38.0,
+     43.55,
+     0.0
+    ],
+    [
+     -38.0,
+     58.0,
+     0.0
+    ],
+    [
+     -51.25,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -49.199999999999996,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 2,
+    "origin": [
+     -50.8,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "cream",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 124,
+    "label": "Town_council_north_02_B",
+    "depth": 14.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_02_B",
+   "actors": 107
+  },
+  {
+   "type": "A",
+   "width": 9.600000000000001,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 15.930940071180128,
+   "footprint": [
+    [
+     -38.45,
+     43.55,
+     0.0
+    ],
+    [
+     -28.4,
+     43.55,
+     0.0
+    ],
+    [
+     -28.4,
+     58.0,
+     0.0
+    ],
+    [
+     -38.45,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -33.2,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "A",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     -38.0,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 125,
+    "label": "Town_council_north_03_A",
+    "depth": 14.0,
+    "shopfronts": [
+     0,
+     1
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_03_A",
+   "actors": 122
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 14.0,
+   "eaves": 9.6,
+   "height": 16.599999999999998,
+   "footprint": [
+    [
+     -28.4,
+     43.55,
+     0.0
+    ],
+    [
+     -20.0,
+     43.55,
+     0.0
+    ],
+    [
+     -20.0,
+     58.0,
+     0.0
+    ],
+    [
+     -28.4,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -24.2,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     -28.4,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "cream",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 126,
+    "label": "Town_council_north_04_E",
+    "depth": 14.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_04_E",
+   "actors": 148
+  },
+  {
+   "type": "B",
+   "width": 16.0,
+   "depth": 14.0,
+   "eaves": 10.600000000000001,
+   "height": 17.6,
+   "footprint": [
+    [
+     -20.45,
+     43.55,
+     0.0
+    ],
+    [
+     -4.0,
+     43.55,
+     0.0
+    ],
+    [
+     -4.0,
+     58.0,
+     0.0
+    ],
+    [
+     -20.45,
+     58.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     -18.4,
+     44.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 5,
+    "storeys": 3,
+    "origin": [
+     -20.0,
+     44.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 127,
+    "label": "Town_council_north_05_B",
+    "depth": 14.0,
+    "shopfronts": [
+     4
+    ]
+   },
+   "seg": "council_north",
+   "label": "Town_council_north_05_B",
+   "actors": 184
+  },
+  {
+   "type": "D",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 16.362585883506178,
+   "footprint": [
+    [
+     190.04999999999998,
+     -0.55,
+     0.0
+    ],
+    [
+     176.79999999999998,
+     -0.5499999999999985,
+     0.0
+    ],
+    [
+     176.79999999999998,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     190.04999999999998,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     188.0,
+     -0.9999999999999998,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     189.6,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "cream",
+    "weathering": 2,
+    "roof": "hip",
+    "seed": 128,
+    "label": "Town_av_south_00_D",
+    "depth": 13.0,
+    "shopfronts": [
+     0,
+     3
+    ],
+    "corner": "left"
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_00_D",
+   "actors": 191
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     176.8,
+     -0.55,
+     0.0
+    ],
+    [
+     171.20000000000002,
+     -0.5499999999999994,
+     0.0
+    ],
+    [
+     171.20000000000002,
+     -14.0,
+     0.0
+    ],
+    [
+     176.8,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     172.60000000000002,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     176.8,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "sage",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 129,
+    "label": "Town_av_south_01_E",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_01_E",
+   "actors": 111
+  },
+  {
+   "type": "F",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.2,
+   "height": 11.2,
+   "footprint": [
+    [
+     171.2,
+     -1.0,
+     0.0
+    ],
+    [
+     158.39999999999998,
+     -0.9999999999999984,
+     0.0
+    ],
+    [
+     158.39999999999998,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     171.2,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     169.6,
+     -0.9999999999999998,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "F",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     171.2,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "oxide",
+    "weathering": 2,
+    "roof": "flat",
+    "seed": 130,
+    "label": "Town_av_south_02_F",
+    "depth": 13.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_02_F",
+   "actors": 96
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 6.6,
+   "height": 13.099999999999998,
+   "footprint": [
+    [
+     158.4,
+     -0.55,
+     0.0
+    ],
+    [
+     152.8,
+     -0.5499999999999994,
+     0.0
+    ],
+    [
+     152.8,
+     -14.0,
+     0.0
+    ],
+    [
+     158.4,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     154.20000000000002,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 2,
+    "origin": [
+     158.4,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "greyblue",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 131,
+    "label": "Town_av_south_03_E",
+    "depth": 13.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_03_E",
+   "actors": 81
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     153.25,
+     -0.55,
+     0.0
+    ],
+    [
+     140.0,
+     -0.5499999999999985,
+     0.0
+    ],
+    [
+     140.0,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     153.25,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     151.20000000000002,
+     -0.9999999999999998,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     152.8,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "ochre",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 132,
+    "label": "Town_av_south_04_B",
+    "depth": 13.0,
+    "shopfronts": []
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_04_B",
+   "actors": 152
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     140.0,
+     -0.55,
+     0.0
+    ],
+    [
+     134.4,
+     -0.5499999999999994,
+     0.0
+    ],
+    [
+     134.4,
+     -14.0,
+     0.0
+    ],
+    [
+     140.0,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     135.8,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     140.0,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "sage",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 133,
+    "label": "Town_av_south_05_E",
+    "depth": 13.0,
+    "shopfronts": []
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_05_E",
+   "actors": 107
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     134.4,
+     -0.55,
+     0.0
+    ],
+    [
+     128.8,
+     -0.5499999999999994,
+     0.0
+    ],
+    [
+     128.8,
+     -14.0,
+     0.0
+    ],
+    [
+     134.4,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     130.20000000000002,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     134.4,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "oxide",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 134,
+    "label": "Town_av_south_06_E",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_06_E",
+   "actors": 107
+  },
+  {
+   "type": "F",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.2,
+   "height": 11.2,
+   "footprint": [
+    [
+     128.8,
+     -1.0,
+     0.0
+    ],
+    [
+     116.00000000000001,
+     -0.9999999999999984,
+     0.0
+    ],
+    [
+     116.00000000000001,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     128.8,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     127.20000000000002,
+     -0.9999999999999998,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "F",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     128.8,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "salmon",
+    "weathering": 1,
+    "roof": "flat",
+    "seed": 135,
+    "label": "Town_av_south_07_F",
+    "depth": 13.0,
+    "shopfronts": [
+     3
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_07_F",
+   "actors": 96
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     116.0,
+     -0.55,
+     0.0
+    ],
+    [
+     107.6,
+     -0.5499999999999989,
+     0.0
+    ],
+    [
+     107.6,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     116.0,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     111.8,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     116.0,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "oxide",
+    "weathering": 2,
+    "roof": "gable",
+    "seed": 136,
+    "label": "Town_av_south_08_E",
+    "depth": 13.0,
+    "shopfronts": [
+     2
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_08_E",
+   "actors": 110
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     108.05,
+     -0.55,
+     0.0
+    ],
+    [
+     94.8,
+     -0.5499999999999985,
+     0.0
+    ],
+    [
+     94.8,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     108.05,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     106.0,
+     -0.9999999999999998,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     107.6,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "sand",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 137,
+    "label": "Town_av_south_09_B",
+    "depth": 13.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_09_B",
+   "actors": 152
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     94.8,
+     -0.55,
+     0.0
+    ],
+    [
+     86.4,
+     -0.5499999999999989,
+     0.0
+    ],
+    [
+     86.4,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     94.8,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     90.6,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     94.8,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "cream",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 138,
+    "label": "Town_av_south_10_E",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_10_E",
+   "actors": 103
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 13.0,
+   "eaves": 6.6,
+   "height": 13.099999999999998,
+   "footprint": [
+    [
+     86.4,
+     -0.55,
+     0.0
+    ],
+    [
+     78.0,
+     -0.5499999999999989,
+     0.0
+    ],
+    [
+     78.0,
+     -13.999999999999998,
+     0.0
+    ],
+    [
+     86.4,
+     -14.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     82.2,
+     -0.9999999999999994,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.2246467991473532e-16,
+    1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     86.4,
+     -1.0,
+     0.0
+    ],
+    "yaw": 180.0,
+    "colour": "ochre",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 139,
+    "label": "Town_av_south_11_E",
+    "depth": 13.0,
+    "shopfronts": [
+     0,
+     2
+    ]
+   },
+   "seg": "av_south",
+   "label": "Town_av_south_11_E",
+   "actors": 104
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     78.0,
+     28.55,
+     0.0
+    ],
+    [
+     83.6,
+     28.55,
+     0.0
+    ],
+    [
+     83.6,
+     42.0,
+     0.0
+    ],
+    [
+     78.0,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     82.2,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     78.0,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 140,
+    "label": "Town_av_north_w_00_E",
+    "depth": 13.0,
+    "shopfronts": [
+     0,
+     1
+    ]
+   },
+   "seg": "av_north_w",
+   "label": "Town_av_north_w_00_E",
+   "actors": 106
+  },
+  {
+   "type": "B",
+   "width": 9.600000000000001,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 15.400000000000002,
+   "footprint": [
+    [
+     83.14999999999999,
+     28.55,
+     0.0
+    ],
+    [
+     93.19999999999999,
+     28.55,
+     0.0
+    ],
+    [
+     93.19999999999999,
+     42.0,
+     0.0
+    ],
+    [
+     83.14999999999999,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     85.19999999999999,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     83.6,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "cream",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 141,
+    "label": "Town_av_north_w_01_B",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "av_north_w",
+   "label": "Town_av_north_w_01_B",
+   "actors": 92
+  },
+  {
+   "type": "F",
+   "width": 9.600000000000001,
+   "depth": 13.0,
+   "eaves": 7.2,
+   "height": 8.2,
+   "footprint": [
+    [
+     93.2,
+     29.0,
+     0.0
+    ],
+    [
+     102.80000000000001,
+     29.0,
+     0.0
+    ],
+    [
+     102.80000000000001,
+     42.0,
+     0.0
+    ],
+    [
+     93.2,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     94.8,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "F",
+    "bays": 3,
+    "storeys": 2,
+    "origin": [
+     93.2,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "salmon",
+    "weathering": 2,
+    "roof": "flat",
+    "seed": 142,
+    "label": "Town_av_north_w_02_F",
+    "depth": 13.0,
+    "shopfronts": [
+     2
+    ]
+   },
+   "seg": "av_north_w",
+   "label": "Town_av_north_w_02_F",
+   "actors": 61
+  },
+  {
+   "type": "E",
+   "width": 8.399999999999999,
+   "depth": 13.0,
+   "eaves": 9.6,
+   "height": 16.099999999999998,
+   "footprint": [
+    [
+     102.8,
+     28.55,
+     0.0
+    ],
+    [
+     111.19999999999999,
+     28.55,
+     0.0
+    ],
+    [
+     111.19999999999999,
+     42.0,
+     0.0
+    ],
+    [
+     102.8,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     107.0,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     102.8,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "ochre",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 143,
+    "label": "Town_av_north_w_03_E",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ]
+   },
+   "seg": "av_north_w",
+   "label": "Town_av_north_w_03_E",
+   "actors": 103
+  },
+  {
+   "type": "D",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 16.362585883506178,
+   "footprint": [
+    [
+     110.75,
+     28.55,
+     0.0
+    ],
+    [
+     124.0,
+     28.55,
+     0.0
+    ],
+    [
+     124.0,
+     42.0,
+     0.0
+    ],
+    [
+     110.75,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     112.8,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     111.2,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "white",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 144,
+    "label": "Town_av_north_w_04_D",
+    "depth": 13.0,
+    "shopfronts": [
+     3
+    ],
+    "corner": "right"
+   },
+   "seg": "av_north_w",
+   "label": "Town_av_north_w_04_D",
+   "actors": 191
+  },
+  {
+   "type": "D",
+   "width": 9.600000000000001,
+   "depth": 13.0,
+   "eaves": 10.600000000000001,
+   "height": 14.921939412629634,
+   "footprint": [
+    [
+     155.55,
+     28.55,
+     0.0
+    ],
+    [
+     165.6,
+     28.55,
+     0.0
+    ],
+    [
+     165.6,
+     42.0,
+     0.0
+    ],
+    [
+     155.55,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     157.6,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 3,
+    "storeys": 3,
+    "origin": [
+     156.0,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "ochre",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 145,
+    "label": "Town_av_north_e_00_D",
+    "depth": 13.0,
+    "shopfronts": [
+     1
+    ],
+    "corner": "left"
+   },
+   "seg": "av_north_e",
+   "label": "Town_av_north_e_00_D",
+   "actors": 108
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 6.6,
+   "height": 13.099999999999998,
+   "footprint": [
+    [
+     165.6,
+     28.55,
+     0.0
+    ],
+    [
+     171.2,
+     28.55,
+     0.0
+    ],
+    [
+     171.2,
+     42.0,
+     0.0
+    ],
+    [
+     165.6,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     169.79999999999998,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 2,
+    "origin": [
+     165.6,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 146,
+    "label": "Town_av_north_e_01_E",
+    "depth": 13.0,
+    "shopfronts": [
+     0,
+     1
+    ]
+   },
+   "seg": "av_north_e",
+   "label": "Town_av_north_e_01_E",
+   "actors": 69
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 13.0,
+   "eaves": 6.6,
+   "height": 13.099999999999998,
+   "footprint": [
+    [
+     171.2,
+     28.55,
+     0.0
+    ],
+    [
+     176.79999999999998,
+     28.55,
+     0.0
+    ],
+    [
+     176.79999999999998,
+     42.0,
+     0.0
+    ],
+    [
+     171.2,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     175.39999999999998,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 2,
+    "origin": [
+     171.2,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "cream",
+    "weathering": 0,
+    "roof": "gable",
+    "seed": 147,
+    "label": "Town_av_north_e_02_E",
+    "depth": 13.0,
+    "shopfronts": []
+   },
+   "seg": "av_north_e",
+   "label": "Town_av_north_e_02_E",
+   "actors": 82
+  },
+  {
+   "type": "D",
+   "width": 12.8,
+   "depth": 13.0,
+   "eaves": 7.4,
+   "height": 13.162585883506177,
+   "footprint": [
+    [
+     176.35000000000002,
+     28.55,
+     0.0
+    ],
+    [
+     189.60000000000002,
+     28.55,
+     0.0
+    ],
+    [
+     189.60000000000002,
+     42.0,
+     0.0
+    ],
+    [
+     176.35000000000002,
+     42.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     178.4,
+     29.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 4,
+    "storeys": 2,
+    "origin": [
+     176.8,
+     29.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "colour": "oxide",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 148,
+    "label": "Town_av_north_e_03_D",
+    "depth": 13.0,
+    "shopfronts": [
+     2,
+     3
+    ],
+    "corner": "right"
+   },
+   "seg": "av_north_e",
+   "label": "Town_av_north_e_03_D",
+   "actors": 91
+  },
+  {
+   "type": "D",
+   "width": 12.8,
+   "depth": 10.0,
+   "eaves": 10.600000000000001,
+   "height": 15.102020221489202,
+   "footprint": [
+    [
+     144.45,
+     41.55,
+     0.0
+    ],
+    [
+     144.45,
+     54.8,
+     0.0
+    ],
+    [
+     134.0,
+     54.8,
+     0.0
+    ],
+    [
+     134.0,
+     41.55,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     144.0,
+     43.6,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "D",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     144.0,
+     42.0,
+     0.0
+    ],
+    "yaw": 90.0,
+    "colour": "greyblue",
+    "weathering": 0,
+    "roof": "hip",
+    "seed": 149,
+    "label": "Town_mill_w_00_D",
+    "depth": 10.0,
+    "shopfronts": [
+     3
+    ],
+    "corner": "left"
+   },
+   "seg": "mill_w",
+   "label": "Town_mill_w_00_D",
+   "actors": 179
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 10.0,
+   "eaves": 9.6,
+   "height": 14.599999999999998,
+   "footprint": [
+    [
+     144.45,
+     54.8,
+     0.0
+    ],
+    [
+     144.45,
+     60.4,
+     0.0
+    ],
+    [
+     134.0,
+     60.4,
+     0.0
+    ],
+    [
+     134.0,
+     54.8,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     144.0,
+     59.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 3,
+    "origin": [
+     144.0,
+     54.8,
+     0.0
+    ],
+    "yaw": 90.0,
+    "colour": "salmon",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 150,
+    "label": "Town_mill_w_01_E",
+    "depth": 10.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "mill_w",
+   "label": "Town_mill_w_01_E",
+   "actors": 80
+  },
+  {
+   "type": "E",
+   "width": 5.6,
+   "depth": 10.0,
+   "eaves": 6.6,
+   "height": 11.599999999999998,
+   "footprint": [
+    [
+     155.55,
+     62.0,
+     0.0
+    ],
+    [
+     155.55,
+     56.4,
+     0.0
+    ],
+    [
+     166.0,
+     56.4,
+     0.0
+    ],
+    [
+     166.0,
+     62.0,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     156.0,
+     57.8,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "E",
+    "bays": 2,
+    "storeys": 2,
+    "origin": [
+     156.0,
+     62.0,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "sage",
+    "weathering": 1,
+    "roof": "gable",
+    "seed": 151,
+    "label": "Town_mill_e_00_E",
+    "depth": 10.0,
+    "shopfronts": [
+     0
+    ]
+   },
+   "seg": "mill_e",
+   "label": "Town_mill_e_00_E",
+   "actors": 65
+  },
+  {
+   "type": "B",
+   "width": 12.8,
+   "depth": 10.0,
+   "eaves": 7.4,
+   "height": 12.399999999999999,
+   "footprint": [
+    [
+     155.55,
+     56.85,
+     0.0
+    ],
+    [
+     155.55,
+     43.599999999999994,
+     0.0
+    ],
+    [
+     166.0,
+     43.599999999999994,
+     0.0
+    ],
+    [
+     166.0,
+     56.85,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     156.0,
+     54.8,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "B",
+    "bays": 4,
+    "storeys": 2,
+    "origin": [
+     156.0,
+     56.4,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "greyblue",
+    "weathering": 1,
+    "roof": "hip",
+    "seed": 152,
+    "label": "Town_mill_e_01_B",
+    "depth": 10.0,
+    "shopfronts": [
+     0,
+     2
+    ]
+   },
+   "seg": "mill_e",
+   "label": "Town_mill_e_01_B",
+   "actors": 106
+  },
+  {
+   "type": "townhall",
+   "width": 44.0,
+   "depth": 24.0,
+   "eaves": 13.0,
+   "height": 38.0,
+   "footprint": [
+    [
+     -3.55,
+     -8.45,
+     0.3
+    ],
+    [
+     -3.549999999999997,
+     36.0,
+     0.3
+    ],
+    [
+     -27.999999999999996,
+     36.0,
+     0.3
+    ],
+    [
+     -28.0,
+     -8.449999999999998,
+     0.3
+    ]
+   ],
+   "anchors": {
+    "tower_gallery": [
+     -12.199999999999998,
+     14.0,
+     26.3
+    ],
+    "clock_face_front": [
+     -13.399999999999999,
+     14.0,
+     28.3
+    ],
+    "balcony": [
+     -3.299999999999999,
+     16.200000000000003,
+     4.949999999999999
+    ],
+    "flagpoles": [
+     [
+      -2.6999999999999984,
+      14.700000000000003,
+      4.949999999999999
+     ],
+     [
+      -2.6999999999999984,
+      16.200000000000003,
+      4.949999999999999
+     ],
+     [
+      -2.6999999999999984,
+      17.700000000000003,
+      4.949999999999999
+     ]
+    ],
+    "main_door": [
+     -7.999999999999998,
+     16.200000000000003,
+     0.3
+    ]
+   },
+   "front_normal": [
+    1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "townhall",
+    "origin": [
+     -4.0,
+     -8.0,
+     0.3
+    ],
+    "yaw": 90.0,
+    "colour": "cream",
+    "weathering": 1,
+    "seed": 7,
+    "label": "Town_TownHall"
+   },
+   "seg": "civic",
+   "label": "Town_TownHall",
+   "actors": 285
+  },
+  {
+   "type": "station",
+   "width": 40.0,
+   "depth": 14.0,
+   "eaves": 10.0,
+   "height": 14.04145188432738,
+   "footprint": [
+    [
+     229.55,
+     34.45,
+     0.0
+    ],
+    [
+     229.55,
+     -6.0,
+     0.0
+    ],
+    [
+     244.0,
+     -5.999999999999999,
+     0.0
+    ],
+    [
+     244.0,
+     34.45,
+     0.0
+    ]
+   ],
+   "anchors": {
+    "main_door": [
+     230.0,
+     12.0,
+     0.0
+    ]
+   },
+   "front_normal": [
+    -1.0,
+    -6.123233995736766e-17,
+    0
+   ],
+   "spec": {
+    "type": "station",
+    "origin": [
+     230.0,
+     34.0,
+     0.0
+    ],
+    "yaw": -90.0,
+    "colour": "sand",
+    "weathering": 1,
+    "seed": 9,
+    "label": "Town_Station",
+    "depth": 14.0
+   },
+   "seg": "civic",
+   "label": "Town_Station",
+   "actors": 167
+  },
+  {
+   "type": "massing",
+   "width": 22.400000000000002,
+   "depth": 26.0,
+   "eaves": 10.600000000000001,
+   "height": 21.8,
+   "footprint": [
+    [
+     -68.45,
+     -70.45,
+     0.0
+    ],
+    [
+     -45.599999999999994,
+     -70.45,
+     0.0
+    ],
+    [
+     -45.599999999999994,
+     -44.0,
+     0.0
+    ],
+    [
+     -68.45,
+     -44.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 7,
+    "storeys": 3,
+    "origin": [
+     -68.0,
+     -70.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 26.0,
+    "colour": "ochre",
+    "roof": "hip",
+    "seed": 300,
+    "label": "Town_Massing_00"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_00",
+   "actors": 11
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 28.0,
+   "eaves": 13.8,
+   "height": 27.799999999999997,
+   "footprint": [
+    [
+     -44.45,
+     -72.45,
+     0.0
+    ],
+    [
+     -15.2,
+     -72.45,
+     0.0
+    ],
+    [
+     -15.2,
+     -44.0,
+     0.0
+    ],
+    [
+     -44.45,
+     -44.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 4,
+    "origin": [
+     -44.0,
+     -72.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 28.0,
+    "colour": "oxide",
+    "roof": "hip",
+    "seed": 301,
+    "label": "Town_Massing_01"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_01",
+   "actors": 12
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 26.0,
+   "eaves": 10.600000000000001,
+   "height": 23.6,
+   "footprint": [
+    [
+     -14.45,
+     -70.45,
+     0.0
+    ],
+    [
+     14.8,
+     -70.45,
+     0.0
+    ],
+    [
+     14.8,
+     -44.0,
+     0.0
+    ],
+    [
+     -14.45,
+     -44.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 3,
+    "origin": [
+     -14.0,
+     -70.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 26.0,
+    "colour": "sage",
+    "roof": "hip",
+    "seed": 302,
+    "label": "Town_Massing_02"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_02",
+   "actors": 11
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 30.0,
+   "eaves": 13.8,
+   "height": 28.2,
+   "footprint": [
+    [
+     15.55,
+     -74.45,
+     0.0
+    ],
+    [
+     44.8,
+     -74.45,
+     0.0
+    ],
+    [
+     44.8,
+     -44.0,
+     0.0
+    ],
+    [
+     15.55,
+     -44.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 4,
+    "origin": [
+     16.0,
+     -74.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 30.0,
+    "colour": "greyblue",
+    "roof": "hip",
+    "seed": 303,
+    "label": "Town_Massing_03"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_03",
+   "actors": 12
+  },
+  {
+   "type": "massing",
+   "width": 32.0,
+   "depth": 26.0,
+   "eaves": 10.600000000000001,
+   "height": 23.6,
+   "footprint": [
+    [
+     45.55,
+     -70.45,
+     0.0
+    ],
+    [
+     78.0,
+     -70.45,
+     0.0
+    ],
+    [
+     78.0,
+     -44.0,
+     0.0
+    ],
+    [
+     45.55,
+     -44.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 10,
+    "storeys": 3,
+    "origin": [
+     46.0,
+     -70.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 26.0,
+    "colour": "cream",
+    "roof": "hip",
+    "seed": 304,
+    "label": "Town_Massing_04"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_04",
+   "actors": 13
+  },
+  {
+   "type": "massing",
+   "width": 38.400000000000006,
+   "depth": 27.0,
+   "eaves": 10.600000000000001,
+   "height": 24.1,
+   "footprint": [
+    [
+     81.55,
+     -45.45,
+     0.0
+    ],
+    [
+     120.4,
+     -45.45,
+     0.0
+    ],
+    [
+     120.4,
+     -18.0,
+     0.0
+    ],
+    [
+     81.55,
+     -18.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 12,
+    "storeys": 3,
+    "origin": [
+     82.0,
+     -45.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 27.0,
+    "colour": "salmon",
+    "roof": "hip",
+    "seed": 305,
+    "label": "Town_Massing_05"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_05",
+   "actors": 17
+  },
+  {
+   "type": "massing",
+   "width": 35.2,
+   "depth": 30.0,
+   "eaves": 7.4,
+   "height": 22.4,
+   "footprint": [
+    [
+     123.55,
+     -48.45,
+     0.0
+    ],
+    [
+     159.2,
+     -48.45,
+     0.0
+    ],
+    [
+     159.2,
+     -18.0,
+     0.0
+    ],
+    [
+     123.55,
+     -18.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 11,
+    "storeys": 2,
+    "origin": [
+     124.0,
+     -48.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 30.0,
+    "colour": "white",
+    "roof": "hip",
+    "seed": 306,
+    "label": "Town_Massing_06"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_06",
+   "actors": 12
+  },
+  {
+   "type": "massing",
+   "width": 25.6,
+   "depth": 28.0,
+   "eaves": 10.600000000000001,
+   "height": 23.4,
+   "footprint": [
+    [
+     163.55,
+     -46.45,
+     0.0
+    ],
+    [
+     189.6,
+     -46.45,
+     0.0
+    ],
+    [
+     189.6,
+     -18.0,
+     0.0
+    ],
+    [
+     163.55,
+     -18.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 8,
+    "storeys": 3,
+    "origin": [
+     164.0,
+     -46.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 28.0,
+    "colour": "sand",
+    "roof": "hip",
+    "seed": 307,
+    "label": "Town_Massing_07"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_07",
+   "actors": 11
+  },
+  {
+   "type": "massing",
+   "width": 19.200000000000003,
+   "depth": 36.0,
+   "eaves": 10.600000000000001,
+   "height": 20.200000000000003,
+   "footprint": [
+    [
+     -68.45,
+     -6.45,
+     0.0
+    ],
+    [
+     -48.8,
+     -6.45,
+     0.0
+    ],
+    [
+     -48.8,
+     30.0,
+     0.0
+    ],
+    [
+     -68.45,
+     30.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 6,
+    "storeys": 3,
+    "origin": [
+     -68.0,
+     -6.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 36.0,
+    "colour": "ochre",
+    "roof": "hip",
+    "seed": 308,
+    "label": "Town_Massing_08"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_08",
+   "actors": 19
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 28.0,
+   "eaves": 10.600000000000001,
+   "height": 24.6,
+   "footprint": [
+    [
+     -68.45,
+     61.55,
+     0.0
+    ],
+    [
+     -39.2,
+     61.55,
+     0.0
+    ],
+    [
+     -39.2,
+     90.0,
+     0.0
+    ],
+    [
+     -68.45,
+     90.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 3,
+    "origin": [
+     -68.0,
+     62.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 28.0,
+    "colour": "oxide",
+    "roof": "hip",
+    "seed": 309,
+    "label": "Town_Massing_09"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_09",
+   "actors": 11
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 30.0,
+   "eaves": 13.8,
+   "height": 28.2,
+   "footprint": [
+    [
+     -36.45,
+     61.55,
+     0.0
+    ],
+    [
+     -7.199999999999999,
+     61.55,
+     0.0
+    ],
+    [
+     -7.199999999999999,
+     92.0,
+     0.0
+    ],
+    [
+     -36.45,
+     92.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 4,
+    "origin": [
+     -36.0,
+     62.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 30.0,
+    "colour": "sage",
+    "roof": "hip",
+    "seed": 310,
+    "label": "Town_Massing_10"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_10",
+   "actors": 12
+  },
+  {
+   "type": "massing",
+   "width": 28.8,
+   "depth": 25.0,
+   "eaves": 10.600000000000001,
+   "height": 23.1,
+   "footprint": [
+    [
+     80.0,
+     46.55,
+     0.0
+    ],
+    [
+     108.8,
+     46.55,
+     0.0
+    ],
+    [
+     108.8,
+     72.0,
+     0.0
+    ],
+    [
+     80.0,
+     72.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 9,
+    "storeys": 3,
+    "origin": [
+     80.0,
+     47.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 25.0,
+    "colour": "greyblue",
+    "roof": "gable",
+    "seed": 311,
+    "label": "Town_Massing_11"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_11",
+   "actors": 25
+  },
+  {
+   "type": "massing",
+   "width": 25.6,
+   "depth": 23.0,
+   "eaves": 7.4,
+   "height": 18.9,
+   "footprint": [
+    [
+     108.0,
+     46.55,
+     0.0
+    ],
+    [
+     133.6,
+     46.55,
+     0.0
+    ],
+    [
+     133.6,
+     70.0,
+     0.0
+    ],
+    [
+     108.0,
+     70.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 8,
+    "storeys": 2,
+    "origin": [
+     108.0,
+     47.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 23.0,
+    "colour": "cream",
+    "roof": "gable",
+    "seed": 312,
+    "label": "Town_Massing_12"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_12",
+   "actors": 22
+  },
+  {
+   "type": "massing",
+   "width": 19.200000000000003,
+   "depth": 24.0,
+   "eaves": 10.600000000000001,
+   "height": 22.6,
+   "footprint": [
+    [
+     168.0,
+     49.55,
+     0.0
+    ],
+    [
+     187.2,
+     49.55,
+     0.0
+    ],
+    [
+     187.2,
+     74.0,
+     0.0
+    ],
+    [
+     168.0,
+     74.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 6,
+    "storeys": 3,
+    "origin": [
+     168.0,
+     50.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 24.0,
+    "colour": "salmon",
+    "roof": "gable",
+    "seed": 313,
+    "label": "Town_Massing_13"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_13",
+   "actors": 19
+  },
+  {
+   "type": "massing",
+   "width": 60.800000000000004,
+   "depth": 24.0,
+   "eaves": 7.4,
+   "height": 19.4,
+   "footprint": [
+    [
+     80.0,
+     79.55,
+     0.0
+    ],
+    [
+     140.8,
+     79.55,
+     0.0
+    ],
+    [
+     140.8,
+     104.0,
+     0.0
+    ],
+    [
+     80.0,
+     104.0,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 19,
+    "storeys": 2,
+    "origin": [
+     80.0,
+     80.0,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 24.0,
+    "colour": "white",
+    "roof": "gable",
+    "seed": 314,
+    "label": "Town_Massing_14"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_14",
+   "actors": 44
+  },
+  {
+   "type": "massing",
+   "width": 12.8,
+   "depth": 12.8,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     64.6,
+     -33.85,
+     0.0
+    ],
+    [
+     77.39999999999999,
+     -33.85,
+     0.0
+    ],
+    [
+     77.39999999999999,
+     -20.599999999999998,
+     0.0
+    ],
+    [
+     64.6,
+     -20.599999999999998,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     64.6,
+     -33.4,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 12.8,
+    "colour": "sand",
+    "roof": "gable",
+    "seed": 315,
+    "label": "Town_Massing_15"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_15",
+   "actors": 15
+  },
+  {
+   "type": "massing",
+   "width": 12.8,
+   "depth": 12.8,
+   "eaves": 10.600000000000001,
+   "height": 17.0,
+   "footprint": [
+    [
+     64.6,
+     44.15,
+     0.0
+    ],
+    [
+     77.39999999999999,
+     44.15,
+     0.0
+    ],
+    [
+     77.39999999999999,
+     57.400000000000006,
+     0.0
+    ],
+    [
+     64.6,
+     57.400000000000006,
+     0.0
+    ]
+   ],
+   "anchors": {},
+   "front_normal": [
+    0.0,
+    -1.0,
+    0
+   ],
+   "spec": {
+    "type": "massing",
+    "bays": 4,
+    "storeys": 3,
+    "origin": [
+     64.6,
+     44.6,
+     0.0
+    ],
+    "yaw": 0.0,
+    "depth": 12.8,
+    "colour": "ochre",
+    "roof": "gable",
+    "seed": 316,
+    "label": "Town_Massing_16"
+   },
+   "seg": "massing",
+   "label": "Town_Massing_16",
+   "actors": 15
+  }
+ ],
+ "fillers": []
+}

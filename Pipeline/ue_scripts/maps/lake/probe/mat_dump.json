@@ -1,0 +1,377 @@
+{
+ "/Game/BRTerrain/M_BRTerrain_Landscape": {
+  "blend": "<BlendMode.BLEND_MASKED: 1>",
+  "nodes": [
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "RangeTerrain (terrain.gdshader port)",
+    "inputs": [
+     "WPos",
+     "CamPos",
+     "VNrm",
+     "Berm",
+     "HoleRect",
+     "Alb",
+     "Nrao",
+     "SN",
+     "SM",
+     "SF",
+     "S2N",
+     "S2M",
+     "Can",
+     "Env"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_Landscape_0.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionCameraPositionWS"
+   },
+   {
+    "cls": "MaterialExpressionVertexNormalWS"
+   },
+   {
+    "cls": "MaterialExpressionVectorParameter",
+    "parameter_name": "HoleRect"
+   },
+   {
+    "cls": "MaterialExpressionScalarParameter",
+    "parameter_name": "Berm"
+   },
+   {
+    "cls": "MaterialExpressionAppendVector"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Alb",
+    "texture": "/Game/Range/Terrain/Textures/TA_TerrainAlbedoH.TA_TerrainAlbedoH"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Nrao",
+    "texture": "/Game/Range/Terrain/Textures/TA_TerrainNRAO.TA_TerrainNRAO"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SN",
+    "texture": "/Game/Imported/Range/Splat/splat_near.splat_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SM",
+    "texture": "/Game/Imported/Range/Splat/splat_mid.splat_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SF",
+    "texture": "/Game/Imported/Range/Splat/splat_far.splat_far"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2N",
+    "texture": "/Game/Imported/Range/Splat/splat2_near.splat2_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2M",
+    "texture": "/Game/Imported/Range/Splat/splat2_mid.splat2_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Can",
+    "texture": "/Game/Range/Terrain/Textures/T_CanopyMask.T_CanopyMask"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SN",
+    "texture": "/Game/Imported/Range/Splat/splat_near.splat_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SM",
+    "texture": "/Game/Imported/Range/Splat/splat_mid.splat_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SF",
+    "texture": "/Game/Imported/Range/Splat/splat_far.splat_far"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2N",
+    "texture": "/Game/Imported/Range/Splat/splat2_near.splat2_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2M",
+    "texture": "/Game/Imported/Range/Splat/splat2_mid.splat2_mid"
+   },
+   {
+    "cls": "MaterialExpressionConstant"
+   },
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "BR grass weights",
+    "inputs": [
+     "WPos",
+     "SN",
+     "SM",
+     "SF",
+     "S2N",
+     "S2M",
+     "HoleMat",
+     "Env"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_Landscape_25.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionLandscapeGrassOutput"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Env",
+    "texture": "/Game/Range/Content/Env2/Textures/T_Env2_NearMask.T_Env2_NearMask"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionCameraPositionWS"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionCameraPositionWS"
+   },
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "ENV2 displacement",
+    "inputs": [
+     "WPos",
+     "CamPos",
+     "Berm",
+     "Alb",
+     "SN",
+     "S2N",
+     "Env"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_Landscape_32.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionTextureObject",
+    "texture": "/Game/BRTerrain/RT_BRTerrain_MaskNear.RT_BRTerrain_MaskNear"
+   },
+   {
+    "cls": "MaterialExpressionTextureObject",
+    "texture": "/Game/BRTerrain/RT_BRTerrain_MaskFar.RT_BRTerrain_MaskFar"
+   },
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "BRTerrain dig mask",
+    "inputs": [
+     "WPos",
+     "Near",
+     "Far"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_Landscape_36.hlsl"
+   }
+  ],
+  "err": "Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read"
+ },
+ "/Game/BRTerrain/M_BRTerrain_LandscapeHole": {
+  "blend": "<BlendMode.BLEND_MASKED: 1>",
+  "nodes": [
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "RangeTerrain (terrain.gdshader port)",
+    "inputs": [
+     "WPos",
+     "CamPos",
+     "VNrm",
+     "Berm",
+     "HoleRect",
+     "Alb",
+     "Nrao",
+     "SN",
+     "SM",
+     "SF",
+     "S2N",
+     "S2M",
+     "Can",
+     "Env"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_LandscapeHole_0.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionCameraPositionWS"
+   },
+   {
+    "cls": "MaterialExpressionVertexNormalWS"
+   },
+   {
+    "cls": "MaterialExpressionVectorParameter",
+    "parameter_name": "HoleRect"
+   },
+   {
+    "cls": "MaterialExpressionScalarParameter",
+    "parameter_name": "Berm"
+   },
+   {
+    "cls": "MaterialExpressionAppendVector"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Alb",
+    "texture": "/Game/Range/Terrain/Textures/TA_TerrainAlbedoH.TA_TerrainAlbedoH"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Nrao",
+    "texture": "/Game/Range/Terrain/Textures/TA_TerrainNRAO.TA_TerrainNRAO"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SN",
+    "texture": "/Game/Imported/Range/Splat/splat_near.splat_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SM",
+    "texture": "/Game/Imported/Range/Splat/splat_mid.splat_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SF",
+    "texture": "/Game/Imported/Range/Splat/splat_far.splat_far"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2N",
+    "texture": "/Game/Imported/Range/Splat/splat2_near.splat2_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2M",
+    "texture": "/Game/Imported/Range/Splat/splat2_mid.splat2_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Can",
+    "texture": "/Game/Range/Terrain/Textures/T_CanopyMask.T_CanopyMask"
+   },
+   {
+    "cls": "MaterialExpressionLandscapeVisibilityMask"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SN",
+    "texture": "/Game/Imported/Range/Splat/splat_near.splat_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SM",
+    "texture": "/Game/Imported/Range/Splat/splat_mid.splat_mid"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_SF",
+    "texture": "/Game/Imported/Range/Splat/splat_far.splat_far"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2N",
+    "texture": "/Game/Imported/Range/Splat/splat2_near.splat2_near"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_S2M",
+    "texture": "/Game/Imported/Range/Splat/splat2_mid.splat2_mid"
+   },
+   {
+    "cls": "MaterialExpressionConstant"
+   },
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "BR grass weights",
+    "inputs": [
+     "WPos",
+     "SN",
+     "SM",
+     "SF",
+     "S2N",
+     "S2M",
+     "HoleMat",
+     "Env"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_LandscapeHole_26.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionLandscapeGrassOutput"
+   },
+   {
+    "cls": "MaterialExpressionTextureObjectParameter",
+    "parameter_name": "Tex_Env",
+    "texture": "/Game/Range/Content/Env2/Textures/T_Env2_NearMask.T_Env2_NearMask"
+   },
+   {
+    "cls": "MaterialExpressionWorldPosition"
+   },
+   {
+    "cls": "MaterialExpressionTextureObject",
+    "texture": "/Game/BRTerrain/RT_BRTerrain_MaskNear.RT_BRTerrain_MaskNear"
+   },
+   {
+    "cls": "MaterialExpressionTextureObject",
+    "texture": "/Game/BRTerrain/RT_BRTerrain_MaskFar.RT_BRTerrain_MaskFar"
+   },
+   {
+    "cls": "MaterialExpressionCustom",
+    "desc": "BRTerrain dig mask",
+    "inputs": [
+     "WPos",
+     "Near",
+     "Far"
+    ],
+    "file": "C:/Users/confido_employee/ue_scripts/maps/lake/probe/custom_M_BRTerrain_LandscapeHole_32.hlsl"
+   },
+   {
+    "cls": "MaterialExpressionMultiply"
+   }
+  ],
+  "err": "Material: Property 'Expressions' for attribute 'expressions' on 'Material' is protected and cannot be read"
+ },
+ "/Game/Range/Content/Veg2/Grass/LGT_V2_Lawn": "<class 'LandscapeGrassType'>"
+}

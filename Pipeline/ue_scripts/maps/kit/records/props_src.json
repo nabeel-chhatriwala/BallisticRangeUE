@@ -1,0 +1,850 @@
+{
+ "ad_column": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_ad_column.glb",
+  "size": [
+   1.33,
+   1.33,
+   3.605
+  ],
+  "tris": 6350,
+  "materials": [
+   "Stone_Base",
+   "Steel_CastIronGreen",
+   "Paper_Posters",
+   "Steel_Finial"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "Morris-type advertising column: granite step, cast-iron base moulding, poster drum (Paper_Posters: generated abstract colour-block posters, no text), cornice, ribbed dome, finial. Rotationally symmetric; no preferred front",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: ad_column_posters, granite_tile_Diffuse_2k, granite_tile_arm_2k, granite_tile_nor_dx_2k",
+  "glb_mb": 4.18
+ },
+ "barrier_bikerack": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_barrier_bikerack.glb",
+  "size": [
+   2.53,
+   0.6,
+   1.102
+  ],
+  "tris": 3356,
+  "materials": [
+   "Steel_Galvanised"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "galvanised crowd-control barrier (bike rack), 2.4 m frame + coupling hooks (+x) / rings (-x), flat feet. Chain them 2.45 m apart along x.",
+  "script": "props_street.py",
+  "glb_mb": 0.13
+ },
+ "bench": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_bench.glb",
+  "size": [
+   1.8,
+   0.636,
+   0.856
+  ],
+  "tris": 11544,
+  "materials": [
+   "Steel_CastIron",
+   "Steel_Bolts",
+   "Wood_Hardwood"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "cast-iron end frames (dark green paint) + 4 seat / 3 back hardwood slats, carriage bolts, tie rod. Seat height ~0.45 m.",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Wood060_2K-JPG_Color, Wood060_2K-JPG_NormalGL, Wood060_2K-JPG_Roughness, green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 19.47
+ },
+ "bin": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_bin.glb",
+  "size": [
+   0.49,
+   0.49,
+   0.991
+  ],
+  "tris": 13866,
+  "materials": [
+   "Steel_BinPaint",
+   "Steel_Liner",
+   "Steel_Stainless"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "round slotted steel litter bin (dark green paint) on a post + foot plate, galvanised liner, rain hood with front opening, stainless ash tray.",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 0.68
+ },
+ "bollard_granite": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_bollard_granite.glb",
+  "size": [
+   0.356,
+   0.356,
+   0.85
+  ],
+  "tris": 934,
+  "materials": [
+   "Stone_Granite"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "square tapered granite bollard, incised band, chamfered pyramid top. Bury ~0 m (sits on paving).",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Granite002B_2K-JPG_Color, Granite002B_2K-JPG_NormalGL, Granite002B_2K-JPG_Roughness",
+  "glb_mb": 0.59
+ },
+ "bollard_steel": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_bollard_steel.glb",
+  "size": [
+   0.198,
+   0.198,
+   0.95
+  ],
+  "tris": 1740,
+  "materials": [
+   "Steel_PaintedAnthracite",
+   "Steel_Stainless",
+   "Plastic_ReflectiveBand"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "anthracite painted steel tube bollard (168 mm), stainless domed cap, 2 white reflective bands, base flange with anchor bolts.",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 0.16
+ },
+ "bus_shelter": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_bus_shelter.glb",
+  "size": [
+   4.2,
+   1.6,
+   2.6
+  ],
+  "tris": 4304,
+  "materials": [
+   "Steel_Frame",
+   "Glass_Pane",
+   "Plastic_Manifest",
+   "Light_AdPanel",
+   "Alumin_Roof",
+   "Wood_Bench"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "3-bay glass bus shelter, open side -y (kerb); anthracite steel posts, 4 glass panes (Glass_Pane, alpha blend) with manifestation bands, roof deck + fascia + rear gutter + downpipe, timber-slat bench, double-sided lit ad panel on the +x end (Light_AdPanel, abstract fictional poster, emissive texture)",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Metal032_2K-JPG_Color, Metal032_2K-JPG_NormalGL, Metal032_2K-JPG_Roughness, bus_ad_poster, plywood_Diffuse_2k, plywood_arm_2k, plywood_nor_dx_2k",
+  "glb_mb": 7.6
+ },
+ "cafe_set": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_cafe_set.glb",
+  "size": [
+   1.62,
+   1.585,
+   0.873
+  ],
+  "tris": 3972,
+  "materials": [
+   "Stone_TableTop",
+   "Alumin_Rim",
+   "Steel_CastIron",
+   "Rubber_Glides",
+   "Plastic_Weave",
+   "Wood_RattanFrame"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "round bistro table (dia 0.6, cast-iron base, stone top with aluminium rim) + 2 rattan-frame bistro chairs with woven seats/backs (generated weave texture), chairs on the diagonal facing the table",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: cafe_weave_col, cafe_weave_nrm",
+  "glb_mb": 0.2
+ },
+ "car_estate": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_car_estate.glb",
+  "size": [
+   4.709,
+   2.038,
+   1.459
+  ],
+  "tris": 137200,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Alumin_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "licence": "BlenderKit Royalty Free",
+  "author": "Pierre-Louis Baril",
+  "notes": "BlenderKit model re-exported; nose +X; per-part colours kept as palette textures (Closest filtering suggested); badges/emblems/plates removed or blanked; interior seats removed; scale x0.886; fictional estate derived from the car_sedan source in Blender (props_veh_derive.py): glasshouse cut at the beltline and rebuilt as a wagon (long roof, quarter glass, raked tailgate), new tail lamps / light bar, blank plate, roof rails; no other download used",
+  "script": "props_veh_cars.py",
+  "glb_mb": 8.06
+ },
+ "car_sedan": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_car_sedan.glb",
+  "size": [
+   4.7,
+   2.038,
+   1.465
+  ],
+  "tris": 135240,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Alumin_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "licence": "BlenderKit Royalty Free",
+  "author": "Pierre-Louis Baril",
+  "notes": "BlenderKit model re-exported; nose +X; per-part colours kept as palette textures (Closest filtering suggested); badges/emblems/plates removed or blanked; interior seats removed; scale x0.886",
+  "script": "props_veh_cars.py",
+  "glb_mb": 8.34
+ },
+ "car_suv": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_car_suv.glb",
+  "size": [
+   4.721,
+   2.038,
+   1.711
+  ],
+  "tris": 137200,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Alumin_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "licence": "BlenderKit Royalty Free",
+  "author": "Pierre-Louis Baril",
+  "notes": "BlenderKit model re-exported; nose +X; per-part colours kept as palette textures (Closest filtering suggested); badges/emblems/plates removed or blanked; interior seats removed; scale x0.886; fictional mid-size SUV derived from the car_sedan source in Blender (props_veh_derive.py): +9% wheels, +10 cm ride, taller doors, new taller / boxier glasshouse with upright tailgate, matte black arch / sill / bumper cladding, skid plates, roof rails, new tail lamps, blank plate; no other download used",
+  "script": "props_veh_cars.py",
+  "glb_mb": 7.89
+ },
+ "coach": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_coach.glb",
+  "size": [
+   12.433,
+   2.86,
+   3.6
+  ],
+  "tris": 35380,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Plastic_Trim",
+   "Light_Lamp",
+   "Tyre_Rubber",
+   "Alumin_Wheel"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "modern European touring coach, 12 m, 3 axles (front, drive with twin tyres, tag). Nose +x; passenger door on the -y (curb) side ahead of the front axle; flush tinted glazing (alpha 0.45) with black pillars and a simple interior (inward-facing liner + seat rows); blank destination display (Light_Lamp palette, dim amber), rabbit-ear mirrors reach x +6.36. CarBody_Paint / Light_Lamp colours come from 2 x 2 palette textures (64 px).",
+  "script": "props_street_veh.py",
+  "glb_mb": 1.37
+ },
+ "drinking_fountain": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_drinking_fountain.glb",
+  "size": [
+   0.596,
+   0.596,
+   1.098
+  ],
+  "tris": 4964,
+  "materials": [
+   "Stone_Granite",
+   "Steel_Brass"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "granite drinking fountain: two-step base, fluted column, round basin with brass drain, brass bubbler + gooseneck spout + push button at the back (+y).",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Granite002B_2K-JPG_Color, Granite002B_2K-JPG_NormalGL, Granite002B_2K-JPG_Roughness",
+  "glb_mb": 12.72
+ },
+ "event_tent": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_event_tent.glb",
+  "size": [
+   3.14,
+   3.14,
+   3.15
+  ],
+  "tris": 10302,
+  "materials": [
+   "Alumin_Frame",
+   "Plastic_Brackets",
+   "Steel_FootPlate",
+   "Fabric_Canopy"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "3x3 m pop-up gazebo: telescopic aluminium legs with foot plates + black leg weights, scissor truss sides, rafters to a centre hub, white pyramid canopy (peak 3.1 m) with 0.25 m valance; open on all sides",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: rough_linen_Rough_2k, rough_linen_nor_dx_2k",
+  "glb_mb": 2.33
+ },
+ "fence_panel": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_fence_panel.glb",
+  "size": [
+   3.012,
+   0.096,
+   2.4
+  ],
+  "tris": 8988,
+  "materials": [
+   "Steel_PowderGreen",
+   "Plastic_PostCap",
+   "Steel_Clamp"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "security fence panel: 200x50 mm welded mesh (5 mm wires as real geometry, 3 V-folds, 30 mm top spikes), RAL 6005 green powder coat; 60x80 post at the +x end with cap and 4 galvanised clamps; the -x end has no post (tile panels with a 2.94 m pitch so the next panel's post closes it)",
+  "script": "props_event.py",
+  "glb_mb": 0.39
+ },
+ "flagpole": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_flagpole.glb",
+  "size": [
+   0.22,
+   0.19,
+   8.0
+  ],
+  "tris": 4940,
+  "materials": [
+   "Alumin_FlagPole",
+   "Steel_GiltFinial",
+   "Fabric_Halyard",
+   "Fabric_FlagBurgundy",
+   "Fabric_FlagSky"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "8 m tapered aluminium flagpole, gilt ball finial, halyard to a cleat on +x, fictional plain burgundy / sky-blue bicolour flag hanging limp (calm) on the +x side. PIVOT = pole axis (not the bounds centre).",
+  "script": "props_street.py",
+  "glb_mb": 0.14
+ },
+ "flagpole_wall": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_flagpole_wall.glb",
+  "size": [
+   0.1,
+   1.73,
+   1.777
+  ],
+  "tris": 2892,
+  "materials": [
+   "Steel_PaintedAnthracite",
+   "Alumin_PoleWhite",
+   "Steel_GiltFinial",
+   "Fabric_FlagBurgundy",
+   "Fabric_FlagSky"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "wall / balcony-rail flag holder: anthracite bracket with a 45 deg socket, 2.3 m white aluminium pole pointing toward -y and up, gilt ball, fictional burgundy / sky-blue bicolour flag hanging from a sleeve. PIVOT = bracket plate bottom centre, mounting plane (plate back face) at y = 0. Bounds ~0.1 x 1.7 x 1.8 m: the catalogue box [0.12, 1.8, 0.12] cannot hold a 45 deg pole (y matches, z is the pole rise).",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 0.51
+ },
+ "floodlight_mast": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_floodlight_mast.glb",
+  "size": [
+   1.64,
+   0.885,
+   15.0
+  ],
+  "tris": 7316,
+  "materials": [
+   "Concrete_Foundation",
+   "Steel_Galv",
+   "Steel_FloodHousing",
+   "Light_FloodLens"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "15 m tapered galvanised tubular mast on a concrete footing (flange + anchor bolts), inspection door (-y), climbing ladder on +y from 2.4 m, headframe with 6 flood heads (2x3) aimed -y and tilted 20 deg down (Light_FloodLens), junction box; textures capped at 1024 px",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Concrete031_2K-JPG_Color, Concrete031_2K-JPG_NormalGL, Concrete031_2K-JPG_Roughness, Metal032_2K-JPG_Color, Metal032_2K-JPG_NormalGL, Metal032_2K-JPG_Roughness",
+  "glb_mb": 0.89
+ },
+ "gate_barrier": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_gate_barrier.glb",
+  "size": [
+   5.06,
+   0.595,
+   1.145
+  ],
+  "tris": 3184,
+  "materials": [
+   "Steel_Cabinet",
+   "Rubber_Bumper",
+   "Alumin_BoomWhite",
+   "Plastic_BoomRed",
+   "Light_BoomLED",
+   "Light_Beacon"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "boom barrier: orange painted steel cabinet (door +y, beacon on top) at -x, 4.9 m white aluminium boom with red film bands, rubber skirt, red LEDs, closed position resting in a fork post at +x; boom on the -y side of the cabinet; pivot axis x=-2.33 m, z=0.90 m (before grounding) for animation",
+  "script": "props_event.py",
+  "glb_mb": 0.17
+ },
+ "lamp_led": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_lamp_led.glb",
+  "size": [
+   0.293,
+   1.243,
+   7.981
+  ],
+  "tris": 2588,
+  "materials": [
+   "Steel_PolePaint",
+   "Alumin_LEDHead",
+   "Light_LEDLens"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "slim tapered steel LED street pole (8 m) with a swept arm and a flat LED head (Light_ lens on the underside) reaching ~1.1 m toward -y. PIVOT = pole axis (x = y = 0), head toward -y (street).",
+  "script": "props_street.py",
+  "glb_mb": 0.12
+ },
+ "lamp_post": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_lamp_post.glb",
+  "size": [
+   0.398,
+   0.38,
+   4.2
+  ],
+  "tris": 11576,
+  "materials": [
+   "Steel_CastIron",
+   "Light_LanternGlass"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "cast-iron old-town lamp post: fluted base, collar rings, tapered shaft, ladder bar, square tapered lantern (Light_ glass, emissive) with roof + finial. Lantern centre z ~3.8 m.",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 0.75
+ },
+ "lantern_wall": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_lantern_wall.glb",
+  "size": [
+   0.356,
+   0.668,
+   0.901
+  ],
+  "tris": 5592,
+  "materials": [
+   "Steel_CastIron",
+   "Light_LanternGlass"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "cast-iron wall-bracket lantern: wall plate + scroll bracket, square lantern (Light_ glass) on the arm end. PIVOT = wall plate bottom centre, wall plane (plate back face) at y = 0, arm toward -y (lantern centre y = -0.49, z ~0.55).",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 0.29
+ },
+ "magnetometer": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_magnetometer.glb",
+  "size": [
+   1.0,
+   0.819,
+   2.262
+  ],
+  "tris": 3672,
+  "materials": [
+   "Plastic_PanelGrey",
+   "Alumin_Extrusion",
+   "Plastic_BlackTrim",
+   "Light_ZoneLED",
+   "Light_Display"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "walk-through metal detector arch; passage 0.76 m wide x 2.02 m clear; entry side + display/keypad face -y; zone LED columns on the entry edges (Light_ZoneLED), control unit display Light_Display",
+  "script": "props_event.py",
+  "glb_mb": 0.21
+ },
+ "market_stall": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_market_stall.glb",
+  "size": [
+   3.127,
+   1.984,
+   2.55
+  ],
+  "tris": 11240,
+  "materials": [
+   "Wood_Frame",
+   "Wood_Boards",
+   "Fabric_StripeRed",
+   "Fabric_StripeWhite",
+   "Steel_Fixings"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "timber market stall, counter + front boards on -y (customer side), red/white striped canvas roof (stripes front-to-back) with scalloped front valance, 3 slatted produce crates",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: plywood_Diffuse_2k, plywood_arm_2k, plywood_nor_dx_2k, rough_linen_Rough_2k, rough_linen_nor_dx_2k, wood_shutter_Diffuse_2k, wood_shutter_arm_2k, wood_shutter_nor_dx_2k",
+  "glb_mb": 7.46
+ },
+ "memorial": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_memorial.glb",
+  "size": [
+   2.4,
+   2.4,
+   6.487
+  ],
+  "tris": 3978,
+  "materials": [
+   "Stone_Granite",
+   "Stone_Sandstone",
+   "Steel_Bronze"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "memorial: 3 granite steps, sandstone pedestal with panel mouldings, blank bronze plaque with an illegible raised line band on the front (-y), bronze wreath on the front step, sandstone obelisk with pyramidion. No names / real text",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: granite_tile_Diffuse_2k, granite_tile_arm_2k, granite_tile_nor_dx_2k, sandstone_blocks_04_Diffuse_2k, sandstone_blocks_04_arm_2k, sandstone_blocks_04_nor_dx_2k",
+  "glb_mb": 6.78
+ },
+ "pa_tower": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_pa_tower.glb",
+  "size": [
+   0.77,
+   0.69,
+   2.62
+  ],
+  "tris": 4060,
+  "materials": [
+   "Plywood_Cabinet",
+   "Steel_Grille",
+   "Plastic_Trim",
+   "Alumin_AmpPlate",
+   "Light_PowerLED",
+   "Steel_Pole"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "PA stack: ground subwoofer (grille -y, amp panel +y) + 35 mm speaker pole with clamp + trapezoid full-range top cabinet; perforated grilles are a generated texture (no geometry holes)",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: pa_grille_col, pa_grille_nrm, plywood_nor_dx_2k",
+  "glb_mb": 0.55
+ },
+ "parasol": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_parasol.glb",
+  "size": [
+   2.66,
+   2.66,
+   2.49
+  ],
+  "tris": 5352,
+  "materials": [
+   "Concrete_Base",
+   "Plastic_Fittings",
+   "Alumin_Pole",
+   "Fabric_Canopy"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "cafe parasol: concrete base slab + socket, 38 mm aluminium pole, 8-rib canopy (ecru fabric, dia 2.6 across ribs) with valance flaps, runner + stretchers, vent cap and finial. Rotationally symmetric",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: concrete_wall_008_Diffuse_2k, concrete_wall_008_arm_2k, concrete_wall_008_nor_dx_2k, rough_linen_Rough_2k, rough_linen_nor_dx_2k",
+  "glb_mb": 5.01
+ },
+ "planter": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_planter.glb",
+  "size": [
+   1.2,
+   1.2,
+   0.75
+  ],
+  "tris": 1938,
+  "materials": [
+   "Stone_Granite",
+   "Stone_Soil"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "granite planter box: plinth, body, 4-piece coping with joints, mounded soil top (no plants; add foliage in UE if wanted, soil surface z ~0.69-0.73).",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Granite002B_2K-JPG_Color, Granite002B_2K-JPG_NormalGL, Granite002B_2K-JPG_Roughness, forest_ground_06_Diffuse_2k, forest_ground_06_arm_2k, forest_ground_06_nor_dx_2k",
+  "glb_mb": 17.55
+ },
+ "press_riser": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_press_riser.glb",
+  "size": [
+   6.135,
+   3.093,
+   2.04
+  ],
+  "tris": 14316,
+  "materials": [
+   "Alumin_DeckFrame",
+   "Plywood_Deck",
+   "Steel_Scaffold",
+   "Fabric_Skirt",
+   "Plastic_Tape"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "2x1 m stage-deck modules (plywood on aluminium frames) at 1.00 m on scaffold-tube legs, black pleated skirt, stair (5 x 0.2 m risers) built into the front-right 1x1 m slot (front = -y, x 2..3), 1.0 m guard rail on back + sides + stair sides, yellow tape camera marks. Bounds z ~2.03 m because of the guard rail (deck top = 1.00 m)",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Metal032_2K-JPG_Color, Metal032_2K-JPG_NormalGL, Metal032_2K-JPG_Roughness, plywood_Diffuse_2k, plywood_arm_2k, plywood_nor_dx_2k, rough_linen_Rough_2k, rough_linen_nor_dx_2k",
+  "glb_mb": 13.01
+ },
+ "sat_truck": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_sat_truck.glb",
+  "size": [
+   8.654,
+   2.85,
+   4.264
+  ],
+  "tris": 27742,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Plastic_Trim",
+   "Light_Lamp",
+   "Alumin_Wheel",
+   "Tyre_Rubber"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "outside-broadcast satellite truck: European cab-over cab (2 axles, rear twin tyres), white box body with burgundy / graphite stripe, equipment lockers, curb-side (-y) crew door + steps, street-side roller shutter, rear doors + ladder, roof walkway / rails / AC units, 1.8 m uplink dish on an az-el positioner (dish plane 30 deg, facing +x), own model (no download). Nose +x. CarBody_Paint / Light_Lamp colours come from 2 x 2 palette textures (64 px).",
+  "script": "props_street_veh.py",
+  "glb_mb": 1.09
+ },
+ "screening_table": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_screening_table.glb",
+  "size": [
+   1.8,
+   0.75,
+   0.85
+  ],
+  "tris": 3412,
+  "materials": [
+   "Plastic_EdgeBand",
+   "Plastic_Laminate",
+   "Steel_Frame",
+   "Rubber_Feet",
+   "Plastic_Tray"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "steel-frame folding table with laminate top + black edge band, 3 grey screening trays + bowl; operator side -y, items move along +x",
+  "script": "props_event.py",
+  "glb_mb": 0.14
+ },
+ "sign_blank": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_sign_blank.glb",
+  "size": [
+   0.7,
+   0.091,
+   2.595
+  ],
+  "tris": 1476,
+  "materials": [
+   "Steel_Galvanised",
+   "Plastic_PostCap",
+   "Alumin_SignBack",
+   "Alumin_SignFace"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "galvanised 60 mm sign post, black cap, blank 0.70 x 0.62 m aluminium plate (front: plain light grey retro film, Alumin_SignFace; back: raw aluminium with folded rim + 2 channels), U-bolt clamps. Plate front faces -y; post axis ~ at the pivot.",
+  "script": "props_street.py",
+  "glb_mb": 0.07
+ },
+ "stage": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_stage.glb",
+  "size": [
+   9.198,
+   4.028,
+   1.202
+  ],
+  "tris": 14408,
+  "materials": [
+   "Alumin_DeckFrame",
+   "Plywood_Deck",
+   "Steel_Scaffold",
+   "Fabric_Skirt",
+   "Plastic_Tape"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "8x4 m stage: 16 deck modules (plywood on aluminium frames) at 1.20 m on scaffold legs with braces, black pleated skirt on front (-y, audience) + sides, back open; stair (6 x 0.2 m risers, aluminium stringers, no handrail) on the -x end, so the bounds are 9.15 m long and the deck centre sits at x=+0.575 from the pivot",
+  "script": "props_event.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Metal032_2K-JPG_Color, Metal032_2K-JPG_NormalGL, Metal032_2K-JPG_Roughness, plywood_Diffuse_2k, plywood_arm_2k, plywood_nor_dx_2k, rough_linen_Rough_2k, rough_linen_nor_dx_2k",
+  "glb_mb": 9.83
+ },
+ "stanchion": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_stanchion.glb",
+  "size": [
+   0.346,
+   0.346,
+   1.0
+  ],
+  "tris": 2472,
+  "materials": [
+   "Rubber_Pad",
+   "Steel_Chrome"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "polished steel rope-line stanchion: domed weighted base on a rubber pad, 51 mm post, ball top, rope eye rings on +-x at z 0.94 m. No rope (separate).",
+  "script": "props_street.py",
+  "glb_mb": 0.09
+ },
+ "street_plate": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_street_plate.glb",
+  "size": [
+   0.6,
+   0.029,
+   0.25
+  ],
+  "tris": 1740,
+  "materials": [
+   "Ceramic_EnamelBlue",
+   "Ceramic_EnamelWhite",
+   "Steel_Stainless"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "blank enamel street-name plate (blue field, raised white rim, 2 stainless screws), no text. Default bounds pivot: the back face (wall plane) is at y = +0.0145 from the pivot (bounds y -0.0145..+0.0145 incl. screws); x centred, z 0 = plate bottom.",
+  "script": "props_street.py",
+  "glb_mb": 0.08
+ },
+ "utility_cabinet": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_utility_cabinet.glb",
+  "size": [
+   0.905,
+   0.41,
+   1.28
+  ],
+  "tris": 3628,
+  "materials": [
+   "Concrete_Plinth",
+   "Steel_CabinetPaint",
+   "Steel_VentDark",
+   "Steel_Stainless"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "street utility cabinet: grey-green painted steel, two doors with hinges, lever handles + locks, louvred vents (doors + sides), rain roof, concrete plinth. Blank ID plate, no text.",
+  "script": "props_street.py",
+  "textures": "CC0 texture sets (Poly Haven / ambientCG via fetch.py, see LICENSES.md) or generated: Concrete031_2K-JPG_Color, Concrete031_2K-JPG_NormalGL, Concrete031_2K-JPG_Roughness, green_metal_rust_Diffuse_2k, green_metal_rust_arm_2k, green_metal_rust_nor_dx_2k",
+  "glb_mb": 13.38
+ },
+ "van": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_van.glb",
+  "size": [
+   5.505,
+   2.24,
+   2.295
+  ],
+  "tris": 27764,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Steel_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "procedural compact panel van, white, unbranded; nose +X; sliding door on the right (-Y) side; per-part colours in palette textures (Closest filtering)",
+  "script": "props_veh_van.py",
+  "glb_mb": 1.12
+ },
+ "van_isd": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_van_isd.glb",
+  "size": [
+   6.105,
+   2.34,
+   2.69
+  ],
+  "tris": 34576,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Steel_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "procedural high-roof black ISD van, blacked-out glass, low blue roof light bar + grille/rear strobes (Light_), black steel wheels, unbranded; nose +X; palette textures (Closest filtering)",
+  "script": "props_veh_van.py",
+  "glb_mb": 1.49
+ },
+ "van_police": {
+  "glb": "/mnt/c/Users/confido_employee/ue_assets_w14/kit/gen/props/SM_Prop_van_police.glb",
+  "size": [
+   6.105,
+   2.34,
+   2.69
+  ],
+  "tris": 36616,
+  "materials": [
+   "CarBody_Paint",
+   "Glass_Window",
+   "Tyre_Rubber",
+   "Steel_Wheel",
+   "Light_Lamp",
+   "Plastic_Trim"
+  ],
+  "source": "procedural",
+  "licence": "n/a (procedural)",
+  "author": "",
+  "notes": "procedural high-roof municipal police van: white, generic blue band with yellow pinstripes (no text/crest), blue roof light bar (Light_ lenses) + grille/rear strobes; nose +X; per-part colours in palette textures (Closest filtering)",
+  "script": "props_veh_van.py",
+  "glb_mb": 1.6
+ }
+}

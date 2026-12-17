@@ -1,0 +1,977 @@
+{
+ "ad_column": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_ad_column",
+  "nanite": true,
+  "size": [
+   1.33,
+   1.33,
+   3.605
+  ],
+  "source": "procedural",
+  "tris": 6350,
+  "ue_bbox": [
+   [
+    -0.665,
+    -0.665,
+    0.0
+   ],
+   [
+    0.665,
+    0.665,
+    3.605
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "barrier_bikerack": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_barrier_bikerack",
+  "nanite": true,
+  "size": [
+   2.53,
+   0.6,
+   1.102
+  ],
+  "source": "procedural",
+  "tris": 3356,
+  "ue_bbox": [
+   [
+    -1.265247573852539,
+    -0.30008960723876954,
+    0.0
+   ],
+   [
+    1.265247573852539,
+    0.30008960723876954,
+    1.101811294555664
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "bench": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_bench",
+  "nanite": true,
+  "size": [
+   1.8,
+   0.636,
+   0.856
+  ],
+  "source": "procedural",
+  "tris": 11544,
+  "ue_bbox": [
+   [
+    -0.9,
+    -0.3180680274963379,
+    0.0
+   ],
+   [
+    0.9,
+    0.3180680274963379,
+    0.8562355041503906
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "bin": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_bin",
+  "nanite": true,
+  "size": [
+   0.49,
+   0.49,
+   0.991
+  ],
+  "source": "procedural",
+  "tris": 13866,
+  "ue_bbox": [
+   [
+    -0.245,
+    -0.245,
+    0.0
+   ],
+   [
+    0.245,
+    0.245,
+    0.990999984741211
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "bollard_granite": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_bollard_granite",
+  "nanite": true,
+  "size": [
+   0.356,
+   0.356,
+   0.85
+  ],
+  "source": "procedural",
+  "tris": 934,
+  "ue_bbox": [
+   [
+    -0.17789812088012696,
+    -0.17789812088012696,
+    0.0
+   ],
+   [
+    0.17789812088012696,
+    0.17789812088012696,
+    0.85
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "bollard_steel": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_bollard_steel",
+  "nanite": true,
+  "size": [
+   0.198,
+   0.198,
+   0.95
+  ],
+  "source": "procedural",
+  "tris": 1740,
+  "ue_bbox": [
+   [
+    -0.09899999618530274,
+    -0.0991414451599121,
+    0.0
+   ],
+   [
+    0.09899999618530274,
+    0.0991414451599121,
+    0.95
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "bus_shelter": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_bus_shelter",
+  "nanite": false,
+  "size": [
+   4.2,
+   1.6,
+   2.6
+  ],
+  "source": "procedural",
+  "tris": 4304,
+  "ue_bbox": [
+   [
+    -2.0999998474121093,
+    -0.8,
+    0.0
+   ],
+   [
+    2.0999998474121093,
+    0.8,
+    2.6
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "cafe_set": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_cafe_set",
+  "nanite": true,
+  "size": [
+   1.62,
+   1.585,
+   0.873
+  ],
+  "source": "procedural",
+  "tris": 3972,
+  "ue_bbox": [
+   [
+    -0.8098017883300781,
+    -0.7924623107910156,
+    0.0
+   ],
+   [
+    0.8098017883300781,
+    0.7924623107910156,
+    0.8730000305175781
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "car_estate": {
+  "licence": "BlenderKit Royalty Free",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_car_estate",
+  "nanite": true,
+  "size": [
+   4.709,
+   2.038,
+   1.459
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "tris": 137200,
+  "ue_bbox": [
+   [
+    -2.354627838134766,
+    -1.019089126586914,
+    0.0
+   ],
+   [
+    2.354627838134766,
+    1.019089126586914,
+    1.4586862182617188
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "car_sedan": {
+  "licence": "BlenderKit Royalty Free",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_car_sedan",
+  "nanite": true,
+  "size": [
+   4.7,
+   2.038,
+   1.465
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "tris": 135240,
+  "ue_bbox": [
+   [
+    -2.3499998474121093,
+    -1.0190889739990234,
+    0.0
+   ],
+   [
+    2.3499998474121093,
+    1.0190889739990234,
+    1.4647645568847656
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "car_suv": {
+  "licence": "BlenderKit Royalty Free",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_car_suv",
+  "nanite": true,
+  "size": [
+   4.721,
+   2.038,
+   1.711
+  ],
+  "source": "bk:d3d94329-838b-46c3-9cc1-1e07c4c7b705",
+  "tris": 137200,
+  "ue_bbox": [
+   [
+    -2.360290069580078,
+    -1.019089126586914,
+    0.0
+   ],
+   [
+    2.360290069580078,
+    1.019089126586914,
+    1.710604705810547
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "coach": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_coach",
+  "nanite": true,
+  "size": [
+   12.433,
+   2.86,
+   3.6
+  ],
+  "source": "procedural",
+  "tris": 35380,
+  "ue_bbox": [
+   [
+    -6.216499633789063,
+    -1.43,
+    0.0
+   ],
+   [
+    6.216499633789063,
+    1.43,
+    3.6
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "drinking_fountain": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_drinking_fountain",
+  "nanite": true,
+  "size": [
+   0.596,
+   0.596,
+   1.098
+  ],
+  "source": "procedural",
+  "tris": 4964,
+  "ue_bbox": [
+   [
+    -0.2980272102355957,
+    -0.2980272102355957,
+    0.0
+   ],
+   [
+    0.2980272102355957,
+    0.2980272102355957,
+    1.097792282104492
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "event_tent": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_event_tent",
+  "nanite": true,
+  "size": [
+   3.14,
+   3.14,
+   3.15
+  ],
+  "source": "procedural",
+  "tris": 10302,
+  "ue_bbox": [
+   [
+    -1.57,
+    -1.57,
+    0.0
+   ],
+   [
+    1.57,
+    1.57,
+    3.15
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "fence_panel": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Academy/SM_Prop_fence_panel",
+  "nanite": true,
+  "size": [
+   3.012,
+   0.096,
+   2.4
+  ],
+  "source": "procedural",
+  "tris": 8988,
+  "ue_bbox": [
+   [
+    -1.5060000610351563,
+    -0.048000001907348634,
+    0.0
+   ],
+   [
+    1.5060000610351563,
+    0.048000001907348634,
+    2.4000001525878907
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "flagpole": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_flagpole",
+  "nanite": true,
+  "size": [
+   0.22,
+   0.19,
+   8.0
+  ],
+  "source": "procedural",
+  "tris": 4940,
+  "ue_bbox": [
+   [
+    -0.095,
+    -0.095,
+    0.0
+   ],
+   [
+    0.12465236663818359,
+    0.095,
+    8.0
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "flagpole_wall": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_flagpole_wall",
+  "nanite": true,
+  "size": [
+   0.1,
+   1.73,
+   1.777
+  ],
+  "source": "procedural",
+  "tris": 2892,
+  "ue_bbox": [
+   [
+    -0.05,
+    0.0,
+    0.0
+   ],
+   [
+    0.05,
+    1.730048370361328,
+    1.7767007446289063
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "floodlight_mast": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Academy/SM_Prop_floodlight_mast",
+  "nanite": true,
+  "size": [
+   1.64,
+   0.885,
+   15.0
+  ],
+  "source": "procedural",
+  "tris": 7316,
+  "ue_bbox": [
+   [
+    -0.82,
+    -0.44230079650878906,
+    0.0
+   ],
+   [
+    0.82,
+    0.44230079650878906,
+    15.0
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "gate_barrier": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Academy/SM_Prop_gate_barrier",
+  "nanite": true,
+  "size": [
+   5.06,
+   0.595,
+   1.145
+  ],
+  "source": "procedural",
+  "tris": 3184,
+  "ue_bbox": [
+   [
+    -2.53,
+    -0.29750001907348633,
+    0.0
+   ],
+   [
+    2.53,
+    0.29750001907348633,
+    1.145
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "lamp_led": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_lamp_led",
+  "nanite": true,
+  "size": [
+   0.293,
+   1.243,
+   7.981
+  ],
+  "source": "procedural",
+  "tris": 2588,
+  "ue_bbox": [
+   [
+    -0.14646991729736328,
+    -0.14,
+    0.0
+   ],
+   [
+    0.14646991729736328,
+    1.102916259765625,
+    7.981292114257813
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "lamp_post": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_lamp_post",
+  "nanite": true,
+  "size": [
+   0.398,
+   0.38,
+   4.2
+  ],
+  "source": "procedural",
+  "tris": 11576,
+  "ue_bbox": [
+   [
+    -0.19899999618530273,
+    -0.19,
+    0.0
+   ],
+   [
+    0.19899999618530273,
+    0.19,
+    4.199999694824219
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "lantern_wall": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_lantern_wall",
+  "nanite": true,
+  "size": [
+   0.356,
+   0.668,
+   0.901
+  ],
+  "source": "procedural",
+  "tris": 5592,
+  "ue_bbox": [
+   [
+    -0.1780000114440918,
+    0.0,
+    0.0
+   ],
+   [
+    0.1780000114440918,
+    0.6679999542236328,
+    0.9009999847412109
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "magnetometer": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_magnetometer",
+  "nanite": true,
+  "size": [
+   1.0,
+   0.819,
+   2.262
+  ],
+  "source": "procedural",
+  "tris": 3672,
+  "ue_bbox": [
+   [
+    -0.5,
+    -0.4093489074707031,
+    0.0
+   ],
+   [
+    0.5,
+    0.4093489074707031,
+    2.2620001220703125
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "market_stall": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_market_stall",
+  "nanite": true,
+  "size": [
+   3.127,
+   1.984,
+   2.55
+  ],
+  "source": "procedural",
+  "tris": 11240,
+  "ue_bbox": [
+   [
+    -1.5635000610351562,
+    -0.992196044921875,
+    0.0
+   ],
+   [
+    1.5635000610351562,
+    0.992196044921875,
+    2.55
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "memorial": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_memorial",
+  "nanite": true,
+  "size": [
+   2.4,
+   2.4,
+   6.487
+  ],
+  "source": "procedural",
+  "tris": 3978,
+  "ue_bbox": [
+   [
+    -1.2000000762939453,
+    -1.2000000762939453,
+    0.0
+   ],
+   [
+    1.2000000762939453,
+    1.2000000762939453,
+    6.486716918945312
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "pa_tower": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_pa_tower",
+  "nanite": true,
+  "size": [
+   0.77,
+   0.69,
+   2.62
+  ],
+  "source": "procedural",
+  "tris": 4060,
+  "ue_bbox": [
+   [
+    -0.385,
+    -0.345,
+    0.0
+   ],
+   [
+    0.385,
+    0.345,
+    2.62
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "parasol": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_parasol",
+  "nanite": true,
+  "size": [
+   2.66,
+   2.66,
+   2.49
+  ],
+  "source": "procedural",
+  "tris": 5352,
+  "ue_bbox": [
+   [
+    -1.33,
+    -1.33,
+    0.0
+   ],
+   [
+    1.33,
+    1.33,
+    2.49
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "planter": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_planter",
+  "nanite": true,
+  "size": [
+   1.2,
+   1.2,
+   0.75
+  ],
+  "source": "procedural",
+  "tris": 1938,
+  "ue_bbox": [
+   [
+    -0.6000000381469727,
+    -0.6000000381469727,
+    0.0
+   ],
+   [
+    0.6000000381469727,
+    0.6000000381469727,
+    0.75
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "press_riser": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_press_riser",
+  "nanite": true,
+  "size": [
+   6.135,
+   3.093,
+   2.04
+  ],
+  "source": "procedural",
+  "tris": 14316,
+  "ue_bbox": [
+   [
+    -3.0675,
+    -1.5464431762695312,
+    0.0
+   ],
+   [
+    3.0675,
+    1.5464431762695312,
+    2.04
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "sat_truck": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_sat_truck",
+  "nanite": true,
+  "size": [
+   8.654,
+   2.85,
+   4.264
+  ],
+  "source": "procedural",
+  "tris": 27742,
+  "ue_bbox": [
+   [
+    -4.32699951171875,
+    -1.425,
+    0.0
+   ],
+   [
+    4.32699951171875,
+    1.425,
+    4.263899841308594
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "screening_table": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_screening_table",
+  "nanite": true,
+  "size": [
+   1.8,
+   0.75,
+   0.85
+  ],
+  "source": "procedural",
+  "tris": 3412,
+  "ue_bbox": [
+   [
+    -0.9,
+    -0.375,
+    0.0
+   ],
+   [
+    0.9,
+    0.375,
+    0.8504999542236328
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "sign_blank": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_sign_blank",
+  "nanite": true,
+  "size": [
+   0.7,
+   0.091,
+   2.595
+  ],
+  "source": "procedural",
+  "tris": 1476,
+  "ue_bbox": [
+   [
+    -0.35000003814697267,
+    -0.045699996948242186,
+    0.0
+   ],
+   [
+    0.35000003814697267,
+    0.045699996948242186,
+    2.595
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "stage": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Event/SM_Prop_stage",
+  "nanite": true,
+  "size": [
+   9.198,
+   4.028,
+   1.202
+  ],
+  "source": "procedural",
+  "tris": 14408,
+  "ue_bbox": [
+   [
+    -4.598943176269532,
+    -2.013885498046875,
+    0.0
+   ],
+   [
+    4.598943176269532,
+    2.013885498046875,
+    1.2015000915527343
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "stanchion": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_stanchion",
+  "nanite": true,
+  "size": [
+   0.346,
+   0.346,
+   1.0
+  ],
+  "source": "procedural",
+  "tris": 2472,
+  "ue_bbox": [
+   [
+    -0.17299999237060548,
+    -0.17299999237060548,
+    0.0
+   ],
+   [
+    0.17299999237060548,
+    0.17299999237060548,
+    1.0
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "street_plate": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_street_plate",
+  "nanite": true,
+  "size": [
+   0.6,
+   0.028,
+   0.25
+  ],
+  "source": "procedural",
+  "tris": 1740,
+  "ue_bbox": [
+   [
+    -0.30000001907348633,
+    -0.014249999523162842,
+    0.0
+   ],
+   [
+    0.30000001907348633,
+    0.014249999523162842,
+    0.25
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "utility_cabinet": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Street/SM_Prop_utility_cabinet",
+  "nanite": true,
+  "size": [
+   0.905,
+   0.41,
+   1.28
+  ],
+  "source": "procedural",
+  "tris": 3628,
+  "ue_bbox": [
+   [
+    -0.4523171615600586,
+    -0.205,
+    0.0
+   ],
+   [
+    0.4523171615600586,
+    0.205,
+    1.28
+   ]
+  ],
+  "yaw_offset": 180.0
+ },
+ "van": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_van",
+  "nanite": true,
+  "size": [
+   5.505,
+   2.24,
+   2.295
+  ],
+  "source": "procedural",
+  "tris": 27764,
+  "ue_bbox": [
+   [
+    -2.7525,
+    -1.12,
+    0.0
+   ],
+   [
+    2.7525,
+    1.12,
+    2.2954371643066405
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "van_isd": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_van_isd",
+  "nanite": true,
+  "size": [
+   6.105,
+   2.34,
+   2.69
+  ],
+  "source": "procedural",
+  "tris": 34576,
+  "ue_bbox": [
+   [
+    -3.0525,
+    -1.1699999237060548,
+    0.0
+   ],
+   [
+    3.0525,
+    1.1699999237060548,
+    2.69
+   ]
+  ],
+  "yaw_offset": 0.0
+ },
+ "van_police": {
+  "licence": "n/a (procedural)",
+  "mesh": "/Game/BRMaps/Props/Vehicles/SM_Prop_van_police",
+  "nanite": true,
+  "size": [
+   6.105,
+   2.34,
+   2.69
+  ],
+  "source": "procedural",
+  "tris": 36616,
+  "ue_bbox": [
+   [
+    -3.0525,
+    -1.1699999237060548,
+    0.0
+   ],
+   [
+    3.0525,
+    1.1699999237060548,
+    2.69
+   ]
+  ],
+  "yaw_offset": 0.0
+ }
+}

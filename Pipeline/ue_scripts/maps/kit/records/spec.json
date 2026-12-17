@@ -1,0 +1,6977 @@
+{
+ "children": {
+  "balcony_rail": {
+   "size": [
+    3.0,
+    0.06,
+    1.02
+   ]
+  },
+  "balcony_slab": {
+   "size": [
+    3.0,
+    1.05,
+    0.2
+   ]
+  },
+  "canopy_slab": {
+   "size": [
+    3.6,
+    1.65,
+    0.2
+   ]
+  },
+  "door_leaf": {
+   "size": [
+    1.2,
+    0.06,
+    2.3
+   ]
+  },
+  "glass_pane": {
+   "size": [
+    1.0,
+    0.012,
+    1.0
+   ]
+  },
+  "glass_shop": {
+   "size": [
+    1.0,
+    0.012,
+    1.0
+   ]
+  },
+  "roller_shutter": {
+   "size": [
+    4.0,
+    0.08,
+    3.8
+   ]
+  },
+  "shutter_leaf": {
+   "size": [
+    0.6,
+    0.04,
+    1.9
+   ]
+  },
+  "sign_plate": {
+   "size": [
+    2.2,
+    0.03,
+    0.5
+   ]
+  }
+ },
+ "modules": {
+  "civic/arcade/4.4x4.6": {
+   "count": 30,
+   "kind": "arcade",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.6
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/balcony/8.8": {
+   "count": 3,
+   "kind": "balcony",
+   "role": "balcony",
+   "size": [
+    8.8,
+    1.4,
+    0.25
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/balcony_rail/8.8": {
+   "count": 3,
+   "kind": "balcony_rail",
+   "role": "parapet",
+   "size": [
+    8.8,
+    0.06,
+    1.0
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/balustrade/7.4": {
+   "count": 6,
+   "kind": "balustrade",
+   "role": "parapet",
+   "size": [
+    7.4,
+    0.3,
+    1.0
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/balustrade/8": {
+   "count": 3,
+   "kind": "balustrade",
+   "role": "parapet",
+   "size": [
+    8.0,
+    0.3,
+    1.0
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/cornice/3.6667": {
+   "count": 12,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.6667,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/cornice/3.8": {
+   "count": 10,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.8,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/cornice/3.8333": {
+   "count": 24,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.8333,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/cornice/4": {
+   "count": 174,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    4.0,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "hotel",
+    "station"
+   ]
+  },
+  "civic/cornice/4.3333": {
+   "count": 6,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    4.3333,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/cornice/4.4": {
+   "count": 60,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    4.4,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/cornice/4.6": {
+   "count": 30,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    4.6,
+    0.54,
+    0.55
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/g_door/4.4x4.6": {
+   "count": 3,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.6
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/g_door/4x4.2": {
+   "count": 12,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_door/4x6": {
+   "count": 2,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    6.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/g_shopfront/4.4x4.6": {
+   "count": 7,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.6
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/g_shopfront/4x4.2": {
+   "count": 8,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_shopfront/4x6": {
+   "count": 8,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    6.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/g_window/3.6667x6": {
+   "count": 12,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    6.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/g_window/4.3333x6": {
+   "count": 6,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.3333,
+    0.5,
+    6.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/g_window/4.4x4.6": {
+   "count": 50,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.6
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/g_window/4.6x4.6": {
+   "count": 30,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.6,
+    0.5,
+    4.6
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/g_window/4x4.2": {
+   "count": 60,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_window/4x6": {
+   "count": 50,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    6.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/g_window/5.5x4.2": {
+   "count": 6,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    5.5,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_window_rustic/3.8333x4.2": {
+   "count": 24,
+   "kind": "g_window_rustic",
+   "role": "wall",
+   "size": [
+    3.8333,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_window_rustic/3.8x4.2": {
+   "count": 10,
+   "kind": "g_window_rustic",
+   "role": "wall",
+   "size": [
+    3.8,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/g_window_rustic/4x4.2": {
+   "count": 46,
+   "kind": "g_window_rustic",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/plain/4x3.6": {
+   "count": 18,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/plain/8x2.7": {
+   "count": 3,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    8.0,
+    0.5,
+    2.7
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/quoin/3.56": {
+   "count": 12,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.56
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/quoin/3.6": {
+   "count": 36,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/quoin/3.96": {
+   "count": 12,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.96
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/quoin/4": {
+   "count": 12,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    4.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/quoin/4.2": {
+   "count": 24,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    4.2
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/quoin/5.36": {
+   "count": 12,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    5.36
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/slab": {
+   "count": 153,
+   "kind": "floor",
+   "role": "slab",
+   "size": [
+    10.75,
+    23.0,
+    0.25
+   ],
+   "types": [
+    "townhall",
+    "hotel",
+    "station"
+   ]
+  },
+  "civic/soffit/4.4x3.5": {
+   "count": 30,
+   "kind": "soffit",
+   "role": "slab",
+   "size": [
+    4.4,
+    3.5,
+    0.25
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/terrace": {
+   "count": 3,
+   "kind": "terrace",
+   "role": "terrace",
+   "size": [
+    8.0,
+    8.0,
+    0.25
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/tower_clock": {
+   "count": 3,
+   "kind": "clock_stage",
+   "role": "tower",
+   "size": [
+    5.2,
+    5.2,
+    5.0
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_gallery": {
+   "count": 3,
+   "kind": "gallery",
+   "role": "tower",
+   "size": [
+    8.2,
+    8.2,
+    0.25
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_rail/0": {
+   "count": 3,
+   "kind": "gallery_rail",
+   "role": "parapet",
+   "size": [
+    8.2,
+    0.2,
+    1.05
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_rail/1": {
+   "count": 3,
+   "kind": "gallery_rail",
+   "role": "parapet",
+   "size": [
+    8.2,
+    0.2,
+    1.05
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_rail/2": {
+   "count": 3,
+   "kind": "gallery_rail",
+   "role": "parapet",
+   "size": [
+    0.2,
+    7.8,
+    1.05
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_rail/3": {
+   "count": 3,
+   "kind": "gallery_rail",
+   "role": "parapet",
+   "size": [
+    0.2,
+    7.8,
+    1.05
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_shaft": {
+   "count": 3,
+   "kind": "shaft",
+   "role": "tower",
+   "size": [
+    7.0,
+    7.0,
+    13.5
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/tower_spire": {
+   "count": 3,
+   "kind": "spire",
+   "role": "spire",
+   "size": [
+    5.6,
+    5.6,
+    7.0
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/window/3.6667x4": {
+   "count": 12,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    4.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/window/3.8333x3.6": {
+   "count": 72,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.8333,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window/3.8x3.6": {
+   "count": 30,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.8,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window/4.3333x4": {
+   "count": 6,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.3333,
+    0.5,
+    4.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/window/4.4x4.2": {
+   "count": 117,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/window/4.6x4.2": {
+   "count": 60,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.6,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/window/4x3.6": {
+   "count": 330,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window/4x4": {
+   "count": 60,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.0
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "civic/window/4x4.35": {
+   "count": 6,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.35
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window/5.5x3.6": {
+   "count": 12,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    5.5,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window/5.5x4.35": {
+   "count": 6,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    5.5,
+    0.5,
+    4.35
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "civic/window_balcony/4.4x4.2": {
+   "count": 3,
+   "kind": "window_balcony",
+   "role": "wall",
+   "size": [
+    4.4,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "civic/window_balcony/4x3.6": {
+   "count": 24,
+   "kind": "window_balcony",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "modern/g_door/3.2x4.2": {
+   "count": 38,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/g_plain/3.6667x4.2": {
+   "count": 432,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/g_plain/3x4.2": {
+   "count": 24,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/g_ribbon/3.2x4.2": {
+   "count": 503,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/g_shopfront/3.2x4.2": {
+   "count": 129,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/gable/12x45": {
+   "count": 72,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    12.0,
+    0.5,
+    6.0
+   ],
+   "span": 12.0,
+   "types": [
+    "F"
+   ]
+  },
+  "modern/parapet/2.875": {
+   "count": 288,
+   "role": "parapet",
+   "size": [
+    2.875,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/parapet/3.125": {
+   "count": 24,
+   "role": "parapet",
+   "size": [
+    3.125,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/parapet/3.2": {
+   "count": 346,
+   "role": "parapet",
+   "size": [
+    3.2,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/plain/3.6667x3": {
+   "count": 1296,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/plain/3x3": {
+   "count": 40,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/ribbon/3.2x3": {
+   "count": 1982,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/roof_flat": {
+   "count": 39,
+   "kind": "flat",
+   "role": "roof",
+   "size": [
+    6.3,
+    11.9,
+    0.3
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/roof_hatch": {
+   "count": 39,
+   "kind": "roof_hatch",
+   "role": "roof",
+   "size": [
+    1.0,
+    1.0,
+    0.55
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/roof_hvac": {
+   "count": 45,
+   "kind": "roof_hvac",
+   "role": "roof",
+   "size": [
+    2.4,
+    1.4,
+    1.3
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/roof_vent": {
+   "count": 96,
+   "kind": "roof_vent",
+   "role": "roof",
+   "size": [
+    0.32,
+    0.32,
+    0.9
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "modern/slab": {
+   "count": 383,
+   "kind": "floor",
+   "role": "slab",
+   "size": [
+    5.4,
+    11.0,
+    0.25
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "precast/g_door/3x3": {
+   "count": 10,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/g_door/3x3.6": {
+   "count": 111,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_door/3x4.2": {
+   "count": 36,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/g_plain/6x4.5": {
+   "count": 42,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    6.0,
+    0.3,
+    4.5
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/g_ribbon/2.85x3.6": {
+   "count": 576,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    2.85,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_ribbon/3.08x3.6": {
+   "count": 360,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.08,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_ribbon/3.1333x3.6": {
+   "count": 216,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.1333,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_ribbon/3.4x3": {
+   "count": 40,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.4,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/g_ribbon/3x3": {
+   "count": 80,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/g_ribbon/3x3.6": {
+   "count": 3057,
+   "kind": "g_ribbon",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_shopfront/3x3": {
+   "count": 30,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/g_shopfront/3x3.6": {
+   "count": 288,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.6
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/g_shopfront/3x4.2": {
+   "count": 96,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/g_window/3.08x4.2": {
+   "count": 120,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.08,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/g_window/3.1333x4.2": {
+   "count": 72,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.1333,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/g_window/3.35x4.2": {
+   "count": 192,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.35,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/g_window/4.7x4.5": {
+   "count": 48,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.7,
+    0.3,
+    4.5
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/g_window_secure/3x4.2": {
+   "count": 876,
+   "kind": "g_window_secure",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/garage/6x4.5": {
+   "count": 42,
+   "kind": "garage",
+   "role": "wall",
+   "size": [
+    6.0,
+    0.3,
+    4.5
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/parapet/2.875": {
+   "count": 576,
+   "role": "parapet",
+   "size": [
+    2.875,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/parapet/3": {
+   "count": 4584,
+   "role": "parapet",
+   "size": [
+    3.0,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "gatehouse"
+   ]
+  },
+  "precast/parapet/3.1": {
+   "count": 480,
+   "role": "parapet",
+   "size": [
+    3.1,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury"
+   ]
+  },
+  "precast/parapet/3.1667": {
+   "count": 288,
+   "role": "parapet",
+   "size": [
+    3.1667,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury"
+   ]
+  },
+  "precast/parapet/3.375": {
+   "count": 192,
+   "role": "parapet",
+   "size": [
+    3.375,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/parapet/3.5": {
+   "count": 40,
+   "role": "parapet",
+   "size": [
+    3.5,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/parapet/4.75": {
+   "count": 48,
+   "role": "parapet",
+   "size": [
+    4.75,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/parapet/6": {
+   "count": 84,
+   "role": "parapet",
+   "size": [
+    6.0,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/ribbon/2.85x3.3": {
+   "count": 864,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    2.85,
+    0.3,
+    3.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/ribbon/3.08x3.3": {
+   "count": 540,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.08,
+    0.3,
+    3.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/ribbon/3.1333x3.3": {
+   "count": 324,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.1333,
+    0.3,
+    3.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/ribbon/3.4x3": {
+   "count": 20,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.4,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/ribbon/3x3": {
+   "count": 60,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.0
+   ],
+   "types": [
+    "gatehouse"
+   ]
+  },
+  "precast/ribbon/3x3.3": {
+   "count": 5400,
+   "kind": "ribbon",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    3.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3"
+   ]
+  },
+  "precast/roof_flat": {
+   "count": 224,
+   "kind": "flat",
+   "role": "roof",
+   "size": [
+    23.9,
+    11.9,
+    0.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "garage",
+    "gatehouse"
+   ]
+  },
+  "precast/roof_hatch": {
+   "count": 204,
+   "kind": "roof_hatch",
+   "role": "roof",
+   "size": [
+    1.0,
+    1.0,
+    0.55
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "garage"
+   ]
+  },
+  "precast/roof_hvac": {
+   "count": 444,
+   "kind": "roof_hvac",
+   "role": "roof",
+   "size": [
+    2.4,
+    1.4,
+    1.3
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "garage"
+   ]
+  },
+  "precast/roof_vent": {
+   "count": 788,
+   "kind": "roof_vent",
+   "role": "roof",
+   "size": [
+    0.32,
+    0.32,
+    0.9
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "garage"
+   ]
+  },
+  "precast/slab": {
+   "count": 840,
+   "kind": "floor",
+   "role": "slab",
+   "size": [
+    11.7,
+    11.4,
+    0.25
+   ],
+   "types": [
+    "precast_2",
+    "precast_3",
+    "armoury",
+    "garage",
+    "gatehouse"
+   ]
+  },
+  "precast/window/3.08x4.2": {
+   "count": 60,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.08,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/window/3.1333x4.2": {
+   "count": 36,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.1333,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/window/3.35x4.2": {
+   "count": 96,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.35,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/window/3x4.2": {
+   "count": 252,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "precast/window/4.7x4.5": {
+   "count": 24,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.7,
+    0.3,
+    4.5
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/window/6x4.5": {
+   "count": 42,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    6.0,
+    0.3,
+    4.5
+   ],
+   "types": [
+    "garage"
+   ]
+  },
+  "precast/window_secure/3x4.2": {
+   "count": 252,
+   "kind": "window_secure",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.3,
+    4.2
+   ],
+   "types": [
+    "armoury"
+   ]
+  },
+  "roof/dormer_tile/42": {
+   "count": 378,
+   "kind": "dormer",
+   "pitch": 42,
+   "role": "dormer",
+   "size": [
+    1.7,
+    1.9436,
+    1.75
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/dormer_tile/45": {
+   "count": 529,
+   "kind": "dormer",
+   "pitch": 45,
+   "role": "dormer",
+   "size": [
+    1.7,
+    1.75,
+    1.75
+   ],
+   "types": [
+    "B",
+    "C",
+    "E"
+   ]
+  },
+  "roof/dormer_tile/48": {
+   "count": 18,
+   "kind": "dormer",
+   "pitch": 48,
+   "role": "dormer",
+   "size": [
+    1.7,
+    1.5757,
+    1.75
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipL_slate/12x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     6.45,
+     7.4478
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    6.45,
+    7.4478,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipL_slate/14x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.45,
+     0.0
+    ],
+    [
+     7.45,
+     8.6025
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    7.45,
+    8.6025,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipL_slate/24x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     12.45,
+     0.0
+    ],
+    [
+     12.45,
+     14.376
+    ]
+   ],
+   "count": 6,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    12.45,
+    14.376,
+    0.3
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "roof/hipL_tile/10x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.45,
+     0.0
+    ],
+    [
+     5.45,
+     7.3337
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    5.45,
+    7.3337,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipL_tile/10x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.45,
+     0.0
+    ],
+    [
+     5.45,
+     7.7075
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.45,
+    7.7075,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipL_tile/11x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.95,
+     0.0
+    ],
+    [
+     5.95,
+     8.8921
+    ]
+   ],
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    5.95,
+    8.8921,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipL_tile/12.8x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.85,
+     0.0
+    ],
+    [
+     6.85,
+     9.2176
+    ]
+   ],
+   "count": 6,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    6.85,
+    9.2176,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipL_tile/12.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.85,
+     0.0
+    ],
+    [
+     6.85,
+     9.6874
+    ]
+   ],
+   "count": 12,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.85,
+    9.6874,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipL_tile/12x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     6.45,
+     8.6793
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    6.45,
+    8.6793,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipL_tile/12x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     6.45,
+     9.1217
+    ]
+   ],
+   "count": 90,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.45,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B",
+    "C"
+   ]
+  },
+  "roof/hipL_tile/14x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.45,
+     0.0
+    ],
+    [
+     7.45,
+     10.5359
+    ]
+   ],
+   "count": 58,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    7.45,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C",
+    "B"
+   ]
+  },
+  "roof/hipL_tile/19.2x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.05,
+     0.0
+    ],
+    [
+     10.05,
+     14.2128
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    10.05,
+    14.2128,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/2.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.85,
+     0.0
+    ],
+    [
+     1.85,
+     2.6163
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    1.85,
+    2.6163,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipL_tile/22.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     11.65,
+     0.0
+    ],
+    [
+     11.65,
+     16.4756
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    11.65,
+    16.4756,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/25.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.25,
+     0.0
+    ],
+    [
+     13.25,
+     18.7383
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.25,
+    18.7383,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/26x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.45,
+     0.0
+    ],
+    [
+     13.45,
+     19.0212
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.45,
+    19.0212,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/27x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.95,
+     0.0
+    ],
+    [
+     13.95,
+     19.7283
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.95,
+    19.7283,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/28.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.85,
+     0.0
+    ],
+    [
+     14.85,
+     21.0011
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    14.85,
+    21.0011,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/28x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.45,
+     0.0
+    ],
+    [
+     14.45,
+     20.4354
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    14.45,
+    20.4354,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/3.2x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.05,
+     0.0
+    ],
+    [
+     2.05,
+     3.0637
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    2.05,
+    3.0637,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipL_tile/30x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     15.45,
+     0.0
+    ],
+    [
+     15.45,
+     21.8496
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    15.45,
+    21.8496,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipL_tile/4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.45,
+     0.0
+    ],
+    [
+     2.45,
+     3.4648
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.45,
+    3.4648,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipL_tile/5.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.25,
+     0.0
+    ],
+    [
+     3.25,
+     4.5962
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.25,
+    4.5962,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipL_tile/6.4x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     3.65,
+     4.9116
+    ]
+   ],
+   "count": 26,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.65,
+    4.9116,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipL_tile/6.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     3.65,
+     5.1619
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.65,
+    5.1619,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipL_tile/6.4x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     3.65,
+     5.4548
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.65,
+    5.4548,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipL_tile/8.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.65,
+     0.0
+    ],
+    [
+     4.65,
+     6.5761
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.65,
+    6.5761,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipL_tile/8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.45,
+     0.0
+    ],
+    [
+     4.45,
+     6.2933
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.45,
+    6.2933,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipL_tile/9.6x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     5.25,
+     7.0646
+    ]
+   ],
+   "count": 92,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.0646,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipL_tile/9.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     5.25,
+     7.4246
+    ]
+   ],
+   "count": 24,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.4246,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipL_tile/9.6x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     5.25,
+     7.846
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.846,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipL_tile/9x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.95,
+     0.0
+    ],
+    [
+     4.95,
+     7.0004
+    ]
+   ],
+   "count": 54,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.95,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipR_slate/12x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     0.0,
+     7.4478
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    6.45,
+    7.4478,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipR_slate/14x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.45,
+     0.0
+    ],
+    [
+     0.0,
+     8.6025
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    7.45,
+    8.6025,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipR_slate/24x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     12.45,
+     0.0
+    ],
+    [
+     0.0,
+     14.376
+    ]
+   ],
+   "count": 6,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    12.45,
+    14.376,
+    0.3
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "roof/hipR_tile/10x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.45,
+     0.0
+    ],
+    [
+     0.0,
+     7.3337
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    5.45,
+    7.3337,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipR_tile/10x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.45,
+     0.0
+    ],
+    [
+     0.0,
+     7.7075
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.45,
+    7.7075,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipR_tile/11x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.95,
+     0.0
+    ],
+    [
+     0.0,
+     8.8921
+    ]
+   ],
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    5.95,
+    8.8921,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipR_tile/12.8x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.85,
+     0.0
+    ],
+    [
+     0.0,
+     9.2176
+    ]
+   ],
+   "count": 6,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    6.85,
+    9.2176,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipR_tile/12.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.85,
+     0.0
+    ],
+    [
+     0.0,
+     9.6874
+    ]
+   ],
+   "count": 12,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.85,
+    9.6874,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipR_tile/12x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     0.0,
+     8.6793
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    6.45,
+    8.6793,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipR_tile/12x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.45,
+     0.0
+    ],
+    [
+     0.0,
+     9.1217
+    ]
+   ],
+   "count": 90,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.45,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B",
+    "C"
+   ]
+  },
+  "roof/hipR_tile/14x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.45,
+     0.0
+    ],
+    [
+     0.0,
+     10.5359
+    ]
+   ],
+   "count": 58,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    7.45,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C",
+    "B"
+   ]
+  },
+  "roof/hipR_tile/19.2x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.05,
+     0.0
+    ],
+    [
+     0.0,
+     14.2128
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    10.05,
+    14.2128,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/2.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     1.85,
+     0.0
+    ],
+    [
+     0.0,
+     2.6163
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    1.85,
+    2.6163,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipR_tile/22.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     11.65,
+     0.0
+    ],
+    [
+     0.0,
+     16.4756
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    11.65,
+    16.4756,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/25.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.25,
+     0.0
+    ],
+    [
+     0.0,
+     18.7383
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.25,
+    18.7383,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/26x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.45,
+     0.0
+    ],
+    [
+     0.0,
+     19.0212
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.45,
+    19.0212,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/27x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.95,
+     0.0
+    ],
+    [
+     0.0,
+     19.7283
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.95,
+    19.7283,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/28.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.85,
+     0.0
+    ],
+    [
+     0.0,
+     21.0011
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    14.85,
+    21.0011,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/28x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.45,
+     0.0
+    ],
+    [
+     0.0,
+     20.4354
+    ]
+   ],
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    14.45,
+    20.4354,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/3.2x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.05,
+     0.0
+    ],
+    [
+     0.0,
+     3.0637
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    2.05,
+    3.0637,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipR_tile/30x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     15.45,
+     0.0
+    ],
+    [
+     0.0,
+     21.8496
+    ]
+   ],
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    15.45,
+    21.8496,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipR_tile/4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     2.45,
+     0.0
+    ],
+    [
+     0.0,
+     3.4648
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.45,
+    3.4648,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipR_tile/5.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.25,
+     0.0
+    ],
+    [
+     0.0,
+     4.5962
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.25,
+    4.5962,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipR_tile/6.4x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     0.0,
+     4.9116
+    ]
+   ],
+   "count": 26,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.65,
+    4.9116,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipR_tile/6.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     0.0,
+     5.1619
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.65,
+    5.1619,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipR_tile/6.4x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.65,
+     0.0
+    ],
+    [
+     0.0,
+     5.4548
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.65,
+    5.4548,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipR_tile/8.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.65,
+     0.0
+    ],
+    [
+     0.0,
+     6.5761
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.65,
+    6.5761,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipR_tile/8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.45,
+     0.0
+    ],
+    [
+     0.0,
+     6.2933
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.45,
+    6.2933,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipR_tile/9.6x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     0.0,
+     7.0646
+    ]
+   ],
+   "count": 92,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.0646,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipR_tile/9.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     0.0,
+     7.4246
+    ]
+   ],
+   "count": 24,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.4246,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipR_tile/9.6x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.25,
+     0.0
+    ],
+    [
+     0.0,
+     7.846
+    ]
+   ],
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    5.25,
+    7.846,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipR_tile/9x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.95,
+     0.0
+    ],
+    [
+     0.0,
+     7.0004
+    ]
+   ],
+   "count": 54,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.95,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipend_slate/12x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     12.9,
+     0.0
+    ],
+    [
+     6.45,
+     7.4478
+    ]
+   ],
+   "count": 4,
+   "kind": "hipend",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    12.9,
+    7.4478,
+    0.3
+   ],
+   "span": 12.0,
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipend_slate/14x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.9,
+     0.0
+    ],
+    [
+     7.45,
+     8.6025
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    14.9,
+    8.6025,
+    0.3
+   ],
+   "span": 14.0,
+   "types": [
+    "station"
+   ]
+  },
+  "roof/hipend_slate/24x30": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     24.9,
+     0.0
+    ],
+    [
+     12.45,
+     14.376
+    ]
+   ],
+   "count": 6,
+   "kind": "hipend",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    24.9,
+    14.376,
+    0.3
+   ],
+   "span": 24.0,
+   "types": [
+    "townhall"
+   ]
+  },
+  "roof/hipend_tile/10x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.9,
+     0.0
+    ],
+    [
+     5.45,
+     7.3337
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    10.9,
+    7.3337,
+    0.3
+   ],
+   "span": 10.0,
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipend_tile/10x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.9,
+     0.0
+    ],
+    [
+     5.45,
+     7.7075
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    10.9,
+    7.7075,
+    0.3
+   ],
+   "span": 10.0,
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipend_tile/11x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     11.9,
+     0.0
+    ],
+    [
+     5.95,
+     8.8921
+    ]
+   ],
+   "count": 54,
+   "kind": "hipend",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    11.9,
+    8.8921,
+    0.3
+   ],
+   "span": 11.0,
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipend_tile/12.8x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.7,
+     0.0
+    ],
+    [
+     6.85,
+     9.2176
+    ]
+   ],
+   "count": 6,
+   "kind": "hipend",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    13.7,
+    9.2176,
+    0.3
+   ],
+   "span": 12.8,
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipend_tile/12.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     13.7,
+     0.0
+    ],
+    [
+     6.85,
+     9.6874
+    ]
+   ],
+   "count": 12,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    13.7,
+    9.6874,
+    0.3
+   ],
+   "span": 12.8,
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipend_tile/12x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     12.9,
+     0.0
+    ],
+    [
+     6.45,
+     8.6793
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    12.9,
+    8.6793,
+    0.3
+   ],
+   "span": 12.0,
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipend_tile/12x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     12.9,
+     0.0
+    ],
+    [
+     6.45,
+     9.1217
+    ]
+   ],
+   "count": 90,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    12.9,
+    9.1217,
+    0.3
+   ],
+   "span": 12.0,
+   "types": [
+    "B",
+    "C"
+   ]
+  },
+  "roof/hipend_tile/14x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.9,
+     0.0
+    ],
+    [
+     7.45,
+     10.5359
+    ]
+   ],
+   "count": 58,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    14.9,
+    10.5359,
+    0.3
+   ],
+   "span": 14.0,
+   "types": [
+    "C",
+    "B"
+   ]
+  },
+  "roof/hipend_tile/19.2x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     20.1,
+     0.0
+    ],
+    [
+     10.05,
+     14.2128
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    20.1,
+    14.2128,
+    0.3
+   ],
+   "span": 19.200000000000003,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/2.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     3.7,
+     0.0
+    ],
+    [
+     1.85,
+     2.6163
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.7,
+    2.6163,
+    0.3
+   ],
+   "span": 2.8,
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipend_tile/22.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     23.3,
+     0.0
+    ],
+    [
+     11.65,
+     16.4756
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    23.3,
+    16.4756,
+    0.3
+   ],
+   "span": 22.400000000000002,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/25.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     26.5,
+     0.0
+    ],
+    [
+     13.25,
+     18.7383
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    26.5,
+    18.7383,
+    0.3
+   ],
+   "span": 25.6,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/26x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     26.9,
+     0.0
+    ],
+    [
+     13.45,
+     19.0212
+    ]
+   ],
+   "count": 4,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    26.9,
+    19.0212,
+    0.3
+   ],
+   "span": 26.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/27x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     27.9,
+     0.0
+    ],
+    [
+     13.95,
+     19.7283
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    27.9,
+    19.7283,
+    0.3
+   ],
+   "span": 27.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/28.8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     29.7,
+     0.0
+    ],
+    [
+     14.85,
+     21.0011
+    ]
+   ],
+   "count": 4,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    29.7,
+    21.0011,
+    0.3
+   ],
+   "span": 28.8,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/28x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     28.9,
+     0.0
+    ],
+    [
+     14.45,
+     20.4354
+    ]
+   ],
+   "count": 4,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    28.9,
+    20.4354,
+    0.3
+   ],
+   "span": 28.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/3.2x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.1,
+     0.0
+    ],
+    [
+     2.05,
+     3.0637
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    4.1,
+    3.0637,
+    0.3
+   ],
+   "span": 3.2,
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipend_tile/30x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     30.9,
+     0.0
+    ],
+    [
+     15.45,
+     21.8496
+    ]
+   ],
+   "count": 2,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    30.9,
+    21.8496,
+    0.3
+   ],
+   "span": 30.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/hipend_tile/4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.9,
+     0.0
+    ],
+    [
+     2.45,
+     3.4648
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.9,
+    3.4648,
+    0.3
+   ],
+   "span": 4.0,
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipend_tile/5.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.5,
+     0.0
+    ],
+    [
+     3.25,
+     4.5962
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.5,
+    4.5962,
+    0.3
+   ],
+   "span": 5.6,
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipend_tile/6.4x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.3,
+     0.0
+    ],
+    [
+     3.65,
+     4.9116
+    ]
+   ],
+   "count": 26,
+   "kind": "hipend",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    7.3,
+    4.9116,
+    0.3
+   ],
+   "span": 6.4,
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipend_tile/6.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.3,
+     0.0
+    ],
+    [
+     3.65,
+     5.1619
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    7.3,
+    5.1619,
+    0.3
+   ],
+   "span": 6.4,
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipend_tile/6.4x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     7.3,
+     0.0
+    ],
+    [
+     3.65,
+     5.4548
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    7.3,
+    5.4548,
+    0.3
+   ],
+   "span": 6.4,
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipend_tile/8.4x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     9.3,
+     0.0
+    ],
+    [
+     4.65,
+     6.5761
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    9.3,
+    6.5761,
+    0.3
+   ],
+   "span": 8.399999999999999,
+   "types": [
+    "E"
+   ]
+  },
+  "roof/hipend_tile/8x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     8.9,
+     0.0
+    ],
+    [
+     4.45,
+     6.2933
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    8.9,
+    6.2933,
+    0.3
+   ],
+   "span": 8.0,
+   "types": [
+    "C"
+   ]
+  },
+  "roof/hipend_tile/9.6x42": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.5,
+     0.0
+    ],
+    [
+     5.25,
+     7.0646
+    ]
+   ],
+   "count": 92,
+   "kind": "hipend",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    10.5,
+    7.0646,
+    0.3
+   ],
+   "span": 9.6,
+   "types": [
+    "D"
+   ]
+  },
+  "roof/hipend_tile/9.6x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.5,
+     0.0
+    ],
+    [
+     5.25,
+     7.4246
+    ]
+   ],
+   "count": 24,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    10.5,
+    7.4246,
+    0.3
+   ],
+   "span": 9.600000000000001,
+   "types": [
+    "B"
+   ]
+  },
+  "roof/hipend_tile/9.6x48": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     10.5,
+     0.0
+    ],
+    [
+     5.25,
+     7.846
+    ]
+   ],
+   "count": 18,
+   "kind": "hipend",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    10.5,
+    7.846,
+    0.3
+   ],
+   "span": 9.600000000000001,
+   "types": [
+    "A"
+   ]
+  },
+  "roof/hipend_tile/9x45": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     9.9,
+     0.0
+    ],
+    [
+     4.95,
+     7.0004
+    ]
+   ],
+   "count": 54,
+   "kind": "hipend",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    9.9,
+    7.0004,
+    0.3
+   ],
+   "span": 9.0,
+   "types": [
+    "E"
+   ]
+  },
+  "roof/mansardDL_slate/4": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.0,
+     0.0
+    ],
+    [
+     4.0,
+     3.575
+    ],
+    [
+     1.1047,
+     3.575
+    ]
+   ],
+   "count": 6,
+   "dormer": true,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansardDR_slate/4": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.0,
+     0.0
+    ],
+    [
+     2.8953,
+     3.575
+    ],
+    [
+     0.0,
+     3.575
+    ]
+   ],
+   "count": 6,
+   "dormer": true,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansardD_slate/4": {
+   "count": 102,
+   "dormer": true,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansardL_slate/4": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.0,
+     0.0
+    ],
+    [
+     4.0,
+     3.575
+    ],
+    [
+     1.1047,
+     3.575
+    ]
+   ],
+   "count": 6,
+   "dormer": false,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansardR_slate/4": {
+   "clip": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     4.0,
+     0.0
+    ],
+    [
+     2.8953,
+     3.575
+    ],
+    [
+     0.0,
+     3.575
+    ]
+   ],
+   "count": 6,
+   "dormer": false,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansard_slate/4": {
+   "count": 22,
+   "dormer": false,
+   "kind": "mansard",
+   "role": "roof",
+   "size": [
+    4.0,
+    3.575,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/mansard_top": {
+   "count": 3,
+   "kind": "mansard_top",
+   "role": "roof",
+   "size": [
+    77.7905,
+    21.7905,
+    0.3
+   ],
+   "types": [
+    "hotel"
+   ]
+  },
+  "roof/slope_concrete/3.2x9.1217": {
+   "count": 324,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "F"
+   ]
+  },
+  "roof/slope_slate/4.3333x8.6025": {
+   "count": 12,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    4.3333,
+    8.6025,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/slope_slate/4x14.376": {
+   "count": 30,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    4.0,
+    14.376,
+    0.3
+   ],
+   "types": [
+    "townhall"
+   ]
+  },
+  "roof/slope_slate/4x7.4478": {
+   "count": 28,
+   "kind": "slope",
+   "pitch": 30,
+   "role": "roof",
+   "size": [
+    4.0,
+    7.4478,
+    0.3
+   ],
+   "types": [
+    "station"
+   ]
+  },
+  "roof/slope_tile/0.2x9.2176": {
+   "count": 6,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    0.2,
+    9.2176,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/0.2x9.6874": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    0.2,
+    9.6874,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/0.6x6.5761": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    0.6,
+    6.5761,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/0.8x20.4354": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    0.8,
+    20.4354,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/0.8x8.6793": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    0.8,
+    8.6793,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/0.8x9.1217": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    0.8,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/1.2x21.0011": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    1.2,
+    21.0011,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/1.2x9.6874": {
+   "count": 8,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    1.2,
+    9.6874,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/1.4x7.846": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    1.4,
+    7.846,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/1.8x8.8921": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    1.8,
+    8.8921,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/2.2x7.0004": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.2,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2.4x18.7383": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.4,
+    18.7383,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/2.4x7.4246": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.4,
+    7.4246,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/2.5x7.0004": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.5,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2.5x8.8921": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    2.5,
+    8.8921,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/2.6x21.8496": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.6,
+    21.8496,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/2.6x7.0004": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.6,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2.7333x8.8921": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    2.7333,
+    8.8921,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/2.85x19.7283": {
+   "count": 8,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.85,
+    19.7283,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/2.8x10.5359": {
+   "count": 24,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2.8x19.0212": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    19.0212,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/2.8x5.1619": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    5.1619,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/2.8x7.0004": {
+   "count": 378,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    7.0004,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2.8x7.3337": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    2.8,
+    7.3337,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/2.8x7.7075": {
+   "count": 10,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    7.7075,
+    0.3
+   ],
+   "types": [
+    "E",
+    "B"
+   ]
+  },
+  "roof/slope_tile/2.8x9.8288": {
+   "count": 52,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.8,
+    9.8288,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/2x10.5359": {
+   "count": 22,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.0,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C",
+    "B"
+   ]
+  },
+  "roof/slope_tile/2x9.1217": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    2.0,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/slope_tile/3.1x2.6163": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.1,
+    2.6163,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/3.2x10.5359": {
+   "count": 8,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/3.2x16.8999": {
+   "count": 16,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    16.8999,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.2x17.607": {
+   "count": 50,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    17.607,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.2x18.3141": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    18.3141,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.2x4.9116": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.2,
+    4.9116,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/3.2x7.0646": {
+   "count": 666,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.2,
+    7.0646,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/3.2x9.1217": {
+   "count": 648,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B",
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.2x9.6874": {
+   "count": 16,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.2,
+    9.6874,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.36x14.2128": {
+   "count": 10,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.36,
+    14.2128,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.4667x9.1217": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.4667,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/3.4x4.5962": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.4,
+    4.5962,
+    0.3
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "roof/slope_tile/3.4x7.0646": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.4,
+    7.0646,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/3.4x7.4246": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.4,
+    7.4246,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/3.5x7.846": {
+   "count": 40,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.5,
+    7.846,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x10.2372": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    10.2372,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x12.6283": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    12.6283,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x15.0195": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    15.0195,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x3.0637": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    3.0637,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x5.4548": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    5.4548,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6667x7.846": {
+   "count": 54,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.6667,
+    7.846,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3.6x16.4756": {
+   "count": 2,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.6,
+    16.4756,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3.6x9.1217": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.6,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/3.8x4.9116": {
+   "count": 16,
+   "kind": "slope",
+   "pitch": 42,
+   "role": "roof",
+   "size": [
+    3.8,
+    4.9116,
+    0.3
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "roof/slope_tile/3.9x3.0637": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    3.9,
+    3.0637,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/3x19.0212": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.0,
+    19.0212,
+    0.3
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "roof/slope_tile/3x6.2933": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    3.0,
+    6.2933,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/slope_tile/4.4x7.4246": {
+   "count": 4,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.4,
+    7.4246,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/4.6x5.4548": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 48,
+   "role": "roof",
+   "size": [
+    4.6,
+    5.4548,
+    0.3
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "roof/slope_tile/4x10.5359": {
+   "count": 412,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.0,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/slope_tile/4x9.1217": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    4.0,
+    9.1217,
+    0.3
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "roof/slope_tile/5x10.5359": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.0,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/slope_tile/5x3.4648": {
+   "count": 36,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    5.0,
+    3.4648,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "roof/slope_tile/6x10.5359": {
+   "count": 18,
+   "kind": "slope",
+   "pitch": 45,
+   "role": "roof",
+   "size": [
+    6.0,
+    10.5359,
+    0.3
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/arcade/2.8x3.6": {
+   "count": 189,
+   "kind": "arcade",
+   "role": "wall",
+   "size": [
+    2.8,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/arcade/3.2x4.2": {
+   "count": 704,
+   "kind": "arcade",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/arcade/4x4.2": {
+   "count": 584,
+   "kind": "arcade",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/attic/3.2": {
+   "count": 63,
+   "role": "parapet",
+   "size": [
+    3.2,
+    0.5,
+    0.9
+   ],
+   "types": [
+    "shell"
+   ]
+  },
+  "town/chimney": {
+   "count": 984,
+   "kind": "chimney",
+   "role": "chimney",
+   "size": [
+    0.7,
+    0.6,
+    2.1885
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "townhall",
+    "station"
+   ]
+  },
+  "town/cornice/2.8": {
+   "count": 840,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    2.8,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/cornice/2.8667": {
+   "count": 162,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    2.8667,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/cornice/3": {
+   "count": 19,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.0,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/cornice/3.2": {
+   "count": 2486,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.2,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/cornice/3.25": {
+   "count": 16,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.25,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/cornice/3.6667": {
+   "count": 3,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    3.6667,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/cornice/4": {
+   "count": 790,
+   "kind": "cornice",
+   "role": "cornice",
+   "size": [
+    4.0,
+    0.44,
+    0.42
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/downpipe/10.6": {
+   "count": 432,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    10.6
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/downpipe/13.8": {
+   "count": 400,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    13.8
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/downpipe/17": {
+   "count": 360,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    17.0
+   ],
+   "types": [
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/downpipe/3.6": {
+   "count": 108,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/downpipe/6.6": {
+   "count": 136,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    6.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/downpipe/7.4": {
+   "count": 44,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    7.4
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/downpipe/9.6": {
+   "count": 148,
+   "kind": "downpipe",
+   "role": "trim",
+   "size": [
+    0.16,
+    0.6,
+    9.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_door/2.8x3.6": {
+   "count": 118,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    2.8,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_door/3.2x4.2": {
+   "count": 364,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "D",
+    "shell"
+   ]
+  },
+  "town/g_door/4x4.2": {
+   "count": 168,
+   "kind": "g_door",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/g_plain/1x4.2": {
+   "count": 36,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    1.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "shell"
+   ]
+  },
+  "town/g_plain/2.6667x3.6": {
+   "count": 972,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    2.6667,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_plain/2.6x3.6": {
+   "count": 40,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    2.6,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_plain/2.8667x4.2": {
+   "count": 486,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    2.8667,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/g_plain/3.25x4.2": {
+   "count": 128,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.25,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "B",
+    "A",
+    "D"
+   ]
+  },
+  "town/g_plain/3.3333x4.2": {
+   "count": 972,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.3333,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "town/g_plain/3.6667x4.2": {
+   "count": 975,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "B",
+    "D"
+   ]
+  },
+  "town/g_plain/3x3.6": {
+   "count": 100,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_plain/3x4.2": {
+   "count": 49,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D",
+    "B"
+   ]
+  },
+  "town/g_plain/4.3333x4.2": {
+   "count": 1008,
+   "kind": "g_plain",
+   "role": "wall",
+   "size": [
+    4.3333,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/g_shopfront/2.8x3.6": {
+   "count": 341,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    2.8,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_shopfront/3.2x4.2": {
+   "count": 1210,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/g_shopfront/4x4.2": {
+   "count": 416,
+   "kind": "g_shopfront",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/g_window/2.8667x4.2": {
+   "count": 486,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    2.8667,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/g_window/2.8x3.6": {
+   "count": 759,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    2.8,
+    0.5,
+    3.6
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/g_window/3.25x4.2": {
+   "count": 16,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.25,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/g_window/3.2x4.2": {
+   "count": 2733,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "D",
+    "shell"
+   ]
+  },
+  "town/g_window/3.6667x4.2": {
+   "count": 3,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/g_window/3x4.2": {
+   "count": 19,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/g_window/4x4.2": {
+   "count": 584,
+   "kind": "g_window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    4.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/gable/10x45": {
+   "count": 4,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    10.0,
+    0.5,
+    5.0
+   ],
+   "span": 10.0,
+   "types": [
+    "E"
+   ]
+  },
+  "town/gable/12.8x45": {
+   "count": 4,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    12.8,
+    0.5,
+    6.4
+   ],
+   "span": 12.8,
+   "types": [
+    "massing"
+   ]
+  },
+  "town/gable/12.8x48": {
+   "count": 18,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    12.8,
+    0.5,
+    7.1079
+   ],
+   "span": 12.8,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/12x45": {
+   "count": 144,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    12.0,
+    0.5,
+    6.0
+   ],
+   "span": 12.0,
+   "types": [
+    "B",
+    "massing"
+   ]
+  },
+  "town/gable/13x45": {
+   "count": 22,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    13.0,
+    0.5,
+    6.5
+   ],
+   "span": 13.0,
+   "types": [
+    "E"
+   ]
+  },
+  "town/gable/14x45": {
+   "count": 130,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    14.0,
+    0.5,
+    7.0
+   ],
+   "span": 14.0,
+   "types": [
+    "C",
+    "B",
+    "E"
+   ]
+  },
+  "town/gable/16x48": {
+   "count": 18,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    16.0,
+    0.5,
+    8.8849
+   ],
+   "span": 16.0,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/19.2x48": {
+   "count": 18,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    19.2,
+    0.5,
+    10.6619
+   ],
+   "span": 19.200000000000003,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/23x45": {
+   "count": 2,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    23.0,
+    0.5,
+    11.5
+   ],
+   "span": 23.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "town/gable/24x45": {
+   "count": 4,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    24.0,
+    0.5,
+    12.0
+   ],
+   "span": 24.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "town/gable/25x45": {
+   "count": 2,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    25.0,
+    0.5,
+    12.5
+   ],
+   "span": 25.0,
+   "types": [
+    "massing"
+   ]
+  },
+  "town/gable/3.2x48": {
+   "count": 18,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    3.2,
+    0.5,
+    1.777
+   ],
+   "span": 3.2,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/6.4x48": {
+   "count": 18,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    6.4,
+    0.5,
+    3.554
+   ],
+   "span": 6.4,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/9.6x42": {
+   "count": 108,
+   "kind": "gable",
+   "pitch": 42,
+   "role": "gable",
+   "size": [
+    9.6,
+    0.5,
+    4.3219
+   ],
+   "span": 9.6,
+   "types": [
+    "D"
+   ]
+  },
+  "town/gable/9.6x48": {
+   "count": 28,
+   "kind": "gable",
+   "pitch": 48,
+   "role": "gable",
+   "size": [
+    9.6,
+    0.5,
+    5.3309
+   ],
+   "span": 9.600000000000001,
+   "types": [
+    "A"
+   ]
+  },
+  "town/gable/9x45": {
+   "count": 108,
+   "kind": "gable",
+   "pitch": 45,
+   "role": "gable",
+   "size": [
+    9.0,
+    0.5,
+    4.5
+   ],
+   "span": 9.0,
+   "types": [
+    "E"
+   ]
+  },
+  "town/mass": {
+   "count": 105,
+   "role": "mass",
+   "size": [
+    6.4,
+    12.0,
+    4.2
+   ],
+   "types": [
+    "massing"
+   ]
+  },
+  "town/parapet/2.8": {
+   "count": 378,
+   "role": "parapet",
+   "size": [
+    2.8,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/parapet/2.8333": {
+   "count": 324,
+   "role": "parapet",
+   "size": [
+    2.8333,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/parapet/2.875": {
+   "count": 432,
+   "role": "parapet",
+   "size": [
+    2.875,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "B"
+   ]
+  },
+  "town/parapet/3.0333": {
+   "count": 324,
+   "role": "parapet",
+   "size": [
+    3.0333,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/parapet/3.2": {
+   "count": 1350,
+   "role": "parapet",
+   "size": [
+    3.2,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/parapet/3.5": {
+   "count": 324,
+   "role": "parapet",
+   "size": [
+    3.5,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "town/parapet/4": {
+   "count": 378,
+   "role": "parapet",
+   "size": [
+    4.0,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/parapet/4.5": {
+   "count": 324,
+   "role": "parapet",
+   "size": [
+    4.5,
+    0.25,
+    1.0
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/plain/1x3.2": {
+   "count": 36,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    1.0,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "shell"
+   ]
+  },
+  "town/plain/2.6667x3": {
+   "count": 972,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    2.6667,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/plain/2.6x3": {
+   "count": 60,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    2.6,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/plain/2.8667x3.2": {
+   "count": 1458,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    2.8667,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/plain/3.25x3.2": {
+   "count": 244,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.25,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "B",
+    "A",
+    "D"
+   ]
+  },
+  "town/plain/3.3333x3.2": {
+   "count": 1944,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.3333,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "A"
+   ]
+  },
+  "town/plain/3.6667x3.2": {
+   "count": 2919,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "B",
+    "D"
+   ]
+  },
+  "town/plain/3x3": {
+   "count": 162,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/plain/3x3.2": {
+   "count": 88,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D",
+    "B"
+   ]
+  },
+  "town/plain/4.3333x3.2": {
+   "count": 2994,
+   "kind": "plain",
+   "role": "wall",
+   "size": [
+    4.3333,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/quoin/3.2": {
+   "count": 1010,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/quoin/3.56": {
+   "count": 344,
+   "kind": "quoin",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.56
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/quoinA/2.96": {
+   "count": 358,
+   "kind": "quoinA",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    2.96
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/quoinA/3": {
+   "count": 378,
+   "kind": "quoinA",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/quoinA/3.2": {
+   "count": 3189,
+   "kind": "quoinA",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/quoinA/3.56": {
+   "count": 1192,
+   "kind": "quoinA",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.56
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/quoinB/2.96": {
+   "count": 358,
+   "kind": "quoinB",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    2.96
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/quoinB/3": {
+   "count": 378,
+   "kind": "quoinB",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/quoinB/3.2": {
+   "count": 3189,
+   "kind": "quoinB",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/quoinB/3.56": {
+   "count": 1192,
+   "kind": "quoinB",
+   "role": "trim",
+   "size": [
+    0.62,
+    0.62,
+    3.56
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  "town/roof_flat": {
+   "count": 270,
+   "kind": "flat",
+   "role": "roof",
+   "size": [
+    3.1,
+    10.9,
+    0.3
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  "town/roof_hatch": {
+   "count": 234,
+   "kind": "roof_hatch",
+   "role": "roof",
+   "size": [
+    1.0,
+    1.0,
+    0.55
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  "town/roof_hvac": {
+   "count": 261,
+   "kind": "roof_hvac",
+   "role": "roof",
+   "size": [
+    2.4,
+    1.4,
+    1.3
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  "town/roof_vent": {
+   "count": 576,
+   "kind": "roof_vent",
+   "role": "roof",
+   "size": [
+    0.32,
+    0.32,
+    0.9
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  "town/slab": {
+   "count": 3758,
+   "kind": "floor",
+   "role": "slab",
+   "size": [
+    2.2,
+    10.0,
+    0.25
+   ],
+   "types": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ]
+  },
+  "town/soffit/2.8x3.1": {
+   "count": 189,
+   "kind": "soffit",
+   "role": "slab",
+   "size": [
+    2.8,
+    3.1,
+    0.25
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/soffit/3.2x3.1": {
+   "count": 704,
+   "kind": "soffit",
+   "role": "slab",
+   "size": [
+    3.2,
+    3.1,
+    0.25
+   ],
+   "types": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  "town/soffit/4x3.1": {
+   "count": 584,
+   "kind": "soffit",
+   "role": "slab",
+   "size": [
+    4.0,
+    3.1,
+    0.25
+   ],
+   "types": [
+    "C"
+   ]
+  },
+  "town/window/2.8667x3.2": {
+   "count": 1458,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    2.8667,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/window/2.8x3": {
+   "count": 1268,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    2.8,
+    0.5,
+    3.0
+   ],
+   "types": [
+    "E"
+   ]
+  },
+  "town/window/3.25x3.2": {
+   "count": 36,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.25,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/window/3.2x3.2": {
+   "count": 11433,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.2,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "A",
+    "B",
+    "D",
+    "shell"
+   ]
+  },
+  "town/window/3.6667x3.2": {
+   "count": 3,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.6667,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/window/3x3.2": {
+   "count": 34,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    3.0,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "D"
+   ]
+  },
+  "town/window/4x3.2": {
+   "count": 3476,
+   "kind": "window",
+   "role": "wall",
+   "size": [
+    4.0,
+    0.5,
+    3.2
+   ],
+   "types": [
+    "C"
+   ]
+  }
+ }
+}

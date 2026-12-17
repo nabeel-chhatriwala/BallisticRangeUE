@@ -1,0 +1,39 @@
+{
+ "far": {
+  "file": "far.r16",
+  "holes": "far_holes.r8",
+  "size": 1144,
+  "sections": 1,
+  "quads": 127,
+  "location_cm": [
+   -53000.0,
+   -114400.0,
+   8000.0
+  ],
+  "scale": [
+   200.0,
+   200.0,
+   64.0
+  ]
+ },
+ "near": {
+  "file": "near.r16",
+  "size": 1017,
+  "sections": 1,
+  "quads": 127,
+  "location_cm": [
+   -2200.0,
+   -12800.0,
+   0.0
+  ],
+  "scale": [
+   25.0,
+   25.0,
+   8.0
+  ]
+ },
+ "heights_m": [
+  -0.27,
+  205.79
+ ]
+}

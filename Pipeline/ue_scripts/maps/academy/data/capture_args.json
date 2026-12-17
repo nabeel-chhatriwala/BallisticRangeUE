@@ -1,0 +1,29 @@
+{
+ "shots": [
+  {
+   "light": "midday",
+   "views": [
+    "mast",
+    "scope10_radio_mast",
+    "scope25_radio_mast"
+   ]
+  },
+  {
+   "light": "dusk",
+   "views": [
+    "p5_fwd",
+    "p5_back",
+    "armoury",
+    "pad_aerial",
+    "village"
+   ]
+  }
+ ],
+ "res": [
+  1600,
+  900
+ ],
+ "frames": 48,
+ "tag": "_t4",
+ "out": "C:/Users/confido_employee/ue_shots/w14academy"
+}

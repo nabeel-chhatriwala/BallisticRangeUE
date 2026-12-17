@@ -1,0 +1,164 @@
+{
+ "species": [
+  {
+   "kind": "conifer",
+   "mesh": "/Game/Range/Content/Env2/Trees/SM_Env2_fir_a",
+   "id": "fir_a",
+   "file": "fir_a.bin",
+   "n": 12945
+  },
+  {
+   "kind": "conifer",
+   "mesh": "/Game/Range/Content/Env2/Trees/SM_Env2_fir_b_v2",
+   "id": "fir_b",
+   "file": "fir_b.bin",
+   "n": 12876
+  },
+  {
+   "kind": "conifer",
+   "mesh": "/Game/Range/Content/Veg/SM_BR_pine_a_LOD0",
+   "lods": [
+    "/Game/Range/Content/Veg/SM_BR_pine_a_LOD1",
+    "/Game/Range/Content/Veg/SM_BR_pine_a_LOD2"
+   ],
+   "id": "pine_a",
+   "file": "pine_a.bin",
+   "n": 10024
+  },
+  {
+   "kind": "conifer",
+   "mesh": "/Game/Range/Content/Veg/SM_BR_pine_b_LOD0",
+   "lods": [
+    "/Game/Range/Content/Veg/SM_BR_pine_b_LOD1",
+    "/Game/Range/Content/Veg/SM_BR_pine_b_LOD2"
+   ],
+   "id": "pine_b",
+   "file": "pine_b.bin",
+   "n": 10073
+  },
+  {
+   "kind": "broadleaf",
+   "mesh": "/Game/Range/Content/Env2/Trees/SM_Env2_broad_a",
+   "id": "broad_a",
+   "file": "broad_a.bin",
+   "n": 4941
+  },
+  {
+   "kind": "broadleaf",
+   "mesh": "/Game/Range/Content/Env2/Trees/SM_Env2_broad_b",
+   "id": "broad_b",
+   "file": "broad_b.bin",
+   "n": 4997
+  },
+  {
+   "kind": "shrub",
+   "mesh": "/Game/Range/Content/Veg/SM_BR_shrub_a_LOD0",
+   "lods": [
+    "/Game/Range/Content/Veg/SM_BR_shrub_a_LOD1",
+    "/Game/Range/Content/Veg/SM_BR_shrub_a_LOD2"
+   ],
+   "id": "shrub_a",
+   "file": "shrub_a.bin",
+   "n": 3218
+  },
+  {
+   "kind": "shrub",
+   "mesh": "/Game/Range/Content/Veg/SM_BR_shrub_b_LOD0",
+   "lods": [
+    "/Game/Range/Content/Veg/SM_BR_shrub_b_LOD1",
+    "/Game/Range/Content/Veg/SM_BR_shrub_b_LOD2"
+   ],
+   "id": "shrub_b",
+   "file": "shrub_b.bin",
+   "n": 2869
+  },
+  {
+   "kind": "shrub",
+   "mesh": "/Game/Range/Content/Veg/SM_BR_sapling_LOD0",
+   "lods": [
+    "/Game/Range/Content/Veg/SM_BR_sapling_LOD1",
+    "/Game/Range/Content/Veg/SM_BR_sapling_LOD2"
+   ],
+   "id": "sapling",
+   "file": "sapling.bin",
+   "n": 2031
+  },
+  {
+   "kind": "heather",
+   "mesh": "/Game/Range/Content/Env2/PH/shrub_02/shrub_02/StaticMeshes/shrub_02_a",
+   "id": "heather_a",
+   "file": "heather_a.bin",
+   "n": 7584
+  },
+  {
+   "kind": "heather",
+   "mesh": "/Game/Range/Content/Env2/PH/shrub_02/shrub_02/StaticMeshes/shrub_02_b",
+   "id": "heather_b",
+   "file": "heather_b.bin",
+   "n": 7214
+  },
+  {
+   "kind": "heather",
+   "mesh": "/Game/Range/Content/Env2/PH/shrub_02/shrub_02/StaticMeshes/shrub_02_c",
+   "id": "heather_c",
+   "file": "heather_c.bin",
+   "n": 7395
+  },
+  {
+   "kind": "grass",
+   "mesh": "/Game/Range/Content/Env2/Detail/SM_Env2_grass_dry_a",
+   "id": "grass_a",
+   "file": "grass_a.bin",
+   "n": 2121
+  },
+  {
+   "kind": "grass",
+   "mesh": "/Game/Range/Content/Env2/Detail/SM_Env2_grass_dry_c",
+   "id": "grass_c",
+   "file": "grass_c.bin",
+   "n": 1831
+  },
+  {
+   "kind": "grass",
+   "mesh": "/Game/Range/Content/Env2/Detail/SM_Env2_grass_dry_e",
+   "id": "grass_e",
+   "file": "grass_e.bin",
+   "n": 1788
+  },
+  {
+   "kind": "grass",
+   "mesh": "/Game/Range/Content/Env2/PH/grass_medium_02/grass_medium_02/StaticMeshes/grass_medium_02_a",
+   "id": "grass_m",
+   "file": "grass_m.bin",
+   "n": 1186
+  },
+  {
+   "kind": "grass",
+   "mesh": "/Game/Range/Content/Env2/PH/nettle_plant/nettle_plant/StaticMeshes/nettle_plant_medium_a_LOD0",
+   "id": "nettle",
+   "file": "nettle.bin",
+   "n": 320
+  },
+  {
+   "kind": "lawn",
+   "mesh": "/Game/Range/Content/Veg2/Grass/grass_lawn_a/StaticMeshes/grass_lawn_a",
+   "id": "lawn_a",
+   "file": "lawn_a.bin",
+   "n": 40928
+  },
+  {
+   "kind": "lawn",
+   "mesh": "/Game/Range/Content/Veg2/Grass/grass_lawn_b/StaticMeshes/grass_lawn_b",
+   "id": "lawn_b",
+   "file": "lawn_b.bin",
+   "n": 29591
+  },
+  {
+   "kind": "lawn",
+   "mesh": "/Game/Range/Content/Veg2/Grass/grass_meadow_a/StaticMeshes/grass_meadow_a",
+   "id": "meadow_a",
+   "file": "meadow_a.bin",
+   "n": 3251
+  }
+ ]
+}

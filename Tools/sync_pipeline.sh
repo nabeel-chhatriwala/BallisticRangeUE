@@ -10,8 +10,8 @@ rm -rf "$DST"; mkdir -p "$DST"
 cd "$SRC"
 find . -type d \( -name venv -o -name .venv -o -name __pycache__ -o -name node_modules -o -name dl -o -name downloads \
         -o -name out -o -name 'out_*' -o -name cache -o -name tmp -o -name scratch -o -name 'backup*' -o -name dump \
-        -o -name _args -o -name qc -o -name src -o -name logs -o -name orig -o -iname '*sydney*' \) -prune -o \
-     -type f \( -name '*.py' -o -name '*.sh' -o -name '*.json' -o -name '*.h' -o -name '*.cpp' -o -name '*.inl' \
+        -o -name _args -o -name qc -o -name 'qc[0-9]*' -o -name src -o -name logs -o -name orig -o -iname '*sydney*' \) -prune -o \
+     -type f ! -name '_drv_*.py' \( -name '*.py' -o -name '*.sh' -o -name '*.json' -o -name '*.h' -o -name '*.cpp' -o -name '*.inl' \
         -o -name '*.hlsl' -o -name '*.bat' -o -name '*.ps1' -o -name '*.md' -o -name '*.ini' -o -name '*.gd' -o -name '*.csv' \
         -o -name 'README*' \) -size -1000k -print0 |
   while IFS= read -r -d '' f; do mkdir -p "$DST/$(dirname "$f")"; cp -p "$f" "$DST/$f"; done

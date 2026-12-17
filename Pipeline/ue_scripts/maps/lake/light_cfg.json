@@ -1,0 +1,150 @@
+{
+ "_doc": "W14 LAKE lighting preset 'afternoon' (build_lake_light.py): m4 15:30 late-summer afternoon, sun bearing 215 / elevation 30 in the post frame (behind the L0 post, low over the hotel's left shoulder), scattered cumulus, light haze over the water. Values follow polish/look_params.json (the game's calibrated look) and its ToD 'Afternoon' preset. 15:15 W14 LAKE: haze cut (mie 0.028->0.012, fog 0.0011->0.0005, ground fog 0.006->0.0025), sun less amber, exposure bias -0.8->-0.4 after ev1 (grey veil).",
+ "afternoon": {
+  "sun_label": "Sun",
+  "sun": {
+   "bearing": 215.0,
+   "elevation": 30.0,
+   "props": {
+    "intensity": 100000.0,
+    "light_color": [
+     255,
+     240,
+     222
+    ],
+    "light_source_angle": 0.5357,
+    "cast_shadows": true,
+    "cast_cloud_shadows": true,
+    "dynamic_shadow_distance_movable_light": 30000.0,
+    "volumetric_scattering_intensity": 1.6,
+    "contact_shadow_length": 0.03,
+    "enable_light_shaft_bloom": true,
+    "bloom_scale": 0.15,
+    "bloom_threshold": 4.0
+   }
+  },
+  "atmo": {
+   "sky_luminance_factor": [
+    1.1,
+    1.25,
+    1.6,
+    1.0
+   ],
+   "mie_scattering_scale": 0.012,
+   "rayleigh_scattering_scale": 0.0331,
+   "aerial_pespective_view_distance_scale": 1.0
+  },
+  "skylight": {
+   "intensity": 2.7,
+   "light_color": [
+    192,
+    212,
+    255
+   ],
+   "lower_hemisphere_is_black": false,
+   "lower_hemisphere_color": [
+    0.07,
+    0.068,
+    0.055,
+    1.0
+   ]
+  },
+  "cloud": {
+   "coverage": 0.05,
+   "density": 0.008,
+   "props": {
+    "view_sample_count_scale": 0.6,
+    "shadow_view_sample_count_scale": 0.5,
+    "shadow_tracing_distance": 8.0,
+    "layer_bottom_altitude": 1.5,
+    "layer_height": 4.5
+   }
+  },
+  "fog": {
+   "_z": -450.0,
+   "fog_density": 0.0005,
+   "fog_height_falloff": 0.22,
+   "start_distance": 3000.0,
+   "enable_volumetric_fog": true,
+   "volumetric_fog_scattering_distribution": 0.75,
+   "volumetric_fog_extinction_scale": 1.5,
+   "volumetric_fog_distance": 15000.0,
+   "sky_atmosphere_ambient_contribution_color_scale": [
+    1.15,
+    1.0,
+    0.8,
+    1.0
+   ],
+   "_second": {
+    "fog_density": 0.0025,
+    "fog_height_falloff": 0.9,
+    "fog_height_offset": 0.0
+   }
+  },
+  "post": {
+   "dynamic_global_illumination_method": "DynamicGlobalIlluminationMethod.LUMEN",
+   "reflection_method": "ReflectionMethod.LUMEN",
+   "auto_exposure_method": "AutoExposureMethod.AEM_HISTOGRAM",
+   "auto_exposure_apply_physical_camera_exposure": false,
+   "auto_exposure_min_brightness": 11.0,
+   "auto_exposure_max_brightness": 14.5,
+   "auto_exposure_bias": -0.4,
+   "auto_exposure_speed_up": 2.0,
+   "auto_exposure_speed_down": 1.5,
+   "white_temp": 6300.0,
+   "film_slope": 1.0,
+   "film_toe": 0.2,
+   "film_shoulder": 0.26,
+   "film_black_clip": 0.0,
+   "film_white_clip": 0.04,
+   "color_saturation": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "color_contrast": [
+    1.08,
+    1.08,
+    1.08,
+    1.0
+   ],
+   "color_gamma_shadows": [
+    1.1,
+    1.1,
+    1.1,
+    1.0
+   ],
+   "color_gain_shadows": [
+    0.98,
+    1.0,
+    1.03,
+    1.0
+   ],
+   "color_gain_highlights": [
+    1.02,
+    1.0,
+    0.98,
+    1.0
+   ],
+   "bloom_intensity": 0.4,
+   "film_grain_intensity": 0.05,
+   "vignette_intensity": 0.3,
+   "scene_fringe_intensity": 0.1,
+   "motion_blur_amount": 0.35,
+   "motion_blur_max": 3.0,
+   "local_exposure_highlight_contrast_scale": 0.9,
+   "local_exposure_shadow_contrast_scale": 0.5,
+   "local_exposure_detail_strength": 1.8,
+   "sharpen": 0.4,
+   "lumen_final_gather_quality": 2.0,
+   "lumen_scene_lighting_quality": 1.5,
+   "lumen_reflection_quality": 1.5,
+   "lumen_scene_detail": 1.5,
+   "lumen_scene_view_distance": 60000.0,
+   "lumen_max_trace_distance": 60000.0,
+   "lumen_skylight_leaking": 0.05,
+   "lumen_diffuse_color_boost": 1.15
+  }
+ }
+}

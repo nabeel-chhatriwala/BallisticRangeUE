@@ -1,0 +1,47 @@
+# W14 KIT: shared prop catalogue (pure python). size = [x, y, z] metres of the blockout / nominal bounds; pivot = bottom
+# centre, front faces -y (the side a viewer stands on), length along x. mat = destruction class role of the blockout.
+PROPS = {
+    # street furniture
+    "lamp_post": dict(size=[0.4, 0.4, 4.2], mat="metal", desc="cast-iron square lantern on a post (square / old town)"),
+    "lamp_led": dict(size=[0.3, 1.2, 8.0], mat="metal", desc="slim LED street pole with an arm (avenue, car parks)"),
+    "lantern_wall": dict(size=[0.4, 0.7, 0.9], mat="metal", desc="cast-iron wall-bracket lantern (pivot at the wall plate bottom, arm toward -y)"),
+    "bench": dict(size=[1.8, 0.65, 0.85], mat="wood", desc="timber-slat bench on cast-iron frames"),
+    "bollard_granite": dict(size=[0.35, 0.35, 0.85], mat="stone", desc="granite bollard"),
+    "bollard_steel": dict(size=[0.2, 0.2, 0.95], mat="metal", desc="steel bollard"),
+    "bin": dict(size=[0.5, 0.5, 1.0], mat="metal", desc="steel waste bin"),
+    "planter": dict(size=[1.2, 1.2, 0.75], mat="stone", desc="stone planter box"),
+    "barrier_bikerack": dict(size=[2.5, 0.6, 1.1], mat="metal", desc="bike-rack crowd barrier (rope line)"),
+    "stanchion": dict(size=[0.35, 0.35, 1.0], mat="metal", desc="rope-line stanchion"),
+    "ad_column": dict(size=[1.3, 1.3, 3.6], mat="render", desc="cylindrical advertising column (blank / fictional posters)"),
+    "bus_shelter": dict(size=[4.2, 1.6, 2.6], mat="glass", desc="bus shelter, glass + steel"),
+    "flagpole": dict(size=[0.2, 0.2, 8.0], mat="metal", desc="flagpole with a blank / fictional flag"),
+    "flagpole_wall": dict(size=[0.12, 1.8, 0.12], mat="metal", desc="wall flagpole, 45 deg (balcony / belvedere)"),
+    "sign_blank": dict(size=[0.7, 0.08, 2.6], mat="metal", desc="sign post with a blank plate"),
+    "street_plate": dict(size=[0.6, 0.03, 0.25], mat="metal", desc="enamel street name plate (blank)"),
+    "utility_cabinet": dict(size=[0.9, 0.4, 1.3], mat="metal", desc="utility cabinet"),
+    "drinking_fountain": dict(size=[0.6, 0.6, 1.1], mat="stone", desc="drinking fountain"),
+    "cafe_set": dict(size=[1.6, 1.6, 0.9], mat="metal", desc="cafe table + 2 chairs"),
+    "parasol": dict(size=[2.6, 2.6, 2.5], mat="fabric", desc="cafe parasol"),
+    "memorial": dict(size=[2.4, 2.4, 6.5], mat="stone", desc="war memorial: plinth + obelisk"),
+    # event layer
+    "magnetometer": dict(size=[0.95, 0.75, 2.25], mat="plastic", desc="walk-through magnetometer arch"),
+    "screening_table": dict(size=[1.8, 0.75, 0.75], mat="plastic", desc="screening table"),
+    "press_riser": dict(size=[6.0, 3.0, 1.0], mat="wood", desc="press riser 6 x 3 x 1 m with steps"),
+    "market_stall": dict(size=[3.0, 2.0, 2.6], mat="fabric", desc="market stall with a striped awning"),
+    "event_tent": dict(size=[3.0, 3.0, 3.1], mat="fabric", desc="pop-up event tent / canopy 3 x 3 m"),
+    "pa_tower": dict(size=[0.8, 0.7, 2.6], mat="plastic", desc="PA speaker stack on a stand"),
+    "stage": dict(size=[8.0, 4.0, 1.2], mat="wood", desc="stage platform"),
+    # vehicles (fictional, unbranded)
+    "car_sedan": dict(size=[4.7, 1.82, 1.45], mat="metal", desc="mid-size sedan"),
+    "car_estate": dict(size=[4.75, 1.82, 1.5], mat="metal", desc="estate car"),
+    "car_suv": dict(size=[4.9, 2.0, 1.8], mat="metal", desc="black SUV (APS motorcade)"),
+    "van": dict(size=[5.3, 2.0, 2.3], mat="metal", desc="compact / delivery van"),
+    "van_police": dict(size=[5.9, 2.1, 2.7], mat="metal", desc="boxy municipal police van"),
+    "van_isd": dict(size=[5.9, 2.1, 2.7], mat="metal", desc="black ISD van with a light bar"),
+    "coach": dict(size=[12.2, 2.55, 3.6], mat="metal", desc="coach"),
+    "sat_truck": dict(size=[8.5, 2.5, 4.2], mat="metal", desc="outside-broadcast satellite truck"),
+    # academy
+    "floodlight_mast": dict(size=[1.6, 1.0, 15.0], mat="metal", desc="15 m floodlight mast"),
+    "fence_panel": dict(size=[3.0, 0.1, 2.4], mat="metal", desc="security fence panel (welded mesh) with post"),
+    "gate_barrier": dict(size=[5.0, 0.6, 1.2], mat="metal", desc="gatehouse boom barrier"),
+}

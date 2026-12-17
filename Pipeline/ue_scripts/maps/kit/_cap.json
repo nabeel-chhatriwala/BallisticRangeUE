@@ -1,0 +1,219 @@
+{
+ "level": "/Game/BRMaps/Kit/_Test/KitTest",
+ "out": "C:/Users/confido_employee/ue_shots/kit/real3",
+ "res": [
+  1600,
+  900
+ ],
+ "frames": 32,
+ "passes": [
+  {
+   "sun": [
+    -32,
+    62
+   ],
+   "sun_intensity": 9.0,
+   "mpc": {
+    "NightFactor": 0.0
+   },
+   "views": [
+    {
+     "name": "d_row1_ABC",
+     "eye": [
+      14,
+      -24,
+      1.7
+     ],
+     "tgt": [
+      26,
+      0,
+      7
+     ],
+     "vfov": 60
+    },
+    {
+     "name": "d_row1_CDE",
+     "eye": [
+      76,
+      -28,
+      2.0
+     ],
+     "tgt": [
+      82,
+      0,
+      8
+     ],
+     "vfov": 65
+    },
+    {
+     "name": "d_closeup_B",
+     "eye": [
+      26.5,
+      -7,
+      1.7
+     ],
+     "tgt": [
+      27.5,
+      0,
+      6.5
+     ],
+     "vfov": 70
+    },
+    {
+     "name": "d_townhall",
+     "eye": [
+      22,
+      18,
+      2.0
+     ],
+     "tgt": [
+      22,
+      54,
+      15
+     ],
+     "vfov": 65
+    },
+    {
+     "name": "d_station_hotel",
+     "eye": [
+      110,
+      16,
+      3.0
+     ],
+     "tgt": [
+      140,
+      54,
+      10
+     ],
+     "vfov": 70
+    },
+    {
+     "name": "d_terrace",
+     "eye": [
+      145.0,
+      55.0,
+      17.7
+     ],
+     "tgt": [
+      152.0,
+      47.0,
+      16.2
+     ],
+     "vfov": 75
+    },
+    {
+     "name": "d_precast",
+     "eye": [
+      42,
+      84,
+      2.0
+     ],
+     "tgt": [
+      52,
+      108,
+      4
+     ],
+     "vfov": 70
+    },
+    {
+     "name": "d_aerial",
+     "eye": [
+      60,
+      -45,
+      45
+     ],
+     "tgt": [
+      85,
+      45,
+      0
+     ],
+     "vfov": 60
+    },
+    {
+     "name": "d_props",
+     "eye": [
+      12,
+      -31,
+      2.2
+     ],
+     "tgt": [
+      24,
+      -20,
+      0.8
+     ],
+     "vfov": 60
+    },
+    {
+     "name": "d_armoury",
+     "eye": [
+      100,
+      96,
+      2.0
+     ],
+     "tgt": [
+      112,
+      108,
+      3
+     ],
+     "vfov": 65
+    }
+   ]
+  },
+  {
+   "sun": [
+    -30,
+    230
+   ],
+   "sun_intensity": 0.03,
+   "sky_intensity": 0.04,
+   "mpc": {
+    "NightFactor": 1.0
+   },
+   "views": [
+    {
+     "name": "n_row1_ABC",
+     "eye": [
+      14,
+      -24,
+      1.7
+     ],
+     "tgt": [
+      26,
+      0,
+      7
+     ],
+     "vfov": 60
+    },
+    {
+     "name": "n_townhall",
+     "eye": [
+      22,
+      18,
+      2.0
+     ],
+     "tgt": [
+      22,
+      54,
+      15
+     ],
+     "vfov": 65
+    },
+    {
+     "name": "n_station_hotel",
+     "eye": [
+      110,
+      16,
+      3.0
+     ],
+     "tgt": [
+      140,
+      54,
+      10
+     ],
+     "vfov": 70
+    }
+   ],
+   "exposure": 2.5
+  }
+ ]
+}

@@ -272,13 +272,23 @@ return lerp(Col * Bright, float3(0.40, 0.17, 0.14), tis);
 HLSL_STAIN = r"""
 float4 dc = DC;
 float code = floor(dc.r + 0.5);
+// W11 BLOOD (V4): size LOD. BLOOD draws fine stains larger than they are so they stay visible at range (walls: >= 1.8 mm) and
+// writes physical / drawn into the fraction of R (0.4 (1 - ratio)). Close up, where the stain covers enough pixels, it shrinks
+// back toward its true size inside the decal box (no uniform "sticker dots" at inspection range); far away it keeps >= ~2.5 px.
+float frc = max(dc.r - code, 0.0);
+float physK = saturate(1.0 - frc / 0.4);
+float2 uvd = max(abs(ddx(UV)), abs(ddy(UV)));
+float pxAcross = 1.0 / max(max(uvd.x, uvd.y), 1e-6);
+float kk = clamp(2.5 / max(pxAcross * 0.62, 1e-3), physK, 1.0);
+float2 uvk = (UV - 0.5) / kk + 0.5;
+float inK = (all(uvk >= 0.0) && all(uvk <= 1.0)) ? 1.0 : 0.0;
 float tis = code >= 31.5 ? 1.0 : 0.0;        // W5: >= 32 = tissue fleck (rifle exit): pale pink-grey, matte-wet
 code -= 32.0 * tis;
 float cellf = fmod(code, 16.0);
 float soft = code >= 15.5 ? 1.0 : 0.0;
 float2 cell = float2(fmod(cellf, 4.0), floor(cellf / 4.0)) * 0.25;
-float2 uv = clamp(UV, 0.004, 0.996);
-float4 s = Tex.Sample(TexSampler, cell + uv * 0.25);
+float2 uv = clamp(uvk, 0.004, 0.996);
+float4 s = Tex.Sample(TexSampler, cell + uv * 0.25) * inK;
 float age = max(0.0, Now - dc.g);
 """ + HLSL_AGE + r"""
 // W5 BLOODFX. thickness (um) -> optical depth; the atlas G channel is the film profile (dome + coffee-ring rim), A the fine detail
@@ -717,6 +727,11 @@ float nWarp = F.vn(uv * float2(220.0, 1700.0));
 float nWeft = F.vn(uv * float2(1700.0, 220.0));
 float nBun  = F.vn(uv * float2(95.0, 95.0) + 5.3);
 float wk = max(nWarp, nWeft) * 0.62 + nBun * 0.38;
+// W11b: one isotropic fibrous noise for the hole fray and the soak edge (rotated octaves: no u / v crosshatch); the W5 warp / weft
+// noise above is only left for the (dead) W5 branch and compiles out
+float2 ruv = float2(uv.x * 0.8 - uv.y * 0.6, uv.x * 0.6 + uv.y * 0.8);
+float nf = F.vn(uv * 520.0 + 3.1) * 0.6 + F.vn(ruv * 1350.0 + 7.7) * 0.4;
+wk = nf;
 // hole: frayed edge (threads pushed in, ragged), then the torn / scorched fringe
 float frayAmt = smoothstep(0.04, 0.3, w.r);
 Opac = 1.0 - smoothstep(0.45, 0.55, w.r + (wk - 0.5) * 0.34 * frayAmt);
@@ -725,17 +740,51 @@ col = lerp(col, col * 0.3, saturate(w.g * 0.8));
 col = lerp(col, col * 0.45, ringFib * 0.7);
 // the amount of blood in the fibres (the mask: wound blood B, soak R, spatter G, clots B of the blood mask)
 float amt = saturate(bm.r * 1.6 + bm.g * 0.8 + w.b * 0.5 + bm.b * 0.5);
-// wet front: the field thresholded against the weave noise only near its edge (the centre is fully wet): irregular, fibre-wise
-float fld = amt + (wk - 0.5) * 0.6 * (1.0 - smoothstep(0.55, 0.95, amt));
-float wet = smoothstep(0.22, 0.36, fld);
-// the wet fringe is darker still: dye concentrates at the evaporating / wicking front
-float front = wet * (1.0 - smoothstep(0.36, 0.62, fld));
-float tauC = (0.35 + 4.2 * amt + 1.6 * front) * wet;
-float3 Tc = exp(-kAbs * tauC);
-float3 dyed = col * Tc * 0.82;                                      // fabric under a blood-filled weave: wet = darker, red
-dyed = lerp(dyed, dyed * 0.5 + float3(0.008, 0.002, 0.0015), saturate(bm.b));
-col = lerp(col, dyed, wet);
-float wetCore = wet * smoothstep(0.5, 0.95, amt);
+float wet = 0.0, wetCore = 0.0;
+// W11 BLOOD: the W11 soak is the only path. (An earlier W11 draft chose between W11 / W5 by the BloodMask alpha, but the canvas
+// splat draws overwrite the alpha inside every drawn rect: rectangular W5 patches in b2n. Rollback = patch_cloth_w11.py
+// BRB_CLOTH_CODE=w5, the exact W5 code.)
+if (true)
+{
+    // W11 BLOOD: blood in a cotton weave. The soak is
+    // graded (BLOOD paints ~soakK ln(R / d)): optical depth ~ amt^1.35, so the fringe the wicking front just reached is a
+    // light, soft-edged pink-red and the core around the wound a saturated dark crimson. No dark rim on a fresh stain: the
+    // coffee-ring tide line only forms as it dries. The weave breaks the front only where little blood has arrived.
+    // W11b (LEAD review: square criss-cross steps at the edge, also at scope range): the warp / weft noise (stretched along u OR v)
+    // made a plus-shaped stepped fringe and the 512^2 mask's bilinear contour showed texel steps. The edge threshold is now
+    // warped by an isotropic fibrous noise (two value-noise octaves on rotated UVs: ~3 mm and ~1.2 mm features, no grid axis),
+    // over a wider soft ramp; the mask itself is 1024^2 now (blood.json masks.clothRes).
+    float fld = amt + (nf - 0.5) * 0.24 * (1.0 - smoothstep(0.25, 0.70, amt));
+    wet = smoothstep(0.03, 0.32, fld);
+    float a2 = saturate(amt);
+    float tauC = (0.12 + 4.4 * pow(a2, 1.35)) * wet;
+    float3 Tc = exp(-kAbs * tauC);
+    float3 dyed = col * Tc * lerp(0.95, 0.80, a2);                    // the fibres still scatter: the knit stays visible in the stain
+    // plasma halo: serum wicks a little ahead of the cells (a faint yellow-pink fringe on a fresh stain)
+    float halo = smoothstep(0.02, 0.10, fld) * (1.0 - smoothstep(0.10, 0.30, fld)) * (1.0 - saturate(age / 1800.0));
+    col = lerp(col, col * float3(0.97, 0.90, 0.85), halo * 0.4);
+    dyed = lerp(dyed, dyed * 0.5 + float3(0.008, 0.002, 0.0015), saturate(bm.b));   // clotted = darker, gel
+    // drying (tens of minutes): a darker tide line at the dried front
+    float dry = saturate(age / 2400.0);
+    float tide = dry * (1.0 - smoothstep(0.30, 0.55, fld)) * smoothstep(0.12, 0.28, fld);
+    dyed *= 1.0 - 0.35 * tide;
+    col = lerp(col, dyed, wet);
+    wetCore = wet * smoothstep(0.45, 0.90, a2) * (1.0 - 0.8 * dry);
+}
+else
+{
+    // W5 BLOODFX look (BloodMask alpha 1): wet front = the field thresholded against the weave noise near its edge
+    float fld = amt + (wk - 0.5) * 0.6 * (1.0 - smoothstep(0.55, 0.95, amt));
+    wet = smoothstep(0.22, 0.36, fld);
+    // the wet fringe is darker still: dye concentrates at the evaporating / wicking front
+    float front = wet * (1.0 - smoothstep(0.36, 0.62, fld));
+    float tauC = (0.35 + 4.2 * amt + 1.6 * front) * wet;
+    float3 Tc = exp(-kAbs * tauC);
+    float3 dyed = col * Tc * 0.82;                                      // fabric under a blood-filled weave: wet = darker, red
+    dyed = lerp(dyed, dyed * 0.5 + float3(0.008, 0.002, 0.0015), saturate(bm.b));
+    col = lerp(col, dyed, wet);
+    wetCore = wet * smoothstep(0.5, 0.95, amt);
+}
 Rough = saturate(lerp(Roughness, 0.5, wet * 0.6) - wetCore * 0.2 - saturate(Wetness) * 0.15);
 Spec = lerp(Specular, 0.45, wetCore);
 NrmOut = Normal;

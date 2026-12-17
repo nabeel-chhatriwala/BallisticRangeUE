@@ -1,0 +1,18 @@
+{
+ "project_bases": {},
+ "engine_bases": {
+  "/InterchangeAssets/gltf/M_Default.M_Default": [
+   "used_with_instanced_static_meshes",
+   "used_with_nanite"
+  ]
+ },
+ "reparent": {
+  "/Game/Imported/Guns/ammo/556_case/Materials/brass.brass": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/556_case/Materials/brass_fired.brass_fired": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/556_case/Materials/sealant_red.sealant_red": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/762x54r_case/Materials/brass_fired.brass_fired": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/50bmg_case/Materials/brass.brass": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/50bmg_case/Materials/brass_fired.brass_fired": "/InterchangeAssets/gltf/M_Default.M_Default",
+  "/Game/Imported/Guns/ammo/50bmg_case/Materials/sealant_red.sealant_red": "/InterchangeAssets/gltf/M_Default.M_Default"
+ }
+}

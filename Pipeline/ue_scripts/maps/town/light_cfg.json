@@ -1,0 +1,379 @@
+{
+ "_doc": "W14 TOWN lighting presets (build_light.py). Day = m2 10:30 bright autumn, sun bearing 230 / elev 30 (post frame). Night = m6 22:30, moon 40 / 25, sodium lanterns unshadowed. Post values follow polish/look_params.json (the game's calibrated look).",
+ "_build": [
+  "day",
+  "night"
+ ],
+ "day": {
+  "sun_label": "Sun",
+  "sun": {
+   "bearing": 230.0,
+   "elevation": 30.0,
+   "props": {
+    "intensity": 100000.0,
+    "light_color": [
+     255,
+     236,
+     214
+    ],
+    "light_source_angle": 0.5357,
+    "cast_shadows": true,
+    "cast_cloud_shadows": true,
+    "dynamic_shadow_distance_movable_light": 30000.0,
+    "volumetric_scattering_intensity": 1.2,
+    "contact_shadow_length": 0.03,
+    "enable_light_shaft_bloom": true,
+    "bloom_scale": 0.15,
+    "bloom_threshold": 4.0
+   }
+  },
+  "atmo": {
+   "sky_luminance_factor": [
+    1.1,
+    1.25,
+    1.6,
+    1.0
+   ],
+   "mie_scattering_scale": 0.02,
+   "rayleigh_scattering_scale": 0.0331,
+   "aerial_pespective_view_distance_scale": 1.6
+  },
+  "skylight": {
+   "intensity": 2.6,
+   "light_color": [
+    192,
+    212,
+    255
+   ],
+   "lower_hemisphere_is_black": false,
+   "lower_hemisphere_color": [
+    0.07,
+    0.065,
+    0.05,
+    1.0
+   ]
+  },
+  "cloud": {
+   "coverage": 0.05,
+   "density": 0.008,
+   "props": {
+    "view_sample_count_scale": 0.6,
+    "shadow_view_sample_count_scale": 0.5,
+    "shadow_tracing_distance": 8.0,
+    "layer_bottom_altitude": 1.6,
+    "layer_height": 5.0
+   }
+  },
+  "fog": {
+   "fog_density": 0.0011,
+   "fog_height_falloff": 0.18,
+   "start_distance": 3000.0,
+   "enable_volumetric_fog": true,
+   "volumetric_fog_scattering_distribution": 0.75,
+   "volumetric_fog_extinction_scale": 2.0,
+   "volumetric_fog_distance": 12000.0,
+   "sky_atmosphere_ambient_contribution_color_scale": [
+    1.1,
+    1.0,
+    0.85,
+    1.0
+   ]
+  },
+  "post": {
+   "dynamic_global_illumination_method": "DynamicGlobalIlluminationMethod.LUMEN",
+   "reflection_method": "ReflectionMethod.LUMEN",
+   "auto_exposure_method": "AutoExposureMethod.AEM_HISTOGRAM",
+   "auto_exposure_apply_physical_camera_exposure": false,
+   "auto_exposure_min_brightness": 10.5,
+   "auto_exposure_max_brightness": 14.0,
+   "auto_exposure_bias": -0.8,
+   "auto_exposure_speed_up": 2.0,
+   "auto_exposure_speed_down": 1.5,
+   "white_temp": 6300.0,
+   "film_slope": 1.0,
+   "film_toe": 0.2,
+   "film_shoulder": 0.26,
+   "film_black_clip": 0.0,
+   "film_white_clip": 0.04,
+   "color_saturation": [
+    0.92,
+    0.92,
+    0.92,
+    1.0
+   ],
+   "color_contrast": [
+    1.05,
+    1.05,
+    1.05,
+    1.0
+   ],
+   "color_gamma_shadows": [
+    1.1,
+    1.1,
+    1.1,
+    1.0
+   ],
+   "color_gain_shadows": [
+    0.98,
+    1.0,
+    1.03,
+    1.0
+   ],
+   "color_gain_highlights": [
+    1.02,
+    1.0,
+    0.98,
+    1.0
+   ],
+   "bloom_intensity": 0.4,
+   "film_grain_intensity": 0.05,
+   "vignette_intensity": 0.3,
+   "scene_fringe_intensity": 0.1,
+   "motion_blur_amount": 0.35,
+   "motion_blur_max": 3.0,
+   "local_exposure_highlight_contrast_scale": 0.9,
+   "local_exposure_shadow_contrast_scale": 0.5,
+   "local_exposure_detail_strength": 1.8,
+   "sharpen": 0.4,
+   "lumen_final_gather_quality": 2.0,
+   "lumen_scene_lighting_quality": 1.5,
+   "lumen_reflection_quality": 1.5,
+   "lumen_scene_detail": 1.5,
+   "lumen_scene_view_distance": 40000.0,
+   "lumen_max_trace_distance": 40000.0,
+   "lumen_skylight_leaking": 0.05,
+   "lumen_diffuse_color_boost": 1.15
+  }
+ },
+ "night": {
+  "sun_label": "Moon",
+  "sun": {
+   "bearing": 40.0,
+   "elevation": 25.0,
+   "props": {
+    "intensity": 2.0,
+    "light_color": [
+     150,
+     175,
+     255
+    ],
+    "light_source_angle": 0.53,
+    "cast_shadows": true,
+    "cast_cloud_shadows": true,
+    "dynamic_shadow_distance_movable_light": 20000.0,
+    "volumetric_scattering_intensity": 1.0,
+    "atmosphere_sun_disk_color_scale": [
+     0.05,
+     0.05,
+     0.05,
+     1.0
+    ]
+   }
+  },
+  "atmo": {
+   "sky_luminance_factor": [
+    0.5,
+    0.6,
+    1.0,
+    1.0
+   ],
+   "mie_scattering_scale": 0.02,
+   "aerial_pespective_view_distance_scale": 1.0
+  },
+  "skylight": {
+   "intensity": 1.0,
+   "light_color": [
+    150,
+    170,
+    230
+   ],
+   "lower_hemisphere_is_black": false,
+   "lower_hemisphere_color": [
+    0.004,
+    0.004,
+    0.006,
+    1.0
+   ]
+  },
+  "cloud": {
+   "coverage": 0.25,
+   "density": 0.01,
+   "props": {
+    "view_sample_count_scale": 0.5,
+    "shadow_view_sample_count_scale": 0.4,
+    "layer_bottom_altitude": 1.4,
+    "layer_height": 4.0
+   }
+  },
+  "fog": {
+   "fog_density": 0.006,
+   "fog_height_falloff": 0.35,
+   "start_distance": 1500.0,
+   "fog_inscattering_luminance": [
+    0.004,
+    0.005,
+    0.008,
+    1.0
+   ],
+   "enable_volumetric_fog": true,
+   "volumetric_fog_scattering_distribution": 0.6,
+   "volumetric_fog_extinction_scale": 1.0,
+   "volumetric_fog_distance": 9000.0,
+   "volumetric_fog_albedo": [
+    230,
+    235,
+    245,
+    255
+   ]
+  },
+  "post": {
+   "dynamic_global_illumination_method": "DynamicGlobalIlluminationMethod.LUMEN",
+   "reflection_method": "ReflectionMethod.LUMEN",
+   "auto_exposure_method": "AutoExposureMethod.AEM_HISTOGRAM",
+   "auto_exposure_apply_physical_camera_exposure": false,
+   "auto_exposure_min_brightness": 2.0,
+   "auto_exposure_max_brightness": 3.0,
+   "auto_exposure_bias": 0.0,
+   "auto_exposure_speed_up": 2.0,
+   "auto_exposure_speed_down": 1.5,
+   "white_temp": 5200.0,
+   "film_slope": 1.0,
+   "film_toe": 0.35,
+   "film_shoulder": 0.26,
+   "film_black_clip": 0.0,
+   "film_white_clip": 0.04,
+   "color_saturation": [
+    0.95,
+    0.95,
+    0.95,
+    1.0
+   ],
+   "color_contrast": [
+    1.08,
+    1.08,
+    1.08,
+    1.0
+   ],
+   "color_gain_shadows": [
+    0.92,
+    0.98,
+    1.1,
+    1.0
+   ],
+   "color_gain_highlights": [
+    1.04,
+    1.0,
+    0.95,
+    1.0
+   ],
+   "bloom_intensity": 0.7,
+   "film_grain_intensity": 0.12,
+   "vignette_intensity": 0.4,
+   "scene_fringe_intensity": 0.15,
+   "motion_blur_amount": 0.35,
+   "motion_blur_max": 3.0,
+   "local_exposure_highlight_contrast_scale": 0.8,
+   "local_exposure_shadow_contrast_scale": 0.6,
+   "local_exposure_detail_strength": 1.5,
+   "sharpen": 0.4,
+   "lumen_final_gather_quality": 2.0,
+   "lumen_scene_lighting_quality": 1.5,
+   "lumen_reflection_quality": 2.0,
+   "lumen_scene_detail": 1.5,
+   "lumen_scene_view_distance": 30000.0,
+   "lumen_max_trace_distance": 30000.0,
+   "lumen_skylight_leaking": 0.02
+  },
+  "night": {
+   "sodium_glow": [
+    1.0,
+    0.5,
+    0.15
+   ],
+   "sodium_glow_intensity": 40.0,
+   "glow_size": {
+    "square": 0.22,
+    "avenue": 0.25,
+    "wall": 0.2
+   },
+   "lamp_square": {
+    "intensity": 1800.0,
+    "temperature": 2050.0,
+    "attenuation_radius": 1500.0,
+    "source_radius": 10.0,
+    "cast_shadows": false,
+    "volumetric_scattering_intensity": 1.0,
+    "specular_scale": 1.0
+   },
+   "lamp_avenue": {
+    "intensity": 3000.0,
+    "temperature": 2100.0,
+    "attenuation_radius": 2200.0,
+    "source_radius": 12.0,
+    "cast_shadows": false,
+    "volumetric_scattering_intensity": 1.0
+   },
+   "lamp_wall": {
+    "intensity": 1300.0,
+    "temperature": 2050.0,
+    "attenuation_radius": 1200.0,
+    "source_radius": 8.0,
+    "cast_shadows": false,
+    "volumetric_scattering_intensity": 1.0
+   },
+   "memorial_spot": {
+    "intensity": 500.0,
+    "temperature": 3400.0,
+    "attenuation_radius": 1600.0,
+    "inner_cone_angle": 12.0,
+    "outer_cone_angle": 28.0,
+    "source_radius": 5.0,
+    "volumetric_scattering_intensity": 1.0
+   },
+   "memorial_shadowed": [
+    0,
+    2
+   ],
+   "council": {
+    "pos": [
+     -5.0,
+     15.7,
+     7.6
+    ],
+    "rect": {
+     "intensity": 3500.0,
+     "temperature": 3300.0,
+     "attenuation_radius": 1800.0,
+     "source_width": 300.0,
+     "source_height": 120.0,
+     "barn_door_angle": 60.0,
+     "cast_shadows": true
+    },
+    "fill": {
+     "intensity": 2500.0,
+     "temperature": 3200.0,
+     "attenuation_radius": 900.0,
+     "cast_shadows": false
+    }
+   },
+   "clock_glow": [
+    1.0,
+    0.9,
+    0.72
+   ],
+   "clock_glow_intensity": 4.0,
+   "window_warm": [
+    1.0,
+    0.6,
+    0.28
+   ],
+   "window_cool": [
+    0.55,
+    0.65,
+    1.0
+   ],
+   "window_intensity": 4.0,
+   "window_share": 0.0
+  }
+ }
+}
